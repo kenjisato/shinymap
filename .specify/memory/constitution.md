@@ -14,9 +14,9 @@ GeoJSON. New features must preserve this contract.
 
 ### II. Geometry-Agnostic Design
 The same API works for any SVG paths: geographic maps, diagrams, floor plans,
-anatomical illustrations. Nothing in the core library may assume geographic
-semantics (projections, coordinates, place names). Geographic features belong
-to the future `shinymap-geo` extension.
+anatomical illustrations. The API is geometry-agnostic: the core's code has no
+geographic logic (no projections, no GeoJSON reading, nothing in the API
+assumes places). The core may ship demo maps as plain shape data.
 
 ### III. Unified Value Model with Late Serialization (NON-NEGOTIABLE)
 Internally, selection state is a `{region_id: count}` mapping; mode classes
@@ -115,4 +115,4 @@ make test
 - `specs/` checklists and PR reviews must verify compliance with Core
   Principles I–VII.
 
-**Version**: 1.1.0 | **Ratified**: 2026-07-20 | **Last Amended**: 2026-11-23
+**Version**: 1.2.0 | **Ratified**: 2026-07-20 | **Last Amended**: 2026-11-27
