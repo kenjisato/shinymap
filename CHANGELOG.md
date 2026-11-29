@@ -19,6 +19,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   floats, strings and negative values raise (#58).
 - `import shinymap.geometry` raises the migration `ImportError` on import, not only on
   attribute access (#58).
+- `Outline.from_svg()` raises `ValueError` naming the `id` and the file when two shape
+  elements share an `id`, across element types too. Before, the later element silently
+  replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.
 
 ### Added
 
