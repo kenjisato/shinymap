@@ -268,6 +268,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>When several entries apply to a region, the most specific one wins:</p>
 <p><strong>region ID</strong> › <strong>group</strong> › <strong>type</strong> (<code>__shape</code>, <code>__line</code>, <code>__text</code>) › <strong>everything</strong> (<code>__all</code>)</p>
 <p>The same order applies to each state: base, select and hover.</p>
+<p>A more specific entry only overrides the properties it sets. The rest come from the less specific entries, then from the library defaults. Here <code>r7</code> gets its fill from its own entry and its thick dark outline from the group <code>north</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#f87171"</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A region can belong to several groups. It takes properties from all of them; where they set the same property, the group written <strong>later</strong> in <code>aes.ByGroup</code> wins. Below, the top two rows are <code>north</code> and the right two columns are <code>east</code>; the four hexagons in both get <code>east</code>’s outline either way, and their fill from whichever group is written last:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>north <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>east <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"#a7f3d0"</span>, stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(north<span class="op">=</span>north, east<span class="op">=</span>east)  <span class="co"># left: east written last</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(east<span class="op">=</span>east, north<span class="op">=</span>north)  <span class="co"># right: north written last</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/groups-east-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines"></p>
+<figcaption><code>east</code> written last: green</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/groups-north-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Same grid; the four hexagons in both groups are yellow with dark outlines"></p>
+<figcaption><code>north</code> written last: yellow</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
 <p>A single aesthetic passed to <code>aes=</code> counts as <code>__all</code> for the element type it is written for. Each picture below adds one more specific entry:</p>
 <div class="quarto-layout-panel" data-layout-ncol="4">
 <div class="quarto-layout-row">
@@ -305,29 +336,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    __all<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#c7d2fe"</span>),</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>),</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#f87171"</span>),</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    __all<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#c7d2fe"</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#f87171"</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="coloring-by-value" class="level2">
 <h2 class="anchored" data-anchor-id="coloring-by-value">Coloring by value</h2>
 <p><code>shinymap.aes.color</code> turns data into one color per region. Pass the result to <code>Map(fill_color=...)</code>, typically from <code>@render_map</code> so the colors follow your data (other properties set with <code>aes=</code> are kept). <code>scale_sequential</code> is for counts from a Count input: regions not in the dict count as zero and get the lightest color.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_sequential</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> scale_sequential(counts, region_ids, max_count<span class="op">=</span><span class="dv">5</span>)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_sequential</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> scale_sequential(counts, region_ids, max_count<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>For data such as populations or ratios, use <code>scale_continuous</code>. It takes floats, maps <code>vmin</code> to the lightest color and <code>vmax</code> to the darkest, and gives regions without a value a neutral gray, so “no data” does not look like the lowest value:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> {<span class="st">"r0"</span>: <span class="fl">12.5</span>, <span class="st">"r1"</span>: <span class="fl">48.0</span>, <span class="st">"r2"</span>: <span class="va">None</span>}  <span class="co"># r2 and regions not listed: no data</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(rates, region_ids, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> {<span class="st">"r0"</span>: <span class="fl">12.5</span>, <span class="st">"r1"</span>: <span class="fl">48.0</span>, <span class="st">"r2"</span>: <span class="va">None</span>}  <span class="co"># r2 and regions not listed: no data</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(rates, region_ids, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
@@ -379,28 +410,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="static-pictures" class="level2">
 <h2 class="anchored" data-anchor-id="static-pictures">Static pictures</h2>
 <p><code>StillLife</code> draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same <code>Map(...)</code> you return from <code>@render_map</code>, with <code>map_id=</code> naming the <code>output_map()</code>: the picture uses that output’s outline, mode, wash and <code>aes</code>, and matches what the browser shows.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells"></p>
-<figcaption><code>StillLife(Map(fill_color=colors), map_id="result")</code></figcaption>
+<p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines"></p>
+<figcaption><code>StillLife(Map(fill_color=colors), map_id="result")</code> with <code>output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))</code>: the colors come from <code>Map()</code>, the dark outlines of the <code>north</code> group from <code>output_map()</code></figcaption>
 </figure>
 </div>
 <p>The example app <code>examples/app_stilllife.py</code> shows the live map and its <code>StillLife</code> side by side, with a download button.</p>
 <p>Outside an app, pass the outline to <code>Map()</code>. The picture uses <code>default_wash</code>, or the wash you give with <code>wash=</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>
