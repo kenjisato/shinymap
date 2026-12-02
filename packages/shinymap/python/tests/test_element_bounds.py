@@ -316,9 +316,10 @@ class TestPathBoundsCommands:
             ("M0 0 h10 z m20 0 h5", (0.0, 0.0, 25.0, 0.0)),  # z returns to start
             ("M0,0L1e1,-.5", (0.0, -0.5, 10.0, 0.0)),  # commas, exponents, .5
             ("M0 0L10-5", (0.0, -5.0, 10.0, 0.0)),  # sign as separator
-            ("M0 0 c0 10 10 10 10 0", (0.0, 0.0, 10.0, 10.0)),  # curve: control points
-            ("M0 0 a5 5 0 0 1 10 0", (0.0, 0.0, 10.0, 0.0)),  # arc: endpoints
-            ("M0 0 A5 5 0 1 0 10 0", (0.0, 0.0, 10.0, 0.0)),  # arc flags are not coordinates
+            ("M0 0 c0 10 10 10 10 0", (0.0, 0.0, 10.0, 7.5)),  # curve: its own extremes
+            ("M0 0 a5 5 0 0 1 10 0", (0.0, -5.0, 10.0, 0.0)),  # half circle, sweep up
+            ("M0 0 A5 5 0 1 0 10 0", (0.0, 0.0, 10.0, 5.0)),  # flags are not coordinates
+            ("M0 5 A5 5 0 0 1 10 5 A5 5 0 0 1 0 5", (0.0, 0.0, 10.0, 10.0)),  # circle
         ],
     )
     def test_path_commands(self, d, expected):
@@ -332,3 +333,30 @@ class TestPathBoundsCommands:
         seats = Outline.from_dict({f"s{n}": f"M{12 * n} 0 h10 v10 h-10 Z" for n in range(1, 9)})
         x, y, w, h = seats.viewbox(padding=0)
         assert (x, y, x + w, y + h) == pytest.approx((12.0, 0.0, 106.0, 10.0))
+
+
+# Paths covering every command, compared with svgpathtools (a dev dependency) as oracle
+ORACLE_PATHS = [
+    "M0 0 C0 10 10 10 10 0",
+    "M0 0 C20 -10 -10 30 15 5",
+    "M0 0 Q10 20 20 0 T40 0",
+    "M0 0 c5 10 15 10 20 0 s15 -10 20 0",
+    "M10 10 q5 -20 10 0 t10 0 t10 0",
+    "M0 5 A5 5 0 0 1 10 5 A5 5 0 0 1 0 5",
+    "M0 0 A10 4 30 0 1 12 6",
+    "M0 0 A10 4 30 1 0 12 6",
+    "M0 0 A10 4 -45 1 1 12 6",
+    "M0 0 A2 2 0 0 1 20 0",  # radii too small: scaled up
+    "M3 4 a6 3 60 1 0 5 -7 l4 4 z m10 10 h-3 v5",
+    "M50 50 A30 20 0 0 0 80 70 Q90 40 60 30 S20 20 50 50",
+    "M17 45 M49 -44 H49.5 m-3 16",  # a moveto draws nothing: not in the bounds
+]
+
+
+@pytest.mark.parametrize("d", ORACLE_PATHS)
+def test_path_bounds_match_svgpathtools(d):
+    svgpathtools = pytest.importorskip("svgpathtools")
+    from shinymap.utils import path_bb
+
+    xmin, xmax, ymin, ymax = svgpathtools.parse_path(d).bbox()
+    assert path_bb(d) == pytest.approx((xmin, ymin, xmax, ymax), abs=1e-6)
