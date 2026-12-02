@@ -13,7 +13,7 @@ project:
 
 website:
   title: "shinymap"
-  description: "Interactive SVG map components for Shiny"
+  description: "Clickable shapes as Shiny for Python inputs"
   llms-txt: true
   navbar:
     left:
