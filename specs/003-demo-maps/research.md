@@ -16,8 +16,8 @@ mapshaper's SVG is a root `<svg viewBox="0 0 800 H">`, one `<g id="<layer>">` wi
 
 ## World countries
 
-- Decision: 1:110m `admin_0_countries`, Antarctica filtered out, `-simplify 30% keep-shapes -clean`, Robinson centred on 11°E (`+proj=robin +lon_0=11`), ID from `ADM0_A3`, then rename `SAH→ESH`, `PSX→PSE`, `SDS→SSD` to match ISO 3166-1; `KOS→XKX` (the widely used user-assigned code). Northern Cyprus (`CYN`) and Somaliland (`SOL`) have no ISO code; keep Natural Earth's codes and say so in `NOTICE.md` and the docs. Verified: 176 regions, 47 KB SVG.
-- Rationale: `ISO_A3` is `-99` for France and Norway; `ISO_A3_EH` still `-99` for three features, which would collide. `ADM0_A3` is unique. Centring on 11°E puts the seam in the Bering Strait so Russia and Fiji are not split (verified by rendering).
+- Decision: 1:110m `admin_0_countries`, Antarctica filtered out, `-simplify 30% keep-shapes -clean`, Equal Earth centred on 11°E (`+proj=eqearth +lon_0=11`), ID from `ADM0_A3`, then rename `SAH→ESH`, `PSX→PSE`, `SDS→SSD` to match ISO 3166-1; `KOS→XKX` (the widely used user-assigned code). Northern Cyprus (`CYN`) and Somaliland (`SOL`) have no ISO code; keep Natural Earth's codes and say so in `NOTICE.md` and the docs. Verified: 176 regions, ~57 KB SVG (mapshaper 0.8.13 supports `eqearth`).
+- Rationale: `ISO_A3` is `-99` for France and Norway; `ISO_A3_EH` still `-99` for three features, which would collide. `ADM0_A3` is unique. Equal Earth is equal-area, which suits choropleths. Centring on 11°E puts the seam in the Bering Strait, so Russia and Fiji are not split (a 0° centre would split them at 180°; the maintainer chose 11°E, which looks almost the same). Verified by rendering: no wrap-around lines.
 - Trade-off: 110m lacks small countries (Singapore, Bahrain, Malta, Andorra, Monaco, Liechtenstein, Maldives, Mauritius, Barbados, Cape Verde, Comoros, Hong Kong). 50m includes them but is 130–234 KB. Decision: 110m; the docs say small countries are missing. A demo map does not need them.
 
 ## US states
@@ -27,13 +27,13 @@ mapshaper's SVG is a root `<svg viewBox="0 0 800 H">`, one `<g id="<layer>">` wi
 
 ## Japan prefectures
 
-- Decision: 1:10m `admin_1_states_provinces`, filter `adm0_a3=="JPN"`, `code = iso_3166_2.slice(3)` ("01"–"47"), keep `name` and `name_ja`; `-clip bbox=122,24,146,46` (drops Ogasawara/Minamitorishima, which otherwise stretch the frame), `-simplify 20% keep-shapes -clean`, `+proj=tmerc +lon_0=137`, Okinawa moved with `-affine where='code=="47"'` into the Sea of Japan. Verified: 47 regions, 33 KB SVG; render looks recognisable.
+- Decision: 1:10m `admin_1_states_provinces`, filter `adm0_a3=="JPN"`, `code = iso_3166_2.slice(3)` ("01"–"47"), keep `name` and `name_ja`; `-clip bbox=122,24,146,46` (drops Ogasawara/Minamitorishima, which otherwise stretch the frame), `-simplify 20% keep-shapes -clean`, `+proj=tmerc +lon_0=137`, Okinawa moved with `-affine where='code=="47"'` to the Pacific side, south of Kii and Kanto (empty area, clear of every other region's box). Verified: 47 regions, 33 KB SVG; render looks recognisable.
 - Rationale: `postal` is empty for four prefectures; `iso_3166_2` is complete. `name_ja` is present for all 47.
 
 ## Inset frames (decided 2026-11-27 with the maintainer)
 
 - Decision: frame every relocated area with a rectangle computed from its bounding box in the final SVG (plus padding), as one overlay region `_inset_frames` per map. The build script fails if a frame overlaps another region's bounding box.
-- Rationale: frames are the customary sign that an area was moved; without them Okinawa reads as lying in the Sea of Japan. Computing them from the output keeps them correct when simplification or shift values change, and works for `albersusa`, whose shifts are internal to mapshaper. They are drawn lines, not geographic logic, so they fit amended constitution II. The current Japan map already carries a divider line as an overlay.
+- Rationale: frames are the customary sign that an area was moved; without them Okinawa reads as lying in the Pacific south of Honshu. Computing them from the output keeps them correct when simplification or shift values change, and works for `albersusa`, whose shifts are internal to mapshaper. They are drawn lines, not geographic logic, so they fit amended constitution II. The current Japan map already carries a divider line as an overlay.
 - Alternatives: diagonal or L-shaped separators (need per-map placement rules, harder to automate); hand-placed coordinates (go stale).
 
 ## Tool: mapshaper (MPL-2.0)
