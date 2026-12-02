@@ -29,7 +29,7 @@
 
 **Independent test**: `git grep -il "BY-SA" -- packages/` is empty; examples run on the bundled map.
 
-- [ ] T005 [US3] Migrate the Japan examples to `load_demo("japan")` (depends on T004):
+- [X] T005 [US3] Migrate the Japan examples to `load_demo("japan")` (depends on T004):
   - `packages/shinymap/python/examples/app_japan.py` and `app_stilllife.py`: replace `Outline.from_json(... "japan_prefectures.json")` and the `_divider_lines` setup with `load_demo("japan")`; take Japanese and English names from `outline.metadata["names"]` instead of `japan_prefectures.PREF_NAMES_JA` / `PREF_NAMES_ROMAJI` (English names replace romaji in tooltips).
   - Delete `packages/shinymap/python/examples/japan_prefectures.py` and the whole `packages/shinymap/python/examples/data/` directory (CC BY-SA JSON, `LICENSE.txt`, `scripts/`).
   - `packages/shinymap/python/tests/test_examples.py`: drop `test_import_japan_prefectures`; keep `test_import_app_japan` passing; adjust any other test that loaded the removed files.
