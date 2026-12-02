@@ -25,3 +25,16 @@ def test_color_wheel_starts_empty_then_picks(shiny_app: Page):
     expect(shiny_app.locator("#chosen")).to_contain_text("none")
     click_paths(shiny_app, [0])  # the first wedge, red
     expect(shiny_app.locator("#chosen")).to_contain_text("red")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/floor-plan/app.py"], indirect=True)
+def test_floor_plan_lists_all_rooms_and_cycles(shiny_app: Page):
+    rows = shiny_app.locator("#status tbody tr")
+    expect(rows).to_have_count(6)
+    expect(shiny_app.locator("#status tbody")).not_to_contain_text("in use")
+    first = rows.first  # the first room, "Lobby"
+    expect(first).to_contain_text("free")
+    for state in ["in use", "cleaning", "free"]:
+        click_paths(shiny_app, [0])
+        expect(first).to_contain_text(state)
