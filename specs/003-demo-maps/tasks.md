@@ -47,7 +47,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Update plan documents (spec FR-010): in `dev/PROPOSAL.md` remove the `shinymap-geo` sections and mentions, and add to Non-Goals: GIS features (projection, geopandas/sf integration, tiles, simplification, reading GeoJSON) because mapping libraries cover them and shinymap's value is shapes as inputs; in `dev/SPEC.md` rewrite "Packages and scope" (no geographic extension) and "Geometry & Assets" (demo maps in core via `load_demo`; own maps via the mapshaper recipe; `shinymapjp` for Japan variants). Also remove the remaining `shinymap-geo` mentions in `dev/design/README.md` and the `packages/shinymap/python/src/shinymap/outline/_core.py` docstring (point to the mapshaper recipe instead). Add a CHANGELOG "Unreleased" entry for the demo maps and the removed example data. Delete `specs/003-demo-maps/spike/` (spike renders) in this PR.
+- [X] T007 Update plan documents (spec FR-010): in `dev/PROPOSAL.md` remove the `shinymap-geo` sections and mentions, and add to Non-Goals: GIS features (projection, geopandas/sf integration, tiles, simplification, reading GeoJSON) because mapping libraries cover them and shinymap's value is shapes as inputs; in `dev/SPEC.md` rewrite "Packages and scope" (no geographic extension) and "Geometry & Assets" (demo maps in core via `load_demo`; own maps via the mapshaper recipe; `shinymapjp` for Japan variants). Also remove the remaining `shinymap-geo` mentions in `dev/design/README.md` and the `packages/shinymap/python/src/shinymap/outline/_core.py` docstring (point to the mapshaper recipe instead). Add a CHANGELOG "Unreleased" entry for the demo maps and the removed example data. Delete `specs/003-demo-maps/spike/` (spike renders) in this PR.
 
 ## Dependencies
 
