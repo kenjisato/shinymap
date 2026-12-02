@@ -239,18 +239,14 @@ class StillLife:
         if isinstance(region_entry, ByState):
             return region_entry
 
-        # 2. Check for group match
-        groups = self._outline.groups()
-        region_group = None
-        for group_name, region_ids in groups.items():
+        # 2. Check for group match: the first group holding the region that has an
+        # entry, as JS looks up (a region in several such groups has its own merged
+        # entry from WashConfig.apply, so it never gets here)
+        for group_name, region_ids in self._outline.groups().items():
             if region_id in region_ids:
-                region_group = group_name
-                break
-
-        if region_group:
-            group_entry = self._resolved_aes.get(region_group, MISSING)
-            if isinstance(group_entry, ByState):
-                return group_entry
+                group_entry = self._resolved_aes.get(group_name, MISSING)
+                if isinstance(group_entry, ByState):
+                    return group_entry
 
         # 3. Check for element type match
         region_types = self._outline.region_types()

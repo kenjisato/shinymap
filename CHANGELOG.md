@@ -46,6 +46,15 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Changed
 
+- **An aes entry inherits the properties it does not set** from the user's less
+  specific entries (region → group → type → `__all`), then from the wash. Before, each
+  entry was resolved against the wash alone, so a region entry dropped the group's,
+  type's and `__all` looks; in particular `Map(fill_color=...)` erased the outlines set
+  with `output_map(aes=...)` on the colored regions (#73).
+- **A region in several groups takes properties from all of them**; on a conflict the
+  group written later in `aes.ByGroup` wins. Before, only the first group in the
+  outline's `_metadata.groups` applied (#79).
+
 - The JavaScript bundle is React's production build, minified: `shinymap.global.js`
   goes from 1.17 MB to 211 KB (#59).
 
@@ -63,6 +72,8 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   annotation regions; before, only main regions were sent, so they disappeared.
   `output_map(layers=...)` and `Map(layers=...)` now both merge key by key into the
   outline, and an outline given to `Map()` takes precedence over `output_map()`'s (#70).
+- `StillLife` takes a region's group look from the first group that has an entry, as
+  the browser does; before, a group without an entry hid a later one (#79).
 - `StillLife.to_svg()` draws line regions (`path_as_line`) without fill, as the browser
   does (#70).
 - A wash's `output_map()` without an outline applies its look when `Map(outline)` sets
