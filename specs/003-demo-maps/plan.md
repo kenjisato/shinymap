@@ -40,7 +40,7 @@ Details and alternatives in [research.md](research.md).
 - **Loader**: `shinymap.outline.load_demo(name)` with names `"world"`, `"us_states"`, `"japan"` → `Outline`. Contract: [contracts/load_demo.md](contracts/load_demo.md).
 - **Data files**: `packages/shinymap/python/src/shinymap/outline/demo/{world,us_states,japan}.json` (outline JSON as written by `Outline.to_json()`), plus `NOTICE.md` there with source, version and license.
 - **Names and provenance** live in each outline's metadata: [data-model.md](data-model.md).
-- **Maintainer script**: `packages/shinymap/python/scripts/demo_maps/` — a shell script with the mapshaper commands and a small Python step (load SVG with `from_svg()`, check region count and ID uniqueness, add names/metadata, write JSON). `make demo-maps` runs it. Natural Earth zips are downloaded to a git-ignored cache, pinned to version 5.1.1.
+- **Maintainer script**: `scripts/demo_maps/` (repo root, shared maintainer tool) — a shell script with the mapshaper commands and a small Python step (load SVG with `from_svg()`, check region count and ID uniqueness, add names/metadata, write JSON). `make demo-maps` runs it. Natural Earth zips are downloaded to a git-ignored cache, pinned to version 5.1.1.
 - **Inset frames**: every relocated area (Okinawa in `japan`; Alaska and Hawaii in `us_states`) gets a rectangular frame, built by the script from the area's bounding box in the final SVG coordinates plus padding. All frames of a map form one non-interactive region `_inset_frames` in the overlay layer. The script fails if a frame's box overlaps another region's box. No hand-tuned frame coordinates. Users who do not want frames remove the one region (docs show how).
 - **`from_svg()`**: raise `ValueError` naming the ID when two elements share an `id`. Today the later one silently replaces the earlier one, which would lose regions for anyone following the recipe with a bad ID field.
 - **Japan example migration**: `examples/app_japan.py`, `examples/app_stilllife.py` and their tests use `load_demo("japan")`; `examples/japan_prefectures.py` and `examples/data/` (the CC BY-SA JSON, its `LICENSE.txt`, `scripts/transform_japan.py`) are deleted.
@@ -58,9 +58,9 @@ packages/shinymap/python/
 │   ├── _demo.py                       load_demo()
 │   ├── _outline.py                    from_svg(): duplicate-ID error
 │   └── demo/{world,us_states,japan}.json, NOTICE.md
-├── scripts/demo_maps/                 build.sh + finish.py (maintainer only)
 ├── examples/                          Japan examples migrated; data/ removed
 └── tests/                             test_demo_maps.py, from_svg duplicate test, examples tests
+scripts/demo_maps/                      build.sh + finish.py (maintainer only, repo root)
 docs/vignettes/maps.qmd, docs/_quarto.yml
 Makefile                               demo-maps target
 ```

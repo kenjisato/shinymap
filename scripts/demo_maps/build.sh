@@ -66,5 +66,5 @@ mapshaper "$J" -filter 'adm0_a3=="JPN"' -each 'code=iso_3166_2.slice(3)' \
   -filter-fields code,name,name_ja \
   -o "$WORK/japan_names.csv" force
 
-cd "$HERE/../.."
-uv run python -I "$HERE/finish.py" "$WORK"
+cd "$HERE/../.."  # repo root
+uv run --package shinymap python -I "$HERE/finish.py" "$WORK"

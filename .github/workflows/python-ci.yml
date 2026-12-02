@@ -56,10 +56,10 @@ jobs:
         run: uv run pytest packages/shinymap/python/tests -v -m integration
 
       - name: Run linter
-        run: uv run ruff check packages/shinymap/python
+        run: uv run ruff check packages/shinymap/python && uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Check formatting
-        run: uv run ruff format --check packages/shinymap/python
+        run: uv run ruff format --check packages/shinymap/python && uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Run type checker
         run: uv run mypy packages/shinymap/python/src/shinymap

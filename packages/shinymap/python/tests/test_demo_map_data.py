@@ -10,8 +10,9 @@ from shinymap.outline import Outline
 
 _PYTHON_DIR = Path(__file__).resolve().parents[1]
 _DEMO_DIR = _PYTHON_DIR / "src" / "shinymap" / "outline" / "demo"
+_ROOT = _PYTHON_DIR.parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "demo_maps_finish", _PYTHON_DIR / "scripts" / "demo_maps" / "finish.py"
+    "demo_maps_finish", _ROOT / "scripts" / "demo_maps" / "finish.py"
 )
 assert _spec is not None and _spec.loader is not None
 finish = importlib.util.module_from_spec(_spec)

@@ -60,7 +60,7 @@
     "source_url": "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_1_states_provinces_lakes.zip",
     "license": "Public domain",
     "id_scheme": "USPS",
-    "generated_by": "packages/shinymap/python/scripts/demo_maps/build.sh (mapshaper 0.8.13)",
+    "generated_by": "scripts/demo_maps/build.sh (mapshaper 0.8.13)",
     "overlay": [
       "_inset_frames"
     ],

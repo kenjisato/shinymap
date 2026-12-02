@@ -17,8 +17,9 @@ from shinymap.outline import Outline
 from shinymap.outline._regions import Regions
 from shinymap.svg import Path as SvgPath
 
-DEMO_DIR = Path(__file__).resolve().parents[2] / "src" / "shinymap" / "outline" / "demo"
-GENERATED_BY = "packages/shinymap/python/scripts/demo_maps/build.sh (mapshaper 0.8.13)"
+ROOT = Path(__file__).resolve().parents[2]
+DEMO_DIR = ROOT / "packages" / "shinymap" / "python" / "src" / "shinymap" / "outline" / "demo"
+GENERATED_BY = "scripts/demo_maps/build.sh (mapshaper 0.8.13)"
 NE = "https://naciscdn.org/naturalearth"
 FRAMES = "_inset_frames"
 FRAME_PADDING = 6.0  # SVG units around a relocated area

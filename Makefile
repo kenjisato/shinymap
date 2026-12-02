@@ -88,6 +88,7 @@ format:
 lint-python:
 	@echo "Linting Python..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ Python linting complete"
 
@@ -95,20 +96,23 @@ lint-python:
 format-python:
 	@echo "Formatting Python..."
 	uv run ruff format packages/shinymap/python
+	uv run ruff format --config packages/shinymap/python/pyproject.toml scripts
 	@echo "✓ Python formatting complete"
 
 # Full Python check (lint + format check + type check)
 check-python:
 	@echo "Running full Python checks..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run ruff format --check packages/shinymap/python
+	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ All Python checks passed"
 
 # Rebuild the bundled demo maps from Natural Earth (maintainer only)
 demo-maps:
 	@echo "Building demo maps..."
-	packages/shinymap/python/scripts/demo_maps/build.sh
+	scripts/demo_maps/build.sh
 	@echo "✓ Demo maps built"
 
 # Install dependencies
