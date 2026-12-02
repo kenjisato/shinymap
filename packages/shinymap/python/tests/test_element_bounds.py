@@ -360,3 +360,37 @@ def test_path_bounds_match_svgpathtools(d):
 
     xmin, xmax, ymin, ymax = svgpathtools.parse_path(d).bbox()
     assert path_bb(d) == pytest.approx((xmin, ymin, xmax, ymax), abs=1e-6)
+
+
+class TestPathBoundsReview:
+    """Codex review of #88: compact arc flags, empty arcs, tiny radii, errors."""
+
+    def test_compact_arc_flags(self):
+        from shinymap.utils import path_bb
+
+        # Flags may be written without separators: 1, 0, then the end point 10 0
+        assert path_bb("M0 0 a5 5 0 1010 0") == pytest.approx(path_bb("M0 0 a5 5 0 1 0 10 0"))
+
+    def test_arc_with_coincident_end_points_draws_nothing(self):
+        from shinymap.utils import path_bb
+
+        assert path_bb("M100 100 A10 10 0 0 1 100 100 M0 0 L1 1") == (0.0, 0.0, 1.0, 1.0)
+
+    def test_tiny_radii_are_scaled_up(self):
+        from shinymap.utils import path_bb
+
+        expected = path_bb("M0 0 A0.5 0.5 0 0 1 1 0")  # radii just reaching the end point
+        assert path_bb("M0 0 A1e-300 1e-300 0 0 1 1 0") == pytest.approx(expected)
+
+    @pytest.mark.parametrize(
+        "d, expected",
+        [
+            ("M0 0 L10 10 X 50 50", (0.0, 0.0, 10.0, 10.0)),  # unknown letter
+            ("M0 0 L10 10 L20", (0.0, 0.0, 10.0, 10.0)),  # incomplete segment
+            ("M0 0 L10 10 Z 50 50", (0.0, 0.0, 10.0, 10.0)),  # numbers after Z
+        ],
+    )
+    def test_stops_at_the_first_error_like_a_browser(self, d, expected):
+        from shinymap.utils import path_bb
+
+        assert path_bb(d) == expected
