@@ -23,7 +23,7 @@
   - `Makefile`: `demo-maps` target running the script; add it to `make help`.
   - Commit the generated JSON. Record total size in the PR description (must be ≤ 1 MB, SC-003). Check that the wheel includes the JSON (`uv build` in `packages/shinymap/python`, list the wheel).
   - Test: a test that runs `finish.py`'s validation function on the committed JSON (no network).
-- [ ] T004 [US1] `load_demo(name)` in `packages/shinymap/python/src/shinymap/outline/_demo.py`, exported from `packages/shinymap/python/src/shinymap/outline/__init__.py`, per [contracts/load_demo.md](contracts/load_demo.md): `Literal["world", "us_states", "japan"]`, reads with `importlib.resources`, returns a new `Outline` per call, unknown name → `ValueError` listing valid names. Docstring with a runnable doctest (region count for `japan` is 47). Tests in `packages/shinymap/python/tests/test_demo_maps.py`: counts and ID shapes per data-model.md, `names["en"]` complete (and `names["ja"]` for `japan`), `_inset_frames` present in `japan` and `us_states` overlays, each map renders through `input_map` without error, unknown name error. Add `outline.load_demo` to the "Outline Utilities" section of `docs/_quarto.yml`.
+- [X] T004 [US1] `load_demo(name)` in `packages/shinymap/python/src/shinymap/outline/_demo.py`, exported from `packages/shinymap/python/src/shinymap/outline/__init__.py`, per [contracts/load_demo.md](contracts/load_demo.md): `Literal["world", "us_states", "japan"]`, reads with `importlib.resources`, returns a new `Outline` per call, unknown name → `ValueError` listing valid names. Docstring with a runnable doctest (region count for `japan` is 47). Tests in `packages/shinymap/python/tests/test_demo_maps.py`: counts and ID shapes per data-model.md, `names["en"]` complete (and `names["ja"]` for `japan`), `_inset_frames` present in `japan` and `us_states` overlays, each map renders through `input_map` without error, unknown name error. Add `outline.load_demo` to the "Outline Utilities" section of `docs/_quarto.yml`.
 
 ## Phase 3: User Story 3 — Clear licensing and scope (P3)
 
@@ -39,7 +39,7 @@
 
 **Independent test**: quickstart.md step 7, following only the new page.
 
-- [ ] T006 [US2] Docs page `docs/vignettes/maps.qmd` (constitution VII, spec FR-008), linked from `docs/vignettes/index.qmd`:
+- [X] T006 [US2] Docs page `docs/vignettes/maps.qmd` (constitution VII, spec FR-008), linked from `docs/vignettes/index.qmd`:
   - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(...).with_fill_color(...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and licence, the world code exceptions and missing small countries.
   - Your own map: GeoJSON → mapshaper.org (browser, no install): import, project, simplify (`keep shapes`), `clean`, choose the ID field, export SVG with that field as id → `Outline.from_svg()` → `input_map`. Include the equivalent mapshaper command line. Explain the duplicate-id error from T002 and how to fix it in mapshaper (dissolve by the ID field). Say plainly that shinymap does not read GeoJSON or project.
   - Render the docs locally the way CI does and confirm the page and the `load_demo` reference build.
