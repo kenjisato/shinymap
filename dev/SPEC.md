@@ -139,9 +139,8 @@ always applies. Exception: if the wash has no default for a type (e.g. a custom
 to `__all`, whatever it is written for (#81). Per state the layering rules of `Map()` over `output_map()` apply
 (`select`/`hover` given by a more specific entry replace the inherited one). This is
 done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
-the most specific one: the region's own entry (any region ID, including ones starting
-with `_`; only `_metadata` and `__*` keys are reserved), else the first group holding the
-region that has an entry, else the type, else `__all`. `StillLife` looks up the same way.
+the most specific one: the region's own entry, else the first group holding the region
+that has an entry, else the type, else `__all`. `StillLife` looks up the same way.
 - A single aesthetic or `ByState` passed as `aes=` (and `ByGroup(__all=...)`) counts as
   `__all` and also as the type entry it is written for (`Shape`/`Path` → `__shape`,
   `Line` → `__line`, `Text` → `__text`), so it overrides the wash's type default.

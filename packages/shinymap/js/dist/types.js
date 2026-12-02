@@ -242,9 +242,8 @@ export function createRenderedRegion(id, aes, parent) {
 export function getAesForRegion(regionId, elementType, aes) {
     if (!aes)
         return undefined;
-    // 1. Check explicit region entry (skip the payload's reserved keys only:
-    // region IDs such as "_border" are valid and may have their own entry)
-    if (aes[regionId] && regionId !== "_metadata" && !regionId.startsWith("__")) {
+    // 1. Check explicit region entry
+    if (aes[regionId] && !regionId.startsWith("_")) {
         return aes[regionId];
     }
     // 2. Check named groups (from _metadata)
