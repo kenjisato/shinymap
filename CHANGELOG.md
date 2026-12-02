@@ -43,6 +43,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 - `StillLife.to_svg()` draws the annotation layer on top of hover (#50).
 - Documentation: Modes, Aesthetics and Layers pages; the figures on the site are drawn
   by shinymap when the site is built (#47, #48).
+- The docs site publishes `llms.txt` (guide first, then the Python API by section) and
+  `llms-full.txt` (every page in one file), and a Markdown copy of each page, for AI
+  assistants.
 
 ### Changed
 
