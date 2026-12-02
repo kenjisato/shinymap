@@ -54,6 +54,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 - The JavaScript bundle is React's production build, minified: `shinymap.global.js`
   goes from 1.17 MB to 211 KB (#59).
+- The examples' CC BY-SA Japan map (`examples/data/`, `japan_prefectures.py`) is removed;
+  `app_japan.py` and `app_stilllife.py` use `load_demo("japan")`, with English names
+  in tooltips instead of romaji.
 
 ### Fixed
 

@@ -149,7 +149,7 @@ class Outline:
 
         Examples:
             ```pycon
-            >>> geo = Outline.from_json("japan_prefectures.json")  # doctest: +SKIP
+            >>> geo = Outline.from_json("my_map.json")  # doctest: +SKIP
             >>> geo.regions.keys()  # doctest: +SKIP
             dict_keys(['01', '02', ...])
 
@@ -729,11 +729,11 @@ class Outline:
             ```pycon
             >>> geo = Outline.from_dict({"region": ["M 0 0"]})
             >>> geo2 = geo.update_metadata({
-            ...     "source": "Wikimedia Commons",
-            ...     "license": "CC BY-SA 3.0"
+            ...     "source": "Natural Earth",
+            ...     "license": "Public domain"
             ... })
             >>> geo2.metadata["source"]
-            'Wikimedia Commons'
+            'Natural Earth'
 
             ```
         """
