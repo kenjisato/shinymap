@@ -1,6 +1,6 @@
 # shinymap
 
-> Interactive SVG map components for Shiny
+> Clickable shapes as Shiny for Python inputs
 
 ## Guide
 
