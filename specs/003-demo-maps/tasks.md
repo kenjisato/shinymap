@@ -49,6 +49,10 @@
 
 - [X] T007 Update plan documents (spec FR-010): in `dev/PROPOSAL.md` remove the `shinymap-geo` sections and mentions, and add to Non-Goals: GIS features (projection, geopandas/sf integration, tiles, simplification, reading GeoJSON) because mapping libraries cover them and shinymap's value is shapes as inputs; in `dev/SPEC.md` rewrite "Packages and scope" (no geographic extension) and "Geometry & Assets" (demo maps in core via `load_demo`; own maps via the mapshaper recipe; `shinymapjp` for Japan variants). Also remove the remaining `shinymap-geo` mentions in `dev/design/README.md` and the `packages/shinymap/python/src/shinymap/outline/_core.py` docstring (point to the mapshaper recipe instead). Add a CHANGELOG "Unreleased" entry for the demo maps and the removed example data. Delete `specs/003-demo-maps/spike/` (spike renders) in this PR.
 
+## Phase 6: Review follow-up
+
+- [ ] T008 Fix the spec-reviewer findings on `dev...feature/003-demo-maps` (docs and comments only, no behaviour change): document in `docs/vignettes/maps.qmd` that an SVG element without `id` gets an automatic id such as `path_1` and how to fix it in mapshaper; align `plan.md` (shipped size ~150 KB; docs folded into the T004 PR), `research.md` (Alaska/Hawaii `-affine` nudges and why) and this file (T002 auto-id behaviour; T006 uses `Map(fill_color=...)`) with what shipped; make the world choropleth caption match its values; refresh stale comments in `examples/app_japan.py` and the `outline/_core.py` docstring example.
+
 ## Dependencies
 
 T001 → T003; T002 → T003 → T004 → T005; T004 → T006; T007 any time after T001 (last PR before the feature PR to `dev`). T006 and T005 can run in parallel after T004 (different files).
