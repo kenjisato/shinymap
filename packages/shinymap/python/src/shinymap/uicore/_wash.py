@@ -331,6 +331,35 @@ class WashConfig:
         else:
             user_by_group = ByGroup()
 
+        def applies_to(entry: Any, kind: str) -> bool:
+            """Whether a less specific entry may pass its properties to ``kind``."""
+            entry_kind = element_kind(entry)
+            return entry_kind is None or entry_kind == kind
+
+        def cascade(*entries: Any, kind: str) -> Any:
+            """Layer the user's entries, most specific first, before the wash.
+
+            A more specific entry overrides only the properties it sets; the rest
+            come from the user's less specific entries (group, type, __all) and
+            only then from the wash (see _layer_by_state for the per-state rules).
+            """
+            result: Any = MISSING
+            for i, entry in reversed(list(enumerate(entries))):
+                # The entry itself always applies; inherited ones only to their kind
+                if isinstance(entry, MissingType) or (i > 0 and not applies_to(entry, kind)):
+                    continue
+                result = (
+                    entry if isinstance(result, MissingType) else _layer_by_state(result, entry)
+                )
+            return result
+
+        def first_group_entry(region_id: str) -> Any:
+            """The user entry of the first group holding the region (the JS lookup order)."""
+            for group_name, members in geo_groups.items():
+                if region_id in members and group_name in user_by_group:
+                    return user_by_group[group_name]
+            return MISSING
+
         # Build result ByGroup
         result_entries: dict[str, ByState | BaseAesthetic | None | MissingType] = {}
 
@@ -351,12 +380,8 @@ class WashConfig:
 
             # A user-level __all (e.g. aes=aes.Shape(...)) must beat the wash's
             # type default, which JS looks up before __all.
-            if (
-                isinstance(user_type, MissingType)
-                and not isinstance(user_all, MissingType)
-                and element_kind(user_all) == elem_type
-            ):
-                user_type = user_all
+            if element_kind(user_all) == elem_type:
+                user_type = cascade(user_type, user_all, kind=elem_type)
 
             # Add entry if:
             # - user explicitly provided it, OR
@@ -369,14 +394,24 @@ class WashConfig:
             user_group = user_by_group.get(group_name, MISSING)
             if not isinstance(user_group, MissingType):
                 # Groups default to shape type
-                result_entries[group_name] = resolve_by_state(user_group, "shape")
+                chain = cascade(
+                    user_group, user_by_group.get("__shape", MISSING), user_all, kind="shape"
+                )
+                result_entries[group_name] = resolve_by_state(chain, "shape")
 
         # 4. Add individual region entries
         for region_id in outline.regions:
             user_region = user_by_group.get(region_id, MISSING)
             if not isinstance(user_region, MissingType):
                 elem_type = region_types.get(region_id, "shape")
-                result_entries[region_id] = resolve_by_state(user_region, elem_type)
+                chain = cascade(
+                    user_region,
+                    first_group_entry(region_id),
+                    user_by_group.get(f"__{elem_type}", MISSING),
+                    user_all,
+                    kind=elem_type,
+                )
+                result_entries[region_id] = resolve_by_state(chain, elem_type)
 
         return ByGroup(**result_entries)
 

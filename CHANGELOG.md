@@ -46,6 +46,12 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Changed
 
+- **An aes entry inherits the properties it does not set** from the user's less
+  specific entries (region → group → type → `__all`), then from the wash. Before, each
+  entry was resolved against the wash alone, so a region entry dropped the group's,
+  type's and `__all` looks; in particular `Map(fill_color=...)` erased the outlines set
+  with `output_map(aes=...)` on the colored regions (#73).
+
 - The JavaScript bundle is React's production build, minified: `shinymap.global.js`
   goes from 1.17 MB to 211 KB (#59).
 

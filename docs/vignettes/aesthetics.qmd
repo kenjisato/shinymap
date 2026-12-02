@@ -75,6 +75,17 @@ When several entries apply to a region, the most specific one wins:
 
 The same order applies to each state: base, select and hover.
 
+A more specific entry only overrides the properties it sets. The rest come from the
+less specific entries, then from the library defaults. Here `r7` gets its fill from its
+own entry and its thick dark outline from the group `north`:
+
+```python
+aes.ByGroup(
+    north=aes.Shape(stroke_color="#0f172a", stroke_width=3),
+    r7=aes.Shape(fill_color="#f87171"),
+)
+```
+
 A single aesthetic passed to `aes=` counts as `__all` for the element type it is
 written for. Each picture below adds one more specific entry:
 
@@ -170,7 +181,7 @@ def snapshot():  # the same map, as a static SVG
     return ui.HTML(StillLife(Map(fill_color=colors), map_id="result").to_svg(fit=True))
 ```
 
-![`StillLife(Map(fill_color=colors), map_id="result")`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells" width="50%"}
+![`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines" width="50%"}
 
 The example app `examples/app_stilllife.py` shows the live map and its `StillLife`
 side by side, with a download button.

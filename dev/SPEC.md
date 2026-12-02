@@ -123,6 +123,16 @@ style = aes.Indexed(
 
 **Precedence**: for each region and each state (base, select, hover), the most
 specific entry wins: region ID › group › type (`__shape`, `__line`, `__text`) › `__all`.
+It wins **property by property**: a property an entry does not set comes from the
+user's next less specific entry, and only then from the wash. So
+`ByGroup(north=Shape(stroke_color=...), r7=Shape(fill_color=...))` gives `r7` both. A
+region in several groups inherits from the first group (in `_metadata.groups` order)
+that has an entry, the group JS looks up. `__all` passes properties only to the element
+type it is written for (a `Line` reaches line regions, not shapes); a region's own entry
+always applies. Per state the layering rules of `Map()` over `output_map()` apply
+(`select`/`hover` given by a more specific entry replace the inherited one). This is
+done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
+the most specific one.
 - A single aesthetic or `ByState` passed as `aes=` (and `ByGroup(__all=...)`) counts as
   `__all` and also as the type entry it is written for (`Shape`/`Path` → `__shape`,
   `Line` → `__line`, `Text` → `__text`), so it overrides the wash's type default.

@@ -205,7 +205,9 @@ def aesthetics() -> None:
     save("scale-qualitative", aes=fills(scale_qualitative(cats, IDS)))
 
     # Static pictures: the same Map(...) as @render_map, following the output_map()
-    WASH.output_map("result", HEX)
+    WASH.output_map(
+        "result", HEX_GROUPS, aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a"))
+    )
     rates = {rid: 10.0 + (i * 37) % 90 for i, rid in enumerate(IDS) if i % 9 != 4}
     colors = scale_continuous(rates, IDS, vmin=0, vmax=100)
     write("still-from-map", StillLife(Map(fill_color=colors), map_id="result"))
