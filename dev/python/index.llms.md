@@ -1,0 +1,107 @@
+# Python API Reference
+
+## Core Components
+
+Main UI components for creating interactive maps
+
+|  |  |
+|----|----|
+| [input_map](../python/input_map.llms.md#shinymap.input_map) |  |
+| [output_map](../python/output_map.llms.md#shinymap.output_map) |  |
+| [render_map](../python/render_map.llms.md#shinymap.render_map) |  |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Update an input_map or output_map without full re-render. |
+| [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
+| [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
+| [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
+| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | The look every map gets unless you make your own `Wash`. |
+
+## Selection Modes
+
+Mode classes controlling selection behavior
+
+|  |  |
+|----|----|
+| [mode.Single](../python/mode.Single.llms.md#shinymap.mode.Single) | Single selection mode with customization options. |
+| [mode.Multiple](../python/mode.Multiple.llms.md#shinymap.mode.Multiple) | Multiple selection mode with customization options. |
+| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., traffic light survey). |
+| [mode.Count](../python/mode.Count.llms.md#shinymap.mode.Count) | Count mode - unbounded counting. |
+| [mode.Display](../python/mode.Display.llms.md#shinymap.mode.Display) | Display-only mode for output_map. |
+
+## Aesthetics
+
+Classes for styling map regions
+
+|  |  |
+|----|----|
+| [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
+| [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
+| [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
+| [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
+| [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |
+
+## Color Scales
+
+Functions for generating fill colors
+
+|  |  |
+|----|----|
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
+| [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
+| [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
+
+## Relative Expressions
+
+PARENT proxy for relative aesthetic values
+
+|  |  |
+|----|----|
+| [PARENT](../python/PARENT.llms.md#shinymap.PARENT) |  |
+| [RelativeExpr](../python/RelativeExpr.llms.md#shinymap.RelativeExpr) | A deferred expression that references a parent property. |
+| [resolve_region](../python/resolve_region.llms.md#shinymap.resolve_region) | Resolve the final aesthetic for a region given its state. |
+| [preview_region](../python/preview_region.llms.md#shinymap.preview_region) | Preview the aesthetic resolution for a region with verbose output. |
+
+## Outline Utilities
+
+Tools for working with SVG outlines
+
+|  |  |
+|----|----|
+| [outline.Regions](../python/outline.Regions.llms.md#shinymap.outline.Regions) | Dictionary subclass with clean repr for region data. |
+| [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
+
+## SVG Elements
+
+Element classes that make up an outline
+
+|  |  |
+|----|----|
+| [svg.Circle](../python/svg.Circle.llms.md#shinymap.svg.Circle) | Circle element with bounds calculation and JSON serialization. |
+| [svg.Ellipse](../python/svg.Ellipse.llms.md#shinymap.svg.Ellipse) | Ellipse element with bounds calculation and JSON serialization. |
+| [svg.Line](../python/svg.Line.llms.md#shinymap.svg.Line) | Line element with bounds calculation and JSON serialization. |
+| [svg.Path](../python/svg.Path.llms.md#shinymap.svg.Path) | Path element with bounds calculation and JSON serialization. |
+| [svg.Polygon](../python/svg.Polygon.llms.md#shinymap.svg.Polygon) | Polygon element with bounds calculation and JSON serialization. |
+| [svg.Rect](../python/svg.Rect.llms.md#shinymap.svg.Rect) | Rectangle element with bounds calculation and JSON serialization. |
+| [svg.Text](../python/svg.Text.llms.md#shinymap.svg.Text) | Text element with bounds calculation and JSON serialization. |
+| [svg.is_stroke_only_candidate](../python/svg.is_stroke_only_candidate.llms.md#shinymap.svg.is_stroke_only_candidate) | Detect if elements are likely intended as lines rather than filled shapes. |
+
+## Static Analysis and Export
+
+Inspect resolved aesthetics and export static SVG without a Shiny session
+
+|  |  |
+|----|----|
+| [StillLife](../python/StillLife.llms.md#shinymap.StillLife) | Static snapshot of a map for aesthetic analysis and SVG export. |
+
+## Kit: Preparing SVG Files
+
+Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)
+
+|  |  |
+|----|----|
+| [kit.convert](../python/kit.convert.llms.md#shinymap.kit.convert) | Convert SVG or JSON file to shinymap JSON format. |
+| [kit.apply_mapping](../python/kit.apply_mapping.llms.md#shinymap.kit.apply_mapping) | Apply a mapping dict to convert an outline. |
+| [kit.generate_code](../python/kit.generate_code.llms.md#shinymap.kit.generate_code) | Generate Python code for the conversion. |
+| [kit.describe](../python/kit.describe.llms.md#shinymap.kit.describe) | Generate Text elements with region IDs at each region’s center. |
+| [kit.glaze](../python/kit.glaze.llms.md#shinymap.kit.glaze) | Add regions as overlay (default) or underlay to an existing outline. |

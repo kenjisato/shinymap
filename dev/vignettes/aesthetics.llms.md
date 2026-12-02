@@ -1,0 +1,203 @@
+# Aesthetics
+
+Aesthetics decide how regions look: fill, stroke, width, opacity. You can set them for every region at once, for a group, or for a single region, and separately for the base, hover and selected states. This page builds that up one layer at a time.
+
+## One look for every region
+
+Pass a single aesthetic to `aes=`. `aes.Shape` is for filled shapes, `aes.Line` for lines and `aes.Text` for text.
+
+``` python
+from shinymap import aes, input_map
+
+input_map("region", outline, mode="single", aes=aes.Shape(fill_color="#c7d2fe"))
+```
+
+Anything you leave out keeps the library default, including the hover and selection styles.
+
+## States: base, hover, select
+
+`aes.ByState` sets a look per state. `select` and `hover` are drawn *on top of* the base look, so they only need the properties that change.
+
+``` python
+aes.ByState(
+    base=aes.Shape(fill_color="#e2e8f0", stroke_color="#ffffff", stroke_width=1.5),
+    hover=aes.Shape(stroke_color="#0f172a", stroke_width=2.5),
+    select=aes.Shape(fill_color="#3b82f6", stroke_color="#1e40af"),
+)
+```
+
+![Hexagon grid, all regions in the base color](../images/generated/state-base.svg)
+
+base
+
+![One hexagon outlined in dark navy](../images/generated/state-hover.svg)
+
+hover
+
+![One hexagon filled in blue](../images/generated/state-select.svg)
+
+select
+
+Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be relative to the base look: `hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)` (`from shinymap import PARENT`).
+
+## Groups and regions: `aes.ByGroup`
+
+`aes.ByGroup` assigns looks by key. A key can be a **region ID** or a **group name**. Groups are defined in the outline’s metadata:
+
+``` python
+outline = Outline.from_dict({
+    "r0": ..., "r1": ..., ...,
+    "_metadata": {"groups": {"north": ["r0", ..., "r9"], "south": ["r10", ..., "r19"]}},
+})
+
+aes.ByGroup(
+    north=aes.Shape(fill_color="#fde68a"),
+    south=aes.Shape(fill_color="#a7f3d0"),
+)
+```
+
+![Top half of the grid yellow, bottom half green](../images/generated/bygroup.svg)
+
+Each value can itself be an `aes.ByState`, so a group can have its own hover and selection look.
+
+## Which setting wins
+
+When several entries apply to a region, the most specific one wins:
+
+**region ID** › **group** › **type** (`__shape`, `__line`, `__text`) › **everything** (`__all`)
+
+The same order applies to each state: base, select and hover.
+
+A more specific entry only overrides the properties it sets. The rest come from the less specific entries, then from the library defaults. Here `r7` gets its fill from its own entry and its thick dark outline from the group `north`:
+
+``` python
+aes.ByGroup(
+    north=aes.Shape(stroke_color="#0f172a", stroke_width=3),
+    r7=aes.Shape(fill_color="#f87171"),
+)
+```
+
+A region can belong to several groups. It takes properties from all of them; where they set the same property, the group written **later** in `aes.ByGroup` wins. Below, the top two rows are `north` and the right two columns are `east`; the four hexagons in both get `east`’s outline either way, and their fill from whichever group is written last:
+
+``` python
+north = aes.Shape(fill_color="#fde68a")
+east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+
+aes.ByGroup(north=north, east=east)  # left: east written last
+aes.ByGroup(east=east, north=north)  # right: north written last
+```
+
+![Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines](../images/generated/groups-east-last.svg)
+
+`east` written last: green
+
+![Same grid; the four hexagons in both groups are yellow with dark outlines](../images/generated/groups-north-last.svg)
+
+`north` written last: yellow
+
+A single aesthetic passed to `aes=` counts as `__all` for the element type it is written for. Each picture below adds one more specific entry:
+
+![All hexagons gray](../images/generated/prec-1-wash.svg)
+
+Library default
+
+![All hexagons lavender](../images/generated/prec-2-all.svg)
+
+`__all`
+
+![Top half yellow, bottom half lavender](../images/generated/prec-3-group.svg)
+
+\+ group `north`
+
+![As before, with one hexagon red](../images/generated/prec-4-region.svg)
+
+\+ region `r7`
+
+``` python
+aes.ByGroup(
+    __all=aes.Shape(fill_color="#c7d2fe"),
+    north=aes.Shape(fill_color="#fde68a"),
+    r7=aes.Shape(fill_color="#f87171"),
+)
+```
+
+## Coloring by value
+
+`shinymap.aes.color` turns data into one color per region. Pass the result to `Map(fill_color=...)`, typically from `@render_map` so the colors follow your data (other properties set with `aes=` are kept). `scale_sequential` is for counts from a Count input: regions not in the dict count as zero and get the lightest color.
+
+``` python
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import scale_sequential
+
+output_map("result", outline)
+
+@render_map
+def result():
+    colors = scale_sequential(counts, region_ids, max_count=5)
+    return Map(fill_color=colors)
+```
+
+For data such as populations or ratios, use `scale_continuous`. It takes floats, maps `vmin` to the lightest color and `vmax` to the darkest, and gives regions without a value a neutral gray, so “no data” does not look like the lowest value:
+
+``` python
+from shinymap.aes.color import scale_continuous
+
+rates = {"r0": 12.5, "r1": 48.0, "r2": None}  # r2 and regions not listed: no data
+colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+```
+
+![Hexagons in light to dark blue](../images/generated/scale-sequential.svg)
+
+`scale_sequential`: counts
+
+![Hexagons in shades of blue, a few in gray](../images/generated/scale-continuous.svg)
+
+`scale_continuous`: data, gray where missing
+
+![Hexagons from red through gray to blue](../images/generated/scale-diverging.svg)
+
+`scale_diverging`: below / above a midpoint
+
+![Hexagons in blue, green and orange](../images/generated/scale-qualitative.svg)
+
+`scale_qualitative`: categories
+
+## Where to set aesthetics
+
+- `input_map(..., aes=...)` and `output_map(..., aes=...)` set the look when the page is built.
+- `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`’s look each time it renders. Properties it does not set are kept.
+- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+
+The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and friends are its methods.
+
+## Static pictures
+
+`StillLife` draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same `Map(...)` you return from `@render_map`, with `map_id=` naming the `output_map()`: the picture uses that output’s outline, mode, wash and `aes`, and matches what the browser shows.
+
+``` python
+from shiny import render, ui
+from shinymap import Map, StillLife, output_map, render_map
+
+output_map("result", outline, aes=...)
+
+@render_map
+def result():
+    return Map(fill_color=colors)
+
+@render.ui
+def snapshot():  # the same map, as a static SVG
+    return ui.HTML(StillLife(Map(fill_color=colors), map_id="result").to_svg(fit=True))
+```
+
+![Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines](../images/generated/still-from-map.svg)
+
+`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`
+
+The example app `examples/app_stilllife.py` shows the live map and its `StillLife` side by side, with a download button.
+
+Outside an app, pass the outline to `Map()`. The picture uses `default_wash`, or the wash you give with `wash=`:
+
+``` python
+StillLife(Map(outline, fill_color=colors)).to_svg("map.svg")
+StillLife(Map(outline, value={"r7": 1}), wash=wc).to_svg("selected.svg")
+```
