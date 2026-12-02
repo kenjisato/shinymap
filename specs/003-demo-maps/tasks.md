@@ -43,6 +43,7 @@
   - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(...).with_fill_color(...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and licence, the world code exceptions and missing small countries.
   - Your own map: GeoJSON → mapshaper.org (browser, no install): import, project, simplify (`keep shapes`), `clean`, choose the ID field, export SVG with that field as id → `Outline.from_svg()` → `input_map`. Include the equivalent mapshaper command line. Explain the duplicate-id error from T002 and how to fix it in mapshaper (dissolve by the ID field). Say plainly that shinymap does not read GeoJSON or project.
   - Render the docs locally the way CI does and confirm the page and the `load_demo` reference build.
+  - Delivered in the T004 PR (constitution VII: the PR that adds `load_demo` carries its user-facing page).
 
 ## Phase 5: Polish
 

@@ -13,6 +13,7 @@ Tutorials and practical examples for common use cases.
 - [Selection Modes](modes.qmd) - Single, multiple, cycle and count
 - [Aesthetics](aesthetics.qmd) - States, groups, precedence and color scales
 - [Layers and Lines](layers.qmd) - Drawing order, backgrounds, borders and lines
+- [Maps](maps.qmd) - Demo maps, and making a map from your own boundary data
 
 ## Use Cases
 

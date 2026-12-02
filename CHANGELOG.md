@@ -25,6 +25,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Added
 
+- `shinymap.outline.load_demo("world" | "us_states" | "japan")` loads demo maps
+  bundled with the package (Natural Earth, public domain; works offline). Each has
+  English names in `outline.metadata["names"]`, `japan` also Japanese ones.
 - `aes.color.scale_continuous(values, region_ids, vmin=..., vmax=...)` colors data
   values such as populations or ratios: it takes floats, clamps to `vmin`/`vmax`, and
   gives regions without a value a neutral gray. `scale_sequential` stays the scale for

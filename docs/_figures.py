@@ -19,6 +19,7 @@ from shinymap.aes.color import (
     scale_sequential,
 )
 from shinymap import default_wash  # the look users get by default
+from shinymap.outline import load_demo
 
 OUT = Path(__file__).parent / "images" / "generated"
 
@@ -256,6 +257,18 @@ def layers() -> None:
     save("line-as-line", lined, aes=bg)
 
 
+def maps() -> None:
+    us = load_demo("us_states")
+    save("maps-us-states", us, default_wash, value={"TX": 1})
+
+    world = load_demo("world")
+    world_ids = list(world.main_regions())
+    # Made-up values, only to show the join by ISO code
+    sample = {"USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20}
+    colors = scale_continuous(sample, world_ids, vmin=0, vmax=100)
+    save("maps-world-choropleth", world, default_wash, aes=fills(colors))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     home()
@@ -263,6 +276,7 @@ def main() -> None:
     modes()
     aesthetics()
     layers()
+    maps()
 
 
 if __name__ == "__main__":
