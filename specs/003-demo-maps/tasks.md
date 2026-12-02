@@ -8,8 +8,8 @@
 
 ## Phase 1: Foundational (blocks the data)
 
-- [ ] T001 Amend constitution II in `.specify/memory/constitution.md` (spec FR-011): keep "the API is geometry-agnostic; the core's code has no geographic logic (no projections, no GeoJSON reading, nothing in the API assumes places)"; allow the core to ship demo maps as shape data; delete the sentence sending geographic features to `shinymap-geo`. Bump **Version** to 1.2.0 (MINOR, principle change) and **Last Amended** to the merge date. Constitution-only PR; the maintainer approves it explicitly.
-- [ ] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_demo.md](contracts/load_demo.md)). Auto-generated IDs are unaffected. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
+- [X] T001 Amend constitution II in `.specify/memory/constitution.md` (spec FR-011): keep "the API is geometry-agnostic; the core's code has no geographic logic (no projections, no GeoJSON reading, nothing in the API assumes places)"; allow the core to ship demo maps as shape data; delete the sentence sending geographic features to `shinymap-geo`. Bump **Version** to 1.2.0 (MINOR, principle change) and **Last Amended** to the merge date. Constitution-only PR; the maintainer approves it explicitly.
+- [X] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_demo.md](contracts/load_demo.md)). Auto-generated IDs are unaffected. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
 
 ## Phase 2: User Story 1 — Try shinymap on a familiar map (P1) 🎯 MVP
 
@@ -46,7 +46,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Update plan documents (spec FR-010): in `dev/PROPOSAL.md` remove the `shinymap-geo` sections and mentions, and add to Non-Goals: GIS features (projection, geopandas/sf integration, tiles, simplification, reading GeoJSON) because mapping libraries cover them and shinymap's value is shapes as inputs; in `dev/SPEC.md` rewrite "Packages and scope" (no geographic extension) and "Geometry & Assets" (demo maps in core via `load_demo`; own maps via the mapshaper recipe; `shinymapjp` for Japan variants). Add a CHANGELOG "Unreleased" entry for the demo maps and the removed example data. Delete `specs/003-demo-maps/spike/` (spike renders) in this PR.
+- [ ] T007 Update plan documents (spec FR-010): in `dev/PROPOSAL.md` remove the `shinymap-geo` sections and mentions, and add to Non-Goals: GIS features (projection, geopandas/sf integration, tiles, simplification, reading GeoJSON) because mapping libraries cover them and shinymap's value is shapes as inputs; in `dev/SPEC.md` rewrite "Packages and scope" (no geographic extension) and "Geometry & Assets" (demo maps in core via `load_demo`; own maps via the mapshaper recipe; `shinymapjp` for Japan variants). Also remove the remaining `shinymap-geo` mentions in `dev/design/README.md` and the `packages/shinymap/python/src/shinymap/outline/_core.py` docstring (point to the mapshaper recipe instead). Add a CHANGELOG "Unreleased" entry for the demo maps and the removed example data. Delete `specs/003-demo-maps/spike/` (spike renders) in this PR.
 
 ## Dependencies
 
