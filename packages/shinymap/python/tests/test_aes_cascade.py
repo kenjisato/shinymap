@@ -139,3 +139,65 @@ def test_region_own_entry_applies_whatever_its_kind():
     """A region's own entry is used even if written for another element type (as before)."""
     line = look(aes.ByGroup(line=aes.Shape(stroke_color="#ff0000")), "line")
     assert line["stroke_color"] == "#ff0000"
+
+
+# --- A region in several groups ------------------------------------------------
+
+def _two_groups(order):
+    return Outline.from_dict(
+        {
+            "a": "M0 0 L10 0 L10 10 Z",
+            "b": "M20 0 L30 0 L30 10 Z",
+            "_metadata": {"groups": {name: ["a"] for name in order}},
+        }
+    )
+
+
+def _look_on(outline, aes_value, region="a"):
+    return StillLife(default_wash.build(outline, aes=aes_value)).aes(region)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("order", [("g1", "g2"), ("g2", "g1")])
+def test_groups_merge_and_later_written_wins(order):
+    """Properties merge across groups; on conflict the group written later in ByGroup
+    wins, whatever the order of _metadata.groups."""
+    entries = aes.ByGroup(
+        g2=aes.Shape(fill_color="#ff0000", stroke_width=2),
+        g1=aes.Shape(fill_color="#0000ff", stroke_color="#00ff00"),
+    )
+    a = _look_on(_two_groups(order), entries)
+    assert a["fill_color"] == "#0000ff"  # g1 written later
+    assert a["stroke_color"] == "#00ff00"  # only g1 sets it
+    assert a["stroke_width"] == 2  # only g2 sets it
+
+
+@pytest.mark.unit
+def test_group_without_entry_does_not_hide_another():
+    """a is in g1 (no entry) and g2 (entry): g2 applies, as in the browser."""
+    a = _look_on(_two_groups(("g1", "g2")), aes.ByGroup(g2=aes.Shape(fill_color="#ff0000")))
+    assert a["fill_color"] == "#ff0000"
+
+
+@pytest.mark.unit
+def test_region_entry_over_merged_groups():
+    entries = aes.ByGroup(
+        g1=aes.Shape(fill_color="#0000ff", stroke_color="#00ff00"),
+        g2=aes.Shape(stroke_width=2),
+        a=aes.Shape(fill_color="#123456"),
+    )
+    a = _look_on(_two_groups(("g1", "g2")), entries)
+    assert (a["fill_color"], a["stroke_color"], a["stroke_width"]) == ("#123456", "#00ff00", 2)
+
+
+@pytest.mark.unit
+def test_payload_has_merged_entry_for_multi_group_region():
+    """JS picks one entry per region, so the merge must be in the payload."""
+    from shinymap.payload import build_aes_payload
+
+    outline = _two_groups(("g1", "g2"))
+    entries = aes.ByGroup(g2=aes.Shape(stroke_width=2), g1=aes.Shape(fill_color="#0000ff"))
+    payload = build_aes_payload(default_wash.config.apply(entries, outline), outline)
+    assert payload["a"]["base"]["fill_color"] == "#0000ff"
+    assert payload["a"]["base"]["stroke_width"] == 2
+    assert "b" not in payload  # regions in at most one group keep using the group entry

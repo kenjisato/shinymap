@@ -63,6 +63,10 @@ IDS = list(HEX.regions)
 # Two groups (top two rows / bottom two rows) for the ByGroup figures
 HEX_GROUPS = hex_grid(groups={"north": IDS[:10], "south": IDS[10:]})
 
+# Overlapping groups: the top two rows and the right two columns
+EAST = [rid for i, rid in enumerate(IDS) if i % 5 >= 3]
+HEX_OVERLAP = hex_grid(groups={"north": IDS[:10], "east": EAST})
+
 # Hex grid with an underlay background and an open path ("river") on top
 _regions, _w, _h = hex_paths(5, 4, x0=6, y0=6)
 _W, _H = _w + 5, _h + 5
@@ -170,6 +174,12 @@ def aesthetics() -> None:
             south=aes.Shape(fill_color="#a7f3d0"),
         ),
     )
+
+    # A region in two groups: properties merge; on conflict the later-written wins
+    north = aes.Shape(fill_color="#fde68a")
+    east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+    save("groups-east-last", HEX_OVERLAP, aes=aes.ByGroup(north=north, east=east))
+    save("groups-north-last", HEX_OVERLAP, aes=aes.ByGroup(east=east, north=north))
 
     # Precedence: each step adds a more specific entry on top of the last
     steps = [

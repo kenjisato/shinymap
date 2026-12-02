@@ -86,6 +86,26 @@ aes.ByGroup(
 )
 ```
 
+A region can belong to several groups. It takes properties from all of them; where they
+set the same property, the group written **later** in `aes.ByGroup` wins. The order of
+the groups in the outline does not matter. Below, the top two rows are `north` and the
+right two columns are `east`; the four hexagons in both get `east`'s outline either way,
+and their fill from whichever group is written last:
+
+```python
+north = aes.Shape(fill_color="#fde68a")
+east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+
+aes.ByGroup(north=north, east=east)  # left: east written last
+aes.ByGroup(east=east, north=north)  # right: north written last
+```
+
+::: {layout-ncol=2}
+![`east` written last: green](../images/generated/groups-east-last.svg){fig-alt="Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines" width="100%"}
+
+![`north` written last: yellow](../images/generated/groups-north-last.svg){fig-alt="Same grid; the four hexagons in both groups are yellow with dark outlines" width="100%"}
+:::
+
 A single aesthetic passed to `aes=` counts as `__all` for the element type it is
 written for. Each picture below adds one more specific entry:
 

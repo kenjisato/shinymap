@@ -353,12 +353,17 @@ class WashConfig:
                 )
             return result
 
-        def first_group_entry(region_id: str) -> Any:
-            """The user entry of the first group holding the region (the JS lookup order)."""
-            for group_name, members in geo_groups.items():
-                if region_id in members and group_name in user_by_group:
-                    return user_by_group[group_name]
-            return MISSING
+        def group_entries(region_id: str) -> list[Any]:
+            """User entries of the groups holding the region, in ByGroup order.
+
+            The order is the user's: a group written later in ByGroup wins a
+            conflict, whatever the order of the outline's _metadata.groups.
+            """
+            return [
+                entry
+                for name, entry in user_by_group.items()
+                if region_id in geo_groups.get(name, ())
+            ]
 
         # Build result ByGroup
         result_entries: dict[str, ByState | BaseAesthetic | None | MissingType] = {}
@@ -402,11 +407,14 @@ class WashConfig:
         # 4. Add individual region entries
         for region_id in outline.regions:
             user_region = user_by_group.get(region_id, MISSING)
-            if not isinstance(user_region, MissingType):
+            in_groups = group_entries(region_id)
+            # A region in several groups with entries gets its own merged entry:
+            # JS looks up one entry per region, so the merge has to be here.
+            if not isinstance(user_region, MissingType) or len(in_groups) > 1:
                 elem_type = region_types.get(region_id, "shape")
                 chain = cascade(
                     user_region,
-                    first_group_entry(region_id),
+                    *reversed(in_groups),  # most specific first: the last written
                     user_by_group.get(f"__{elem_type}", MISSING),
                     user_all,
                     kind=elem_type,
