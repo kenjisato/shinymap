@@ -43,9 +43,16 @@ def _bezier_extremes(p: tuple[float, ...]) -> list[float]:
 
 
 def _arc_points(
-    x1: float, y1: float, rx: float, ry: float, phi_deg: float,
-    large: bool, sweep: bool, x2: float, y2: float,
-) -> list[tuple[float, float]]:  # fmt: skip
+    x1: float,
+    y1: float,
+    rx: float,
+    ry: float,
+    phi_deg: float,
+    large: bool,
+    sweep: bool,
+    x2: float,
+    y2: float,
+) -> list[tuple[float, float]]:
     """End points of an elliptical arc and its axis extremes within the sweep.
 
     Follows the endpoint-to-center conversion of the SVG specification (F.6.5),
@@ -69,11 +76,8 @@ def _arc_points(
     cx = cos_p * cxp - sin_p * cyp + (x1 + x2) / 2
     cy = sin_p * cxp + cos_p * cyp + (y1 + y2) / 2
 
-    def angle(ux: float, uy: float) -> float:
-        return math.atan2(uy, ux)
-
-    theta1 = angle((x1p - cxp) / rx, (y1p - cyp) / ry)
-    delta = angle((-x1p - cxp) / rx, (-y1p - cyp) / ry) - theta1
+    theta1 = math.atan2((y1p - cyp) / ry, (x1p - cxp) / rx)
+    delta = math.atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx) - theta1
     if sweep and delta < 0:
         delta += 2 * math.pi
     elif not sweep and delta > 0:
@@ -91,12 +95,6 @@ def _arc_points(
     ty = math.atan2(ry * cos_p, rx * sin_p)  # dy/dtheta = 0
     candidates = [tx, tx + math.pi, ty, ty + math.pi]
     return [(x1, y1), (x2, y2)] + [point(t) for t in candidates if inside(t)]
-
-
-_PATH_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
-
-# Numbers each command takes per segment
-_PATH_ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 
 
 def path_bb(path_d: str) -> tuple[float, float, float, float]:
