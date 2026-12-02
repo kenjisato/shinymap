@@ -79,6 +79,10 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   the browser does; before, a group without an entry hid a later one (#79).
 - A region entry for a region whose ID starts with `_` (e.g. `_border`) now applies in
   the browser; JS skipped it, while `StillLife` used it (#83).
+- `Outline.viewbox()` and `Path.bounds()` give the exact bounds of SVG paths. Relative
+  commands (`h`, `v`, `l`, ...), `H`/`V`, implicit repeats and arcs were misread, and
+  curves were bounded by their end points only, so a computed viewBox could cut regions
+  off (#86).
 - `StillLife.to_svg()` draws line regions (`path_as_line`) without fill, as the browser
   does (#70).
 - A wash's `output_map()` without an outline applies its look when `Map(outline)` sets
