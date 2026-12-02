@@ -48,14 +48,30 @@ def test_validate_rejects_a_missing_name():
         finish.validate("japan", outline)
 
 
+def _with_frame(outline, box):
+    x0, y0, x1, y1 = box
+    d = f"M {x0} {y0} {x1} {y0} {x1} {y1} {x0} {y1} Z"
+    outline.regions["_inset_frames"] = [finish.SvgPath(d=d)]  # type: ignore[arg-type]
+    return outline
+
+
 @pytest.mark.unit
-def test_validate_rejects_overlapping_frame():
+def test_validate_rejects_frame_enclosing_an_unrelated_region():
     outline = Outline.from_json(_DEMO_DIR / "japan.json")
-    # A frame over the left half of Tokyo's box cuts that region without containing it.
-    x0, y0, x1, y1 = finish._box(outline, "13")
-    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
-    outline.regions["_inset_frames"] = [
-        finish.SvgPath(d=f"M {x0 - 1} {y0 - 1} {xm} {y0 - 1} {xm} {ym} {x0 - 1} {ym} Z")  # type: ignore[arg-type]
-    ]
-    with pytest.raises(ValueError, match="overlaps"):
-        finish.validate("japan", outline)
+    okinawa, tokyo = finish._box(outline, "47"), finish._box(outline, "13")
+    union = (
+        min(okinawa[0], tokyo[0]),
+        min(okinawa[1], tokyo[1]),
+        max(okinawa[2], tokyo[2]),
+        max(okinawa[3], tokyo[3]),
+    )
+    with pytest.raises(ValueError, match="overlaps the box of region"):
+        finish.validate("japan", _with_frame(outline, union))
+
+
+@pytest.mark.unit
+def test_validate_rejects_frame_not_containing_its_region():
+    outline = Outline.from_json(_DEMO_DIR / "japan.json")
+    x0, y0, x1, y1 = finish._box(outline, "47")
+    with pytest.raises(ValueError, match="does not contain region '47'"):
+        finish.validate("japan", _with_frame(outline, (x0 + 1, y0, x1, y1)))

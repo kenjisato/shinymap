@@ -92,11 +92,20 @@ def _frame_boxes(outline: Outline) -> list[Box]:
 
 
 def _check_frames(name: str, outline: Outline) -> None:
-    """Each frame may only contain whole regions; it must not touch any other region's box."""
-    for frame in _frame_boxes(outline):
+    """Frame i belongs to ``MAPS[name]["relocated"][i]`` (the frames are written in that order).
+
+    Each frame must contain its own region's box and must not touch any other region's box,
+    whether or not that box lies inside the frame.
+    """
+    relocated = MAPS[name]["relocated"]
+    frames = _frame_boxes(outline)
+    if len(frames) != len(relocated):
+        raise ValueError(f"{name}: expected {len(relocated)} frames, got {len(frames)}")
+    for own, frame in zip(relocated, frames, strict=True):
+        if not _contains(frame, _box(outline, own)):
+            raise ValueError(f"{name}: inset frame {frame} does not contain region {own!r}")
         for rid in outline.main_regions():
-            box = _box(outline, rid)
-            if _intersects(frame, box) and not _contains(frame, box):
+            if rid != own and _intersects(frame, _box(outline, rid)):
                 raise ValueError(f"{name}: inset frame {frame} overlaps the box of region {rid!r}")
 
 
@@ -147,8 +156,6 @@ def validate(name: str, outline: Outline) -> None:
     if has_frames:
         if outline.overlay_ids() != [FRAMES] or FRAMES not in md.get("lines_as_path", []):
             raise ValueError(f"{name}: {FRAMES} must be an overlay marked with path_as_line")
-        if len(_frame_boxes(outline)) != len(spec["relocated"]):
-            raise ValueError(f"{name}: expected {len(spec['relocated'])} frames")
         _check_frames(name, outline)
     elif outline.overlay_ids():
         raise ValueError(f"{name}: unexpected overlay {outline.overlay_ids()}")

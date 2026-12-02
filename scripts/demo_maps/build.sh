@@ -13,15 +13,29 @@ mapshaper() { npx --yes mapshaper@0.8.13 "$@"; }
 
 mkdir -p "$DL" "$WORK"
 
+NE_VERSION="5.1.1"
+
 fetch() { # <scale> <name>
   local scale="$1" name="$2"
-  if [ ! -f "$DL/$name/$name.shp" ]; then
+  local dir="$DL/$name"
+  if ! cache_ok "$dir" "$name"; then
+    [ ! -e "$dir" ] || echo "Discarding incomplete or wrong-version cache $dir" >&2
+    rm -rf "$dir" "$DL/$name.zip" "$DL/$name.tmp"
+    mkdir -p "$DL/$name.tmp"
     curl -fsSL -o "$DL/$name.zip" "$BASE/$scale/cultural/$name.zip"
-    mkdir -p "$DL/$name"
-    unzip -qo "$DL/$name.zip" -d "$DL/$name"
+    unzip -qo "$DL/$name.zip" -d "$DL/$name.tmp"
+    cache_ok "$DL/$name.tmp" "$name" \
+      || { echo "$name: download is incomplete or not Natural Earth $NE_VERSION" >&2; rm -rf "$DL/$name.tmp"; exit 1; }
+    mv "$DL/$name.tmp" "$dir"  # in place only after everything checked out
   fi
-  grep -q '^5\.1\.1' "$DL/$name/$name.VERSION.txt" \
-    || { echo "$name is not Natural Earth 5.1.1" >&2; exit 1; }
+}
+
+# A cache entry is good if every needed part exists and VERSION.txt says exactly $NE_VERSION.
+cache_ok() { # <dir> <name>
+  local dir="$1" name="$2" ext
+  for ext in shp shx dbf prj; do [ -f "$dir/$name.$ext" ] || return 1; done
+  [ -f "$dir/$name.VERSION.txt" ] || return 1
+  [ "$(head -n 1 "$dir/$name.VERSION.txt" | tr -d '[:space:]')" = "$NE_VERSION" ]
 }
 
 fetch 110m ne_110m_admin_0_countries
