@@ -23,7 +23,7 @@ mapshaper's SVG is a root `<svg viewBox="0 0 800 H">`, one `<g id="<layer>">` wi
 ## US states
 
 - Decision: 1:50m `admin_1_states_provinces_lakes`, filter `adm0_a3=="USA"`, save subset first, then `-simplify 20% keep-shapes -proj albersusa`, then Alaska (`-affine shift=0,-100000`) and Hawaii (`-affine shift=116000,-425000`) are nudged, ID from `postal`. Verified: 51 regions, USPS codes, 40.5 KB SVG.
-- Rationale: `-proj albersusa` moves Alaska and Hawaii into insets (FR-004). The extra `-affine` nudge is needed because the bounding-box frame rule (see Inset frames) failed for albersusa's default placement: Texas's box covers the Rio Grande corner, so the frames overlapped it. The `_lakes` variant keeps Michigan and others off the Great Lakes. Filtering before simplifying avoids "unprojectable vertices" warnings.
+- Rationale: `-proj albersusa` moves Alaska and Hawaii into insets (FR-004). The extra `-affine` nudge is needed because the bounding-box frame rule (see Inset frames) failed for albersusa's default placement: Alaska's frame overlapped Arizona's box, and Hawaii's frame overlapped Texas's box (which covers the empty Rio Grande corner). The `_lakes` variant keeps Michigan and others off the Great Lakes. Filtering before simplifying avoids "unprojectable vertices" warnings.
 
 ## Japan prefectures
 
