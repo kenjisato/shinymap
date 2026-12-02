@@ -74,6 +74,8 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   outline, and an outline given to `Map()` takes precedence over `output_map()`'s (#70).
 - `StillLife` takes a region's group look from the first group that has an entry, as
   the browser does; before, a group without an entry hid a later one (#79).
+- A region entry for a region whose ID starts with `_` (e.g. `_border`) now applies in
+  the browser; JS skipped it, while `StillLife` used it (#83).
 - `StillLife.to_svg()` draws line regions (`path_as_line`) without fill, as the browser
   does (#70).
 - A wash's `output_map()` without an outline applies its look when `Map(outline)` sets
