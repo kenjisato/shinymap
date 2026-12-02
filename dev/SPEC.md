@@ -218,7 +218,7 @@ All element types support optional aesthetic attributes (fill, stroke, stroke_wi
 
 - **`load_geometry(json_path, overlay_keys=None)`**: Load geometry from shinymap JSON files. Returns `(geometry, overlay_geometry, viewbox)` tuple. Automatically handles path joining, overlay separation, and viewBox computation.
 
-- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them.
+- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them. Raises `ValueError` if two elements share an `id`.
 
 - **`from_json(intermediate_json, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: Transform intermediate JSON to final JSON (Step 2 of interactive workflow). Supports renaming and merging paths via `relabel` parameter.
 

@@ -192,7 +192,7 @@ class Outline:
 
         Raises:
             FileNotFoundError: If svg_path does not exist
-            ValueError: If SVG parsing fails
+            ValueError: If SVG parsing fails, or two elements share an ``id``
 
         Examples:
             ```pycon
@@ -233,16 +233,33 @@ class Outline:
         regions: dict[str, list[Element]] = {}
         auto_id_counters: dict[str, int] = {}
 
+        # Explicit ids of every shape element, so auto-generated ids never collide with them
+        shape_tags = ("circle", "rect", "path", "polygon", "ellipse", "line", "text")
+        explicit_ids = {
+            elem_id
+            for tag in shape_tags
+            for elem in root.findall(f".//svg:{tag}", ns)
+            if (elem_id := elem.get("id"))
+        }
+        seen_explicit: set[str] = set()
+
         # Helper to get or generate element ID
         def get_element_id(elem: ET.Element, elem_type: str) -> str:
             elem_id = elem.get("id")
             if elem_id:
+                if elem_id in seen_explicit:
+                    raise ValueError(f"Duplicate id {elem_id!r} in SVG file {svg_path}")
+                seen_explicit.add(elem_id)
                 return elem_id
-            # Generate auto-ID: increment counter then use new value
+            # Generate auto-ID: increment counter until it is not an explicit id
             counter = auto_id_counters.get(elem_type, 0)
-            counter += 1
+            while True:
+                counter += 1
+                auto_id = f"{elem_type}_{counter}"
+                if auto_id not in explicit_ids:
+                    break
             auto_id_counters[elem_type] = counter
-            return f"{elem_type}_{counter}"
+            return auto_id
 
         # Extract circles
         for circle_elem in root.findall(".//svg:circle", ns):
