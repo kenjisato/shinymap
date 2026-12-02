@@ -87,10 +87,9 @@ aes.ByGroup(
 ```
 
 A region can belong to several groups. It takes properties from all of them; where they
-set the same property, the group written **later** in `aes.ByGroup` wins. The order of
-the groups in the outline does not matter. Below, the top two rows are `north` and the
-right two columns are `east`; the four hexagons in both get `east`'s outline either way,
-and their fill from whichever group is written last:
+set the same property, the group written **later** in `aes.ByGroup` wins. Below, the top
+two rows are `north` and the right two columns are `east`; the four hexagons in both get
+`east`'s outline either way, and their fill from whichever group is written last:
 
 ```python
 north = aes.Shape(fill_color="#fde68a")
