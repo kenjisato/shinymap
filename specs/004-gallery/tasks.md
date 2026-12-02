@@ -7,6 +7,14 @@ branch and one PR into `feature/004-gallery`. Gates before review: `make lint-py
 Paths: `examples/` = `packages/shinymap/python/examples/`,
 `tests/` = `packages/shinymap/python/tests/`.
 
+**As built** (differences from the steps below; the code is authoritative):
+- Integration tests use the existing `shiny_app` fixture (indirect parametrize), not a
+  new `gallery_app` fixture, and click regions by drawing order.
+- `docs/_gallery.py` writes the whole `gallery.qmd` (see plan.md); there are no include
+  lines or `_gallery/` fragments. `PICTURES` maps a name to a function returning a
+  `StillLife`, and its order is the page order. Source links follow the build branch.
+- Added `test_gallery_app_has_no_browser_errors` for every app (T005).
+
 ---
 
 ## T001 Gallery apps as directories
@@ -21,21 +29,21 @@ factory fixture that starts `shiny run app.py --port <free>` with `cwd` = the ap
 directory and returns the loaded Playwright page (same wait as `shiny_app_basic`);
 later tasks add tests that use it.
 
-- [ ] Test: in `test_examples.py`, replace `test_gallery_app_loads` with one
+- [X] Test: in `test_examples.py`, replace `test_gallery_app_loads` with one
   parametrized over `sorted((EXAMPLES_DIR / "gallery").glob("*/app.py"))`,
   `ids=lambda p: p.parent.name`. For each: `runpy.run_path(str(path))` with the cwd set
   to `path.parent` (`monkeypatch.chdir`) has `"app"`; `path.parent / "requirements.txt"`
   exists and its non-empty lines include `"shinymap"`. Also assert the parametrize
   list is not empty, so a wrong glob cannot pass with zero apps.
-- [ ] Run `uv run pytest tests/test_examples.py -k gallery`: fails (no `*/app.py` yet).
-- [ ] Move the file, add `requirements.txt`. Rerun: passes.
-- [ ] Add `gallery_app` to `conftest.py`. In `tests/test_gallery.py`
+- [X] Run `uv run pytest tests/test_examples.py -k gallery`: fails (no `*/app.py` yet).
+- [X] Move the file, add `requirements.txt`. Rerun: passes.
+- [X] Add `gallery_app` to `conftest.py`. In `tests/test_gallery.py`
   (`@pytest.mark.integration`): `test_seat_picker_caps_at_four`: click the paths of
   A1–A5; `#chosen` reads `Selected: A1, A2, A3, A4`.
-- [ ] Run `uv run pytest tests/test_gallery.py`: passes.
-- [ ] `docs.yml` `on.push.paths` (and `pull_request` if it has one) gains
+- [X] Run `uv run pytest tests/test_gallery.py`: passes.
+- [X] `docs.yml` `on.push.paths` (and `pull_request` if it has one) gains
   `'packages/shinymap/python/examples/gallery/**'`.
-- [ ] Commit `refactor: gallery apps are directories with requirements.txt`.
+- [X] Commit `refactor: gallery apps are directories with requirements.txt`.
 
 ## T002 Docs Gallery page
 
@@ -51,7 +59,7 @@ returns the `Map(...)` to draw; the function draws it with
 `StillLife(m, wash=<app's wash if it defines one, else default_wash>)`. T003–T005 each
 add one entry and one include line in `gallery.qmd`.
 
-- [ ] `docs/_gallery.py` `main()`: read the app names from the
+- [X] `docs/_gallery.py` `main()`: read the app names from the
   `{{< include _gallery/<name>.qmd >}}` lines of `gallery.qmd` (that file sets the
   order); for each name: run `app.py` with cwd = its directory; write
   `images/generated/gallery-<name>.svg`; compute
@@ -60,22 +68,22 @@ add one entry and one include line in `gallery.qmd`.
   the rest of the docstring's summary, the picture, a "Try it in your browser" link,
   and the full `app.py` in a ```` ```python ```` block. A name in `gallery.qmd` with no
   `PICTURES` entry raises `SystemExit` naming the app (Review Focus 5).
-- [ ] `seat-picker` entry: `Map(g["seats"], value={"B4": 1, "B5": 1})`; check
+- [X] `seat-picker` entry: `Map(g["seats"], value={"B4": 1, "B5": 1})`; check
   `Map(..., value=...)` is accepted by `StillLife` with a wash, else use
   `default_wash.build(outline, value=...)` as `_figures.py` does.
-- [ ] `gallery.qmd`: title "Gallery", two sentences (non-map uses first; maps come with
+- [X] `gallery.qmd`: title "Gallery", two sentences (non-map uses first; maps come with
   the demo maps; each app is one directory you can copy), then the include line for
   `seat-picker`.
-- [ ] `_quarto.yml`: `pre-render: [_figures.py, _gallery.py]`; navbar left gains
+- [X] `_quarto.yml`: `pre-render: [_figures.py, _gallery.py]`; navbar left gains
   `Gallery` → `gallery.qmd` after "Get Started". `.gitignore`: `docs/_gallery/`.
-- [ ] `_llms.py`: `guide` gains `"gallery"` after the vignettes.
-- [ ] Verify: `make docs` succeeds; `docs/_site/gallery.html` shows the picture, link
+- [X] `_llms.py`: `guide` gains `"gallery"` after the vignettes.
+- [X] Verify: `make docs` succeeds; `docs/_site/gallery.html` shows the picture, link
   and code; `grep -c "Seat picker" docs/_site/llms-full.txt` ≥ 1 and `llms.txt` lists
   the Gallery page; `uv run python -c` with `shinylive.url_decode(<link>)` lists
   `requirements.txt` containing `shinymap` (Review Focus 4).
-- [ ] Verify the guard: temporarily add an include for a name not in `PICTURES`;
+- [X] Verify the guard: temporarily add an include for a name not in `PICTURES`;
   `make docs` stops with that name. Revert.
-- [ ] Commit `docs: Gallery page with picture, code and shinylive link per app`.
+- [X] Commit `docs: Gallery page with picture, code and shinylive link per app`.
 
 ## T003 color-wheel
 
@@ -86,11 +94,11 @@ App: 12 wedges (paths), IDs are color names, `input_map("color", wheel, mode="si
 with an `aes` that fills each wedge with its own color (module-level `wheel` and
 `wheel_aes`); a text output `#chosen` and a swatch showing the chosen color.
 
-- [ ] Test `test_color_wheel_starts_empty_then_picks`: on load `#chosen` contains
+- [X] Test `test_color_wheel_starts_empty_then_picks`: on load `#chosen` contains
   `none` (Review Focus 3); click one wedge → `#chosen` contains that wedge's ID.
-- [ ] Run: fails. Write the app. Run: passes. Import test from T001 passes too.
-- [ ] `PICTURES` entry (one wedge selected) and include line; `make docs` shows it.
-- [ ] Commit `docs: color-wheel gallery app`.
+- [X] Run: fails. Write the app. Run: passes. Import test from T001 passes too.
+- [X] `PICTURES` entry (one wedge selected) and include line; `make docs` shows it.
+- [X] Commit `docs: color-wheel gallery app`.
 
 ## T004 floor-plan
 
@@ -101,13 +109,13 @@ App: 6–8 rooms as rects/paths with labels; `input_map("rooms", plan,
 mode=Cycle(n=3))` with an `aes` per state (free / in use / cleaning); a table
 `#status` of every room and its state name.
 
-- [ ] Test `test_floor_plan_lists_all_rooms_and_cycles`: on load `#status` has one row
+- [X] Test `test_floor_plan_lists_all_rooms_and_cycles`: on load `#status` has one row
   per room, all "free" (Review Focus 2); click one room once → "in use", twice →
   "cleaning", three times → "free".
-- [ ] Run: fails. Write the app (check `Cycle`'s signature and per-state aes in
+- [X] Run: fails. Write the app (check `Cycle`'s signature and per-state aes in
   `docs/vignettes/modes.qmd` / the API reference before writing). Run: passes.
-- [ ] `PICTURES` entry (rooms in mixed states) and include line; `make docs` shows it.
-- [ ] Commit `docs: floor-plan gallery app`.
+- [X] `PICTURES` entry (rooms in mixed states) and include line; `make docs` shows it.
+- [X] Commit `docs: floor-plan gallery app`.
 
 ## T005 flowchart
 
@@ -120,25 +128,25 @@ step index; `@render_map` returns `Map(fill_color=...)` coloring steps done / cu
 upcoming; clicking a step (`input.chart_click()`, see
 `examples/app_output_clickable.py`) shows that step's description in `#about`.
 
-- [ ] Test `test_flowchart_steps_stay_in_range`: click `#back` on load → still step 1
+- [X] Test `test_flowchart_steps_stay_in_range`: click `#back` on load → still step 1
   (no error in `#about`/page); click `#next` past the last step → stays on the last
   (Review Focus 1). Test `test_flowchart_click_shows_description`: click a step box →
   `#about` shows its text.
-- [ ] Run: fails. Write the app. Run: passes.
-- [ ] `PICTURES` entry: the same `Map(fill_color=...)` the app renders at step 3. Keep
+- [X] Run: fails. Write the app. Run: passes.
+- [X] `PICTURES` entry: the same `Map(fill_color=...)` the app renders at step 3. Keep
   the coloring in one module-level function of the app (e.g.
   `step_colors(current: int) -> dict[str, str]`) so the picture reuses it.
-- [ ] Commit `docs: flowchart gallery app`.
+- [X] Commit `docs: flowchart gallery app`.
 
 ## T006 Checks
 
 No code unless a check fails.
 
-- [ ] Fresh-AI check 1: a subagent given only `README.md` and the built `llms.txt`
+- [X] Fresh-AI check 1: a subagent given only `README.md` and the built `llms.txt`
   (no repo access) writes a seat picker; run it with the dev wheel. Record prompt,
   answer and outcome on #74.
-- [ ] Fresh-AI check 2: a subagent given only `llms-full.txt` and a small sample CSV
+- [X] Fresh-AI check 2: a subagent given only `llms-full.txt` and a small sample CSV
   suggests app ideas and writes the one it picks; run it. Record on #74.
-- [ ] Shinylive with the dev wheel, all four apps (export as in the spike); record on #74.
+- [X] Shinylive with the dev wheel, all four apps (export as in the spike); record on #74.
   The shinylive.io links themselves are checked after 0.4.0 is on PyPI.
-- [ ] File issues for anything the checks reveal; link them from #74.
+- [X] File issues for anything the checks reveal; link them from #74.

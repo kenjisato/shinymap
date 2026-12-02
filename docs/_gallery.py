@@ -23,6 +23,8 @@ DOCS = Path(__file__).parent
 GALLERY = DOCS.parent / "packages" / "shinymap" / "python" / "examples" / "gallery"
 IMAGES = DOCS / "images" / "generated"
 PAGE = DOCS / "gallery.qmd"
+# Source links follow the branch the site is built from (the dev site deploys from dev)
+BRANCH = "dev" if os.environ.get("GITHUB_REF_NAME") == "dev" else "main"
 
 INTRO = """\
 ---
@@ -97,7 +99,7 @@ def section(name: str, app_dir: Path) -> str:
             f'![](images/generated/gallery-{name}.svg){{width=60% fig-alt="{title}"}}',
             "",
             f"[Try it in your browser]({url}) · "
-            f"[Source](https://github.com/kenjisato/shinymap/tree/main/"
+            f"[Source](https://github.com/kenjisato/shinymap/tree/{BRANCH}/"
             f"packages/shinymap/python/examples/gallery/{name})",
             "",
             "```python",
