@@ -58,6 +58,14 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   `app_japan.py` and `app_stilllife.py` use `load_demo("japan")`, with English names
   in tooltips instead of romaji.
 
+### Removed
+
+- `shinymap-geo` is dropped from the plan. GIS features (projection, `geopandas`/`sf`
+  integration, tiles, simplification, reading GeoJSON) are a non-goal: mapping libraries
+  cover them, and shinymap's value is shapes as inputs. Build your own maps with
+  mapshaper (see the maps vignette); `shinymapjp` covers Japan variants and
+  municipalities.
+
 ### Fixed
 
 - `Single(allow_deselect=False)` is honoured: clicking the selected region keeps it
