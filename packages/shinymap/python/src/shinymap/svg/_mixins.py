@@ -26,8 +26,8 @@ class BoundsMixin:
     This mixin provides bounding box calculation for all supported SVG element types.
     Bounds are calculated in the element's local coordinate system (transforms are ignored).
 
-    For accurate curve bounds in Path elements, install svgpathtools as an optional dependency.
-    Without it, curve bounds are approximated using coordinate endpoints only.
+    Path bounds cover curves by their end and control points (a box that contains the
+    curve) and arcs by their end points; see ``shinymap.utils.path_bb``.
     """
 
     def bounds(self) -> tuple[float, float, float, float]:

@@ -300,3 +300,35 @@ class TestBoundsMixinDispatch:
             # min_x <= max_x, min_y <= max_y
             assert bounds[0] <= bounds[2]
             assert bounds[1] <= bounds[3]
+
+
+class TestPathBoundsCommands:
+    """path_bb reads every path command, absolute and relative (#86)."""
+
+    @pytest.mark.parametrize(
+        "d, expected",
+        [
+            ("M12 0 h10 v10 h-10 Z", (12.0, 0.0, 22.0, 10.0)),  # relative h/v
+            ("M12 0 H22 V10 H12 Z", (12.0, 0.0, 22.0, 10.0)),  # absolute H/V
+            ("m10 10 l5 0 l0 5 z", (10.0, 10.0, 15.0, 15.0)),  # relative m/l
+            ("M0 0 L10 0 20 5 30 0", (0.0, 0.0, 30.0, 5.0)),  # implicit repeat
+            ("M5 5 10 10 20 0", (5.0, 0.0, 20.0, 10.0)),  # implicit L after M
+            ("M0 0 h10 z m20 0 h5", (0.0, 0.0, 25.0, 0.0)),  # z returns to start
+            ("M0,0L1e1,-.5", (0.0, -0.5, 10.0, 0.0)),  # commas, exponents, .5
+            ("M0 0L10-5", (0.0, -5.0, 10.0, 0.0)),  # sign as separator
+            ("M0 0 c0 10 10 10 10 0", (0.0, 0.0, 10.0, 10.0)),  # curve: control points
+            ("M0 0 a5 5 0 0 1 10 0", (0.0, 0.0, 10.0, 0.0)),  # arc: endpoints
+            ("M0 0 A5 5 0 1 0 10 0", (0.0, 0.0, 10.0, 0.0)),  # arc flags are not coordinates
+        ],
+    )
+    def test_path_commands(self, d, expected):
+        from shinymap.utils import path_bb
+
+        assert path_bb(d) == pytest.approx(expected)
+
+    def test_outline_viewbox_with_relative_commands(self):
+        from shinymap import Outline
+
+        seats = Outline.from_dict({f"s{n}": f"M{12 * n} 0 h10 v10 h-10 Z" for n in range(1, 9)})
+        x, y, w, h = seats.viewbox(padding=0)
+        assert (x, y, x + w, y + h) == pytest.approx((12.0, 0.0, 106.0, 10.0))
