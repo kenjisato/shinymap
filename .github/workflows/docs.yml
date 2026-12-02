@@ -46,6 +46,8 @@ jobs:
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.10.18  # llms-txt (docs/_quarto.yml) needs a recent Quarto
 
       - name: Install Python dependencies
         run: uv sync --all-packages --all-extras
