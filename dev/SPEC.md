@@ -128,10 +128,15 @@ user's next less specific entry, and only then from the wash. So
 `ByGroup(north=Shape(stroke_color=...), r7=Shape(fill_color=...))` gives `r7` both. A
 region in several groups with entries takes properties from all of them; on a conflict
 the group written **later in `ByGroup`** wins (the order of `_metadata.groups` does not
-matter). Python gives such a region its own merged entry in the payload, because JS
+matter). When `Map(aes=...)` is layered over `output_map(aes=...)`, the groups `Map()`
+sets count as written after `output_map()`'s, so they win. Python gives a region its own
+merged entry in the payload when the group entry cannot stand in for it (several groups
+with entries, or a line/text region: group entries are resolved as shapes), because JS
 looks up one entry per region. `__all` passes properties only to the element
 type it is written for (a `Line` reaches line regions, not shapes); a region's own entry
-always applies. Per state the layering rules of `Map()` over `output_map()` apply
+always applies. Exception: if the wash has no default for a type (e.g. a custom
+`Wash(shape=...)` without `line=`), regions of that type have no type entry and fall back
+to `__all`, whatever it is written for (#81). Per state the layering rules of `Map()` over `output_map()` apply
 (`select`/`hover` given by a more specific entry replace the inherited one). This is
 done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
 the most specific one: the region's own entry (any region ID, including ones starting

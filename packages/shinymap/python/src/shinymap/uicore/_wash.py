@@ -131,7 +131,9 @@ def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
     """
     lo = as_user_bygroup(lower)
     up = as_user_bygroup(upper)
-    keys = list(dict.fromkeys([*lo.keys(), *up.keys()]))
+    # Keys the upper layer sets come last: among overlapping groups the later-written
+    # one wins, and the upper layer (e.g. Map()) must win over the lower one.
+    keys = [k for k in lo.keys() if k not in up] + list(up.keys())
     return ByGroup(**{k: _layer_by_state(lo.get(k, MISSING), up.get(k, MISSING)) for k in keys})
 
 
@@ -408,10 +410,16 @@ class WashConfig:
         for region_id in outline.regions:
             user_region = user_by_group.get(region_id, MISSING)
             in_groups = group_entries(region_id)
-            # A region in several groups with entries gets its own merged entry:
-            # JS looks up one entry per region, so the merge has to be here.
-            if not isinstance(user_region, MissingType) or len(in_groups) > 1:
-                elem_type = region_types.get(region_id, "shape")
+            elem_type = region_types.get(region_id, "shape")
+            # A region gets its own merged entry when the group entry cannot stand
+            # in for it: it is in several groups with entries (JS looks up one entry
+            # per region, so the merge has to be here), or it is not a shape (group
+            # entries are resolved as shapes, with __shape, not its own type).
+            if (
+                not isinstance(user_region, MissingType)
+                or len(in_groups) > 1
+                or (in_groups and elem_type != "shape")
+            ):
                 chain = cascade(
                     user_region,
                     *reversed(in_groups),  # most specific first: the last written

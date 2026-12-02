@@ -143,6 +143,7 @@ def test_region_own_entry_applies_whatever_its_kind():
 
 # --- A region in several groups ------------------------------------------------
 
+
 def _two_groups(order):
     return Outline.from_dict(
         {
@@ -201,3 +202,37 @@ def test_payload_has_merged_entry_for_multi_group_region():
     assert payload["a"]["base"]["fill_color"] == "#0000ff"
     assert payload["a"]["base"]["stroke_width"] == 2
     assert "b" not in payload  # regions in at most one group keep using the group entry
+
+
+# --- Review of #79 (Codex) ---------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_line_region_in_one_group_inherits_line_type():
+    outline = Outline.from_dict(
+        {"l": "M0 0 L10 0", "_metadata": {"groups": {"g": ["l"]}}}
+    ).path_as_line("l")
+    entries = aes.ByGroup(__line=aes.Line(stroke_width=9), g=aes.Line(stroke_color="#ff0000"))
+    line = StillLife(default_wash.build(outline, aes=entries)).aes("l")
+    assert (line["stroke_color"], line["stroke_width"]) == ("#ff0000", 9)
+
+
+@pytest.mark.unit
+def test_map_aes_group_wins_over_output_map_group():
+    """Map() is layered over output_map(): a group it sets wins, even one output_map
+    wrote first among overlapping groups."""
+    outline = _two_groups(("g1", "g2"))
+    output_map(
+        "_cascade_layer",
+        outline,
+        aes=aes.ByGroup(g1=aes.Shape(fill_color="#ff0000"), g2=aes.Shape(fill_color="#00ff00")),
+    )
+    try:
+        pic = StillLife(
+            Map(aes=aes.ByGroup(g1=aes.Shape(fill_color="#0000ff"))), map_id="_cascade_layer"
+        )
+        assert pic.aes("a")["fill_color"] == "#0000ff"
+    finally:
+        from shinymap.uicore._registry import _static_map_params
+
+        _static_map_params.pop("_cascade_layer", None)
