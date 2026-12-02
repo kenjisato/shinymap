@@ -17,7 +17,7 @@ from pathlib import Path
 
 import shinylive
 
-from shinymap import StillLife, default_wash
+from shinymap import Map, StillLife, default_wash
 
 DOCS = Path(__file__).parent
 GALLERY = DOCS.parent / "packages" / "shinymap" / "python" / "examples" / "gallery"
@@ -54,6 +54,8 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
             value={"office_a": 1, "meeting": 1, "kitchen": 2},
         )
     ),
+    # The output_map's own look, colored as @render_map does at step 3
+    "flowchart": lambda g: StillLife(Map(fill_color=g["step_colors"](2)), map_id="chart"),
 }
 
 
