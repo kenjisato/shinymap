@@ -15,7 +15,7 @@ Additionally, `output_map` provides simplified statistical visualizations (choro
 
 - Deliver interactive input/output maps where arbitrary regions (defined by SVG paths) can be clicked, hovered, and styled. Geometry is intentionally generic; no hardwired geography-specific logic lives in the core.
 - Publish a Shiny for Python package (`shinymap`) that bundles the frontend so users can `pip install` and go—no knowledge of the React internals required.
-- Keep the design generic: any tabular dataset plus a path JSON can drive the map. Richer geography (prefectures, world maps, etc.) lives in separate asset packages or extensions (`shinymap-geo`).
+- Keep the design generic: any tabular dataset plus a path JSON can drive the map. The core ships three demo maps (world, US states, Japan); richer geography (Japan variants, municipalities) lives in separate asset packages such as `shinymapjp`.
 - License everything under MIT and keep dependencies MIT-compatible.
 - Preserve a clean separation between map rendering logic and dataset-specific geometry/assets.
 - Maintain a **React core library** as the foundation, with parallel bindings for **R Shiny** and **Python Shiny** (not "JavaScript first, then port").
@@ -144,18 +144,12 @@ specific entry wins: region ID › group › type (`__shape`, `__line`, `__text`
 - `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + demo geometry
 - `packages/shinymap/r` (planned): Shiny for R bindings following the same philosophy
 
-**Geographic extension** (`shinymap-geo`, future):
-- Geographic data loading (GeoJSON, TopoJSON, Shapefiles)
-- Coordinate projection support
-- Integration with `sf` (R) and `geopandas` (Python)
-- Pre-packaged datasets (world countries, US states, Japan prefectures, etc.)
-- Geometry simplification and optimization utilities
-
-This separation keeps the core library lightweight while allowing advanced GIS features for users who need them.
+**Asset packages** (separate packages in this repository): `packages/shinymapjp` ships Japan variants and municipalities (#76). There is no geographic extension: GIS features (projection, `geopandas`/`sf` integration, tiles, simplification, reading GeoJSON) are a non-goal, because mapping libraries (Leaflet, plotly, pydeck) cover them and shinymap's value is shapes as inputs.
 
 ## Geometry & Assets
-- Maintain a lightweight demo path JSON inside the core package (`shinymap`) and document how to build additional geometry bundles (source attribution, simplification tolerance, regeneration scripts).
-- Provide guidance for separate asset packages (npm/PyPI/CRAN) that ship richer geometries (e.g., Japan prefectures, world/regional maps). Keep the core generic.
+- The core package ships three demo maps, loaded with `shinymap.outline.load_demo("world" | "us_states" | "japan")` (Natural Earth, public domain; built by `scripts/demo_maps/` with mapshaper). They are plain shape data; the core has no geographic logic.
+- Own maps: GeoJSON → mapshaper (project, simplify, set the ID field) → SVG with ids → `Outline.from_svg()`. See [docs/vignettes/maps.qmd](../docs/vignettes/maps.qmd).
+- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
 ### Geometry Utilities (`shinymap.geometry`)

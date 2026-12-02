@@ -42,7 +42,8 @@ The shinymap outline format is designed for simplicity and transparency:
 - GeoJSON/TopoJSON are standards for *geographic* data with projections
 - shinymap format is geometry-agnostic (works for any SVG paths)
 - Simpler when you already have SVG paths from design tools
-- For geographic workflows, use shinymap-geo (future extension)
+- For geographic data, build an SVG from GeoJSON with mapshaper and read it with
+  `Outline.from_svg()` (see the maps vignette)
 """
 
 from __future__ import annotations
