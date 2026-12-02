@@ -30,6 +30,7 @@ docs/.quarto/
 docs/python/
 docs/typescript/
 docs/images/generated/
+docs/gallery.qmd
 
 # Playwright MCP session artifacts
 .playwright-mcp/
