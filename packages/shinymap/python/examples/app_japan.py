@@ -21,7 +21,7 @@ from shinymap.aes.color import SEQUENTIAL_ORANGE
 
 from shared import code_sample
 
-# Bundled demo map; its prefecture frames are already set as an overlay
+# Bundled demo map; Okinawa's inset frame is already set as an overlay
 OUTLINE = load_demo("japan")
 PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
 PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
@@ -29,7 +29,7 @@ PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 TOOLTIPS = {code: f"{name} ({PREF_NAMES_EN[code]})" for code, name in PREF_NAMES_JA.items()}
 
 # Create Wash with theme aesthetics
-# Note: stroke_width is in viewBox units (viewBox is ~1400x1450)
+# Note: stroke_width is in viewBox units (viewBox is 800x1012)
 wc = Wash(
     shape=aes.ByState(
         base=aes.Shape(

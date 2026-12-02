@@ -16,7 +16,7 @@ A spike ran the whole recipe for all three maps (see [research.md](research.md))
 **Testing**: pytest (unit + doctest), existing `make` gates
 **Target Platform**: wherever shinymap installs
 **Project Type**: library
-**Constraints**: demo data ≤ 1 MB total (spike: ~120 KB for all three); no share-alike data
+**Constraints**: demo data ≤ 1 MB total (shipped: ~150 KB for all three: world 68.5 KB, us_states 40.5 KB, japan 44.9 KB); no share-alike data
 **Scale/Scope**: 176 countries, 51 US regions, 47 prefectures
 
 ## Constitution Check
@@ -72,8 +72,9 @@ Makefile                               demo-maps target
 3. Maintainer script + generated demo data + `NOTICE.md` + `make demo-maps`.
 4. `load_demo()` + tests + docstring examples.
 5. Migrate Japan examples; delete CC BY-SA data.
-6. Docs vignette + quartodoc.
+6. Docs vignette + quartodoc (folded into the T004 PR for constitution VII).
 7. PROPOSAL/SPEC update.
+8. Spec-review follow-up: docs and comment fixes (T008).
 
 No JS changes, so the generated-bundle conflicts do not apply.
 

@@ -42,7 +42,9 @@ from shinymap.outline import load_demo
 
 world = load_demo("world")
 region_ids = list(world.main_regions())
-gdp_index = {"USA": 80, "CHN": 62, "IND": 35, "DEU": 55, "JPN": 48}  # keyed by ISO code
+gdp_index = {  # keyed by ISO code
+    "USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20,
+}
 
 output_map("result", world)
 
@@ -151,3 +153,21 @@ mapshaper regions.geojson \
 ```
 
 In the browser, run `-dissolve code` in the console before exporting.
+
+### Features without an ID
+
+An SVG element with no `id` is not an error: `Outline.from_svg()` gives it an automatic
+id such as `path_1` (auto ids skip any id the SVG already uses, so they never collide
+with yours). mapshaper leaves out `id` when the ID field is an empty string, and writes
+the text `undefined` when the feature does not have the field at all. Either way the
+region gets an id you did not choose, so fill or drop those features before exporting:
+
+```bash
+# give them a value ...
+mapshaper regions.geojson -each 'if (!code) code = "unknown"' -o regions.svg id-field=code
+# ... or drop them
+mapshaper regions.geojson -filter '!!code' -o regions.svg id-field=code
+```
+
+Several features filled with the same value trip the duplicate id error above, so give
+each its own value or dissolve them.
