@@ -119,14 +119,6 @@ def test_import_app_update_map():
 
 
 @pytest.mark.unit
-def test_import_japan_prefectures():
-    """Test that japan_prefectures.py can be imported."""
-    import japan_prefectures
-
-    assert japan_prefectures is not None
-
-
-@pytest.mark.unit
 def test_import_app_japan():
     """Test that app_japan.py can be imported."""
     import app_japan

@@ -13,8 +13,8 @@ The shinymap outline format is designed for simplicity and transparency:
 ```json
 {
     "_metadata": {
-        "source": "Wikimedia Commons - File:Japan_template_large.svg",
-        "license": "CC BY-SA 3.0",
+        "source": "Natural Earth",
+        "license": "Public domain",
         "viewBox": "0 0 1500 1500",
         "overlay": ["_divider_lines", "_border"]
     },
