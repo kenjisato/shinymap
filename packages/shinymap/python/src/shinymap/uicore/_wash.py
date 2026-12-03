@@ -525,8 +525,8 @@ class WashResult:
     ) -> TagList:
         """A map whose regions the user clicks to choose, as a Shiny input.
 
-        ``shinymap.input_map`` is this method bound to `default_wash`; a
-        `Wash` you make has the same method with its own look.
+        ``shinymap.input_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look.
 
         ``input.<id>()`` depends on the mode:
 
@@ -624,8 +624,8 @@ class WashResult:
     ) -> TagList:
         """The place in the UI where a `render_map` output is drawn.
 
-        ``shinymap.output_map`` is this method bound to `default_wash`; a
-        `Wash` you make has the same method with its own look. The
+        ``shinymap.output_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look. The
         ``@render_map`` function with the same name as ``id`` fills it with a
         `Map`. Give the outline here or in ``Map(outline)``.
 
@@ -700,8 +700,8 @@ class WashResult:
     def render_map(self, fn: Callable | None = None) -> Callable:
         """Decorator for the server function that draws an `output_map`.
 
-        ``shinymap.render_map`` is this method bound to `default_wash`. The
-        decorated function's name is the output ID, and it returns a `Map`. The look
+        ``shinymap.render_map`` exports this method, bound to `default_wash`.
+        The decorated function's name is the output ID, and it returns a `Map`. The look
         comes from the `output_map` with that ID (its wash and ``aes``), with
         the `Map`'s own ``aes`` and ``fill_color`` layered on top.
 
