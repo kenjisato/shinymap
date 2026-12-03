@@ -14,6 +14,9 @@ Paths: `examples/` = `packages/shinymap/python/examples/`,
   lines or `_gallery/` fragments. `PICTURES` maps a name to a function returning a
   `StillLife`, and its order is the page order. Source links follow the build branch.
 - Added `test_gallery_app_has_no_browser_errors` for every app (T005).
+- T003's color wheel was redesigned on review (2026-12-03): 12 circles in a ring at
+  `hsl(30*i, 100%, 50%)`, no hover effect, the chosen circle grows by an outline in its
+  own color, so no state changes a hue. The test clicks `circle`, not `path`.
 
 ---
 
