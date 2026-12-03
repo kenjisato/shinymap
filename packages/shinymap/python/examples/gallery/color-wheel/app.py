@@ -33,7 +33,7 @@ COLORS = {
 }
 
 
-def dot(i: int, n: int = 12, ring: float = 80, r: float = 14) -> Circle:
+def dot(i: int, n: int = 12, ring: float = 50, r: float = 11) -> Circle:
     """Circle i of n on a ring around (0, 0), starting at the top."""
     a = 2 * math.pi * i / n - math.pi / 2
     return Circle(cx=round(ring * math.cos(a), 2), cy=round(ring * math.sin(a), 2), r=r)
@@ -42,7 +42,7 @@ def dot(i: int, n: int = 12, ring: float = 80, r: float = 14) -> Circle:
 # The viewBox leaves room for the outline that makes a chosen circle grow
 wheel = Outline(
     regions={name: [dot(i)] for i, name in enumerate(COLORS)},
-    metadata={"viewBox": "-105 -105 210 210"},
+    metadata={"viewBox": "-66 -66 132 132"},
 )
 
 # No outline and no hover effect, so nothing but the hue reaches the eye; the
@@ -52,7 +52,7 @@ wheel_aes = aes.ByGroup(
         name: aes.ByState(
             base=aes.Shape(fill_color=hex_, stroke_width=0),
             hover=None,
-            select=aes.Shape(fill_color=hex_, stroke_color=hex_, stroke_width=10),
+            select=aes.Shape(fill_color=hex_, stroke_color=hex_, stroke_width=6),
         )
         for name, hex_ in COLORS.items()
     }
