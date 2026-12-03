@@ -6,9 +6,9 @@ Main UI components for creating interactive maps
 
 |  |  |
 |----|----|
-| [input_map](../python/input_map.llms.md#shinymap.input_map) |  |
-| [output_map](../python/output_map.llms.md#shinymap.output_map) |  |
-| [render_map](../python/render_map.llms.md#shinymap.render_map) |  |
+| [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
+| [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
+| [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Update an input_map or output_map without full re-render. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |

@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -137,7 +172,12 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap.input_map" id="toc-shinymap.input_map" class="nav-link active" data-scroll-target="#shinymap.input_map">input_map</a></li>
+  <li><a href="#shinymap.input_map" id="toc-shinymap.input_map" class="nav-link active" data-scroll-target="#shinymap.input_map">input_map</a>
+  <ul class="collapse">
+  <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
+  <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -149,9 +189,169 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="shinymap.input_map" class="level1">
 <h1>input_map</h1>
-<p><code>input_map</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>input_map(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">id</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    outline,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    mode,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    tooltips<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    aes<span class="op">=</span>MISSING,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    value<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    view_box<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    layers<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    raw<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    width<span class="op">=</span><span class="st">'100%'</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    height<span class="op">=</span><span class="st">'320px'</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    class_<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    style<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A map whose regions the user clicks to choose, as a Shiny input.</p>
+<p><code>shinymap.input_map</code> exports this method, bound to <code>default_wash</code>; a <code>Wash</code> you make has the same method with its own look.</p>
+<p><code>input.&lt;id&gt;()</code> depends on the mode:</p>
+<ul>
+<li><code>"single"</code> / <code>Single()</code>: the selected region ID (<code>str</code>), or <code>None</code> when nothing is selected, as before the first click.</li>
+<li><code>"multiple"</code> / <code>Multiple()</code>: a <code>list[str]</code> of selected region IDs, <code>[]</code> before the first click. The order is not guaranteed; sort it if it matters.</li>
+<li><code>Cycle()</code> / <code>Count()</code>: a <code>dict[str, int]</code> from region ID to its count.</li>
+</ul>
+<p>With <code>raw=True</code> every mode gives the <code>dict[str, int]</code>.</p>
+<p>The map fills a box of <code>width</code> by <code>height</code> (<code>"100%"</code> by <code>"320px"</code> by default) and keeps the outline’s aspect ratio, centred in the box, so the height is enough to size it.</p>
+<section id="parameters" class="level2 doc-section doc-section-parameters">
+<h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 20%">
+<col style="width: 70%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>id</td>
+<td>str</td>
+<td>Input ID for Shiny</td>
+<td><em>required</em></td>
+</tr>
+<tr class="even">
+<td>outline</td>
+<td>Outline</td>
+<td>Outline object</td>
+<td><em>required</em></td>
+</tr>
+<tr class="odd">
+<td>mode</td>
+<td>Literal['single', 'multiple'] | ModeType</td>
+<td>Interaction mode (“single”, “multiple”, or Mode class instance)</td>
+<td><em>required</em></td>
+</tr>
+<tr class="even">
+<td>tooltips</td>
+<td>dict[str, str] | None</td>
+<td>Region tooltips as {region_id: tooltip_text}</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>aes</td>
+<td>AesParam</td>
+<td>Aesthetic overrides (ByGroup, ByState, or BaseAesthetic). Merged with Wash defaults.</td>
+<td><code>MISSING</code></td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>dict[str, int] | None</td>
+<td>Initial selection state as {region_id: count}, e.g.&nbsp;<code>{"r1": 1}</code> to start with <code>r1</code> selected</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>view_box</td>
+<td>tuple[float, float, float, float] | None</td>
+<td>Override viewBox tuple</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>layers</td>
+<td>dict[str, list[str]] | None</td>
+<td>Layer configuration {underlays: […], overlays: […], hidden: […]}</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>raw</td>
+<td>bool</td>
+<td>If True, return raw dict[str, int] value instead of transformed types (str for single, list for multiple). Useful when you need consistent dict format regardless of mode.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td>width</td>
+<td>str | None</td>
+<td>Container width (CSS)</td>
+<td><code>'100%'</code></td>
+</tr>
+<tr class="odd">
+<td>height</td>
+<td>str | None</td>
+<td>Container height (CSS)</td>
+<td><code>'320px'</code></td>
+</tr>
+<tr class="even">
+<td>class_</td>
+<td>str | None</td>
+<td>Additional CSS classes</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>style</td>
+<td>MutableMapping[str, str] | None</td>
+<td>Additional inline styles</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="returns" class="level2 doc-section doc-section-returns">
+<h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>TagList</td>
+<td>TagList with the map component</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples" class="level2 doc-section doc-section-examples">
+<h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Outline, input_map
+&gt;&gt;&gt; outline = Outline.from_dict({
+...     "a": "M 0 0 L 10 0 L 10 10 Z",
+...     "b": "M 0 0 L 0 10 L 10 10 Z",
+... })
+&gt;&gt;&gt; _ = input_map(
+...     "region",
+...     outline,
+...     mode="multiple",
+...     tooltips={"a": "Region A", "b": "Region B"},
+...     value={"a": 1},
+... )
+</code></pre>
+<p>In the server, <code>input.region()</code> is <code>["a"]</code> until the user clicks.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
