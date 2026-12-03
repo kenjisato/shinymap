@@ -51,9 +51,12 @@ quartodoc:
     - title: "Core Components"
       desc: "Main UI components for creating interactive maps"
       contents:
-        - input_map
-        - output_map
-        - render_map
+        - name: input_map
+          dynamic: shinymap.uicore._wash:WashResult.input_map
+        - name: output_map
+          dynamic: shinymap.uicore._wash:WashResult.output_map
+        - name: render_map
+          dynamic: shinymap.uicore._wash:WashResult.render_map
         - update_map
         - Map
         - types.MapBuilder
