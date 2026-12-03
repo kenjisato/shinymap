@@ -1,8 +1,10 @@
-"""Color wheel: click a slice to pick one color.
+"""Color wheel: click a circle to pick one color.
 
-Twelve slices drawn as SVG paths, each filled with its own color. With
-mode="single" the wheel works like radio buttons: input.color() is the chosen
-slice's ID, or None before the first click.
+Twelve circles in a ring, one for each 30 degrees of hue at full saturation.
+Choosing a circle never changes its color: the chosen one only grows by an
+outline in its own color. With mode="single" the wheel works like radio
+buttons: input.color() is the chosen circle's ID, or None before the first
+click.
 
 Run: shiny run app.py
 """
@@ -12,49 +14,45 @@ import math
 from shiny import App, render, ui
 
 from shinymap import Outline, aes, input_map
+from shinymap.svg import Circle
 
+# hsl(30 * i, 100%, 50%) for i = 0 ... 11
 COLORS = {
-    "red": "#ef4444",
-    "orange": "#f97316",
-    "amber": "#f59e0b",
-    "yellow": "#eab308",
-    "lime": "#84cc16",
-    "green": "#22c55e",
-    "teal": "#14b8a6",
-    "cyan": "#06b6d4",
-    "blue": "#3b82f6",
-    "indigo": "#6366f1",
-    "purple": "#a855f7",
-    "pink": "#ec4899",
+    "red": "#ff0000",
+    "orange": "#ff8000",
+    "yellow": "#ffff00",
+    "chartreuse": "#80ff00",
+    "green": "#00ff00",
+    "spring-green": "#00ff80",
+    "cyan": "#00ffff",
+    "azure": "#0080ff",
+    "blue": "#0000ff",
+    "violet": "#8000ff",
+    "magenta": "#ff00ff",
+    "rose": "#ff0080",
 }
 
 
-def wedge(i: int, n: int = 12, r: float = 100, inner: float = 40) -> str:
-    """Path of slice i of n: a ring segment around (0, 0), starting at the top."""
-    a0, a1 = (2 * math.pi * k / n - math.pi / 2 for k in (i, i + 1))
-    corners = ((r, a0), (r, a1), (inner, a1), (inner, a0))
-    p = [(rad * math.cos(a), rad * math.sin(a)) for rad, a in corners]
-    return (
-        f"M{p[0][0]:.2f} {p[0][1]:.2f} A{r} {r} 0 0 1 {p[1][0]:.2f} {p[1][1]:.2f} "
-        f"L{p[2][0]:.2f} {p[2][1]:.2f} A{inner} {inner} 0 0 0 {p[3][0]:.2f} {p[3][1]:.2f} Z"
-    )
+def dot(i: int, n: int = 12, ring: float = 80, r: float = 14) -> Circle:
+    """Circle i of n on a ring around (0, 0), starting at the top."""
+    a = 2 * math.pi * i / n - math.pi / 2
+    return Circle(cx=round(ring * math.cos(a), 2), cy=round(ring * math.sin(a), 2), r=r)
 
 
-# The viewBox leaves room for the thick outline of a chosen slice at the rim
-wheel = Outline.from_dict(
-    {
-        **{name: wedge(i) for i, name in enumerate(COLORS)},
-        "_metadata": {"viewBox": "-105 -105 210 210"},
-    }
+# The viewBox leaves room for the outline that makes a chosen circle grow
+wheel = Outline(
+    regions={name: [dot(i)] for i, name in enumerate(COLORS)},
+    metadata={"viewBox": "-105 -105 210 210"},
 )
 
-# Each slice keeps its own color; the chosen one gets a thick dark outline
+# No outline and no hover effect, so nothing but the hue reaches the eye; the
+# chosen circle gets a thick outline in its own color
 wheel_aes = aes.ByGroup(
     **{
         name: aes.ByState(
-            base=aes.Shape(fill_color=hex_, stroke_color="#ffffff", stroke_width=2),
-            hover=aes.Shape(stroke_color="#1f2937", stroke_width=2),
-            select=aes.Shape(fill_color=hex_, stroke_color="#1f2937", stroke_width=4),
+            base=aes.Shape(fill_color=hex_, stroke_width=0),
+            hover=None,
+            select=aes.Shape(fill_color=hex_, stroke_color=hex_, stroke_width=10),
         )
         for name, hex_ in COLORS.items()
     }
@@ -73,10 +71,10 @@ def server(input, output, session):
         name = input.color()
         if name is None:
             return ui.p("Chosen: none")
-        swatch = ui.span(
-            style=f"display:inline-block;width:1em;height:1em;background:{COLORS[name]}"
+        swatch = ui.div(
+            style=f"width:6em;height:6em;background:{COLORS[name]};margin-bottom:0.5em"
         )
-        return ui.p("Chosen: ", swatch, f" {name} ({COLORS[name]})")
+        return ui.div(swatch, ui.p(f"Chosen: {name} ({COLORS[name]})"))
 
 
 app = App(app_ui, server)
