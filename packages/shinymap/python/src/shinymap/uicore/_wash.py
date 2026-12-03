@@ -7,7 +7,7 @@ layer that all maps in your app will build upon.
 from __future__ import annotations
 
 from collections.abc import Callable, MutableMapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..aes._core import (
@@ -97,6 +97,25 @@ def as_user_bygroup(aes: Any) -> ByGroup:
             "aes.ByGroup(region_id=aes.Shape(fill_color='#f00')) or aes.Shape(...)."
         )
     raise TypeError(f"Unsupported aes type: {type(aes).__name__}")
+
+
+def _fill_unset(state: BaseAesthetic, wash_state: BaseAesthetic | None) -> BaseAesthetic:
+    """Fill the properties a user's select/hover leaves unset from the wash's.
+
+    Unlike ``resolve``, this keeps PARENT expressions: they refer to the region's
+    base (or, for hover, its select), which the render chain supplies (#82).
+    Without a wash look, unset properties also come from that chain.
+    """
+    if wash_state is None:
+        return state
+    return replace(
+        state,
+        **{
+            f.name: getattr(wash_state, f.name)
+            for f in fields(state)
+            if isinstance(getattr(state, f.name), MissingType) and hasattr(wash_state, f.name)
+        },
+    )
 
 
 def _layer_by_state(lower: Any, upper: Any) -> Any:
@@ -299,8 +318,7 @@ class WashConfig:
                         resolved_select = None
                     elif isinstance(user_by_state.select, BaseAesthetic):
                         user_select = resolve_path_kind(user_by_state.select)
-                        parent = resolved_select if resolved_select else resolved_base
-                        resolved_select = user_select.resolve(parent)
+                        resolved_select = _fill_unset(user_select, resolved_select)
 
                 # Apply user hover
                 if not isinstance(user_by_state.hover, MissingType):
@@ -308,8 +326,7 @@ class WashConfig:
                         resolved_hover = None
                     elif isinstance(user_by_state.hover, BaseAesthetic):
                         user_hover = resolve_path_kind(user_by_state.hover)
-                        parent = resolved_hover if resolved_hover else resolved_base
-                        resolved_hover = user_hover.resolve(parent)
+                        resolved_hover = _fill_unset(user_hover, resolved_hover)
 
             elif isinstance(user_by_state, BaseAesthetic):
                 # Single aesthetic applies as base only

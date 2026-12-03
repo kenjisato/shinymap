@@ -273,6 +273,51 @@ class TestStillLifeAes:
         # Chain: base(1.0) → select(2.0) → hover(PARENT * 1.5 = 3.0)
         assert resolved["stroke_width"] == 3.0
 
+    @pytest.mark.unit
+    def test_user_select_parent_is_relative_to_base(self):
+        """PARENT in a user select refers to the region's base, not the wash's select (#82)."""
+        from shinymap import default_wash
+
+        outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+        user_aes = aes.ByGroup(
+            a=aes.ByState(
+                base=aes.Shape(stroke_width=10),
+                select=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+            )
+        )
+
+        builder = default_wash.build(outline, aes=user_aes, value={"a": 1})
+        resolved = StillLife(builder).aes("a")
+
+        assert resolved["stroke_width"] == 11
+        # Properties the user's select leaves unset still come from the wash's select
+        default_select = default_wash.config.get_by_state_for_kind("shape").select
+        assert resolved["fill_color"] == default_select.fill_color
+
+    @pytest.mark.unit
+    def test_user_hover_parent_is_relative_to_chain_not_wash_hover(self):
+        """PARENT in a user hover refers to base (or select), not a numeric wash hover (#82)."""
+        outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+        wc = Wash(
+            shape=aes.ByState(
+                base=aes.Shape(stroke_width=1.0),
+                select=aes.Shape(stroke_width=4.0),
+                hover=aes.Shape(stroke_width=3.0, stroke_color="#111111"),
+            )
+        )
+        user_aes = aes.ByState(
+            base=aes.Shape(stroke_width=10),
+            hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+        )
+
+        hovered = StillLife(wc.build(outline, aes=user_aes), hovered="a").aes("a")
+        assert hovered["stroke_width"] == 11  # base 10 + 1
+        assert hovered["stroke_color"] == "#111111"  # unset in user hover: from wash hover
+
+        builder = wc.build(outline, aes=user_aes, value={"a": 1})
+        selected_hovered = StillLife(builder, hovered="a").aes("a")
+        assert selected_hovered["stroke_width"] == 5  # wash select 4 + 1
+
     # TODO: resolve_region() always returns ShapeAesthetic for all element types.
     #       Line elements get fill_color/fill_opacity which don't make sense.
     #       See: https://github.com/kenjisato/shinymap/issues/3
@@ -998,3 +1043,37 @@ class TestStillLifeToSvgFit:
         assert 'width="100%"' in head
         assert 'height="100%"' in head
         assert "viewBox=" in head  # aspect ratio comes from the viewBox
+
+
+@pytest.mark.unit
+def test_user_select_parent_reaches_js_unresolved():
+    """The resolved aes keeps a user select's PARENT for JS to evaluate against base (#82)."""
+    from shinymap import default_wash
+    from shinymap.relative import RelativeExpr
+
+    outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+    user_aes = aes.ByState(select=aes.Shape(stroke_width=PARENT.stroke_width + 1))
+
+    resolved = default_wash.config.apply(user_aes, outline)
+
+    assert isinstance(resolved["__all"].select.stroke_width, RelativeExpr)
+
+
+@pytest.mark.unit
+def test_user_hover_without_wash_hover_builds_on_select():
+    """With the wash's hover off, a user hover still builds on the selected look (#82)."""
+    outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+    wc = Wash(
+        shape=aes.ByState(
+            base=aes.Shape(stroke_width=1.0, fill_color="#eeeeee"),
+            select=aes.Shape(stroke_width=4.0, fill_color="#ff0000"),
+            hover=None,
+        )
+    )
+    user_aes = aes.ByState(hover=aes.Shape(stroke_width=PARENT.stroke_width + 1))
+
+    builder = wc.build(outline, aes=user_aes, value={"a": 1})
+    resolved = StillLife(builder, hovered="a").aes("a")
+
+    assert resolved["stroke_width"] == 5
+    assert resolved["fill_color"] == "#ff0000"
