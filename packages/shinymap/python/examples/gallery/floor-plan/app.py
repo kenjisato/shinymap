@@ -26,10 +26,7 @@ STATE_COLORS = ["#dcfce7", "#fca5a5", "#fde68a"]  # one fill per state
 
 plan = Outline.from_dict(
     {
-        **{
-            rid: f"M{x} {y} H{x + w} V{y + h} H{x} Z"
-            for rid, (_, x, y, w, h) in ROOMS.items()
-        },
+        **{rid: f"M{x} {y} H{x + w} V{y + h} H{x} Z" for rid, (_, x, y, w, h) in ROOMS.items()},
         "_labels": [
             {
                 "type": "text",

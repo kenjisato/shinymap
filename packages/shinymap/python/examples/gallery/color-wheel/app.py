@@ -71,9 +71,7 @@ def server(input, output, session):
         name = input.color()
         if name is None:
             return ui.p("Chosen: none")
-        swatch = ui.div(
-            style=f"width:6em;height:6em;background:{COLORS[name]};margin-bottom:0.5em"
-        )
+        swatch = ui.div(style=f"width:6em;height:6em;background:{COLORS[name]};margin-bottom:0.5em")
         return ui.div(swatch, ui.p(f"Chosen: {name} ({COLORS[name]})"))
 
 

@@ -21,12 +21,14 @@ from pathlib import Path
 
 import shinylive
 
-from shinymap import StillLife, default_wash
+from shinymap import Map, StillLife, default_wash
 
 DOCS = Path(__file__).parent
 GALLERY = DOCS.parent / "packages" / "shinymap" / "python" / "examples" / "gallery"
 IMAGES = DOCS / "images" / "generated"
 PAGE = DOCS / "gallery.qmd"
+# Source links follow the branch the site is built from (the dev site deploys from dev)
+BRANCH = "dev" if os.environ.get("GITHUB_REF_NAME") == "dev" else "main"
 
 INTRO = """\
 ---
@@ -57,6 +59,10 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
             aes=g["labels_aes"],
             value={"office_a": 1, "meeting": 1, "kitchen": 2},
         )
+    ),
+    # The output_map's own look, colored as @render_map does at step 3
+    "flowchart": lambda g: StillLife(
+        Map(fill_color=g["step_colors"](2)), map_id="chart"
     ),
 }
 
@@ -99,7 +105,7 @@ def section(name: str, app_dir: Path) -> str:
             f'![](images/generated/gallery-{name}.svg){{width=60% fig-alt="{title}"}}',
             "",
             f"[Try it in your browser]({url}) · "
-            f"[Source](https://github.com/kenjisato/shinymap/tree/main/"
+            f"[Source](https://github.com/kenjisato/shinymap/tree/{BRANCH}/"
             f"packages/shinymap/python/examples/gallery/{name})",
             "",
             "```python",

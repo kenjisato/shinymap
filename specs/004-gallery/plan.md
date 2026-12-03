@@ -8,10 +8,12 @@
 **Architecture:** Each app is a directory `examples/gallery/<name>/` that runs on its
 own. A Quarto pre-render script `docs/_gallery.py` loads each `app.py` with `runpy`,
 draws its picture with `StillLife`, encodes its directory with `shinylive.url_encode`,
-and writes one include fragment per app. `docs/gallery.qmd` (in git) holds the intro
-and includes the fragments in the order it lists them.
+and writes the whole page `docs/gallery.qmd` (git-ignored), in the order of its
+`PICTURES` dict. The page is generated rather than built from `{{< include >}}`
+fragments because Quarto resolves includes before pre-render scripts run, so a clean
+build failed; a page that a pre-render script creates is rendered in the same run.
 
-**Tech Stack:** Shiny for Python, shinymap, Quarto (pre-render, `{{< include >}}`),
+**Tech Stack:** Shiny for Python, shinymap, Quarto (pre-render),
 `shinylive` (Python package, docs dependency only).
 
 **Spec:** [spec.md](spec.md)
@@ -28,7 +30,7 @@ and includes the fragments in the order it lists them.
 - `shinylive` goes in the root `pyproject.toml` `[dependency-groups] dev` (docs tooling
   lives there), floor `>=0.8.13` (the version the spike used).
 - Generated files are git-ignored: pictures in `docs/images/generated/gallery-<name>.svg`,
-  fragments in `docs/_gallery/<name>.qmd`.
+  the page `docs/gallery.qmd`.
 - Docs examples use only public API. No new runtime dependency of shinymap.
 
 ## Review Focus
@@ -42,8 +44,8 @@ and includes the fragments in the order it lists them.
 4. The shinylive.io link must carry `requirements.txt`, or shinylive.io cannot install
    shinymap. (Check in T002: decode the URL with `shinylive.url_decode` and find
    `requirements.txt` with `shinymap`.)
-5. An app listed in `gallery.qmd` with no picture spec in `_gallery.py`: the docs build
-   must fail with the app's name, not publish a page with a broken image. (T002.)
+5. An app directory under `gallery/` with no `PICTURES` entry in `_gallery.py`: the docs
+   build must fail with the app's name, not publish a page without it. (T002.)
 
 ## Files
 
@@ -53,11 +55,10 @@ and includes the fragments in the order it lists them.
 | `packages/shinymap/python/tests/test_examples.py:145-153` | glob `gallery/*/app.py`; run with cwd = app dir; check `requirements.txt` | T001 |
 | `.github/workflows/docs.yml:6-10` | add `packages/shinymap/python/examples/gallery/**` | T001 |
 | `pyproject.toml` (root) | add `shinylive>=0.8.13` to dev group; `uv.lock` | T002 |
-| `docs/_gallery.py` | new pre-render script | T002 |
-| `docs/gallery.qmd` | new page | T002 |
+| `docs/_gallery.py` | new pre-render script; writes `docs/gallery.qmd` | T002 |
 | `docs/_quarto.yml` | pre-render list, navbar "Gallery" | T002 |
 | `docs/_llms.py` | guide pages include `gallery` | T002 |
-| `.gitignore` | `docs/_gallery/` | T002 |
+| `.gitignore` | `docs/gallery.qmd` | T002 |
 | `examples/gallery/{color-wheel,floor-plan,flowchart}/` | new apps | T003–T005 |
 
 `examples/` above is `packages/shinymap/python/examples/`.

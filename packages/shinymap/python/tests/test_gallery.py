@@ -38,3 +38,51 @@ def test_floor_plan_lists_all_rooms_and_cycles(shiny_app: Page):
     for state in ["in use", "cleaning", "free"]:
         click_paths(shiny_app, [0])
         expect(first).to_contain_text(state)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/flowchart/app.py"], indirect=True)
+def test_flowchart_steps_stay_in_range(shiny_app: Page):
+    step = shiny_app.locator("#step")
+    expect(step).to_have_text("Step 1 of 5: Collect")
+    shiny_app.locator("#back").click()
+    expect(step).to_have_text("Step 1 of 5: Collect")
+    for _ in range(6):
+        shiny_app.locator("#next").click()
+        shiny_app.wait_for_timeout(100)
+    expect(step).to_have_text("Step 5 of 5: Report")
+    expect(shiny_app.locator(".shiny-output-error")).to_have_count(0)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/flowchart/app.py"], indirect=True)
+def test_flowchart_click_shows_description(shiny_app: Page):
+    about = shiny_app.locator("#about")
+    expect(about).to_contain_text("Click a step")
+    click_paths(shiny_app, [2])  # the third box, "Explore"
+    expect(about).to_contain_text("Explore")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "shiny_app",
+    [
+        "gallery/seat-picker/app.py",
+        "gallery/color-wheel/app.py",
+        "gallery/floor-plan/app.py",
+        "gallery/flowchart/app.py",
+    ],
+    indirect=True,
+)
+def test_gallery_app_has_no_browser_errors(shiny_app: Page):
+    errors: list[str] = []
+    shiny_app.on(
+        "console",
+        lambda msg: errors.append(msg.text)
+        if msg.type == "error" and "favicon" not in msg.location.get("url", "")
+        else None,
+    )
+    shiny_app.reload()
+    shiny_app.wait_for_selector("svg[role='img']")
+    shiny_app.wait_for_timeout(1000)
+    assert errors == []
