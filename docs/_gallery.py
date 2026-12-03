@@ -50,6 +50,14 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
     "color-wheel": lambda g: StillLife(
         default_wash.build(g["wheel"], aes=g["wheel_aes"], value={"blue": 1})
     ),
+    "floor-plan": lambda g: StillLife(
+        default_wash.build(
+            g["plan"],
+            mode=g["mode"],
+            aes=g["labels_aes"],
+            value={"office_a": 1, "meeting": 1, "kitchen": 2},
+        )
+    ),
 }
 
 
