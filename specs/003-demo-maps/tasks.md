@@ -51,7 +51,7 @@
 
 ## Phase 6: Review follow-up
 
-- [ ] T008 Fix the spec-reviewer findings on `dev...feature/003-demo-maps` (docs and comments only, no behaviour change): document in `docs/vignettes/maps.qmd` that an SVG element without `id` gets an automatic id such as `path_1` and how to fix it in mapshaper; align `plan.md` (shipped size ~150 KB; docs folded into the T004 PR), `research.md` (Alaska/Hawaii `-affine` nudges and why) and this file (T002 auto-id behaviour; T006 uses `Map(fill_color=...)`) with what shipped; make the world choropleth caption match its values; refresh stale comments in `examples/app_japan.py` and the `outline/_core.py` docstring example.
+- [X] T008 Fix the spec-reviewer findings on `dev...feature/003-demo-maps` (docs and comments only, no behaviour change): document in `docs/vignettes/maps.qmd` that an SVG element without `id` gets an automatic id such as `path_1` and how to fix it in mapshaper; align `plan.md` (shipped size ~150 KB; docs folded into the T004 PR), `research.md` (Alaska/Hawaii `-affine` nudges and why) and this file (T002 auto-id behaviour; T006 uses `Map(fill_color=...)`) with what shipped; make the world choropleth caption match its values; refresh stale comments in `examples/app_japan.py` and the `outline/_core.py` docstring example.
 
 ## Dependencies
 
