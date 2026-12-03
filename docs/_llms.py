@@ -24,7 +24,7 @@ def title_of(md: Path) -> str:
 def main() -> None:
     config = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))
     linked = re.findall(r"\(([\w-]+)\.qmd\)", (DOCS / "vignettes/index.qmd").read_text())
-    guide = ["index", "vignettes/index"] + [f"vignettes/{name}" for name in linked]
+    guide = ["index", "vignettes/index", *[f"vignettes/{name}" for name in linked], "gallery"]
 
     reference: list[tuple[str, list[str]]] = [("Python API", ["python/index"])]
     for section in config["quartodoc"]["sections"]:

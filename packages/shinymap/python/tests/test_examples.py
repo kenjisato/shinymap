@@ -134,12 +134,22 @@ def test_import_main_app():
     assert hasattr(app, "app")
 
 
+GALLERY_APPS = sorted((EXAMPLES_DIR / "gallery").glob("*/app.py"))
+
+
 @pytest.mark.unit
-@pytest.mark.parametrize(
-    "path", sorted((EXAMPLES_DIR / "gallery").glob("*.py")), ids=lambda p: p.stem
-)
-def test_gallery_app_loads(path):
-    """Each gallery example is a self-contained app (the README shows seat_picker.py)."""
+def test_gallery_has_apps():
+    """The glob below finds the gallery apps (a wrong glob would test nothing)."""
+    assert GALLERY_APPS
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("path", GALLERY_APPS, ids=lambda p: p.parent.name)
+def test_gallery_app_loads(path, monkeypatch):
+    """Each gallery app is a directory that runs on its own: app.py + requirements.txt."""
     import runpy
 
+    monkeypatch.chdir(path.parent)
     assert "app" in runpy.run_path(str(path))
+    requirements = (path.parent / "requirements.txt").read_text().split()
+    assert "shinymap" in requirements

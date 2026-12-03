@@ -2,7 +2,9 @@ project:
   type: website
   output-dir: _site
   # Draw the home-page figures with shinymap (writes images/generated/)
-  pre-render: _figures.py
+  pre-render:
+    - _figures.py
+    - _gallery.py  # writes gallery.qmd and its pictures
   # Order llms.txt in sections and write llms-full.txt (see _llms.py)
   post-render: _llms.py
   render:
@@ -19,6 +21,8 @@ website:
     left:
       - text: "Get Started"
         href: index.qmd
+      - text: "Gallery"
+        href: gallery.qmd
       - text: "Vignettes"
         href: vignettes/index.qmd
       - text: "Python API"
