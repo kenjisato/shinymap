@@ -7,7 +7,7 @@ layer that all maps in your app will build upon.
 from __future__ import annotations
 
 from collections.abc import Callable, MutableMapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..aes._core import (
@@ -97,6 +97,25 @@ def as_user_bygroup(aes: Any) -> ByGroup:
             "aes.ByGroup(region_id=aes.Shape(fill_color='#f00')) or aes.Shape(...)."
         )
     raise TypeError(f"Unsupported aes type: {type(aes).__name__}")
+
+
+def _fill_unset(state: BaseAesthetic, wash_state: BaseAesthetic | None) -> BaseAesthetic:
+    """Fill the properties a user's select/hover leaves unset from the wash's.
+
+    Unlike ``resolve``, this keeps PARENT expressions: they refer to the region's
+    base (or, for hover, its select), which the render chain supplies (#82).
+    Without a wash look, unset properties also come from that chain.
+    """
+    if wash_state is None:
+        return state
+    return replace(
+        state,
+        **{
+            f.name: getattr(wash_state, f.name)
+            for f in fields(state)
+            if isinstance(getattr(state, f.name), MissingType) and hasattr(wash_state, f.name)
+        },
+    )
 
 
 def _layer_by_state(lower: Any, upper: Any) -> Any:
@@ -299,8 +318,7 @@ class WashConfig:
                         resolved_select = None
                     elif isinstance(user_by_state.select, BaseAesthetic):
                         user_select = resolve_path_kind(user_by_state.select)
-                        parent = resolved_select if resolved_select else resolved_base
-                        resolved_select = user_select.resolve(parent)
+                        resolved_select = _fill_unset(user_select, resolved_select)
 
                 # Apply user hover
                 if not isinstance(user_by_state.hover, MissingType):
@@ -308,8 +326,7 @@ class WashConfig:
                         resolved_hover = None
                     elif isinstance(user_by_state.hover, BaseAesthetic):
                         user_hover = resolve_path_kind(user_by_state.hover)
-                        parent = resolved_hover if resolved_hover else resolved_base
-                        resolved_hover = user_hover.resolve(parent)
+                        resolved_hover = _fill_unset(user_hover, resolved_hover)
 
             elif isinstance(user_by_state, BaseAesthetic):
                 # Single aesthetic applies as base only
@@ -523,7 +540,26 @@ class WashResult:
         class_: str | None = None,
         style: MutableMapping[str, str] | None = None,
     ) -> TagList:
-        """Create interactive map with Wash aesthetics applied.
+        """A map whose regions the user clicks to choose, as a Shiny input.
+
+        ``shinymap.input_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look.
+
+        ``input.<id>()`` depends on the mode:
+
+        - ``"single"`` / ``Single()``: the selected region ID (``str``), or
+          ``None`` when nothing is selected, as before the first click.
+        - ``"multiple"`` / ``Multiple()``: a ``list[str]`` of selected region
+          IDs, ``[]`` before the first click. The order is not guaranteed;
+          sort it if it matters.
+        - ``Cycle()`` / ``Count()``: a ``dict[str, int]`` from region ID to its
+          count.
+
+        With ``raw=True`` every mode gives the ``dict[str, int]``.
+
+        The map fills a box of ``width`` by ``height`` (``"100%"`` by
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centred in
+        the box, so the height is enough to size it.
 
         Args:
             id: Input ID for Shiny
@@ -532,7 +568,8 @@ class WashResult:
             tooltips: Region tooltips as {region_id: tooltip_text}
             aes: Aesthetic overrides (ByGroup, ByState, or BaseAesthetic).
                 Merged with Wash defaults.
-            value: Initial selection state
+            value: Initial selection state as {region_id: count}, e.g.
+                ``{"r1": 1}`` to start with ``r1`` selected
             view_box: Override viewBox tuple
             layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
             raw: If True, return raw dict[str, int] value instead of transformed
@@ -545,6 +582,26 @@ class WashResult:
 
         Returns:
             TagList with the map component
+
+        Examples:
+            ```pycon
+            >>> from shinymap import Outline, input_map
+            >>> outline = Outline.from_dict({
+            ...     "a": "M 0 0 L 10 0 L 10 10 Z",
+            ...     "b": "M 0 0 L 0 10 L 10 10 Z",
+            ... })
+            >>> _ = input_map(
+            ...     "region",
+            ...     outline,
+            ...     mode="multiple",
+            ...     tooltips={"a": "Region A", "b": "Region B"},
+            ...     value={"a": 1},
+            ... )
+
+            ```
+
+            In the server, ``input.region()`` is ``["a"]`` until the user
+            clicks.
         """
         from ._input_map import _input_map
 
@@ -582,7 +639,16 @@ class WashResult:
         class_: str | None = None,
         style: MutableMapping[str, str] | None = None,
     ) -> TagList:
-        """UI placeholder for a @render_map output with Wash aesthetics.
+        """The place in the UI where a `render_map` output is drawn.
+
+        ``shinymap.output_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look. The
+        ``@render_map`` function with the same name as ``id`` fills it with a
+        `Map`. Give the outline here or in ``Map(outline)``.
+
+        The map fills a box of ``width`` by ``height`` (``"100%"`` by
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centred in
+        the box.
 
         Args:
             id: Output ID (must match @render_map function name)
@@ -649,10 +715,38 @@ class WashResult:
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:
-        """Shiny render decorator with Wash aesthetics.
+        """Decorator for the server function that draws an `output_map`.
 
-        Works exactly like the base render_map decorator.
-        Wash aesthetics are applied via output_map().
+        ``shinymap.render_map`` exports this method, bound to `default_wash`.
+        The decorated function's name is the output ID, and it returns a `Map`. The look
+        comes from the `output_map` with that ID (its wash and ``aes``), with
+        the `Map`'s own ``aes`` and ``fill_color`` layered on top.
+
+        Args:
+            fn: The function to decorate; returns a `Map` (or `MapBuilder`).
+
+        Returns:
+            A Shiny render function.
+
+        Examples:
+            ```python
+            from shiny import App, ui
+            from shinymap import Map, Outline, output_map, render_map
+
+            outline = Outline.from_dict({
+                "a": "M 0 0 L 10 0 L 10 10 Z",
+                "b": "M 0 0 L 0 10 L 10 10 Z",
+            })
+
+            app_ui = ui.page_fluid(output_map("counts", outline))
+
+            def server(input, output, session):
+                @render_map
+                def counts():
+                    return Map(fill_color={"a": "#fde68a", "b": "#f59e0b"})
+
+            app = App(app_ui, server)
+            ```
         """
         from ._render_map import _render_map
 

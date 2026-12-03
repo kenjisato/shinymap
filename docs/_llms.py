@@ -28,7 +28,9 @@ def main() -> None:
 
     reference: list[tuple[str, list[str]]] = [("Python API", ["python/index"])]
     for section in config["quartodoc"]["sections"]:
-        pages = [f"python/{name}" for name in section["contents"]]
+        # An entry is a name, or a mapping with options such as `dynamic:`.
+        names = [e if isinstance(e, str) else e["name"] for e in section["contents"]]
+        pages = [f"python/{name}" for name in names]
         reference.append((f"Python API: {section['title']}", pages))
 
     lines = [f"# {config['website']['title']}", "", f"> {config['website']['description']}", ""]
