@@ -1,6 +1,6 @@
 # Tasks: Keyboard Navigation and ARIA Support
 
-**Branching**: `feature/003-accessibility` (this branch) ← `task/T00X-*`
+**Branching**: `feature/005-accessibility` (this branch) ← `task/T00X-*`
 branches, squash-merged. Rebase this feature branch onto `dev` after PR #19
 merges. All design decisions in [plan.md](plan.md); requirements in
 [spec.md](spec.md). Implementation sessions: Sonnet-class per AGENTS.md
@@ -150,8 +150,8 @@ model routing.
   - Use the T014 example app — it puts every mode and a live attribute
     readout on one page
 - [ ] T013 Review + PR (depends: T011, T012)
-  - Run spec-reviewer subagent on `git diff dev...feature/003-accessibility`
-  - User review → PR to dev referencing specs/003-accessibility/
+  - Run spec-reviewer subagent on `git diff dev...feature/005-accessibility`
+  - User review → PR to dev referencing specs/005-accessibility/
 
 ## Parking Lot
 

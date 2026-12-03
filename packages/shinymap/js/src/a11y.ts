@@ -6,7 +6,7 @@
  * hands-on use, so components must read them from here rather than hardcoding
  * key names or ring colors.
  *
- * See specs/003-accessibility/plan.md (D3, D5).
+ * See specs/005-accessibility/plan.md (D3, D5).
  */
 
 import type { ResolvedAesthetic } from "./types";

@@ -1,7 +1,7 @@
 # Spec: Keyboard Navigation and ARIA Support
 
 **Status**: Approved (user, 2026-07-20)
-**Branch**: `feature/003-accessibility`
+**Branch**: `feature/005-accessibility`
 **Origin**: dev/SPEC.md §Accessibility ("input components, not just pictures —
 proper accessibility would be a genuine differentiator")
 
