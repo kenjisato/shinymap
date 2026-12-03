@@ -11,23 +11,18 @@ Run:
 """
 
 import inspect
-from pathlib import Path
 
 from shiny import App, reactive, render, ui
 
 from shinymap import Map, StillLife, Wash, aes
 from shinymap.aes.color import scale_continuous
-from shinymap.outline import Outline
+from shinymap.outline import load_demo
 
-from japan_prefectures import PREF_NAMES_JA, PREF_NAMES_ROMAJI
-
-OUTLINE = (
-    Outline.from_json(Path(__file__).parent / "data" / "japan_prefectures.json")
-    .path_as_line("_divider_lines")
-    .set_overlays(["_divider_lines"])
-)
+OUTLINE = load_demo("japan")
+PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
+PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 CODES = list(PREF_NAMES_JA)
-TOOLTIPS = {code: f"{PREF_NAMES_JA[code]} ({PREF_NAMES_ROMAJI[code]})" for code in CODES}
+TOOLTIPS = {code: f"{PREF_NAMES_JA[code]} ({PREF_NAMES_EN[code]})" for code in CODES}
 
 # Made-up values: two patterns to switch between, and a few regions without data
 DATASETS = {

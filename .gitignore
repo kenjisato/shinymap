@@ -33,3 +33,6 @@ docs/images/generated/
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+# Natural Earth downloads for `make demo-maps`
+scripts/demo_maps/.cache/

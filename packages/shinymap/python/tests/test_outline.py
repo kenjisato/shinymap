@@ -50,3 +50,42 @@ class TestGeometryStub:
         sys.modules.pop("shinymap.geometry", None)
         with pytest.raises(ImportError, match="renamed to 'shinymap.outline'"):
             from shinymap.geometry import Geometry  # noqa: F401
+
+
+class TestFromSvgDuplicateIds:
+    """from_svg must not silently overwrite elements that share an id."""
+
+    @staticmethod
+    def _write(tmp_path, body):
+        svg = tmp_path / "map.svg"
+        svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">{body}</svg>')
+        return svg
+
+    @pytest.mark.unit
+    def test_duplicate_path_ids_raise(self, tmp_path):
+        svg = self._write(tmp_path, '<path id="A" d="M0 0 L1 1"/><path id="A" d="M2 2 L3 3"/>')
+        with pytest.raises(ValueError, match=r"'A'.*map\.svg"):
+            Outline.from_svg(svg)
+
+    @pytest.mark.unit
+    def test_duplicate_id_across_element_types_raises(self, tmp_path):
+        svg = self._write(
+            tmp_path, '<path id="A" d="M0 0 L1 1"/><circle id="A" cx="1" cy="1" r="1"/>'
+        )
+        with pytest.raises(ValueError, match="'A'"):
+            Outline.from_svg(svg)
+
+    @pytest.mark.unit
+    def test_unique_ids_unchanged(self, tmp_path):
+        svg = self._write(
+            tmp_path, '<path id="A" d="M0 0 L1 1"/><circle id="B" cx="1" cy="1" r="1"/>'
+        )
+        assert set(Outline.from_svg(svg).regions) == {"A", "B"}
+
+    @pytest.mark.unit
+    def test_auto_ids_skip_explicit_ids(self, tmp_path):
+        svg = self._write(
+            tmp_path,
+            '<path d="M0 0 L1 1"/><path id="path_1" d="M2 2 L3 3"/><path d="M4 4 L5 5"/>',
+        )
+        assert set(Outline.from_svg(svg).regions) == {"path_1", "path_2", "path_3"}

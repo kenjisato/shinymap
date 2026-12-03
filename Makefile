@@ -1,4 +1,4 @@
-.PHONY: help build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
+.PHONY: help demo-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
 
 # Default target
 help:
@@ -11,6 +11,7 @@ help:
 	@echo "  make clean        - Remove build artifacts"
 	@echo "  make test         - Run tests"
 	@echo "  make install      - Install dependencies"
+	@echo "  make demo-maps    - Rebuild the bundled demo maps (maintainers; needs network and npx)"
 	@echo ""
 	@echo "Code Quality Commands"
 	@echo ""
@@ -87,6 +88,7 @@ format:
 lint-python:
 	@echo "Linting Python..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ Python linting complete"
 
@@ -94,15 +96,24 @@ lint-python:
 format-python:
 	@echo "Formatting Python..."
 	uv run ruff format packages/shinymap/python
+	uv run ruff format --config packages/shinymap/python/pyproject.toml scripts
 	@echo "✓ Python formatting complete"
 
 # Full Python check (lint + format check + type check)
 check-python:
 	@echo "Running full Python checks..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run ruff format --check packages/shinymap/python
+	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ All Python checks passed"
+
+# Rebuild the bundled demo maps from Natural Earth (maintainer only)
+demo-maps:
+	@echo "Building demo maps..."
+	scripts/demo_maps/build.sh
+	@echo "✓ Demo maps built"
 
 # Install dependencies
 install:

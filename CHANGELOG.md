@@ -19,9 +19,15 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   floats, strings and negative values raise (#58).
 - `import shinymap.geometry` raises the migration `ImportError` on import, not only on
   attribute access (#58).
+- `Outline.from_svg()` raises `ValueError` naming the `id` and the file when two shape
+  elements share an `id`, across element types too. Before, the later element silently
+  replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.
 
 ### Added
 
+- `shinymap.outline.load_demo("world" | "us_states" | "japan")` loads demo maps
+  bundled with the package (Natural Earth, public domain; works offline). Each has
+  English names in `outline.metadata["names"]`, `japan` also Japanese ones.
 - `aes.color.scale_continuous(values, region_ids, vmin=..., vmax=...)` colors data
   values such as populations or ratios: it takes floats, clamps to `vmin`/`vmax`, and
   gives regions without a value a neutral gray. `scale_sequential` stays the scale for
@@ -60,6 +66,17 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 - The JavaScript bundle is React's production build, minified: `shinymap.global.js`
   goes from 1.17 MB to 211 KB (#59).
+- The examples' CC BY-SA Japan map (`examples/data/`, `japan_prefectures.py`) is removed;
+  `app_japan.py` and `app_stilllife.py` use `load_demo("japan")`, with English names
+  in tooltips instead of romaji.
+
+### Removed
+
+- `shinymap-geo` is dropped from the plan. GIS features (projection, `geopandas`/`sf`
+  integration, tiles, simplification, reading GeoJSON) are a non-goal: mapping libraries
+  cover them, and shinymap's value is shapes as inputs. Build your own maps with
+  mapshaper (see the maps vignette); `shinymapjp` covers Japan variants and
+  municipalities.
 
 ### Fixed
 
