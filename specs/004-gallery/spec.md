@@ -61,7 +61,7 @@ Chosen: picture + code + link.
   | Name | What it shows |
   |---|---|
   | `seat-picker` | `Multiple(max_selection=4)`, used like a checkbox group (exists) |
-  | `color-wheel` | 12 slices, `Single`, used like radio buttons; shows the chosen color |
+  | `color-wheel` | 12 circles at `hsl(30*i, 100%, 50%)`, `Single`, used like radio buttons; hover and selection never change a circle's color (selection adds an outline in its own color); shows the chosen color |
   | `floor-plan` | rooms step through free → in use → cleaning with `Cycle`; a table of states |
   | `flowchart` | one clickable `output_map` (`Display(clickable=True)`): Next/Back buttons move the current step and `@render_map` colors steps done / current / upcoming with `Map(fill_color=...)`; clicking a step shows its description |
 
