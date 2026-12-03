@@ -3,6 +3,8 @@ project:
   output-dir: _site
   # Draw the home-page figures with shinymap (writes images/generated/)
   pre-render: _figures.py
+  # Order llms.txt in sections and write llms-full.txt (see _llms.py)
+  post-render: _llms.py
   render:
     - "*.qmd"
     - "vignettes/*.qmd"
@@ -11,7 +13,8 @@ project:
 
 website:
   title: "shinymap"
-  description: "Interactive SVG map components for Shiny"
+  description: "Clickable shapes as Shiny for Python inputs"
+  llms-txt: true
   navbar:
     left:
       - text: "Get Started"

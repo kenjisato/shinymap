@@ -132,3 +132,14 @@ def test_import_main_app():
     import app
 
     assert hasattr(app, "app")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "path", sorted((EXAMPLES_DIR / "gallery").glob("*.py")), ids=lambda p: p.stem
+)
+def test_gallery_app_loads(path):
+    """Each gallery example is a self-contained app (the README shows seat_picker.py)."""
+    import runpy
+
+    assert "app" in runpy.run_path(str(path))

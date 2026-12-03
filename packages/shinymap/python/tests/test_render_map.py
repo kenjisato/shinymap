@@ -335,6 +335,16 @@ class TestRegionStateLooks:
             # Hover overlay (layer 4): region a's hover; none for b (hover=None)
             assert self._layer(page, map_id, 4) == expected
 
+    @pytest.mark.integration
+    @pytest.mark.parametrize("map_id", ["i", "o"])
+    def test_region_id_starting_with_underscore(self, page, app_region_states, map_id):
+        """A region entry applies for an ID such as "_c" (JS used to skip "_" IDs)."""
+        page.goto(app_region_states.url)
+        page.wait_for_selector(f"#{map_id} svg path", state="attached", timeout=10000)
+        page.wait_for_timeout(1000)
+        fills = [p[0] for p in self._layer(page, map_id, 1)]
+        assert "#ff8800" in fills
+
 
 class TestDefaultWash:
     @pytest.mark.unit

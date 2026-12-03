@@ -9,7 +9,8 @@ OUTLINE = Outline.from_dict(
     {
         "a": "M0 0 L40 0 L40 40 L0 40 Z",
         "b": "M50 0 L90 0 L90 40 L50 40 Z",
-        "_metadata": {"viewBox": "0 0 100 50"},
+        "_c": "M100 0 L140 0 L140 40 L100 40 Z",
+        "_metadata": {"viewBox": "0 0 150 50"},
     }
 )
 A = aes.ByGroup(
@@ -19,6 +20,7 @@ A = aes.ByGroup(
         hover=aes.Shape(stroke_color="#00aa00", stroke_width=5),
     ),
     b=aes.ByState(hover=None),
+    _c=aes.Shape(fill_color="#ff8800"),  # a region ID starting with "_" has its own entry
 )
 
 app_ui = ui.page_fluid(
