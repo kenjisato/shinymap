@@ -108,6 +108,10 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   pandas DataFrame work (#58).
 - A click on an `input_map()` right after the page loads is no longer reset to the
   initial value by the bridge's retry that waits for Shiny (#51).
+- The API reference pages (and `llms-full.txt`) for `input_map`, `output_map` and
+  `render_map` show their signature, parameters and an example; before, they showed only
+  the name. They also say what `input.<id>()` gives in each mode and how the map fits its
+  box (#99).
 - `StillLife.to_svg()` no longer draws annotation regions in the base layer, and draws
   selection copies only for base-layer regions (#50).
 - The sdist no longer includes `examples/data/scripts/README.md` (#58).
