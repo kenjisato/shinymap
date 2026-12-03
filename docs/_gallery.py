@@ -5,7 +5,11 @@ of PICTURES, this draws a picture with shinymap itself
 (`images/generated/gallery-<name>.svg`) and adds a section: title and summary from
 the app's docstring, the picture, a shinylive.io link and the full `app.py`. Both
 outputs are git-ignored. The page is generated, not included, because Quarto
-resolves `{{< include >}}` before pre-render scripts run.
+resolves `{{< include >}}` before pre-render scripts run. So render the whole site
+(`quarto render`, `quarto preview`), not `gallery.qmd` alone, on a clean checkout.
+
+This runs every app.py to draw its picture: an app must do no work when imported
+(read data, call the network) outside `server()`. See specs/004-gallery/spec.md.
 """
 
 import ast
@@ -57,7 +61,9 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
         )
     ),
     # The output_map's own look, colored as @render_map does at step 3
-    "flowchart": lambda g: StillLife(Map(fill_color=g["step_colors"](2)), map_id="chart"),
+    "flowchart": lambda g: StillLife(
+        Map(fill_color=g["step_colors"](2)), map_id="chart"
+    ),
 }
 
 
