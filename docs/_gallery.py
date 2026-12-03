@@ -47,6 +47,9 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
     "seat-picker": lambda g: StillLife(
         default_wash.build(g["seats"], value={"B4": 1, "B5": 1})
     ),
+    "color-wheel": lambda g: StillLife(
+        default_wash.build(g["wheel"], aes=g["wheel_aes"], value={"blue": 1})
+    ),
 }
 
 

@@ -4,9 +4,9 @@ import pytest
 from playwright.sync_api import Page, expect
 
 
-def click_paths(page: Page, indices: list[int], svg: int = 0) -> None:
+def click_paths(page: Page, indices: list[int], svg: int = 0, tag: str = "path") -> None:
     """Click region paths by their drawing order (the DOM carries no region IDs)."""
-    paths = page.locator("svg[role='img']").nth(svg).locator("path")
+    paths = page.locator("svg[role='img']").nth(svg).locator(tag)
     for i in indices:
         paths.nth(i).click()
         page.wait_for_timeout(200)
@@ -17,3 +17,11 @@ def click_paths(page: Page, indices: list[int], svg: int = 0) -> None:
 def test_seat_picker_caps_at_four(shiny_app: Page):
     click_paths(shiny_app, [0, 1, 2, 3, 4])  # A1 ... A5
     expect(shiny_app.locator("#chosen")).to_have_text("Selected: A1, A2, A3, A4")
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/color-wheel/app.py"], indirect=True)
+def test_color_wheel_starts_empty_then_picks(shiny_app: Page):
+    expect(shiny_app.locator("#chosen")).to_contain_text("none")
+    click_paths(shiny_app, [0], tag="circle")  # the first circle, red
+    expect(shiny_app.locator("#chosen")).to_contain_text("red")
