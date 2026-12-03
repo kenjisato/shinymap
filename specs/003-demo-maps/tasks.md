@@ -9,7 +9,7 @@
 ## Phase 1: Foundational (blocks the data)
 
 - [X] T001 Amend constitution II in `.specify/memory/constitution.md` (spec FR-011): keep "the API is geometry-agnostic; the core's code has no geographic logic (no projections, no GeoJSON reading, nothing in the API assumes places)"; allow the core to ship demo maps as shape data; delete the sentence sending geographic features to `shinymap-geo`. Bump **Version** to 1.2.0 (MINOR, principle change) and **Last Amended** to the merge date. Constitution-only PR; the maintainer approves it explicitly.
-- [X] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_demo.md](contracts/load_demo.md)). Auto-generated IDs are unaffected. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
+- [X] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_demo.md](contracts/load_demo.md)). Auto-generated IDs skip ids set explicitly in the SVG, so they never collide. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
 
 ## Phase 2: User Story 1 — Try shinymap on a familiar map (P1) 🎯 MVP
 
@@ -40,7 +40,7 @@
 **Independent test**: quickstart.md step 7, following only the new page.
 
 - [X] T006 [US2] Docs page `docs/vignettes/maps.qmd` (constitution VII, spec FR-008), linked from `docs/vignettes/index.qmd`:
-  - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(...).with_fill_color(...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and licence, the world code exceptions and missing small countries.
+  - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(fill_color=...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and licence, the world code exceptions and missing small countries.
   - Your own map: GeoJSON → mapshaper.org (browser, no install): import, project, simplify (`keep shapes`), `clean`, choose the ID field, export SVG with that field as id → `Outline.from_svg()` → `input_map`. Include the equivalent mapshaper command line. Explain the duplicate-id error from T002 and how to fix it in mapshaper (dissolve by the ID field). Say plainly that shinymap does not read GeoJSON or project.
   - Render the docs locally the way CI does and confirm the page and the `load_demo` reference build.
   - Delivered in the T004 PR (constitution VII: the PR that adds `load_demo` carries its user-facing page).

@@ -13,9 +13,9 @@ The shinymap outline format is designed for simplicity and transparency:
 ```json
 {
     "_metadata": {
-        "source": "Natural Earth",
+        "source": "Example data",
         "license": "Public domain",
-        "viewBox": "0 0 1500 1500",
+        "viewBox": "0 0 200 200",
         "overlay": ["_divider_lines", "_border"]
     },
     "region1": "M 0 0 L 100 0 L 100 100 Z",
