@@ -11,6 +11,7 @@
 - [Aesthetics](vignettes/aesthetics.llms.md)
 - [Layers and Lines](vignettes/layers.llms.md)
 - [Maps](vignettes/maps.llms.md)
+- [Gallery](gallery.llms.md)
 
 ## Python API
 
