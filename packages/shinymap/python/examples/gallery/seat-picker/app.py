@@ -3,7 +3,7 @@
 Each seat is a region drawn from a plain SVG path; no map is involved.
 input.seats() is the list of chosen seat IDs, like a checkbox group.
 
-Run: shiny run seat_picker.py
+Run: shiny run app.py
 """
 
 from shiny import App, render, ui
