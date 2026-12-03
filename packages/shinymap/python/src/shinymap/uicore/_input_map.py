@@ -53,7 +53,7 @@ def _input_map(
         tooltips: Tooltip text per region.
         value: Initial values per region {region_id: count}.
         view_box: SVG viewBox override (x, y, width, height).
-        layers: Layer configuration dict with keys: underlays, overlays, hidden.
+        layers: Layer configuration dict with keys: underlay, overlay, hidden.
         raw: If True, return raw dict[str, int] value instead of transformed types.
         width: CSS width.
         height: CSS height.
@@ -64,7 +64,7 @@ def _input_map(
         TagList containing the input component.
     """
     # Validate initial value (must be non-negative integers)
-    _validate_value(value, "value")
+    value = _validate_value(value, "value")
 
     # Merge layers into outline metadata
     outline = outline.merge_layers(layers)

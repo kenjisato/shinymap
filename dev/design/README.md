@@ -59,7 +59,6 @@ These topics are mentioned in SPEC.md but don't yet have detailed design documen
 - **ARIA roles**: Mapping spatial layouts to form control semantics
 - **Delta-based updates**: Sending only changed regions for large maps
 - **Canvas fallback**: Alternative rendering for 1000+ regions
-- **Geographic extension** (`shinymap-geo`): GeoJSON/TopoJSON, projections
 
 ## Near-term TODOs
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shinymap"
-version = "0.3.0-dev"
+version = "0.4.0-dev"
 description = "Interactive SVG map components for Shiny for Python"
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
@@ -36,7 +36,7 @@ demo = [
 packages = ["src/shinymap"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "README.md"]
+include = ["/src", "/README.md"]  # anchored: "README.md" also matched nested READMEs
 
 [dependency-groups]
 dev = [

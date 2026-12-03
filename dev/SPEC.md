@@ -15,7 +15,7 @@ Additionally, `output_map` provides simplified statistical visualizations (choro
 
 - Deliver interactive input/output maps where arbitrary regions (defined by SVG paths) can be clicked, hovered, and styled. Geometry is intentionally generic; no hardwired geography-specific logic lives in the core.
 - Publish a Shiny for Python package (`shinymap`) that bundles the frontend so users can `pip install` and go—no knowledge of the React internals required.
-- Keep the design generic: any tabular dataset plus a path JSON can drive the map. Richer geography (prefectures, world maps, etc.) lives in separate asset packages or extensions (`shinymap-geo`).
+- Keep the design generic: any tabular dataset plus a path JSON can drive the map. The core ships three demo maps (world, US states, Japan); richer geography (Japan variants, municipalities) lives in separate asset packages such as `shinymapjp`.
 - License everything under MIT and keep dependencies MIT-compatible.
 - Preserve a clean separation between map rendering logic and dataset-specific geometry/assets.
 - Maintain a **React core library** as the foundation, with parallel bindings for **R Shiny** and **Python Shiny** (not "JavaScript first, then port").
@@ -121,8 +121,36 @@ style = aes.Indexed(
 - `aes.Indexed()`: Array-indexed aesthetics for count/cycle modes
 - `linestyle.SOLID`, `linestyle.DASHED`, `linestyle.DOTTED`, `linestyle.DASH_DOT`: Line style constants
 
+**Precedence**: for each region and each state (base, select, hover), the most
+specific entry wins: region ID › group › type (`__shape`, `__line`, `__text`) › `__all`.
+It wins **property by property**: a property an entry does not set comes from the
+user's next less specific entry, and only then from the wash. So
+`ByGroup(north=Shape(stroke_color=...), r7=Shape(fill_color=...))` gives `r7` both. A
+region in several groups with entries takes properties from all of them; on a conflict
+the group written **later in `ByGroup`** wins (the order of `_metadata.groups` does not
+matter). When `Map(aes=...)` is layered over `output_map(aes=...)`, the groups `Map()`
+sets count as written after `output_map()`'s, so they win. Python gives a region its own
+merged entry in the payload when the group entry cannot stand in for it (several groups
+with entries, or a line/text region: group entries are resolved as shapes), because JS
+looks up one entry per region. `__all` passes properties only to the element
+type it is written for (a `Line` reaches line regions, not shapes); a region's own entry
+always applies. Exception: if the wash has no default for a type (e.g. a custom
+`Wash(shape=...)` without `line=`), regions of that type have no type entry and fall back
+to `__all`, whatever it is written for (#81). Per state the layering rules of `Map()` over `output_map()` apply
+(`select`/`hover` given by a more specific entry replace the inherited one). This is
+done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
+the most specific one: the region's own entry, else the first group holding the region
+that has an entry, else the type, else `__all`. `StillLife` looks up the same way.
+- A single aesthetic or `ByState` passed as `aes=` (and `ByGroup(__all=...)`) counts as
+  `__all` and also as the type entry it is written for (`Shape`/`Path` → `__shape`,
+  `Line` → `__line`, `Text` → `__text`), so it overrides the wash's type default.
+- The JS base layer, the selection and hover overlays, and `StillLife` all use this
+  lookup. A region's own `select`/`hover` is used for its overlays, and its
+  `hover=None` turns its hover overlay off.
+- `aes=` takes aes objects only; a plain `dict` raises `TypeError`.
+
 **Hover implementation**:
-- Hover aesthetics defined in `aes.ByState(hover=...)` or via `aes_hover` parameter
+- Hover aesthetics come from `aes.ByState(hover=...)`, resolved per region (see Precedence)
 - Rendered as separate overlay layer on top of all regions (solves SVG z-index border visibility)
 - `pointer-events: none` ensures clicks pass through to base regions
 - Snake_case keys in Python automatically converted to camelCase for React
@@ -134,18 +162,12 @@ style = aes.Indexed(
 - `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + demo geometry
 - `packages/shinymap/r` (planned): Shiny for R bindings following the same philosophy
 
-**Geographic extension** (`shinymap-geo`, future):
-- Geographic data loading (GeoJSON, TopoJSON, Shapefiles)
-- Coordinate projection support
-- Integration with `sf` (R) and `geopandas` (Python)
-- Pre-packaged datasets (world countries, US states, Japan prefectures, etc.)
-- Geometry simplification and optimization utilities
-
-This separation keeps the core library lightweight while allowing advanced GIS features for users who need them.
+**Asset packages** (separate packages in this repository): `packages/shinymapjp` ships Japan variants and municipalities (#76). There is no geographic extension: GIS features (projection, `geopandas`/`sf` integration, tiles, simplification, reading GeoJSON) are a non-goal, because mapping libraries (Leaflet, plotly, pydeck) cover them and shinymap's value is shapes as inputs.
 
 ## Geometry & Assets
-- Maintain a lightweight demo path JSON inside the core package (`shinymap`) and document how to build additional geometry bundles (source attribution, simplification tolerance, regeneration scripts).
-- Provide guidance for separate asset packages (npm/PyPI/CRAN) that ship richer geometries (e.g., Japan prefectures, world/regional maps). Keep the core generic.
+- The core package ships three demo maps, loaded with `shinymap.outline.load_demo("world" | "us_states" | "japan")` (Natural Earth, public domain; built by `scripts/demo_maps/` with mapshaper). They are plain shape data; the core has no geographic logic.
+- Own maps: GeoJSON → mapshaper (project, simplify, set the ID field) → SVG with ids → `Outline.from_svg()`. See [docs/vignettes/maps.qmd](../docs/vignettes/maps.qmd).
+- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
 ### Geometry Utilities (`shinymap.geometry`)
@@ -208,7 +230,7 @@ All element types support optional aesthetic attributes (fill, stroke, stroke_wi
 
 - **`load_geometry(json_path, overlay_keys=None)`**: Load geometry from shinymap JSON files. Returns `(geometry, overlay_geometry, viewbox)` tuple. Automatically handles path joining, overlay separation, and viewBox computation.
 
-- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them.
+- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them. Raises `ValueError` if two elements share an `id`.
 
 - **`from_json(intermediate_json, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: Transform intermediate JSON to final JSON (Step 2 of interactive workflow). Supports renaming and merging paths via `relabel` parameter.
 
@@ -369,23 +391,26 @@ def my_output():
 
 Provide built-in color scaling functions for common statistical visualization patterns:
 
-- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
+- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
+
+- **`scale_continuous(values, region_ids, palette=SEQUENTIAL_BLUE, vmin=None, vmax=None)`**: Maps data values (floats, e.g. populations or ratios) to the same sequential palettes. `vmin` / `vmax` set the range (values outside are clamped). Regions without a value (missing, `None`, NaN) get `neutral_color`, keeping "no data" distinct from the lowest value. Kept separate from `scale_sequential` because counts treat "missing" as zero while data treats it as unknown.
 
 - **`scale_diverging(values, region_ids, low_color, mid_color, high_color, midpoint=0.0)`**: Maps numeric values to diverging color scales (red-gray-blue style) for positive/negative data.
 
 - **`scale_qualitative(categories, region_ids, palette=QUALITATIVE)`**: Maps categorical data to distinct colors, cycling through the palette if needed.
 
+Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
+
 All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (SEQUENTIAL_BLUE, SEQUENTIAL_GREEN, SEQUENTIAL_ORANGE, QUALITATIVE) are provided but customizable.
 
 ### Wash API (v0.2.0)
 
-The `wash()` function provides a factory pattern for creating themed map components with consistent aesthetics:
+`Wash()` creates themed map functions with consistent default aesthetics:
 
 ```python
-from shinymap import wash, aes
+from shinymap import Wash, aes
 
-# Create themed map factory
-w = wash(
+wc = Wash(
     shape=aes.ByState(
         base=aes.Shape(fill_color="#e2e8f0", stroke_color="#94a3b8"),
         hover=aes.Shape(stroke_color="#1e40af", stroke_width=2),
@@ -394,13 +419,17 @@ w = wash(
     line=aes.Line(stroke_color="#666", stroke_width=1),
 )
 
-# Use themed factory to create maps
-w.input_map("region", outline, mode="single")
-w.output_map("display", outline)
-
-# Access resolved aesthetics
-result = w.result  # WashResult with shape, line, text aesthetics
+wc.input_map("region", outline, mode="single")
+wc.output_map("display", outline)
+# wc.render_map decorates the server function; wc.build() feeds StillLife
 ```
+
+A `Wash` replaces the library defaults rather than extending them: a state it does
+not set (e.g. `select`) has no look, and a property it does not set falls back to a
+plain built-in value, not to the library default. The library defaults are themselves
+a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map` and
+`render_map` are its methods, and `default_wash.build()` gives a static picture with
+the default look.
 
 **Benefits**:
 - Consistent styling across multiple map components
@@ -434,11 +463,32 @@ pic.aes_table()                     # All regions' aesthetics
 # Export static SVG
 pic.to_svg()                        # Returns SVG string
 pic.to_svg(output="map.svg")        # Writes to file
+pic.to_svg(fit=True)                # width/height 100%: fills its container
 
 # With hover state
 pic_hovered = StillLife(builder, hovered="region_a")
 pic_hovered.to_svg(output="map_hover.svg")
 ```
+
+`StillLife` also takes `Map(...)`, the builder `@render_map` returns. With
+`map_id="result"` it uses that `output_map()`'s outline, mode, wash and `aes`, and
+resolves the map through the same functions as `@render_map`
+(`uicore/_render_map.py`: `_resolve_map_geometry` for the outline, layers and viewBox,
+`_resolve_map_aes` for the look), so the picture matches the browser. Geometry rules:
+the outline given to `Map()` wins over `output_map()`'s; layers merge key by key
+(outline's own, then `output_map(layers=)`, then `Map(layers=)`); the viewBox is
+`Map()`'s, else `output_map()`'s, else the outline's. `map_id` looks up a
+process-wide registry, as `@render_map` does: two apps in one process with the same
+output ID share one entry.
+Without `map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
+outline. `map_id` and `wash` are exclusive, and neither applies to a
+`Wash.build()` builder, which is already resolved.
+
+`build(..., mode=...)` takes the mode the picture represents. With indexed aesthetics
+(`mode.aes` is one `aes.Indexed` or an `aes.ByGroup` of them), `StillLife` follows the JS
+components: Cycle uses `count % n`, other modes clamp to the last entry; looks apply as
+base → indexed value → hover; and no region gets the select look or a selection copy.
+`to_svg()` draws the layers in the JS order (see Render order).
 
 **Note**: `StillLife.to_svg()` applies shinymap's resolved aesthetics (selection, hover states). For SVG round-tripping that preserves original aesthetics, use `export_svg()` from `shinymap.outline` instead.
 
@@ -547,16 +597,16 @@ Regions can be assigned to non-interactive layers via Outline methods or the `la
 from shinymap import input_map, aes
 from shinymap.outline import Outline
 
-# Method 1: Use set_overlays() on Outline (currently implemented)
+# Method 1: Use set_overlays() on Outline
 outline = Outline.from_json("map.json").set_overlays(["_border", "_dividers"])
 
-# Method 2: Use merge_layers() for multiple layer types (currently implemented)
+# Method 2: Use merge_layers() for multiple layer types
 outline = outline.merge_layers({
-    "underlays": ["_grid"],
-    "overlays": ["_border"],
+    "underlay": ["_grid"],
+    "overlay": ["_border"],
 })
 
-# Method 3: Planned - move_layer() for fluent API (not yet implemented)
+# Method 3: move_layer() for a fluent API
 outline = (
     Outline.from_json("map.json")
     .move_layer("underlay", "_grid", "_background")
@@ -569,12 +619,17 @@ input_map(
     "map_id",
     outline,
     layers={
-        "underlays": ["grid_lines"],
-        "overlays": ["border_lines"],
+        "underlay": ["grid_lines"],
+        "overlay": ["border_lines"],
         "hidden": ["construction_guides"],
     },
 )
 ```
+
+Layer keys are singular: `underlay`, `overlay`, `annotation`, `hidden`. The pre-0.3
+plural keys (`underlays`, `overlays`, `annotations`) raise `ValueError` naming the
+singular key, wherever they appear: the outline's `_metadata`, `merge_layers()`,
+`layers=` on `Map()`. Silently ignoring them turned overlays into clickable regions.
 
 **Line regions** (v0.2.0):
 
@@ -588,12 +643,13 @@ outline = outline.path_as_line("_divider_lines", "_grid")
 # (fill="none", stroke applied from default line aesthetic)
 ```
 
-**Render order** (5 layers, bottom to top):
+**Render order** (6 layers, bottom to top; the same in JS and `StillLife.to_svg()`):
 1. **Underlay** - Background elements (grids, reference lines)
 2. **Base regions** - Interactive regions with click/hover handling
-3. **Overlay** - Non-interactive annotations (borders, labels)
-4. **Selection overlay** - Selected regions (border visibility)
-5. **Hover overlay** - Hovered region (always on top)
+3. **Overlay** - Non-interactive annotations (borders, dividers)
+4. **Selection overlay** - Selected base regions (border visibility); skipped with indexed aesthetics
+5. **Hover overlay** - Hovered region
+6. **Annotation** - Non-interactive, always on top, even above hover (labels)
 
 **Type-safe Aesthetic Builders**:
 
@@ -626,22 +682,13 @@ text_style = aes.Text(
 ```python
 @render_map
 def prefecture_map():
-    return (
-        MapSelection(
-            GEOMETRY,
-            selected=input.selected_prefectures(),
-            tooltips=TOOLTIPS,
-            view_box="0.0 0.0 1270.0 1524.0",
-        )
-        .with_fill_color("#e5e7eb")
-        .with_fill_color_selected("#3b82f6")
-    )
+    return Map().with_value({pid: 1 for pid in input.selected_prefectures()})
 
 # Static layer configuration in output_map (v0.2.0)
 output_map(
     "prefecture_map",
     GEOMETRY,
-    layers={"underlays": ["grid"], "overlays": ["dividers"]},
+    layers={"underlay": ["grid"], "overlay": ["dividers"]},
     aes=aes.ByGroup(
         grid=aes.Line(stroke_color="#eee", stroke_dasharray="5,5"),
         dividers=aes.Line(stroke_color="#999", stroke_width=2),
@@ -665,7 +712,7 @@ app_ui = ui.page_fluid(
         OUTLINE,                     # Static - defined once
         tooltips=TOOLTIPS,           # Static - defined once
         aes=aes.ByState(...),        # Static - defined once
-        layers={"overlays": [...]},  # Static - defined once
+        layers={"overlay": [...]},   # Static - defined once
     ),
 )
 
@@ -683,6 +730,24 @@ def my_map():
 4. **Consistent with Shiny patterns**: Similar to how `output_plot(width=, height=)` defines figure size in UI, not in render function
 
 Static parameters defined in `output_map()` are merged with dynamic parameters from `Map()` builders.
+
+**Layering `Map()` over `output_map()`**: `output_map()` records its unresolved `aes` and
+its wash. `@render_map` layers `Map(aes=...)` over that aes, state by state, then resolves
+the result through the wash once:
+- `base` inherits field by field
+- `select` / `hover` replace when given
+- an unset field keeps the lower value; `None` turns the state off
+
+`Map(fill_color={region_id: color})` and `MapBuilder.with_fill_color()` color regions
+by value, e.g. with a color scale's output. Each entry becomes
+`aes.Shape(fill_color=...)` for that region, layered over `aes=` the same way, so the
+region's other properties are kept:
+
+```python
+@render_map
+def my_map():
+    return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
+```
 
 ## Shiny for R (Future Work)
 

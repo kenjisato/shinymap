@@ -19,7 +19,7 @@ from ..aes._core import (
     ShapeAesthetic,
     TextAesthetic,
 )
-from ..mode import Display, ModeType
+from ..mode import Display, ModeType, normalize_mode
 from ..types import MISSING, MissingType
 
 if TYPE_CHECKING:
@@ -59,6 +59,82 @@ def _normalize_to_by_state[T: BaseAesthetic](
         return ByState(base=dict_converter(value))
     # Single aesthetic -> wrap as base only
     return ByState(base=value)
+
+
+def element_kind(aes: Any) -> str | None:
+    """Element type ("shape", "line", "text") an aesthetic is written for, if known."""
+    if isinstance(aes, ByState):
+        for state in (aes.base, aes.select, aes.hover):
+            if isinstance(state, BaseAesthetic):
+                return element_kind(state)
+        return None
+    if isinstance(aes, PathAesthetic):
+        # A kind-less Path resolves against the shape default, like __all does
+        return aes.kind if isinstance(aes.kind, str) else "shape"
+    if isinstance(aes, ShapeAesthetic):
+        return "shape"
+    if isinstance(aes, LineAesthetic):
+        return "line"
+    if isinstance(aes, TextAesthetic):
+        return "text"
+    return None
+
+
+def as_user_bygroup(aes: Any) -> ByGroup:
+    """Normalize a user aes argument (unresolved) into a ByGroup.
+
+    ByState and single aesthetics apply to every region (``__all``).
+    """
+    if aes is None or isinstance(aes, MissingType):
+        return ByGroup()
+    if isinstance(aes, ByGroup):
+        return aes
+    if isinstance(aes, (ByState, BaseAesthetic)):
+        return ByGroup(__all=aes)
+    if isinstance(aes, dict):
+        raise TypeError(
+            "aes no longer accepts a dict. Use aes objects instead, e.g. "
+            "aes.ByGroup(region_id=aes.Shape(fill_color='#f00')) or aes.Shape(...)."
+        )
+    raise TypeError(f"Unsupported aes type: {type(aes).__name__}")
+
+
+def _layer_by_state(lower: Any, upper: Any) -> Any:
+    """Layer one user entry over another, state by state (both unresolved).
+
+    ``base`` inherits field by field; ``select`` / ``hover`` given in ``upper``
+    replace ``lower``'s (their PARENT refers to base, so they are not merged).
+    MISSING in ``upper`` keeps ``lower``; None in ``upper`` disables.
+    """
+    if isinstance(upper, MissingType):
+        return lower
+    if isinstance(lower, MissingType) or lower is None or upper is None:
+        return upper
+    lo = ByState(base=lower) if isinstance(lower, BaseAesthetic) else lower
+    up = ByState(base=upper) if isinstance(upper, BaseAesthetic) else upper
+
+    if isinstance(up.base, MissingType):
+        base = lo.base
+    elif isinstance(up.base, BaseAesthetic) and isinstance(lo.base, BaseAesthetic):
+        base = up.base.resolve(lo.base)
+    else:
+        base = up.base
+    select = lo.select if isinstance(up.select, MissingType) else up.select
+    hover = lo.hover if isinstance(up.hover, MissingType) else up.hover
+    return ByState(base=base, select=select, hover=hover)
+
+
+def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
+    """Layer a user aes (e.g. from Map()) over another (e.g. from output_map()).
+
+    Both are unresolved; resolve the result with ``WashConfig.apply``.
+    """
+    lo = as_user_bygroup(lower)
+    up = as_user_bygroup(upper)
+    # Keys the upper layer sets come last: among overlapping groups the later-written
+    # one wins, and the upper layer (e.g. Map()) must win over the lower one.
+    keys = [k for k in lo.keys() if k not in up] + list(up.keys())
+    return ByGroup(**{k: _layer_by_state(lo.get(k, MISSING), up.get(k, MISSING)) for k in keys})
 
 
 @dataclass
@@ -147,7 +223,7 @@ class WashConfig:
     def apply(
         self,
         aes: ByGroup | ByState | BaseAesthetic | None | MissingType,
-        geometry: Outline,
+        outline: Outline,
     ) -> ByGroup:
         """Apply user aesthetic on top of this wash config's defaults.
 
@@ -157,7 +233,7 @@ class WashConfig:
 
         Args:
             aes: User's aesthetic (ByGroup, ByState, BaseAesthetic, None, or MISSING)
-            geometry: Outline object with regions and metadata
+            outline: Outline object with regions and metadata
 
         Returns:
             Fully resolved ByGroup with all entries having complete ByState values.
@@ -177,11 +253,12 @@ class WashConfig:
             >>> resolved["__all"].base.stroke_width  # inherited from wash
             1.0
             >>> # hover.stroke_width is still RelativeExpr (not resolved)
+
             ```
         """
-        # Get region types and groups from geometry
-        region_types = geometry.region_types()
-        geo_groups = geometry.groups()
+        # Get region types and groups from outline
+        region_types = outline.region_types()
+        geo_groups = outline.groups()
 
         def resolve_path_kind(aesthetic: BaseAesthetic) -> BaseAesthetic:
             """Resolve PathAesthetic.kind against wash config defaults."""
@@ -256,6 +333,40 @@ class WashConfig:
         else:
             user_by_group = ByGroup()
 
+        def applies_to(entry: Any, kind: str) -> bool:
+            """Whether a less specific entry may pass its properties to ``kind``."""
+            entry_kind = element_kind(entry)
+            return entry_kind is None or entry_kind == kind
+
+        def cascade(*entries: Any, kind: str) -> Any:
+            """Layer the user's entries, most specific first, before the wash.
+
+            A more specific entry overrides only the properties it sets; the rest
+            come from the user's less specific entries (group, type, __all) and
+            only then from the wash (see _layer_by_state for the per-state rules).
+            """
+            result: Any = MISSING
+            for i, entry in reversed(list(enumerate(entries))):
+                # The entry itself always applies; inherited ones only to their kind
+                if isinstance(entry, MissingType) or (i > 0 and not applies_to(entry, kind)):
+                    continue
+                result = (
+                    entry if isinstance(result, MissingType) else _layer_by_state(result, entry)
+                )
+            return result
+
+        def group_entries(region_id: str) -> list[Any]:
+            """User entries of the groups holding the region, in ByGroup order.
+
+            The order is the user's: a group written later in ByGroup wins a
+            conflict, whatever the order of the outline's _metadata.groups.
+            """
+            return [
+                entry
+                for name, entry in user_by_group.items()
+                if region_id in geo_groups.get(name, ())
+            ]
+
         # Build result ByGroup
         result_entries: dict[str, ByState | BaseAesthetic | None | MissingType] = {}
 
@@ -274,6 +385,11 @@ class WashConfig:
             user_type = user_by_group.get(type_key, MISSING)
             elem_type = type_key[2:]  # Remove "__" prefix
 
+            # A user-level __all (e.g. aes=aes.Shape(...)) must beat the wash's
+            # type default, which JS looks up before __all.
+            if element_kind(user_all) == elem_type:
+                user_type = cascade(user_type, user_all, kind=elem_type)
+
             # Add entry if:
             # - user explicitly provided it, OR
             # - wash config has a non-MISSING value for this type
@@ -285,14 +401,33 @@ class WashConfig:
             user_group = user_by_group.get(group_name, MISSING)
             if not isinstance(user_group, MissingType):
                 # Groups default to shape type
-                result_entries[group_name] = resolve_by_state(user_group, "shape")
+                chain = cascade(
+                    user_group, user_by_group.get("__shape", MISSING), user_all, kind="shape"
+                )
+                result_entries[group_name] = resolve_by_state(chain, "shape")
 
         # 4. Add individual region entries
-        for region_id in geometry.regions:
+        for region_id in outline.regions:
             user_region = user_by_group.get(region_id, MISSING)
-            if not isinstance(user_region, MissingType):
-                elem_type = region_types.get(region_id, "shape")
-                result_entries[region_id] = resolve_by_state(user_region, elem_type)
+            in_groups = group_entries(region_id)
+            elem_type = region_types.get(region_id, "shape")
+            # A region gets its own merged entry when the group entry cannot stand
+            # in for it: it is in several groups with entries (JS looks up one entry
+            # per region, so the merge has to be here), or it is not a shape (group
+            # entries are resolved as shapes, with __shape, not its own type).
+            if (
+                not isinstance(user_region, MissingType)
+                or len(in_groups) > 1
+                or (in_groups and elem_type != "shape")
+            ):
+                chain = cascade(
+                    user_region,
+                    *reversed(in_groups),  # most specific first: the last written
+                    user_by_group.get(f"__{elem_type}", MISSING),
+                    user_all,
+                    kind=elem_type,
+                )
+                result_entries[region_id] = resolve_by_state(chain, elem_type)
 
         return ByGroup(**result_entries)
 
@@ -311,6 +446,7 @@ class WashResult:
         self,
         outline: Outline,
         *,
+        mode: ModeType | Display | None = None,
         aes: AesParam = MISSING,
         value: dict[str, int] | None = None,
         tooltips: dict[str, str] | None = None,
@@ -326,8 +462,11 @@ class WashResult:
 
         Args:
             outline: Outline object with regions and metadata
+            mode: Mode the picture represents (e.g. ``Cycle(n=4, aes=aes.Indexed(...))``).
+                Needed for indexed aesthetics; selection-only pictures can omit it.
             aes: Aesthetic overrides (merged with wash defaults)
-            value: Region values (determines selection state)
+            value: Region values (determines selection state, or the index for
+                indexed aesthetics)
             tooltips: Region tooltips
             view_box: Override viewBox tuple
             layers: Layer configuration
@@ -359,6 +498,7 @@ class WashResult:
             view_box=view_box or outline.viewbox(),
             _outline=merged_outline,
             _resolved_aes=resolved_aes,
+            _mode=normalize_mode(mode) if isinstance(mode, str) else mode,
         )
 
         if value is not None:
@@ -369,7 +509,7 @@ class WashResult:
     def input_map(
         self,
         id: str,
-        geometry: Outline,
+        outline: Outline,
         mode: Literal["single", "multiple"] | ModeType,
         *,
         tooltips: dict[str, str] | None = None,
@@ -387,7 +527,7 @@ class WashResult:
 
         Args:
             id: Input ID for Shiny
-            geometry: Outline object
+            outline: Outline object
             mode: Interaction mode ("single", "multiple", or Mode class instance)
             tooltips: Region tooltips as {region_id: tooltip_text}
             aes: Aesthetic overrides (ByGroup, ByState, or BaseAesthetic).
@@ -409,11 +549,11 @@ class WashResult:
         from ._input_map import _input_map
 
         # Resolve aes against wash config
-        resolved_aes = self.config.apply(aes, geometry)
+        resolved_aes = self.config.apply(aes, outline)
 
         return _input_map(
             id,
-            geometry,
+            outline,
             mode,
             resolved_aes,
             tooltips,
@@ -430,7 +570,7 @@ class WashResult:
     def output_map(
         self,
         id: str,
-        geometry: Outline | None = None,
+        outline: Outline | None = None,
         *,
         mode: Display | None = None,
         aes: AesParam = MISSING,
@@ -446,7 +586,7 @@ class WashResult:
 
         Args:
             id: Output ID (must match @render_map function name)
-            geometry: Outline object
+            outline: Outline object
             mode: Display mode with optional indexed aesthetics.
                   Use Display(aes=aes.Indexed(...)) to prepopulate the
                   value-to-color mapping in the UI declaration.
@@ -476,6 +616,7 @@ class WashResult:
             ...         fill_color=["#f3f4f6", "#22c55e", "#f59e0b", "#ef4444"]
             ...     ))
             ... )
+
             ```
         """
         from ._output_map import _output_map
@@ -484,16 +625,16 @@ class WashResult:
         if mode is None:
             mode = Display()
 
-        # Resolve aes against wash config (geometry required for resolution)
-        if geometry is not None:
-            resolved_aes = self.config.apply(aes, geometry)
+        # Resolve aes against wash config (outline required for resolution)
+        if outline is not None:
+            resolved_aes = self.config.apply(aes, outline)
         else:
-            # No geometry - create empty ByGroup (will be populated later)
+            # No outline - create empty ByGroup (will be populated later)
             resolved_aes = ByGroup()
 
         return _output_map(
             id,
-            geometry,
+            outline,
             mode,
             resolved_aes,
             tooltips,
@@ -503,6 +644,8 @@ class WashResult:
             height,
             class_,
             style,
+            wash_config=self.config,
+            user_aes=aes,
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:

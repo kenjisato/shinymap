@@ -7,16 +7,19 @@ on:
       - 'docs/**'
       - 'packages/shinymap/python/src/**'
       - 'packages/shinymap/js/src/**'
+      - 'packages/shinymap/python/examples/gallery/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# GitHub Pages serves the gh-pages branch: main at the root, dev under /dev/.
+# One group per branch: a shared group would let a queued dev run replace a
+# pending main deploy. The two deploys touch disjoint paths (root vs dev/), so
+# a push that loses the race rebases and retries.
 concurrency:
-  group: "pages-${{ github.ref_name }}"
+  group: pages-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -44,6 +47,8 @@ jobs:
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.10.18  # llms-txt (docs/_quarto.yml) needs a recent Quarto
 
       - name: Install Python dependencies
         run: uv sync --all-packages --all-extras
@@ -68,18 +73,47 @@ jobs:
         with:
           path: docs/_site
 
-  # Deploy main branch to root of GitHub Pages
+  # Deploy main branch to the root of gh-pages, keeping dev/
   deploy-release:
     if: github.ref_name == 'main'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: write
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: artifact
+
+      - name: Extract and deploy to root
+        run: |
+          mkdir -p release-docs
+          tar -xf artifact/artifact.tar -C release-docs
+          rm -rf artifact
+
+          # Replace everything at the root except dev/ and .git
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name dev ! -name release-docs -exec rm -rf {} +
+          cp -a release-docs/. .
+          rm -rf release-docs
+          touch .nojekyll
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "Update release docs from ${{ github.sha }}"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push; then pushed=true; break; fi
+            git pull --rebase origin gh-pages
+          done
+          $pushed
 
   # Deploy dev branch to /dev/ subdirectory
   deploy-dev:
@@ -118,4 +152,9 @@ jobs:
           # Commit and push
           git add dev
           git diff --staged --quiet || git commit -m "Update dev docs from ${{ github.sha }}"
-          git push
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push; then pushed=true; break; fi
+            git pull --rebase origin gh-pages
+          done
+          $pushed

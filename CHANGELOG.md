@@ -5,6 +5,164 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
+
+### Breaking changes
+
+- **Plural layer keys raise `ValueError`** (`overlays`, `underlays`, `annotations`) in an
+  outline's `_metadata`, `Outline.merge_layers()` and `Map(layers=)`; the message names
+  the singular key. In 0.3.0 they were silently ignored, which turned overlay regions
+  into clickable main regions (#52).
+- `Map().with_value()` validates its values like `Map(value=)` and `input_map(value=)`:
+  floats, strings and negative values raise (#58).
+- `import shinymap.geometry` raises the migration `ImportError` on import, not only on
+  attribute access (#58).
+- `Outline.from_svg()` raises `ValueError` naming the `id` and the file when two shape
+  elements share an `id`, across element types too. Before, the later element silently
+  replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.
+
+### Added
+
+- `shinymap.outline.load_demo("world" | "us_states" | "japan")` loads demo maps
+  bundled with the package (Natural Earth, public domain; works offline). Each has
+  English names in `outline.metadata["names"]`, `japan` also Japanese ones.
+- `aes.color.scale_continuous(values, region_ids, vmin=..., vmax=...)` colors data
+  values such as populations or ratios: it takes floats, clamps to `vmin`/`vmax`, and
+  gives regions without a value a neutral gray. `scale_sequential` stays the scale for
+  counts (#63).
+- `Map(fill_color={region_id: color})` and `MapBuilder.with_fill_color()` color regions
+  by value, e.g. with a color scale's output, layered over `aes=` (#64).
+- `StillLife(Map(...), map_id="result")` draws the map `@render_map` shows, with
+  that `output_map()`'s outline, mode, wash and `aes`, so a static SVG matches the
+  browser. Outside an app, `StillLife(Map(outline, ...))` uses `default_wash` or
+  `wash=` (#70).
+- `StillLife.to_svg(fit=True)` makes the SVG fill its container (`width`/`height`
+  100%), for `ui.HTML()` or a page (#70).
+- `shinymap.default_wash`: the library's default look as a `Wash`; `input_map`,
+  `output_map` and `render_map` are its methods (#62).
+- `Wash.build(..., mode=...)` and `StillLife` render indexed aesthetics (`Cycle` / `Count` /
+  `Display` with `aes.Indexed`, also per group via `aes.ByGroup`) the same way the
+  browser does: Cycle wraps, other modes clamp to the last entry, and indexed modes draw
+  no selection layer (#50).
+- `StillLife.to_svg()` draws the annotation layer on top of hover (#50).
+- Documentation: Modes, Aesthetics and Layers pages; the figures on the site are drawn
+  by shinymap when the site is built (#47, #48).
+- The docs site publishes `llms.txt` (guide first, then the Python API by section) and
+  `llms-full.txt` (every page in one file), and a Markdown copy of each page, for AI
+  assistants.
+
+### Changed
+
+- **An aes entry inherits the properties it does not set** from the user's less
+  specific entries (region → group → type → `__all`), then from the wash. Before, each
+  entry was resolved against the wash alone, so a region entry dropped the group's,
+  type's and `__all` looks; in particular `Map(fill_color=...)` erased the outlines set
+  with `output_map(aes=...)` on the colored regions (#73).
+- **A region in several groups takes properties from all of them**; on a conflict the
+  group written later in `aes.ByGroup` wins. Before, only the first group in the
+  outline's `_metadata.groups` applied (#79).
+
+- The JavaScript bundle is React's production build, minified: `shinymap.global.js`
+  goes from 1.17 MB to 211 KB (#59).
+- The examples' CC BY-SA Japan map (`examples/data/`, `japan_prefectures.py`) is removed;
+  `app_japan.py` and `app_stilllife.py` use `load_demo("japan")`, with English names
+  in tooltips instead of romaji.
+
+### Removed
+
+- `shinymap-geo` is dropped from the plan. GIS features (projection, `geopandas`/`sf`
+  integration, tiles, simplification, reading GeoJSON) are a non-goal: mapping libraries
+  cover them, and shinymap's value is shapes as inputs. Build your own maps with
+  mapshaper (see the maps vignette); `shinymapjp` covers Japan variants and
+  municipalities.
+
+### Fixed
+
+- `Single(allow_deselect=False)` is honoured: clicking the selected region keeps it
+  selected (#27, #61).
+- `Count(max_count=...)` caps the indexed aesthetic, in the browser and in `StillLife`;
+  before, it had no effect (#53).
+- The selection and hover overlays use each region's own `select` / `hover` looks, and a
+  region's `hover=None` turns its hover off; before, they used the `__all` looks (#57).
+- `output_map(..., mode=Display(clickable=True))` without an outline keeps its mode and
+  click input when `@render_map` supplies the outline (#56).
+- `@render_map` returning `Map(outline)` draws the outline's overlay, underlay and
+  annotation regions; before, only main regions were sent, so they disappeared.
+  `output_map(layers=...)` and `Map(layers=...)` now both merge key by key into the
+  outline, and an outline given to `Map()` takes precedence over `output_map()`'s (#70).
+- `StillLife` takes a region's group look from the first group that has an entry, as
+  the browser does; before, a group without an entry hid a later one (#79).
+- A region entry for a region whose ID starts with `_` (e.g. `_border`) now applies in
+  the browser; JS skipped it, while `StillLife` used it (#83).
+- `Outline.viewbox()` and `Path.bounds()` give the exact bounds of SVG paths. Relative
+  commands (`h`, `v`, `l`, ...), `H`/`V`, implicit repeats and arcs were misread, and
+  curves were bounded by their end points only, so a computed viewBox could cut regions
+  off (#86).
+- `StillLife.to_svg()` draws line regions (`path_as_line`) without fill, as the browser
+  does (#70).
+- A wash's `output_map()` without an outline applies its look when `Map(outline)` sets
+  no `aes`; before, the map fell back to the browser's built-in look (#70).
+- Values accept numpy integers and bools (converted to `int`), so values built from a
+  pandas DataFrame work (#58).
+- A click on an `input_map()` right after the page loads is no longer reset to the
+  initial value by the bridge's retry that waits for Shiny (#51).
+- `StillLife.to_svg()` no longer draws annotation regions in the base layer, and draws
+  selection copies only for base-layer regions (#50).
+- The sdist no longer includes `examples/data/scripts/README.md` (#58).
+
+## [0.3.0] - 2026-11-22
+
+### Breaking changes
+
+- **`geometry` → `outline`**: `Geometry` is now `Outline`, `shinymap.geometry` is now
+  `shinymap.outline`, and the `geometry` parameter of `input_map()`, `output_map()` and
+  `export_svg()` is now `outline`.
+  Importing from `shinymap.geometry` raises an `ImportError` that names the replacement.
+- **SVG element classes moved to `shinymap.svg`** (`Circle`, `Path`, `Line`, ...).
+  Old import paths raise an `ImportError` with migration instructions.
+- **Layer keys are singular**: `overlay`, `underlay`, `hidden` (was `overlays`,
+  `underlays`) in metadata and `layers=`. `Outline` accessors are `overlay_ids()`,
+  `underlay_ids()` and `hidden_ids()`.
+- **`Map(active=...)` removed**: selection is derived from `value > 0`. On the builder,
+  `with_active()` is removed and `with_geometry_metadata()` is now `with_outline_metadata()`.
+- `input_radio_buttons()` and `input_checkbox_group()` also take `outline` (was `geometry`).
+- **Top-level API reorganized**:
+  - `wash()` is now the class `Wash`; `configure_theme()` is removed (use `Wash`).
+  - `shinymap.color` and `shinymap.linestyle` moved to `shinymap.aes.color` and
+    `shinymap.aes.line`.
+  - `MapBuilder`, `MISSING`, `BaseAesthetic`, `WashConfig` and `WashResult` are no longer
+    exported from `shinymap`; import them from `shinymap.types`.
+  - The `DEFAULT_*_AESTHETIC` constants are removed; defaults come from `Wash`.
+- **SVG conversion moved**: `shinymap.geometry.convert` and the converter app are now in
+  `shinymap.kit` (`kit.convert`, `python -m shinymap.kit.sketch`); `from_svg` / `from_json`
+  are `Outline.from_svg()` / `Outline.from_json()`.
+- `Map(aes=...)` no longer accepts a raw dict; pass `aes` objects.
+- Initial values passed to `Map()` / `input_map()` must be non-negative integers;
+  negative or float values now raise.
+
+### Added
+
+- `output_map(mode=Display(...))`: display mode with `clickable=True` to emit clicks
+  (optionally to a custom `input_id`) and `aes.Indexed` for value-to-color mapping.
+- `input_map(raw=True)` returns the `dict[str, int]` value in every mode.
+- Annotation layer, rendered above hover and selection (#7).
+- `Outline.move_layer()` and `Outline.move_group()` for assigning layers and merging
+  regions fluently.
+- `StillLife` for inspecting resolved aesthetics outside a Shiny session, and
+  `StillLife.to_svg()` for static SVG export.
+- `shinymap.kit`: `python -m shinymap.kit.sketch` converts an SVG into an outline
+  (rename, groups, layers, and marking stroke-only paths as lines) and generates the
+  Python code to reproduce it; `python -m shinymap.kit.caption` writes a reference SVG
+  with region IDs overlaid.
+
+### Fixed
+
+- `input_map()` and `output_map()` work inside Shiny modules (ids are resolved
+  through the module namespace) (#8, #10).
+- `output_map()` without an `outline` no longer raises `AttributeError`.
+
 ## [0.2.2] - 2025-12-28
 
 ### Added
@@ -40,7 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mode classes**: `Single`, `Multiple`, `Cycle`, `Count` classes replace string-based mode configuration
   - Each mode class accepts an optional `aes` parameter for customization
   - `Cycle(n=4, aes=aes.Indexed(fill_color=[...]))` for visual state cycling
-  - `Count(max=10, aes=aes.Indexed(fill_color=[...]))` for count visualization
+  - `Count(max_count=10, aes=aes.Indexed(fill_color=[...]))` for count visualization
 - **Layer system**: Support for underlays, overlays, and hidden layers in geometry
   - Automatic detection of layer types from region ID prefixes (`_underlay_`, `_overlay_`, `_hidden_`)
   - `path_as_line()` method to mark regions containing line paths for stroke-only rendering

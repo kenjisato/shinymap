@@ -300,3 +300,97 @@ class TestBoundsMixinDispatch:
             # min_x <= max_x, min_y <= max_y
             assert bounds[0] <= bounds[2]
             assert bounds[1] <= bounds[3]
+
+
+class TestPathBoundsCommands:
+    """path_bb reads every path command, absolute and relative (#86)."""
+
+    @pytest.mark.parametrize(
+        "d, expected",
+        [
+            ("M12 0 h10 v10 h-10 Z", (12.0, 0.0, 22.0, 10.0)),  # relative h/v
+            ("M12 0 H22 V10 H12 Z", (12.0, 0.0, 22.0, 10.0)),  # absolute H/V
+            ("m10 10 l5 0 l0 5 z", (10.0, 10.0, 15.0, 15.0)),  # relative m/l
+            ("M0 0 L10 0 20 5 30 0", (0.0, 0.0, 30.0, 5.0)),  # implicit repeat
+            ("M5 5 10 10 20 0", (5.0, 0.0, 20.0, 10.0)),  # implicit L after M
+            ("M0 0 h10 z m20 0 h5", (0.0, 0.0, 25.0, 0.0)),  # z returns to start
+            ("M0,0L1e1,-.5", (0.0, -0.5, 10.0, 0.0)),  # commas, exponents, .5
+            ("M0 0L10-5", (0.0, -5.0, 10.0, 0.0)),  # sign as separator
+            ("M0 0 c0 10 10 10 10 0", (0.0, 0.0, 10.0, 7.5)),  # curve: its own extremes
+            ("M0 0 a5 5 0 0 1 10 0", (0.0, -5.0, 10.0, 0.0)),  # half circle, sweep up
+            ("M0 0 A5 5 0 1 0 10 0", (0.0, 0.0, 10.0, 5.0)),  # flags are not coordinates
+            ("M0 5 A5 5 0 0 1 10 5 A5 5 0 0 1 0 5", (0.0, 0.0, 10.0, 10.0)),  # circle
+        ],
+    )
+    def test_path_commands(self, d, expected):
+        from shinymap.utils import path_bb
+
+        assert path_bb(d) == pytest.approx(expected)
+
+    def test_outline_viewbox_with_relative_commands(self):
+        from shinymap import Outline
+
+        seats = Outline.from_dict({f"s{n}": f"M{12 * n} 0 h10 v10 h-10 Z" for n in range(1, 9)})
+        x, y, w, h = seats.viewbox(padding=0)
+        assert (x, y, x + w, y + h) == pytest.approx((12.0, 0.0, 106.0, 10.0))
+
+
+# Paths covering every command, compared with svgpathtools (a dev dependency) as oracle
+ORACLE_PATHS = [
+    "M0 0 C0 10 10 10 10 0",
+    "M0 0 C20 -10 -10 30 15 5",
+    "M0 0 Q10 20 20 0 T40 0",
+    "M0 0 c5 10 15 10 20 0 s15 -10 20 0",
+    "M10 10 q5 -20 10 0 t10 0 t10 0",
+    "M0 5 A5 5 0 0 1 10 5 A5 5 0 0 1 0 5",
+    "M0 0 A10 4 30 0 1 12 6",
+    "M0 0 A10 4 30 1 0 12 6",
+    "M0 0 A10 4 -45 1 1 12 6",
+    "M0 0 A2 2 0 0 1 20 0",  # radii too small: scaled up
+    "M3 4 a6 3 60 1 0 5 -7 l4 4 z m10 10 h-3 v5",
+    "M50 50 A30 20 0 0 0 80 70 Q90 40 60 30 S20 20 50 50",
+    "M17 45 M49 -44 H49.5 m-3 16",  # a moveto draws nothing: not in the bounds
+]
+
+
+@pytest.mark.parametrize("d", ORACLE_PATHS)
+def test_path_bounds_match_svgpathtools(d):
+    svgpathtools = pytest.importorskip("svgpathtools")
+    from shinymap.utils import path_bb
+
+    xmin, xmax, ymin, ymax = svgpathtools.parse_path(d).bbox()
+    assert path_bb(d) == pytest.approx((xmin, ymin, xmax, ymax), abs=1e-6)
+
+
+class TestPathBoundsReview:
+    """Codex review of #88: compact arc flags, empty arcs, tiny radii, errors."""
+
+    def test_compact_arc_flags(self):
+        from shinymap.utils import path_bb
+
+        # Flags may be written without separators: 1, 0, then the end point 10 0
+        assert path_bb("M0 0 a5 5 0 1010 0") == pytest.approx(path_bb("M0 0 a5 5 0 1 0 10 0"))
+
+    def test_arc_with_coincident_end_points_draws_nothing(self):
+        from shinymap.utils import path_bb
+
+        assert path_bb("M100 100 A10 10 0 0 1 100 100 M0 0 L1 1") == (0.0, 0.0, 1.0, 1.0)
+
+    def test_tiny_radii_are_scaled_up(self):
+        from shinymap.utils import path_bb
+
+        expected = path_bb("M0 0 A0.5 0.5 0 0 1 1 0")  # radii just reaching the end point
+        assert path_bb("M0 0 A1e-300 1e-300 0 0 1 1 0") == pytest.approx(expected)
+
+    @pytest.mark.parametrize(
+        "d, expected",
+        [
+            ("M0 0 L10 10 X 50 50", (0.0, 0.0, 10.0, 10.0)),  # unknown letter
+            ("M0 0 L10 10 L20", (0.0, 0.0, 10.0, 10.0)),  # incomplete segment
+            ("M0 0 L10 10 Z 50 50", (0.0, 0.0, 10.0, 10.0)),  # numbers after Z
+        ],
+    )
+    def test_stops_at_the_first_error_like_a_browser(self, d, expected):
+        from shinymap.utils import path_bb
+
+        assert path_bb(d) == expected

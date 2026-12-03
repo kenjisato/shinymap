@@ -28,7 +28,7 @@ Map(GEOMETRY).with_fill_color(scale_sequential(counts, region_ids))
 The output component offers:
 - **Simplified API** for common patterns (choropleth maps, categorical coloring, diverging scales)
 - **Geometry agnostic** design (works with any SVG paths, not just geographic maps)
-- **Built-in color utilities** (`scale_sequential`, `scale_diverging`, `scale_qualitative`)
+- **Built-in color utilities** (`scale_sequential`, `scale_continuous`, `scale_diverging`, `scale_qualitative`)
 - **Consistent styling** between input and output maps for cohesive UIs
 
 This dual focus—interactive inputs AND simplified outputs—makes shinymap valuable even for non-interactive visualizations.
@@ -42,18 +42,12 @@ shinymap is designed as a layered, multi-platform system:
 - **Python Shiny adapter** (`packages/shinymap/python/`) - Bindings for Shiny for Python
 - **R Shiny adapter** (planned) - Bindings for R Shiny users
 
-**Future Extension** (Geographic Toolkit):
-- **Core shinymap** provides geometry-agnostic interaction and visualization
-- **shinymap-geo** extension will add:
-  - Geographic data loading (GeoJSON, TopoJSON, shapefiles)
-  - Coordinate projection support
-  - Integration with R's `sf` package and Python's `geopandas`
-  - Pre-packaged geographic datasets (countries, US states, etc.)
+**Geographic data**: the core is geometry-agnostic and has no GIS features. It ships three demo maps (world, US states, Japan) as plain shape data, loaded with `shinymap.outline.load_demo()`. Users build their own maps from GeoJSON with mapshaper (see `docs/vignettes/maps.qmd`). Asset packages such as `shinymapjp` ship further maps.
 
 This architecture ensures:
 1. **React library maintenance** is central to the project (all platforms depend on it)
 2. **R Shiny support** is a first-class goal (many users love R Shiny!)
-3. **Core vs. geo separation** keeps the base library lightweight and flexible
+3. **A lightweight, flexible core**: no geographic logic, so the same API serves maps, diagrams and floor plans
 
 ### Key Design Principles
 
@@ -69,11 +63,11 @@ This architecture ensures:
 
 ### Non-Goals
 
-- **Not a full GIS toolkit**: Advanced geospatial analysis, projections, and coordinate transformations belong in the **shinymap-geo** extension (future work), not the core library.
+- **Not a GIS toolkit**: Projection, `geopandas`/`sf` integration, map tiles, geometry simplification and reading GeoJSON are out of scope. Mapping libraries (Leaflet, plotly, pydeck) already cover them; shinymap's value is shapes as inputs.
 
 - **Not a general plotting library**: For publication-quality static visualizations with full customization, use specialized libraries (ggplot2, matplotlib, plotly). shinymap focuses on interactive patterns and common statistical visualizations.
 
-- **Not region-data preprocessing**: shinymap expects geometry data (SVG paths) to be provided. Shapefile parsing, simplification, and format conversion belong in **shinymap-geo** or external tools.
+- **Not region-data preprocessing**: shinymap expects geometry data (SVG paths) to be provided. Shapefile parsing, simplification, and format conversion belong in external tools such as mapshaper.
 
 - **Not a general-purpose UI framework**: shinymap provides map/shape-based inputs and outputs, not buttons, dropdowns, or other standard UI elements.
 
@@ -284,15 +278,6 @@ Students click directly on the diagram, with immediate color-coded feedback on c
 │ Adapter       │   │   Adapter      │
 │ (Current)     │   │   (Planned)    │
 └───────────────┘   └────────────────┘
-
-Future Extension:
-┌─────────────────────────────────────────────┐
-│  shinymap-geo                               │
-│  - GeoJSON/TopoJSON loading                 │
-│  - Coordinate projections                   │
-│  - Pre-packaged geographic datasets         │
-│  - Integration with sf/geopandas            │
-└─────────────────────────────────────────────┘
 ```
 
 ### Input Component Analogy
@@ -353,6 +338,9 @@ def results_map():
 # Sequential: light to dark based on count
 fills = scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE)
 
+# Continuous: data values (e.g. population); missing data stays neutral
+fills = scale_continuous(population, region_ids, vmin=0)
+
 # Diverging: red-gray-blue for positive/negative values
 fills = scale_diverging(values, region_ids, midpoint=0.0)
 
@@ -408,9 +396,9 @@ The power of shinymap is that the same interaction patterns (single select, mult
 - JSON format: `{ region_id: path_string | path_array, "_metadata": {...} }`
 - Paths can be single strings or arrays of strings for multi-part regions
 - This serves as the target format for:
-  - `shinymap-geo` conversions from `sf` (R) / `geopandas` (Python)
+  - SVG built from GeoJSON with mapshaper, read with `Outline.from_svg()`
   - Manual SVG integration via the `Geometry` class
-  - Pre-packaged datasets
+  - Bundled demo maps and asset packages
 
 **Return types across platforms**:
 - **Python**: `dict[str, int]` for count mode, `list[str]` for multiple mode, `str | None` for single mode
@@ -461,22 +449,16 @@ The power of shinymap is that the same interaction patterns (single select, mult
 
 All modes fit the unified `{region_id: count}` model, ensuring consistency.
 
-### Scope of Core vs. Geo Extension
+### Scope of the Core Library
 
 **Core library** (`shinymap`):
 - Geometry-agnostic input/output components
 - Unified count model and mode semantics
 - Color scaling utilities for sequential, diverging, qualitative data
 - React components and Shiny (R/Python) adapters
+- Three demo maps (world, US states, Japan) as plain shape data
 
-**Geo extension** (`shinymap-geo`, future):
-- Geographic data loading (GeoJSON, TopoJSON, Shapefiles)
-- Coordinate projection support
-- Integration with `sf` (R) and `geopandas` (Python)
-- Pre-packaged datasets (world countries, US states, etc.)
-- Geometry simplification and optimization utilities
-
-This separation keeps the core library lightweight while allowing advanced GIS features for users who need them.
+GIS features are a non-goal (see Non-Goals): mapping libraries cover them, and shinymap's value is shapes as inputs. Maps beyond the demos come from the user's own GeoJSON via mapshaper, or from asset packages such as `shinymapjp` (Japan variants, municipalities).
 
 ### Cross-Platform Example
 

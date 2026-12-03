@@ -279,6 +279,8 @@ export type ModeConfig = {
   maxSelection?: number;
   /** Number of states for cycle mode. Counts advance modulo n. */
   n?: number;
+  /** Count mode: highest count used to pick an indexed aesthetic (counts above share it) */
+  maxCount?: number;
   /** Indexed aesthetic for multi-state visual feedback (Cycle, Count modes) */
   aesIndexed?: AesIndexedConfig;
   /** Enable click events in display mode. Default is false. */
@@ -613,8 +615,9 @@ export function getAesForRegion(
 ): ByStateEntry | undefined {
   if (!aes) return undefined;
 
-  // 1. Check explicit region entry
-  if (aes[regionId] && !regionId.startsWith("_")) {
+  // 1. Check explicit region entry (skip the payload's reserved keys only:
+  // region IDs such as "_border" are valid and may have their own entry)
+  if (aes[regionId] && regionId !== "_metadata" && !regionId.startsWith("__")) {
     return aes[regionId] as ByStateEntry;
   }
 

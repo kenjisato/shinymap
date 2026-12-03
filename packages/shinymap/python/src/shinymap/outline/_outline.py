@@ -14,6 +14,25 @@ if TYPE_CHECKING:
     from ..svg import Element
 
 
+_PLURAL_LAYER_KEYS = {"overlays": "overlay", "underlays": "underlay", "annotations": "annotation"}
+
+
+def reject_plural_layer_keys(mapping: Any, where: str) -> None:
+    """Raise if a layer mapping uses the plural keys from before 0.3.0.
+
+    They used to be accepted; silently ignoring them turns overlays into
+    clickable regions, so fail with the replacement instead.
+    """
+    if not isinstance(mapping, dict):
+        return
+    for plural, singular in _PLURAL_LAYER_KEYS.items():
+        if plural in mapping:
+            raise ValueError(
+                f"Layer keys are singular since shinymap 0.3.0: rename '{plural}' "
+                f"to '{singular}' in {where}."
+            )
+
+
 @dataclass
 class Outline:
     """Canonical outline representation with polymorphic elements.
@@ -43,6 +62,7 @@ class Outline:
         >>> # v1.x format (polymorphic elements)
         >>> from shinymap.svg import Circle
         >>> geo = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
+
         ```
     """
 
@@ -53,6 +73,7 @@ class Outline:
         """Convert regions to Regions object if needed."""
         if not isinstance(self.regions, Regions):
             self.regions = Regions(self.regions)
+        reject_plural_layer_keys(self.metadata, "the outline's _metadata")
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Outline:
@@ -88,6 +109,7 @@ class Outline:
             >>> outline = Outline.from_dict(data)
             >>> outline.regions["a"]
             [Circle(cx=100, cy=100, r=50)]
+
             ```
         """
         from ..svg._mixins import JSONSerializableMixin
@@ -127,9 +149,10 @@ class Outline:
 
         Examples:
             ```pycon
-            >>> geo = Outline.from_json("japan_prefectures.json")  # doctest: +SKIP
+            >>> geo = Outline.from_json("my_map.json")  # doctest: +SKIP
             >>> geo.regions.keys()  # doctest: +SKIP
             dict_keys(['01', '02', ...])
+
             ```
         """
         path = PathType(json_path).expanduser()
@@ -169,7 +192,7 @@ class Outline:
 
         Raises:
             FileNotFoundError: If svg_path does not exist
-            ValueError: If SVG parsing fails
+            ValueError: If SVG parsing fails, or two elements share an ``id``
 
         Examples:
             ```pycon
@@ -183,6 +206,7 @@ class Outline:
             >>> geo.relabel({"hokkaido": ["circle_1", "circle_2"]})  # doctest: +SKIP
             >>> geo.set_overlays(["_border"])  # doctest: +SKIP
             >>> geo.to_json("output.json")  # doctest: +SKIP
+
             ```
         """
         from ..svg import Circle, Ellipse, Line, Path, Polygon, Rect, Text
@@ -209,16 +233,33 @@ class Outline:
         regions: dict[str, list[Element]] = {}
         auto_id_counters: dict[str, int] = {}
 
+        # Explicit ids of every shape element, so auto-generated ids never collide with them
+        shape_tags = ("circle", "rect", "path", "polygon", "ellipse", "line", "text")
+        explicit_ids = {
+            elem_id
+            for tag in shape_tags
+            for elem in root.findall(f".//svg:{tag}", ns)
+            if (elem_id := elem.get("id"))
+        }
+        seen_explicit: set[str] = set()
+
         # Helper to get or generate element ID
         def get_element_id(elem: ET.Element, elem_type: str) -> str:
             elem_id = elem.get("id")
             if elem_id:
+                if elem_id in seen_explicit:
+                    raise ValueError(f"Duplicate id {elem_id!r} in SVG file {svg_path}")
+                seen_explicit.add(elem_id)
                 return elem_id
-            # Generate auto-ID: increment counter then use new value
+            # Generate auto-ID: increment counter until it is not an explicit id
             counter = auto_id_counters.get(elem_type, 0)
-            counter += 1
+            while True:
+                counter += 1
+                auto_id = f"{elem_type}_{counter}"
+                if auto_id not in explicit_ids:
+                    break
             auto_id_counters[elem_type] = counter
-            return f"{elem_type}_{counter}"
+            return auto_id
 
         # Extract circles
         for circle_elem in root.findall(".//svg:circle", ns):
@@ -358,6 +399,7 @@ class Outline:
             >>> geo = Outline.from_dict({"a": ["M 0 0 L 100 100"]})
             >>> geo.viewbox()  # Returns with 2% padding
             (-2.0, -2.0, 104.0, 104.0)
+
             ```
         """
         if "viewBox" in self.metadata:
@@ -423,6 +465,7 @@ class Outline:
             ... })
             >>> geo.overlay_ids()
             ['_border']
+
             ```
         """
         overlay = self.metadata.get("overlay", [])
@@ -443,6 +486,7 @@ class Outline:
             ... })
             >>> geo.underlay_ids()
             ['_bg']
+
             ```
         """
         underlay = self.metadata.get("underlay", [])
@@ -463,6 +507,7 @@ class Outline:
             ... })
             >>> geo.hidden_ids()
             ['_temp']
+
             ```
         """
         hidden = self.metadata.get("hidden", [])
@@ -486,6 +531,7 @@ class Outline:
             ... })
             >>> geo.annotation_ids()
             ['_label']
+
             ```
         """
         annotation = self.metadata.get("annotation", [])
@@ -510,6 +556,7 @@ class Outline:
             ... })
             >>> geo.layers_dict()
             {'overlay': ['_border'], 'underlay': ['_bg']}
+
             ```
         """
         overlay = self.overlay_ids()
@@ -550,6 +597,7 @@ class Outline:
             Regions({
               'region': ['M 0 0'],
             })
+
             ```
         """
         overlay = set(self.overlay_ids())
@@ -573,6 +621,7 @@ class Outline:
             Regions({
               '_border': ['M 0 0 L 100 0'],
             })
+
             ```
         """
         overlay = set(self.overlay_ids())
@@ -609,6 +658,7 @@ class Outline:
             ... })
             >>> geo2.regions.keys()
             dict_keys(['region_a', '_border'])
+
             ```
         """
         new_regions: dict[str, list[str]] = {}
@@ -656,6 +706,7 @@ class Outline:
             >>> geo2 = geo.set_overlays(["_border"])
             >>> geo2.overlay_ids()
             ['_border']
+
             ```
         """
         new_metadata = dict(self.metadata)
@@ -678,11 +729,12 @@ class Outline:
             ```pycon
             >>> geo = Outline.from_dict({"region": ["M 0 0"]})
             >>> geo2 = geo.update_metadata({
-            ...     "source": "Wikimedia Commons",
-            ...     "license": "CC BY-SA 3.0"
+            ...     "source": "Natural Earth",
+            ...     "license": "Public domain"
             ... })
             >>> geo2.metadata["source"]
-            'Wikimedia Commons'
+            'Natural Earth'
+
             ```
         """
         new_metadata = {**self.metadata, **metadata}
@@ -709,6 +761,7 @@ class Outline:
             ... })
             >>> geo2 = geo.path_as_line("_divider")
             >>> # Now _divider will use stroke-only rendering
+
             ```
         """
         # Get existing list or create new one
@@ -756,6 +809,7 @@ class Outline:
             ... }, metadata={}).path_as_line("_border")
             >>> outline.region_types()
             {'_border': 'line'}
+
             ```
         """
         lines_as_path = set(self.metadata.get("lines_as_path", []))
@@ -802,6 +856,7 @@ class Outline:
             ... })
             >>> geo.groups()
             {'coastal': ['region1', 'region2']}
+
             ```
         """
         return dict(self.metadata.get("groups", {}))
@@ -828,6 +883,7 @@ class Outline:
             ... })
             >>> outline.metadata_dict()
             {'viewBox': '-2.0 -2.0 104.0 104.0', 'groups': {'coastal': ['region1']}}
+
             ```
         """
         if not self.metadata:
@@ -873,10 +929,12 @@ class Outline:
             >>> merged = outline.merge_layers({"overlay": ["_custom"]})
             >>> merged.metadata
             {'overlay': ['_custom']}
+
             ```
         """
         if layers is None:
             return self
+        reject_plural_layer_keys(layers, "layers=")
 
         new_metadata = dict(self.metadata)
 
@@ -937,6 +995,7 @@ class Outline:
             >>> geo4 = geo.move_layer("overlay", ["_border", "_grid"])
             >>> sorted(geo4.overlay_ids())
             ['_border', '_grid']
+
             ```
         """
         # Normalize region_ids: handle both varargs and single list
@@ -994,16 +1053,17 @@ class Outline:
             ... })
             >>> # Merge multiple regions
             >>> geo2 = geo.move_group("combined", "path_1", "path_2")
-            >>> sorted(geo2.region_ids())
+            >>> sorted(geo2.regions)
             ['combined', 'path_3']
             >>> # Rename single region
             >>> geo3 = geo.move_group("renamed", "path_3")
-            >>> "renamed" in geo3.region_ids()
+            >>> "renamed" in geo3.regions
             True
             >>> # Pass list of IDs
             >>> geo4 = geo.move_group("merged", ["path_1", "path_2", "path_3"])
-            >>> list(geo4.region_ids())
+            >>> list(geo4.regions)
             ['merged']
+
             ```
         """
         # Normalize region_ids: handle both varargs and single list
@@ -1036,6 +1096,7 @@ class Outline:
             >>> outline = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
             >>> outline.to_dict()
             {'r1': [{'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50}]}
+
             ```
         """
         output: dict[str, Any] = {}
@@ -1066,6 +1127,7 @@ class Outline:
             ```pycon
             >>> geo = Outline.from_svg("map.svg")  # doctest: +SKIP
             >>> geo.to_json("output.json")  # doctest: +SKIP
+
             ```
         """
         output_path = PathType(output_path).expanduser()
@@ -1085,6 +1147,7 @@ class Outline:
             >>> geo = Outline.from_svg("map.svg")  # doctest: +SKIP
             >>> geo  # doctest: +SKIP
             Outline(regions={47 regions}, metadata={'viewBox': '0 0 1000 1000'})
+
             ```
         """
         import reprlib

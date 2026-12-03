@@ -5,7 +5,6 @@ Shows various interaction modes and data visualization patterns.
 """
 
 import random
-from pathlib import Path
 from pprint import pformat
 
 from shiny import App, render, ui, reactive
@@ -17,25 +16,20 @@ from shinymap import (
     Wash,
 )
 from shinymap.mode import Count
-from shinymap.outline import Outline
+from shinymap.outline import load_demo
 from shinymap.aes.color import SEQUENTIAL_ORANGE
 
-from japan_prefectures import PREF_NAMES_JA, PREF_NAMES_ROMAJI
 from shared import code_sample
 
-# Load outline using the Outline class
-OUTLINE_PATH = Path(__file__).parent / "data" / "japan_prefectures.json"
-OUTLINE = (
-    Outline
-    .from_json(OUTLINE_PATH)
-    .path_as_line("_divider_lines")
-    .set_overlays(["_divider_lines"])
-)
+# Bundled demo map; Okinawa's inset frame is already set as an overlay
+OUTLINE = load_demo("japan")
+PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
+PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 
-TOOLTIPS = {code: f"{name} ({PREF_NAMES_ROMAJI[code]})" for code, name in PREF_NAMES_JA.items()}
+TOOLTIPS = {code: f"{name} ({PREF_NAMES_EN[code]})" for code, name in PREF_NAMES_JA.items()}
 
 # Create Wash with theme aesthetics
-# Note: stroke_width is in viewBox units (viewBox is ~1400x1450)
+# Note: stroke_width is in viewBox units (viewBox is 800x1012)
 wc = Wash(
     shape=aes.ByState(
         base=aes.Shape(
@@ -118,7 +112,7 @@ def _server_single(input, output, session):
     def selected_pref_display():
         code = input.selected_pref()
         if code:
-            return f"{PREF_NAMES_JA[code]} ({PREF_NAMES_ROMAJI[code]})"
+            return f"{PREF_NAMES_JA[code]} ({PREF_NAMES_EN[code]})"
         return "None"
 
 
@@ -313,7 +307,7 @@ def _server_regions(input, output, session):
     def _reset_values():
         _colors = list(COLORS.keys())
         pref_categories.set(
-            {k: v for k, v in zip(OUTLINE.regions.keys(), random.choices(_colors, k=47))}
+            {k: v for k, v in zip(PREF_NAMES_JA, random.choices(_colors, k=len(PREF_NAMES_JA)))}
         )
 
     @render.text

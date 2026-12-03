@@ -26,8 +26,7 @@ class BoundsMixin:
     This mixin provides bounding box calculation for all supported SVG element types.
     Bounds are calculated in the element's local coordinate system (transforms are ignored).
 
-    For accurate curve bounds in Path elements, install svgpathtools as an optional dependency.
-    Without it, curve bounds are approximated using coordinate endpoints only.
+    Path bounds are exact, curves and arcs included; see ``shinymap.utils.path_bb``.
     """
 
     def bounds(self) -> tuple[float, float, float, float]:
@@ -197,6 +196,7 @@ class JSONSerializableMixin:
             cy=100
             r=50
             fill=#ff0000
+
             ```
         """
         for key, val in vars(self).items():
@@ -333,6 +333,7 @@ class ShinymapElementMixin(BoundsMixin, JSONSerializableMixin):
             "Circle(cx=100, cy=100, r=50, fill='#ff0000')"
             >>> str(circle)  # SVG markup from svg.py
             '<circle cx="100" cy="100" r="50" fill="#ff0000"/>'
+
             ```
         """
         import reprlib

@@ -64,6 +64,7 @@ class MapBuilder:
         view_box: tuple[float, float, float, float] | None = None,
         _outline: Outline | None = None,
         _resolved_aes: ResolvedAesType = None,
+        _mode: Any = None,
     ):
         """Internal constructor - use Map() function instead.
 
@@ -73,6 +74,7 @@ class MapBuilder:
             view_box: ViewBox as tuple (x, y, width, height)
             _outline: (Private) Full Outline object for StillLife analysis
             _resolved_aes: (Private) Pre-resolved ByGroup aesthetics from Wash
+            _mode: (Private) Mode object, so StillLife can render indexed aesthetics
         """
         self._regions: Mapping[str, Any] | None = regions
         self._tooltips = tooltips
@@ -83,6 +85,7 @@ class MapBuilder:
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
+        self._mode: Any = _mode
 
     def with_tooltips(self, tooltips: TooltipMap) -> MapBuilder:
         """Set region tooltips."""
@@ -95,8 +98,10 @@ class MapBuilder:
         Values determine both visual state and selection:
         - value = 0: not selected (base aesthetic)
         - value > 0: selected (select aesthetic applied)
+
+        Integer-like values (e.g. numpy ints from pandas) are converted to ``int``.
         """
-        self._value = value
+        self._value = _validate_value(value, "value")
         return self
 
     def with_view_box(self, view_box: tuple[float, float, float, float]) -> MapBuilder:
@@ -108,17 +113,45 @@ class MapBuilder:
         """Set aesthetic configuration.
 
         Args:
-            aes: Aesthetic config (ByGroup, ByState, BaseAesthetic, or dict)
+            aes: Aesthetic config (ByGroup, ByState, or BaseAesthetic)
         """
         self._aes = aes
+        return self
+
+    def with_fill_color(self, fill_color: Mapping[str, str]) -> MapBuilder:
+        """Color regions by ID, e.g. with the output of ``aes.color.scale_sequential``.
+
+        Each entry becomes ``aes.Shape(fill_color=...)`` for that region, layered
+        over any aes already set: other properties of the region are kept.
+
+        Args:
+            fill_color: Mapping of region ID to color.
+
+        Examples:
+            ```pycon
+            @render_map
+            def my_map():
+                colors = scale_sequential(counts, region_ids, max_count=5)
+                return Map().with_value(counts).with_fill_color(colors)
+
+            ```
+        """
+        from .aes._core import ByGroup, ShapeAesthetic
+        from .uicore._wash import layer_user_aes
+
+        fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
+        self._aes = layer_user_aes(self._aes, fills)
         return self
 
     def with_layers(self, layers: Mapping[str, list[str] | None]) -> MapBuilder:
         """Set layer configuration.
 
         Args:
-            layers: Nested dict with keys 'underlays', 'overlays', 'hidden'
+            layers: Nested dict with keys 'underlay', 'overlay', 'hidden'
         """
+        from .outline._outline import reject_plural_layer_keys
+
+        reject_plural_layer_keys(layers, "layers=")
         self._layers = layers
         return self
 
@@ -166,6 +199,7 @@ def Map(
     tooltips: dict[str, str] | None = None,
     value: dict[str, int] | None = None,
     aes: AesType = None,
+    fill_color: Mapping[str, str] | None = None,
     layers: Mapping[str, list[str] | None] | None = None,
 ) -> MapBuilder:
     """Create map from Outline object.
@@ -183,8 +217,11 @@ def Map(
             Values determine both visual state and selection:
             - value = 0: not selected (base aesthetic)
             - value > 0: selected (select aesthetic applied)
-        aes: Aesthetic configuration (ByGroup, ByState, BaseAesthetic, or dict)
-        layers: Layer configuration (nested dict: underlays, overlays, hidden)
+        aes: Aesthetic configuration (ByGroup, ByState, or BaseAesthetic).
+            ByState and single aesthetics apply to every region.
+        fill_color: Mapping of region ID to fill color, e.g. from
+            ``aes.color.scale_sequential``. Layered over ``aes``.
+        layers: Layer configuration (nested dict: underlay, overlay, hidden)
 
     Examples:
         ```pycon
@@ -197,12 +234,18 @@ def Map(
         @render_map
         def my_map():
             return Map().with_value(counts)
+
+        # Coloring by value
+        @render_map
+        def my_map():
+            return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
+
         ```
     Returns:
         MapBuilder instance for method chaining
     """
     # Validate value (must be non-negative integers)
-    _validate_value(value, "value")
+    value = _validate_value(value, "value")
 
     if outline is None:
         # No outline provided - will be merged from output_map() static params
@@ -229,6 +272,8 @@ def Map(
         builder = builder.with_value(value)
     if aes is not None:
         builder = builder.with_aes(aes)
+    if fill_color is not None:
+        builder = builder.with_fill_color(fill_color)
     if layers is not None:
         builder = builder.with_layers(layers)
 

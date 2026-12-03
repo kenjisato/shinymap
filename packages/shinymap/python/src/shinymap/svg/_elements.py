@@ -61,6 +61,7 @@ class Circle(svg.Circle, ShinymapElementMixin):
         >>> circle = Circle(cx=100, cy=100, r=50)
         >>> circle.bounds()
         (50.0, 50.0, 150.0, 150.0)
+
         ```
     """
 
@@ -89,6 +90,7 @@ class Rect(svg.Rect, ShinymapElementMixin):
         >>> rect = Rect(x=10, y=20, width=100, height=80)
         >>> rect.bounds()
         (10.0, 20.0, 110.0, 100.0)
+
         ```
     """
 
@@ -125,6 +127,7 @@ class Path(svg.Path, ShinymapElementMixin):
         >>> path = Path(d=[M(0, 0), L(100, 0), L(100, 100), Z()])
         >>> path.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -148,6 +151,7 @@ class Polygon(svg.Polygon, ShinymapElementMixin):
         >>> polygon = Polygon(points=[0, 0, 100, 0, 100, 100, 0, 100])
         >>> polygon.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -174,6 +178,7 @@ class Ellipse(svg.Ellipse, ShinymapElementMixin):
         >>> ellipse = Ellipse(cx=100, cy=100, rx=50, ry=30)
         >>> ellipse.bounds()
         (50.0, 70.0, 150.0, 130.0)
+
         ```
     """
 
@@ -200,6 +205,7 @@ class Line(svg.Line, ShinymapElementMixin):
         >>> line = Line(x1=0, y1=0, x2=100, y2=100)
         >>> line.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -232,6 +238,7 @@ class Text(svg.Text, ShinymapElementMixin):
         >>> text = Text(x=100, y=100, text="Hello")
         >>> text.bounds()  # Approximate bounds
         (100.0, 100.0, 101.0, 101.0)
+
         ```
     """
 
@@ -254,6 +261,67 @@ ELEMENT_TYPE_MAP: dict[str, type[Circle | Rect | Path | Polygon | Ellipse | Line
     "text": Text,
 }
 
+
+def is_stroke_only_candidate(elements: list) -> bool:
+    """Detect if elements are likely intended as lines rather than filled shapes.
+
+    Uses heuristics to suggest paths that might be lines:
+    1. Native Line elements (SVG <line>)
+    2. Elements with fill="none" or fill="transparent"
+    3. Open paths (path data not ending with 'z' or 'Z')
+
+    Args:
+        elements: List of SVG elements for a region
+
+    Returns:
+        True if the region appears to be stroke-only
+
+    Examples:
+        ```pycon
+        >>> is_stroke_only_candidate([Line(x1=0, y1=0, x2=100, y2=100)])
+        True
+        >>> is_stroke_only_candidate([Path(d="M 0 0 L 100 100")])
+        True
+        >>> is_stroke_only_candidate([Path(d="M 0 0 L 100 0 L 100 100 Z")])
+        False
+
+        ```
+    """
+    if not elements:
+        return False
+
+    first_elem = elements[0]
+
+    # Check 1: Native Line element
+    if isinstance(first_elem, Line):
+        return True
+
+    # Check 2: fill="none" or fill="transparent"
+    fill = getattr(first_elem, "fill", None)
+    if fill is not None:
+        fill_lower = str(fill).lower().strip()
+        if fill_lower in ("none", "transparent"):
+            return True
+
+    # Check 3: Open path (d attribute not ending with Z)
+    if isinstance(first_elem, Path):
+        d = first_elem.d
+        if d is not None:
+            # Handle both string and list formats
+            if isinstance(d, str):
+                path_str = d
+            else:
+                # List of PathData commands - convert to string
+                path_str = " ".join(str(cmd) for cmd in d)
+
+            # Check if path is open (doesn't end with z/Z)
+            path_str_stripped = path_str.strip()
+            if path_str_stripped and path_str_stripped[-1].lower() != "z":
+                return True
+
+    return False
+
+
 __all__ = [
     "Circle",
     "Rect",
@@ -264,4 +332,5 @@ __all__ = [
     "Text",
     "Element",
     "ELEMENT_TYPE_MAP",
+    "is_stroke_only_candidate",
 ]
