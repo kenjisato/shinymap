@@ -10,6 +10,7 @@
 - [Selection Modes](vignettes/modes.llms.md)
 - [Aesthetics](vignettes/aesthetics.llms.md)
 - [Layers and Lines](vignettes/layers.llms.md)
+- [Maps](vignettes/maps.llms.md)
 
 ## Python API
 
@@ -61,6 +62,7 @@
 
 - [outline.Regions](python/outline.Regions.llms.md)
 - [outline.export_svg](python/outline.export_svg.llms.md)
+- [outline.load_demo](python/outline.load_demo.llms.md)
 
 ## Python API: SVG Elements
 

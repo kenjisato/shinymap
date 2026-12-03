@@ -541,7 +541,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="examples-3" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-3">Examples</h4>
-<pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_json("japan_prefectures.json")  # doctest: +SKIP
+<pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_json("my_map.json")  # doctest: +SKIP
 &gt;&gt;&gt; geo.regions.keys()  # doctest: +SKIP
 dict_keys(['01', '02', ...])
 </code></pre>
@@ -613,6 +613,11 @@ dict_keys(['01', '02', ...])
 <section id="raises-1" class="level4 doc-section doc-section-raises">
 <h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-1">Raises</h4>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 67%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -629,7 +634,7 @@ dict_keys(['01', '02', ...])
 <tr class="even">
 <td></td>
 <td>ValueError</td>
-<td>If SVG parsing fails</td>
+<td>If SVG parsing fails, or two elements share an <code>id</code></td>
 </tr>
 </tbody>
 </table>
@@ -1637,11 +1642,11 @@ dict_keys(['region_a', '_border'])
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-22">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({"region": ["M 0 0"]})
 &gt;&gt;&gt; geo2 = geo.update_metadata({
-...     "source": "Wikimedia Commons",
-...     "license": "CC BY-SA 3.0"
+...     "source": "Natural Earth",
+...     "license": "Public domain"
 ... })
 &gt;&gt;&gt; geo2.metadata["source"]
-'Wikimedia Commons'
+'Natural Earth'
 </code></pre>
 </section>
 </section>

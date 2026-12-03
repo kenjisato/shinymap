@@ -160,7 +160,7 @@ Load outline from JSON file.
 #### Examples
 
 ``` pycon
->>> geo = Outline.from_json("japan_prefectures.json")  # doctest: +SKIP
+>>> geo = Outline.from_json("my_map.json")  # doctest: +SKIP
 >>> geo.regions.keys()  # doctest: +SKIP
 dict_keys(['01', '02', ...])
 ```
@@ -192,10 +192,10 @@ Preserves SVG aesthetics (fill, stroke, etc.) but these are NOT used by shinymap
 
 #### Raises
 
-| Name | Type              | Description                |
-|------|-------------------|----------------------------|
-|      | FileNotFoundError | If svg_path does not exist |
-|      | ValueError        | If SVG parsing fails       |
+| Name | Type              | Description                                         |
+|------|-------------------|-----------------------------------------------------|
+|      | FileNotFoundError | If svg_path does not exist                          |
+|      | ValueError        | If SVG parsing fails, or two elements share an `id` |
 
 #### Examples
 
@@ -804,11 +804,11 @@ Merges provided metadata with existing metadata. Existing keys are overwritten b
 ``` pycon
 >>> geo = Outline.from_dict({"region": ["M 0 0"]})
 >>> geo2 = geo.update_metadata({
-...     "source": "Wikimedia Commons",
-...     "license": "CC BY-SA 3.0"
+...     "source": "Natural Earth",
+...     "license": "Public domain"
 ... })
 >>> geo2.metadata["source"]
-'Wikimedia Commons'
+'Natural Earth'
 ```
 
 ### viewbox
