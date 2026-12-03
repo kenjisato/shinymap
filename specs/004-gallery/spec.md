@@ -29,6 +29,9 @@ shinymap is more than a map library, so the gallery leads with non-map apps.
 
 - An example that does not run when copied, or whose docs copy drifts from the file.
 - Examples that need anything beyond `pip install shinymap`.
+- An `app.py` that does work when imported: the docs build and the tests run every
+  `app.py` (`runpy`) to draw its picture, so reading data, network calls and other
+  start-up work belong in `server()`.
 
 ## Approaches considered (for the docs page)
 
@@ -66,8 +69,14 @@ Chosen: picture + code + link.
   `color-wheel` (Claude's call, 2026-12-03).
 
 - **Docs page**: `docs/gallery.qmd`, in the navbar, and added to the guide pages that
-  `docs/_llms.py` writes into `llms.txt` / `llms-full.txt`. Each app's code is included
-  from its file, not copied.
+  `docs/_llms.py` writes into `llms.txt` / `llms-full.txt`. Each app's code is read
+  from its file, not copied. The page is written by the pre-render script
+  `docs/_gallery.py` and is not in git: Quarto resolves `{{< include >}}` before
+  pre-render scripts run, so a tracked page including generated parts failed on a
+  clean build. `quarto render` and `quarto preview` of the site run the script first;
+  rendering `gallery.qmd` alone on a clean checkout does not (chosen 2026-12-03 over a
+  Jupyter cell, which would add a docs dependency, and over committing the generated
+  page, which would need a freshness check).
 - **Pictures**: drawn at docs build (pre-render, alongside `docs/_figures.py`) with
   shinymap itself. `StillLife` cannot draw an `input_map` yet, so each `app.py` keeps
   its outline in a module-level variable and the build draws it with a chosen value
