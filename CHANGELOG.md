@@ -80,6 +80,11 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- `PARENT` in a `select` or `hover` look is relative to the region's base (for hover,
+  to its selected look when selected), in the browser and in `StillLife`, as documented.
+  Before, it was evaluated against the wash's `select` / `hover` when the wash set the
+  property: base `stroke_width=10` with `select` `PARENT.stroke_width + 1` gave 2, not 11
+  (#82).
 - `Single(allow_deselect=False)` is honoured: clicking the selected region keeps it
   selected (#27, #61).
 - `Count(max_count=...)` caps the indexed aesthetic, in the browser and in `StillLife`;
