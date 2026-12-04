@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Maintainer-only: build the three demo maps from Natural Earth 5.1.1.
-# Needs curl, unzip, Node (npx) and uv. Run with `make demo-maps` from the repo root.
+# Maintainer-only: build the three sample maps from Natural Earth 5.1.1.
+# Needs curl, unzip, Node (npx) and uv. Run with `make sample-maps` from the repo root.
 # Downloads go to .cache/ (git-ignored); they are data and are never executed.
 set -euo pipefail
 

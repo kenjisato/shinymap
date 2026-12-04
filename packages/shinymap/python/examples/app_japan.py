@@ -16,13 +16,13 @@ from shinymap import (
     Wash,
 )
 from shinymap.mode import Count
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 from shinymap.aes.color import SEQUENTIAL_ORANGE
 
 from shared import code_sample
 
-# Bundled demo map; Okinawa's inset frame is already set as an overlay
-OUTLINE = load_demo("japan")
+# Bundled sample map; Okinawa's inset frame is already set as an overlay
+OUTLINE = load_sample("japan")
 PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
 PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 
