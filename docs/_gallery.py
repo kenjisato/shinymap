@@ -39,7 +39,7 @@ description: "Small shinymap apps to copy: each is one directory with app.py and
 shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a
 flowchart. Each app below is one directory with `app.py` and `requirements.txt`. Copy
 it, run `pip install -r requirements.txt` and `shiny run app.py`, or try it in your
-browser.
+browser. The last apps use the sample maps that come with shinymap.
 """
 
 # App name -> picture, from the app's module globals, in page order. Input maps
@@ -63,6 +63,9 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
     # The output_map's own look, colored as @render_map does at step 3
     "flowchart": lambda g: StillLife(
         Map(fill_color=g["step_colors"](2)), map_id="chart"
+    ),
+    "park-finder": lambda g: StillLife(
+        default_wash.build(g["states"], value={"CA": 1, "UT": 1})
     ),
 }
 
