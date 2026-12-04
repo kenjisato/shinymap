@@ -70,6 +70,21 @@ def test_flowchart_click_shows_description(shiny_app: Page):
     expect(about).to_contain_text("Explore")
 
 
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/park-finder/app.py"], indirect=True)
+def test_park_finder_filters_by_state(shiny_app: Page):
+    # Each sample-map region is one path, drawn in outline order
+    order = list(load_sample("us_states").main_regions())
+    rows = shiny_app.locator("#parks tbody tr")
+    expect(rows).to_have_count(25)  # every park before any click
+    click_paths(shiny_app, [order.index("WY")])
+    expect(rows).to_have_count(2)  # Grand Teton, Yellowstone
+    expect(shiny_app.locator("#parks tbody")).to_contain_text("Yellowstone")
+    click_paths(shiny_app, [order.index("MT")])
+    expect(rows).to_have_count(3)  # Glacier joins; Yellowstone is listed once
+    expect(rows.filter(has_text="Yellowstone")).to_have_count(1)
+
+
 def test_prefecture_population_colors_every_prefecture():
     g = runpy.run_path(str(GALLERY / "prefecture-population" / "app.py"))
     prefectures = set(load_sample("japan").main_regions())
@@ -99,6 +114,7 @@ def test_prefecture_population_click_shows_value(shiny_app: Page):
         "gallery/color-wheel/app.py",
         "gallery/floor-plan/app.py",
         "gallery/flowchart/app.py",
+        "gallery/park-finder/app.py",
         "gallery/prefecture-population/app.py",
     ],
     indirect=True,

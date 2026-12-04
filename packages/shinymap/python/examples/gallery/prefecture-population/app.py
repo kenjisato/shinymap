@@ -3,10 +3,10 @@
 The map is the Japan sample map that comes with shinymap; its region IDs are the
 two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
-on a log scale.
-Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is
-the code of the one clicked. Population: 2020 Census of Japan, Statistics Bureau
-of Japan (https://www.stat.go.jp/data/kokusei/2020/), rounded to thousands.
+on a log scale. Display(clickable=True) makes the prefectures clickable:
+input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
+Japan, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/),
+rounded to thousands.
 
 Run: shiny run app.py
 """

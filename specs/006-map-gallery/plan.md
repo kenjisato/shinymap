@@ -9,14 +9,14 @@ entry per app (its order is the page order, so the map apps go last) and one int
 sentence. Tests extend `tests/test_gallery.py`.
 
 **Spec:** [spec.md](spec.md). Builds on [004](../004-gallery/plan.md) (Gallery
-machinery, its "As built" notes in `tasks.md`) and 003 (`load_demo()`).
+machinery, its "As built" notes in `tasks.md`) and 003 (`load_sample()`).
 
 Paths: `examples/` = `packages/shinymap/python/examples/`,
 `tests/` = `packages/shinymap/python/tests/`.
 
 ## Constitution Check
 
-- II (geometry-agnostic): the demo maps are shape data the core already ships; the
+- II (geometry-agnostic): the sample maps are shape data the core already ships; the
   apps add no geographic logic. Pass.
 - V (minimal diffs): only the files below. Pass.
 - VI (dependencies): none added; apps need only `pip install shinymap`. Pass.
@@ -41,7 +41,7 @@ Paths: `examples/` = `packages/shinymap/python/examples/`,
     total). Display uses the outline's `metadata["names"]["en"]` / `["ja"]`.
 - Region clicks in tests go by drawing order (the DOM has no region IDs, 004 As
   built). Each region of these maps is one path, drawn in outline key order, so the
-  test takes the index from `list(load_demo(name).main_regions()).index(<id>)`;
+  test takes the index from `list(load_sample(name).main_regions()).index(<id>)`;
   verify this once against the rendered page before relying on it.
 
 ## Review Focus
