@@ -164,7 +164,7 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 
 ## Selecting on a map colored by data
 
-A region that is selected takes the wash’s `select` look, and the default one has its own fill: the data color of a selected region is hidden. A region’s `select` that leaves out `fill_color` takes the wash’s select fill too, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:
+A region that is selected takes the `select` look, and the default one has its own fill: the data color of a selected region is hidden. A `select` that leaves out `fill_color` takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:
 
 ``` python
 from shinymap import aes
