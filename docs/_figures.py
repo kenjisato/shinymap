@@ -19,7 +19,7 @@ from shinymap.aes.color import (
     scale_sequential,
 )
 from shinymap import default_wash  # the look users get by default
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
 OUT = Path(__file__).parent / "images" / "generated"
 
@@ -270,10 +270,10 @@ def layers() -> None:
 
 
 def maps() -> None:
-    us = load_demo("us_states")
+    us = load_sample("us_states")
     save("maps-us-states", us, default_wash, value={"TX": 1})
 
-    world = load_demo("world")
+    world = load_sample("world")
     world_ids = list(world.main_regions())
     # Made-up values, only to show the join by ISO code
     sample = {"USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20}

@@ -1,4 +1,4 @@
-.PHONY: help demo-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
+.PHONY: help sample-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
 
 # Default target
 help:
@@ -11,7 +11,7 @@ help:
 	@echo "  make clean        - Remove build artifacts"
 	@echo "  make test         - Run tests"
 	@echo "  make install      - Install dependencies"
-	@echo "  make demo-maps    - Rebuild the bundled demo maps (maintainers; needs network and npx)"
+	@echo "  make sample-maps    - Rebuild the bundled sample maps (maintainers; needs network and npx)"
 	@echo ""
 	@echo "Code Quality Commands"
 	@echo ""
@@ -109,11 +109,11 @@ check-python:
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ All Python checks passed"
 
-# Rebuild the bundled demo maps from Natural Earth (maintainer only)
-demo-maps:
-	@echo "Building demo maps..."
-	scripts/demo_maps/build.sh
-	@echo "✓ Demo maps built"
+# Rebuild the bundled sample maps from Natural Earth (maintainer only)
+sample-maps:
+	@echo "Building sample maps..."
+	scripts/sample_maps/build.sh
+	@echo "✓ Sample maps built"
 
 # Install dependencies
 install:

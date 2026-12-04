@@ -1,8 +1,8 @@
-"""Maintainer-only: turn mapshaper's SVGs into the bundled demo outlines.
+"""Maintainer-only: turn mapshaper's SVGs into the bundled sample outlines.
 
-Run through ``build.sh`` (``make demo-maps``): ``python finish.py <work-dir>`` reads
+Run through ``build.sh`` (``make sample-maps``): ``python finish.py <work-dir>`` reads
 ``<name>.svg`` and ``<name>_names.csv`` there and writes
-``src/shinymap/outline/demo/<name>.json``. ``validate()`` is also used by the tests on the
+``src/shinymap/outline/sample/<name>.json``. ``validate()`` is also used by the tests on the
 committed JSON, so it needs no network.
 """
 
@@ -18,8 +18,8 @@ from shinymap.outline._regions import Regions
 from shinymap.svg import Path as SvgPath
 
 ROOT = Path(__file__).resolve().parents[2]
-DEMO_DIR = ROOT / "packages" / "shinymap" / "python" / "src" / "shinymap" / "outline" / "demo"
-GENERATED_BY = "scripts/demo_maps/build.sh (mapshaper 0.8.13)"
+SAMPLE_DIR = ROOT / "packages" / "shinymap" / "python" / "src" / "shinymap" / "outline" / "sample"
+GENERATED_BY = "scripts/sample_maps/build.sh (mapshaper 0.8.13)"
 NE = "https://naciscdn.org/naturalearth"
 FRAMES = "_inset_frames"
 FRAME_PADDING = 6.0  # SVG units around a relocated area
@@ -139,7 +139,7 @@ def add_inset_frames(name: str, outline: Outline) -> Outline:
 
 
 def validate(name: str, outline: Outline) -> None:
-    """Fail loudly if ``outline`` does not match data-model.md for demo map ``name``."""
+    """Fail loudly if ``outline`` does not match data-model.md for sample map ``name``."""
     spec = MAPS[name]
     md = outline.metadata
     for key in ("names", "source", "source_url", "license", "id_scheme", "generated_by"):
@@ -220,7 +220,7 @@ def build(name: str, work: Path) -> Outline:
 def main(work: Path) -> None:
     for name in MAPS:
         outline = build(name, work)
-        out = DEMO_DIR / f"{name}.json"
+        out = SAMPLE_DIR / f"{name}.json"
         outline.to_json(out)
         validate(name, Outline.from_json(out))  # what is on disk is what gets validated
         print(f"{name}: {len(outline.main_regions())} regions, {out.stat().st_size} bytes")
