@@ -88,6 +88,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   selection overlay is drawn over it, and the hover overlay builds on the value's look,
   as on `input_map` and in `StillLife`. Before, every region with a value above 0 was
   covered by the wash's select look, hiding the indexed colors (#126).
+- `StillLife` draws no selection overlay for a selected region without a `select` look
+  (such as a line with the default wash), as the browser does. Before, it drew the
+  region's look a second time, darker where it is translucent (#128).
 - A polygon's `points` given as an SVG string (`"0,0 10,0 5,8"`) in `Outline.from_dict()`
   is read as numbers. Before, it reached the browser split into characters and the
   polygon was not drawn; a polygon read back from JSON had the same problem (#100).
