@@ -1077,3 +1077,24 @@ def test_user_hover_without_wash_hover_builds_on_select():
 
     assert resolved["stroke_width"] == 5
     assert resolved["fill_color"] == "#ff0000"
+
+
+def test_selected_region_base_layer_keeps_base_look():
+    """The base layer draws a selected region's base look; select is only the overlay (#126)."""
+    import re
+
+    outline = Outline.from_dict({"a": "M10 10 H40 V40 H10 Z"})
+    look = aes.ByState(
+        base=aes.Shape(fill_color="#2563eb", stroke_width=1),
+        select=aes.Shape(
+            fill_color="#ef4444", fill_opacity=0.5, stroke_width=PARENT.stroke_width + 2
+        ),
+    )
+    for pic in (
+        StillLife(Wash().build(outline, aes=look, value={"a": 1})),
+        StillLife(Map(outline, aes=look, value={"a": 1})),
+    ):
+        paths = re.findall(r"<path[^>]*>", pic.to_svg())
+        assert len(paths) == 2  # base layer, then the selection overlay
+        assert 'fill="#2563eb"' in paths[0]
+        assert 'fill="#ef4444"' in paths[1] and 'stroke-width="3.0"' in paths[1]

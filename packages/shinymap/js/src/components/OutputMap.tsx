@@ -280,11 +280,9 @@ export function OutputMap(props: OutputMapProps) {
               : {}),
           };
 
-          // Apply selection-specific aesthetics (layer 4a)
-          const regionSelect = stateAesFor(id).select;
-          if (isActive && regionSelect) {
-            baseAes = { ...baseAes, ...regionSelect };
-          } else if (!isActive && aesNotSelect) {
+          // The base layer keeps the base look; a selected region's select look is
+          // drawn only by the selection overlay (layer 4), over this base, as in InputMap
+          if (!isActive && aesNotSelect) {
             baseAes = { ...baseAes, ...aesNotSelect };
           }
 

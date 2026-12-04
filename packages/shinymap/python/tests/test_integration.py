@@ -170,9 +170,10 @@ def test_colored_selection_keeps_data_color(shiny_app: Page):
         data_color = square.first.get_attribute("fill")
         square.first.click()
         expect(page.locator(text_id)).to_have_text("Selected: square")
-        # The selected square keeps its data color and gets the dark outline
+        # The selected square keeps its data color; the dark outline is drawn once,
+        # by the selection overlay, over the base look (#126)
         expect(
-            svg.locator(f"path[d^='M10 10'][stroke='#0f172a'][fill='{data_color}']").first
-        ).to_be_attached()
+            svg.locator(f"path[d^='M10 10'][stroke='#0f172a'][fill='{data_color}']")
+        ).to_have_count(1)
         # No region takes the default selection fill
         expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)

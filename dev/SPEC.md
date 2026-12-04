@@ -147,6 +147,12 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 - The JS base layer, the selection and hover overlays, and `StillLife` all use this
   lookup. A region's own `select`/`hover` is used for its overlays, and its
   `hover=None` turns its hover overlay off.
+- A selected region is drawn twice: the base layer with its base look, and the
+  selection overlay with its `select` look on top, whose relative values (`PARENT`) are
+  resolved against that base. The select look is not applied to the base layer, so a
+  translucent `select` fill tints the base. `input_map`, `output_map` and `StillLife`
+  draw it the same way (#126). Indexed modes (`Cycle`, `Count`, `Display` with
+  `aes.Indexed`) show the value in the base look and draw no selection overlay.
 - `aes=` takes aes objects only; a plain `dict` raises `TypeError`.
 
 **Hover implementation**:
