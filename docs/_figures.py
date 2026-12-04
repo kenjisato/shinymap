@@ -12,6 +12,7 @@ from pathlib import Path
 
 from shinymap import Map, Outline, StillLife, Wash, aes
 from shinymap.mode import Count, Cycle
+from shinymap.aes import color
 from shinymap.aes.color import (
     scale_continuous,
     scale_diverging,
@@ -224,6 +225,45 @@ def aesthetics() -> None:
     write("still-from-map", StillLife(Map(fill_color=colors), map_id="result"))
 
 
+PALETTES = [
+    "QUALITATIVE",
+    "SEQUENTIAL_BLUE",
+    "SEQUENTIAL_GREEN",
+    "SEQUENTIAL_ORANGE",
+    "BINARY_TOGGLE",
+    "BINARY_GREEN",
+    "BINARY_RED",
+    "HUE_CYCLE_4",
+    "SENTIMENT_3",
+    "PRIORITY_5",
+    "LIKERT_5",
+]
+
+
+def palettes() -> None:
+    # One row of squares per palette, all on the same 7-square canvas so the
+    # swatches line up at the same size on the page
+    for name in PALETTES:
+        colors = getattr(color, name)
+        squares = {
+            f"c{i}": [
+                {"type": "rect", "x": 1 + 22 * i, "y": 1, "width": 20, "height": 20}
+            ]
+            for i in range(len(colors))
+        }
+        outline = Outline.from_dict({**squares, "_metadata": {"viewBox": "0 0 155 22"}})
+        # A gray outline keeps near-white colors visible on the page
+        swatch = aes.ByGroup(
+            **{
+                f"c{i}": aes.Shape(
+                    fill_color=c, stroke_color="lightgray", stroke_width=1
+                )
+                for i, c in enumerate(colors)
+            }
+        )
+        save(f"palette-{name.lower().replace('_', '-')}", outline, aes=swatch)
+
+
 def layers() -> None:
     bg = aes.ByGroup(
         _background=aes.Shape(fill_color="#e0f2fe", stroke_color="#e0f2fe")
@@ -287,6 +327,7 @@ def main() -> None:
     getting_started()
     modes()
     aesthetics()
+    palettes()
     layers()
     maps()
 

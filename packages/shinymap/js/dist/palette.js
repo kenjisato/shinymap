@@ -4,13 +4,15 @@ export const neutrals = {
     strokeActive: "#0f172a", // slate-900
     fill: "#e2e8f0", // slate-200
 };
+// Okabe–Ito without black (https://jfly.uni-koeln.de/color/); same as Python's QUALITATIVE
 export const qualitative = [
-    "#2563eb", // blue-600
-    "#16a34a", // green-600
-    "#f59e0b", // amber-500
-    "#ef4444", // red-500
-    "#a855f7", // purple-500
-    "#06b6d4", // cyan-500
+    "#e69f00", // orange
+    "#56b4e9", // sky blue
+    "#009e73", // bluish green
+    "#f0e442", // yellow
+    "#0072b2", // blue
+    "#d55e00", // vermillion
+    "#cc79a7", // reddish purple
 ];
 export const sequential = {
     blue: ["#eff6ff", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"],

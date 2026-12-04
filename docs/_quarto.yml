@@ -91,6 +91,22 @@ quartodoc:
         - aes.color.scale_diverging
         - aes.color.scale_qualitative
 
+    - title: "Color Palettes"
+      desc: "Lists of colors for scales and aes.Indexed, readable with color-vision deficiencies"
+      contents:
+        - aes.color.QUALITATIVE
+        - aes.color.SEQUENTIAL_BLUE
+        - aes.color.SEQUENTIAL_GREEN
+        - aes.color.SEQUENTIAL_ORANGE
+        - aes.color.BINARY_TOGGLE
+        - aes.color.BINARY_GREEN
+        - aes.color.BINARY_RED
+        - aes.color.HUE_CYCLE_4
+        - aes.color.SENTIMENT_3
+        - aes.color.PRIORITY_5
+        - aes.color.LIKERT_5
+        - aes.color.NEUTRALS
+
     - title: "Relative Expressions"
       desc: "PARENT proxy for relative aesthetic values"
       contents:

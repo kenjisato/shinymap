@@ -409,7 +409,7 @@ Provide built-in color scaling functions for common statistical visualization pa
 
 Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
 
-All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (SEQUENTIAL_BLUE, SEQUENTIAL_GREEN, SEQUENTIAL_ORANGE, QUALITATIVE) are provided but customizable.
+All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (QUALITATIVE, SEQUENTIAL_*, BINARY_*, HUE_CYCLE_4, SENTIMENT_3, PRIORITY_5, LIKERT_5) are provided but customizable. Every bundled palette must stay distinguishable under protanopia, deuteranopia and tritanopia: no two colors may differ only by red versus green, and ordered palettes get darker at every step. They come from established sources (Okabe–Ito, ColorBrewer) or are single-hue light-to-dark ramps.
 
 ### Wash API (v0.2.0)
 

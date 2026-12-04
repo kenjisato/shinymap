@@ -2,6 +2,10 @@
 
 These palettes progress from light to dark, suitable for count data,
 heat maps, or any data with natural ordering.
+
+The values are Tailwind CSS colors (https://tailwindcss.com/docs/colors). Each
+palette stays in one hue and gets darker at every step, so the order reads the
+same under protanopia, deuteranopia and tritanopia.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ SEQUENTIAL_BLUE = [
     "#2563eb",  # blue-600
     "#1d4ed8",  # blue-700
 ]
+"""Seven blues, light to dark. Default of ``scale_sequential`` and ``scale_continuous``."""
 
 # Green sequential (light to dark)
 SEQUENTIAL_GREEN = [
@@ -27,6 +32,7 @@ SEQUENTIAL_GREEN = [
     "#16a34a",  # green-600
     "#15803d",  # green-700
 ]
+"""Seven greens, light to dark."""
 
 # Orange sequential (light to dark)
 SEQUENTIAL_ORANGE = [
@@ -38,5 +44,6 @@ SEQUENTIAL_ORANGE = [
     "#f97316",  # orange-500
     "#c2410c",  # orange-700
 ]
+"""Seven oranges, light to dark."""
 
 __all__ = ["SEQUENTIAL_BLUE", "SEQUENTIAL_GREEN", "SEQUENTIAL_ORANGE"]

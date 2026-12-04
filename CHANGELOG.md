@@ -55,6 +55,14 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Changed
 
+- The bundled palettes in `shinymap.aes.color` stay readable with color-vision
+  deficiencies (#132). `QUALITATIVE` is now the Okabe–Ito palette without black
+  (seven colors, was six); `HUE_CYCLE_4` is gray, vermillion, yellow and blue (was
+  gray, red, yellow, green); `SENTIMENT_3` and `LIKERT_5` are ColorBrewer's red–blue
+  "RdBu"; `PRIORITY_5` is gray then ColorBrewer's "OrRd", darker with priority. The
+  sequential and binary palettes are unchanged. The TypeScript `palette.qualitative`
+  follows `QUALITATIVE`. The palettes are listed in the API reference and shown in the
+  Aesthetics guide.
 - **An aes entry inherits the properties it does not set** from the user's less
   specific entries (region → group → type → `__all`), then from the wash. Before, each
   entry was resolved against the wash alone, so a region entry dropped the group's,

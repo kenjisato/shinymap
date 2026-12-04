@@ -166,6 +166,41 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ![`scale_qualitative`: categories](../images/generated/scale-qualitative.svg){fig-alt="Hexagons in blue, green and orange" width="100%"}
 :::
 
+## Bundled palettes
+
+`shinymap.aes.color` also has ready-made lists of colors. Pass one as `palette=` to a
+scale, or as `fill_color=` to `aes.Indexed` for a Cycle or Count input:
+
+```python
+from shinymap import aes
+from shinymap.aes.color import LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential
+from shinymap.mode import Cycle
+
+colors = scale_sequential(counts, region_ids, palette=SEQUENTIAL_ORANGE)
+mode = Cycle(n=5, aes=aes.Indexed(fill_color=LIKERT_5))
+```
+
+A Cycle input starts every region in state 0, the first color of the list.
+
+All of them stay readable for people with color-vision deficiencies: no two colors
+differ only by red versus green, and the ordered palettes get darker at every step.
+`QUALITATIVE` and `HUE_CYCLE_4` use the Okabe–Ito colors; `SENTIMENT_3`,
+`LIKERT_5` and `PRIORITY_5` come from ColorBrewer.
+
+| Palette | Colors | For |
+|---|---|---|
+| `QUALITATIVE` | ![](../images/generated/palette-qualitative.svg){fig-alt="Orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple" height="1.6em"} | categories; the default of `scale_qualitative` |
+| `SEQUENTIAL_BLUE` | ![](../images/generated/palette-sequential-blue.svg){fig-alt="Seven blues, light to dark" height="1.6em"} | counts and data; the default of `scale_sequential` and `scale_continuous` |
+| `SEQUENTIAL_GREEN` | ![](../images/generated/palette-sequential-green.svg){fig-alt="Seven greens, light to dark" height="1.6em"} | counts and data |
+| `SEQUENTIAL_ORANGE` | ![](../images/generated/palette-sequential-orange.svg){fig-alt="Seven oranges, light to dark" height="1.6em"} | counts and data |
+| `BINARY_TOGGLE` | ![](../images/generated/palette-binary-toggle.svg){fig-alt="Light gray, blue" height="1.6em"} | off / on |
+| `BINARY_GREEN` | ![](../images/generated/palette-binary-green.svg){fig-alt="Light gray, green" height="1.6em"} | off / on |
+| `BINARY_RED` | ![](../images/generated/palette-binary-red.svg){fig-alt="Light gray, red" height="1.6em"} | off / on |
+| `HUE_CYCLE_4` | ![](../images/generated/palette-hue-cycle-4.svg){fig-alt="Light gray, vermillion, yellow, blue" height="1.6em"} | unrated / bad / okay / good |
+| `SENTIMENT_3` | ![](../images/generated/palette-sentiment-3.svg){fig-alt="Salmon, near white, light blue" height="1.6em"} | negative / neutral / positive |
+| `PRIORITY_5` | ![](../images/generated/palette-priority-5.svg){fig-alt="Light gray, then light orange to dark red" height="1.6em"} | none / low / medium / high / critical |
+| `LIKERT_5` | ![](../images/generated/palette-likert-5.svg){fig-alt="Dark red, salmon, near white, light blue, dark blue" height="1.6em"} | strongly disagree … strongly agree |
+
 ## Selecting on a map colored by data
 
 A region that is selected takes the wash's `select` look, and the default one has its

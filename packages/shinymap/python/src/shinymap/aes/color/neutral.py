@@ -11,5 +11,6 @@ NEUTRALS = {
     "stroke_active": "#0f172a",  # slate-900
     "fill": "#e2e8f0",  # slate-200
 }
+"""Default stroke, active stroke and fill: dark slate and light slate gray."""
 
 __all__ = ["NEUTRALS"]
