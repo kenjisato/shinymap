@@ -64,6 +64,10 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
     "flowchart": lambda g: StillLife(
         Map(fill_color=g["step_colors"](2)), map_id="chart"
     ),
+    # The output_map's own look, colored as @render_map does
+    "prefecture-population": lambda g: StillLife(
+        Map(fill_color=g["colors"]), map_id="pop_map"
+    ),
 }
 
 
