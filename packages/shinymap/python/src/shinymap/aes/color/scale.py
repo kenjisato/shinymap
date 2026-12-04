@@ -47,7 +47,8 @@ def scale_sequential(
     Args:
         counts: Mapping of region_id to count
         region_ids: All region IDs to include
-        palette: Color palette to use (default: SEQUENTIAL_BLUE)
+        palette: Color palette to use (default:
+            ``shinymap.aes.color.SEQUENTIAL_BLUE``)
         neutral_color: Color for regions with count=0
         max_count: Fixed maximum for scaling. If None, uses dynamic max from counts.
                    For interactive visualizations, use a fixed value to prevent
@@ -107,7 +108,8 @@ def scale_continuous(
     Args:
         values: Mapping of region_id to a number (int, float, numpy scalars).
         region_ids: All region IDs to include.
-        palette: Color palette to use (default: SEQUENTIAL_BLUE).
+        palette: Color palette to use (default:
+            ``shinymap.aes.color.SEQUENTIAL_BLUE``).
         neutral_color: Color for regions without a value.
         vmin: Value mapped to ``palette[0]``. Default: the minimum value.
         vmax: Value mapped to ``palette[-1]``. Default: the maximum value.

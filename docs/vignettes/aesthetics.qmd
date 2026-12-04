@@ -166,6 +166,58 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ![`scale_qualitative`: categories](../images/generated/scale-qualitative.svg){fig-alt="Hexagons in blue, green and orange" width="100%"}
 :::
 
+## Selecting on a map colored by data
+
+A region that is selected takes the wash's `select` look, and the default one has its
+own fill: the data color of a selected region is hidden. A region's `select` that
+leaves out `fill_color` takes the wash's select fill too, not the region's base. To
+keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection
+then shows as an outline:
+
+```python
+from shinymap import aes
+
+keep_color = aes.ByGroup(**{
+    rid: aes.ByState(
+        base=aes.Shape(fill_color=c),
+        select=aes.Shape(fill_color=c, stroke_color="#0f172a", stroke_width=3),
+    )
+    for rid, c in colors.items()  # colors from a scale, as above
+})
+```
+
+The same `aes` works for an input and for an output; which to use depends on where
+the selection should live:
+
+```python
+# input_map: the selection is input.picked(), a tuple of region IDs
+input_map("picked", outline, mode="multiple", aes=keep_color)
+
+# output_map: clicks arrive as input.chosen_click(); the server keeps the selection
+output_map("chosen", outline, mode=Display(clickable=True), aes=keep_color)
+
+picked = reactive.value(frozenset())
+
+@reactive.effect
+@reactive.event(input.chosen_click)
+def _():
+    picked.set(picked() ^ {input.chosen_click()})  # each click toggles
+
+@render_map
+def chosen():
+    return Map(value={rid: 1 for rid in picked()})
+```
+
+|                        | `input_map`                            | `output_map` with clicks                     |
+|------------------------|----------------------------------------|----------------------------------------------|
+| Selection              | `input.<id>()`; the mode toggles, caps (`max_selection`) and steps it | a `reactive.value` you update on each click |
+| A click is drawn       | at once, in the browser                | after the server renders the map again       |
+| Colors change later    | with `update_map(id, aes=...)`         | each time `@render_map` runs, e.g. from a slider |
+
+Choose `input_map` when the colors are fixed and choosing is the point; choose
+`output_map` when the colors follow other inputs or the selection follows your own
+rule. `examples/app_colored_selection.py` shows both side by side.
+
 ## Where to set aesthetics
 
 - `input_map(..., aes=...)` and `output_map(..., aes=...)` set the look when the page

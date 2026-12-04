@@ -549,9 +549,10 @@ class WashResult:
 
         - ``"single"`` / ``Single()``: the selected region ID (``str``), or
           ``None`` when nothing is selected, as before the first click.
-        - ``"multiple"`` / ``Multiple()``: a ``list[str]`` of selected region
-          IDs, ``[]`` before the first click. The order is not guaranteed;
-          sort it if it matters.
+        - ``"multiple"`` / ``Multiple()``: a ``tuple[str, ...]`` of selected
+          region IDs, ``()`` before the first click, like
+          ``ui.input_checkbox_group``. The order is not meaningful; sort it if it
+          matters.
         - ``Cycle()`` / ``Count()``: a ``dict[str, int]`` from region ID to its
           count.
 
@@ -573,7 +574,7 @@ class WashResult:
             view_box: Override viewBox tuple
             layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
             raw: If True, return raw dict[str, int] value instead of transformed
-                types (str for single, list for multiple). Useful when you need
+                types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
             width: Container width (CSS)
             height: Container height (CSS)
@@ -600,7 +601,7 @@ class WashResult:
 
             ```
 
-            In the server, ``input.region()`` is ``["a"]`` until the user
+            In the server, ``input.region()`` is ``("a",)`` until the user
             clicks.
         """
         from ._input_map import _input_map

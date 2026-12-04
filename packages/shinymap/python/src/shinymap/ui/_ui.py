@@ -175,7 +175,7 @@ def input_checkbox_group(
     """Visual checkbox group using map regions.
 
     Multiple-selection mode: clicking toggles selection state.
-    Returns `list[str]` (list of selected region IDs).
+    Returns `tuple[str, ...]` (the selected region IDs).
 
     This is a sugar function for `input_map(..., mode="multiple")`.
 
