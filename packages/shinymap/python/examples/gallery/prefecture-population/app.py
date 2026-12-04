@@ -5,8 +5,10 @@ two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
 on a log scale. Display(clickable=True) makes the prefectures clickable:
 input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
-Japan, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/),
-rounded to thousands.
+Japan, basic complete tabulation, Statistics Bureau of Japan
+(https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
+is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf.
+Rounded to thousands.
 
 Run: shiny run app.py
 """
