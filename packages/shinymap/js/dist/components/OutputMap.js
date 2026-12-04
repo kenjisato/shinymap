@@ -208,12 +208,9 @@ export function OutputMap(props) {
                             ? { fillOpacity: normalizedFillOpacity[id] }
                             : {}),
                     };
-                    // Apply selection-specific aesthetics (layer 4a)
-                    const regionSelect = stateAesFor(id).select;
-                    if (isActive && regionSelect) {
-                        baseAes = { ...baseAes, ...regionSelect };
-                    }
-                    else if (!isActive && aesNotSelect) {
+                    // The base layer keeps the base look; a selected region's select look is
+                    // drawn only by the selection overlay (layer 4), over this base, as in InputMap
+                    if (!isActive && aesNotSelect) {
                         baseAes = { ...baseAes, ...aesNotSelect };
                     }
                     // Apply resolveAesthetic callback (layer 4b)
@@ -260,7 +257,7 @@ export function OutputMap(props) {
                         tooltip,
                         extraProps: regionOverrides,
                     }));
-                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: Array.from(activeSet).flatMap((id) => {
+                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: (aesIndexed ? [] : Array.from(activeSet)).flatMap((id) => {
                     var _a;
                     // Only render selection overlay for regions in base layer
                     if (!layerAssignment.base.has(id))
@@ -323,7 +320,7 @@ export function OutputMap(props) {
                 }) }), _jsx("g", { children: hovered &&
                     layerAssignment.base.has(hovered) &&
                     (() => {
-                        var _a, _b;
+                        var _a, _b, _c;
                         const regionAes = stateAesFor(hovered);
                         if (regionAes.hover === null)
                             return null;
@@ -350,16 +347,37 @@ export function OutputMap(props) {
                                 ? { fillOpacity: normalizedFillOpacity[hovered] }
                                 : {}),
                         };
+                        // Indexed value of the hovered region, as in the base layer
+                        const indexedData = getIndexedDataForRegion(aesIndexed, hovered, outlineMetadata);
+                        if (indexedData) {
+                            const indexedAes = resolveIndexedAesthetic(indexedData, (_b = countMap[hovered]) !== null && _b !== void 0 ? _b : 0, undefined);
+                            baseAes = {
+                                ...baseAes,
+                                ...(indexedAes.fillColor !== undefined ? { fillColor: indexedAes.fillColor } : {}),
+                                ...(indexedAes.fillOpacity !== undefined
+                                    ? { fillOpacity: indexedAes.fillOpacity }
+                                    : {}),
+                                ...(indexedAes.strokeColor !== undefined
+                                    ? { strokeColor: indexedAes.strokeColor }
+                                    : {}),
+                                ...(indexedAes.strokeWidth !== undefined
+                                    ? { strokeWidth: indexedAes.strokeWidth }
+                                    : {}),
+                                ...(indexedAes.strokeDasharray !== undefined
+                                    ? { strokeDasharray: indexedAes.strokeDasharray }
+                                    : {}),
+                            };
+                        }
                         const baseRegion = createRenderedRegion(hovered, baseAes);
                         // Step 2: If active, create selection RenderedRegion with base as parent
                         let parentRegion = baseRegion;
-                        if (activeSet.has(hovered) && regionAes.select) {
+                        if (!aesIndexed && activeSet.has(hovered) && regionAes.select) {
                             parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
                         }
                         // Step 3: Create hover RenderedRegion with parent chain
                         const hoverRegion = createRenderedRegion(hovered, effectiveHover, parentRegion);
                         // Render using resolved aesthetics
-                        return (_b = normalizedRegions[hovered]) === null || _b === void 0 ? void 0 : _b.map((element, index) => {
+                        return (_c = normalizedRegions[hovered]) === null || _c === void 0 ? void 0 : _c.map((element, index) => {
                             var _a, _b;
                             return renderElement({
                                 element,

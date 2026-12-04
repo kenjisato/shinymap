@@ -80,6 +80,14 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- `output_map` and `StillLife` draw a selected region like `input_map`: the base layer
+  keeps the region's base look and the `select` look is drawn once, by the selection
+  overlay, on top. Before, they applied `select` to the base layer as well, so a
+  translucent `select` fill was laid over itself and hid the base color (#126).
+- `output_map` with `Display(aes=aes.Indexed(...))` shows each region's value: no
+  selection overlay is drawn over it, and the hover overlay builds on the value's look,
+  as on `input_map` and in `StillLife`. Before, every region with a value above 0 was
+  covered by the wash's select look, hiding the indexed colors (#126).
 - A polygon's `points` given as an SVG string (`"0,0 10,0 5,8"`) in `Outline.from_dict()`
   is read as numbers. Before, it reached the browser split into characters and the
   polygon was not drawn; a polygon read back from JSON had the same problem (#100).

@@ -325,20 +325,17 @@ class StillLife:
             >>> resolved["stroke_width"]
             1.0
         """
+        if is_hovered is None:
+            is_hovered = self._hovered == region
+        return self._resolve(region, self._value.get(region, 0), is_hovered)
+
+    def _resolve(self, region: str, value: int, hovered: bool) -> dict[str, Any]:
+        """Resolved look of a region with the given value and hover state."""
         # Look up ByState for region
         by_state = self._lookup_by_state(region)
 
         # Build config
         config = self._build_aesthetic_config(by_state)
-
-        # Get value and determine hover state
-        value = self._value.get(region, 0)
-
-        # Determine hover state
-        if is_hovered is not None:
-            hovered = is_hovered
-        else:
-            hovered = self._hovered == region
 
         region_group = self._region_group(region)
 
@@ -500,8 +497,14 @@ class StillLife:
 
         region_types = self._outline.region_types()
 
-        def render(region_id: str, is_hovered: bool = False) -> None:
-            aes_dict = self.aes(region_id, is_hovered=is_hovered)
+        def render(region_id: str, is_hovered: bool = False, overlay: bool = False) -> None:
+            # Layers below the selection overlay draw a selected region's base look;
+            # its select look is drawn once, by the selection overlay, over that base
+            # (as the JS components do). Indexed modes show the value in the base look.
+            value = self._value.get(region_id, 0)
+            if not overlay and not self._uses_indexed():
+                value = 0
+            aes_dict = self._resolve(region_id, value, is_hovered)
             if region_types.get(region_id) == "line":
                 # Line regions (path_as_line) are stroke only, as in the browser
                 aes_dict = {**aes_dict, "fill_color": "none"}
@@ -531,11 +534,11 @@ class StillLife:
                 and self._value.get(region_id, 0) > 0
                 and not self._uses_indexed()
             ):
-                render(region_id)
+                render(region_id, overlay=True)
 
         # Hover overlay
         if self._hovered and self._hovered not in hidden:
-            render(self._hovered, is_hovered=True)
+            render(self._hovered, is_hovered=True, overlay=True)
 
         # Annotation: always on top, even above hover
         for region_id in self._outline.regions:

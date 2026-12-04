@@ -3,8 +3,9 @@
 from shared import DEMO_OUTLINE, TOOLTIPS
 from shiny import App, ui
 
-from shinymap import Map, output_map, render_map
+from shinymap import Map, aes, output_map, render_map
 from shinymap.aes.color import scale_sequential, SEQUENTIAL_BLUE
+from shinymap.mode import Display
 
 
 rids = list(DEMO_OUTLINE.regions.keys())
@@ -44,6 +45,18 @@ _ui_count = ui.card(
     output_map("alpha_output", DEMO_OUTLINE, tooltips=TOOLTIPS),
 )
 
+# The same counts shown as opacity: Display(aes=aes.Indexed(...)) maps each value
+# (clamped to the last entry) to a look; no selection overlay is drawn over it
+_ui_opacity = ui.card(
+    ui.card_header("Value as Opacity"),
+    output_map(
+        "opacity_output",
+        DEMO_OUTLINE,
+        tooltips=TOOLTIPS,
+        mode=Display(aes=aes.Indexed(fill_color="#ef4444", fill_opacity=[0, 0.25, 0.5, 0.75, 1])),
+    ),
+)
+
 
 
 # Put them together ---------------
@@ -54,6 +67,7 @@ ui_output = ui.page_fixed(
         _ui_single,
         _ui_multiple,
         _ui_count,
+        _ui_opacity,
         width=1/2,
     )
 )
@@ -77,6 +91,10 @@ def server_output(input, output, session):
         # Use scale_sequential to generate fill colors based on counts
         fills = scale_sequential(counts, rids, palette=SEQUENTIAL_BLUE, max_count=10)
         return Map(fill_color=fills)
+
+    @render_map
+    def opacity_output():
+        return Map(value={rid: input[rid]() or 0 for rid in rids})
 
 
 app = App(ui_output, server_output)
