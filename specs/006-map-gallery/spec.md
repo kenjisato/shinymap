@@ -2,25 +2,25 @@
 
 Issue: #74, the part still open: "maps appear as one use (click-to-filter,
 choropleth)", "map examples after #75". Builds on 004 (the Gallery) and 003 (the
-bundled demo maps, `load_demo()`).
+bundled sample maps, `load_sample()`).
 
 ## Why
 
 The Gallery leads with non-map apps so newcomers see that shinymap is not a map
-library. Maps are still what many people will try first, and the demo maps now ship
+library. Maps are still what many people will try first, and the sample maps now ship
 with the package, so the Gallery should end with the two map uses #74 names:
 clicking regions to filter data, and coloring regions by a value.
 
 ## Goals
 
-- Two new Gallery apps, after the four non-map ones, each on a different demo map:
+- Two new Gallery apps, after the four non-map ones, each on a different sample map:
 
   | Name | Map | What it shows |
   |---|---|---|
   | `park-finder` | `us_states` | Click-to-filter: `input_map(mode="multiple")`; a table of US national parks shows only the parks in the clicked states, and every park when nothing is clicked. A park in several states (e.g. Yellowstone) shows when any of them is clicked. |
   | `prefecture-population` | `japan` | Choropleth: `output_map` colored with `scale_continuous` from an inline dict of the 47 prefectures' populations; clicking a prefecture (`Display(clickable=True)`) shows its English and Japanese name and its population. |
 
-- The Gallery intro says the last apps use the demo maps.
+- The Gallery intro says the last apps use the sample maps.
 - Each app has an integration test and is in the no-browser-errors test.
 
 ## Non-goals
@@ -48,7 +48,7 @@ clicking regions to filter data, and coloring regions by a value.
   `prefecture-population` draws the same `Map(fill_color=...)` the app renders, from
   a module-level variable or function the app also uses.
 - **Shinylive.io links.** They install shinymap from PyPI, which is 0.3.0 until 0.4.0
-  ships. `load_demo()` is new in 0.4.0, so the two map apps' links fail until then.
+  ships. `load_sample()` is new in 0.4.0, so the two map apps' links fail until then.
   The Gallery page does not say so: the Gallery itself ships with 0.4.0 (as 004
   accepted for its apps), and a note would be stale on release day. The links are
   re-checked after 0.4.0 (still open on #74).

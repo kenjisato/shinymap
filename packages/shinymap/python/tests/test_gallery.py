@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
 
 def click_paths(page: Page, indices: list[int], svg: int = 0, tag: str = "path") -> None:
@@ -68,8 +68,8 @@ def test_flowchart_click_shows_description(shiny_app: Page):
 @pytest.mark.integration
 @pytest.mark.parametrize("shiny_app", ["gallery/park-finder/app.py"], indirect=True)
 def test_park_finder_filters_by_state(shiny_app: Page):
-    # Each demo-map region is one path, drawn in outline order
-    order = list(load_demo("us_states").main_regions())
+    # Each sample-map region is one path, drawn in outline order
+    order = list(load_sample("us_states").main_regions())
     rows = shiny_app.locator("#parks tbody tr")
     expect(rows).to_have_count(25)  # every park before any click
     click_paths(shiny_app, [order.index("WY")])

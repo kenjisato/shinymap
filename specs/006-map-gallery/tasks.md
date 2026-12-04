@@ -14,7 +14,7 @@ Paths: `examples/` = `packages/shinymap/python/examples/`,
 **Files:** create `examples/gallery/park-finder/{app.py,requirements.txt}`; modify
 `docs/_gallery.py` (`PICTURES`, `INTRO`), `tests/test_gallery.py`.
 
-App: `states = load_demo("us_states")`; `PARKS: dict[str, tuple[str, ...]]` (park →
+App: `states = load_sample("us_states")`; `PARKS: dict[str, tuple[str, ...]]` (park →
 USPS codes, from the NPS list, cited in the docstring; ≥ 15 incl. Yellowstone,
 Great Smoky Mountains, Death Valley); `input_map("states", states, mode="multiple")`;
 a table `#parks` (park, states) of the parks in any selected state, every park when
@@ -23,12 +23,12 @@ none is selected; a line above it saying which states filter it, or "all states"
 - [X] Test `test_park_finder_filters_by_state` (integration): on load `#parks` has
   one row per park; click Wyoming → only Wyoming parks, Yellowstone among them; click
   Montana too → Yellowstone listed once. Region index from
-  `list(load_demo("us_states").main_regions()).index(id)` (check against the page).
+  `list(load_sample("us_states").main_regions()).index(id)` (check against the page).
 - [X] Run: fails. Write the app. Run: passes; `test_examples.py` gallery import passes.
 - [X] Add `gallery/park-finder/app.py` to `test_gallery_app_has_no_browser_errors`.
 - [X] `PICTURES["park-finder"]`: `default_wash.build(g["states"], value={"CA": 1, "UT": 1})`
   (with the app's aes if it sets one). `INTRO`: one sentence that the last apps use
-  the demo maps that come with shinymap.
+  the sample maps that come with shinymap.
 - [X] `make docs`: the app is after flowchart with picture, link, code; it is in
   `docs/_site/llms-full.txt`.
 - [X] Commit `docs: park-finder gallery app (click-to-filter on a map)`.
@@ -38,7 +38,7 @@ none is selected; a line above it saying which states filter it, or "all states"
 **Files:** create `examples/gallery/prefecture-population/{app.py,requirements.txt}`;
 modify `docs/_gallery.py` (`PICTURES`), `tests/test_gallery.py`.
 
-App: `japan = load_demo("japan")`; `POPULATION: dict[str, int]` (JIS code → people,
+App: `japan = load_sample("japan")`; `POPULATION: dict[str, int]` (JIS code → people,
 2020 Census, rounded to thousands, source cited); module-level
 `colors = scale_continuous(POPULATION, list(japan.main_regions()))`;
 `output_map("pop_map", japan, mode=Display(clickable=True))`, `@render_map` returns

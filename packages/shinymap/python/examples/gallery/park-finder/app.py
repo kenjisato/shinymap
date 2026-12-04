@@ -1,6 +1,6 @@
 """Park finder: click states on a map to filter a table of national parks.
 
-The map is the US states demo map that comes with shinymap; its region IDs are
+The map is the US states sample map that comes with shinymap; its region IDs are
 two-letter postal codes, so data keyed by state joins to it directly.
 input.states() is the list of clicked states; with none clicked, the table lists
 every park. Parks are a selection of the 63 US national parks (National Park Service).
@@ -11,9 +11,9 @@ Run: shiny run app.py
 from shiny import App, render, ui
 
 from shinymap import input_map
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-states = load_demo("us_states")
+states = load_sample("us_states")
 STATE_NAMES = states.metadata["names"]["en"]  # "WY" -> "Wyoming"
 
 # Park -> the states it lies in

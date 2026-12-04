@@ -39,7 +39,7 @@ description: "Small shinymap apps to copy: each is one directory with app.py and
 shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a
 flowchart. Each app below is one directory with `app.py` and `requirements.txt`. Copy
 it, run `pip install -r requirements.txt` and `shiny run app.py`, or try it in your
-browser. The last apps use the demo maps that come with shinymap.
+browser. The last apps use the sample maps that come with shinymap.
 """
 
 # App name -> picture, from the app's module globals, in page order. Input maps
