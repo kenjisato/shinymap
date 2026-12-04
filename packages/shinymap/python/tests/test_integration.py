@@ -157,3 +157,22 @@ class TestSVGStructure:
         path = svg.locator("path").first
         cursor = path.evaluate("el => getComputedStyle(el).cursor")
         assert cursor == "pointer"
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["app_colored_selection.py"], indirect=True)
+def test_colored_selection_keeps_data_color(shiny_app: Page):
+    """input_map and output_map with the same per-region aes look the same when selected."""
+    page = shiny_app
+    for i, text_id in enumerate(["#chosen_in", "#chosen_out"]):
+        svg = page.locator("svg[role='img']").nth(i)
+        square = svg.locator("path[d^='M10 10']")
+        data_color = square.first.get_attribute("fill")
+        square.first.click()
+        expect(page.locator(text_id)).to_have_text("Selected: square")
+        # The selected square keeps its data color and gets the dark outline
+        expect(
+            svg.locator(f"path[d^='M10 10'][stroke='#0f172a'][fill='{data_color}']").first
+        ).to_be_attached()
+        # No region takes the default selection fill
+        expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)

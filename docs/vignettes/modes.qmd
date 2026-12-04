@@ -41,7 +41,7 @@ input_map("choices", outline, mode="multiple")   # or Multiple(max_selection=3)
 Each click toggles one region. With `Multiple(max_selection=n)`, clicks that would
 select more than `n` regions are ignored.
 
-`input.choices()` → `["r1", "r8", "r12", "r16"]`
+`input.choices()` → `("r1", "r8", "r12", "r16")`
 :::
 :::
 

@@ -121,6 +121,8 @@ class Multiple:
     Args:
         selected: Initially selected region IDs.
         max_selection: Maximum number of selections allowed. None = unlimited.
+            Once reached, clicks on unselected regions are ignored; clicking a
+            selected region still deselects it.
         aes: Two-state aesthetic [unselected, selected].
              Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed.
 

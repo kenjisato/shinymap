@@ -51,7 +51,7 @@ pip install shinymap
 ## What it does
 
 - Inputs that behave like familiar controls. `mode="single"` works like radio buttons
-  and gives `str | None`; `mode="multiple"` works like checkboxes and gives `list[str]`;
+  and gives `str | None`; `mode="multiple"` works like checkboxes and gives `tuple[str, ...]`;
   `Cycle` and `Count` step a region through states or count clicks and give
   `dict[str, int]`.
 - Outputs that color regions by value: `output_map()` with `@render_map` returning

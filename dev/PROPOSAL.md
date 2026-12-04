@@ -401,7 +401,7 @@ The power of shinymap is that the same interaction patterns (single select, mult
   - Bundled sample maps and asset packages
 
 **Return types across platforms**:
-- **Python**: `dict[str, int]` for count mode, `list[str]` for multiple mode, `str | None` for single mode
+- **Python**: `dict[str, int]` for count mode, `tuple[str, ...]` for multiple mode, `str | None` for single mode
 - **R**: Named integer vector for count mode, character vector for multiple mode, single string or NULL for single mode
 - **React**: JavaScript objects/arrays following standard patterns
 

@@ -103,6 +103,14 @@ def test_import_app_relative():
 
 
 @pytest.mark.unit
+def test_import_app_colored_selection():
+    """Test that app_colored_selection.py can be imported."""
+    import app_colored_selection
+
+    assert hasattr(app_colored_selection, "app")
+
+
+@pytest.mark.unit
 def test_import_app_update_simple():
     """Test that app_update_simple.py can be imported."""
     import app_update_simple

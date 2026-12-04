@@ -43,7 +43,7 @@ Additionally, `output_map` provides simplified statistical visualizations (choro
 **External ergonomic APIs**:
 - Python Shiny adapters provide mode-appropriate return types:
   - `input.map_id()` returns `str | None` for single mode
-  - `input.map_id()` returns `list[str]` for multiple mode
+  - `input.map_id()` returns `tuple[str, ...]` for multiple mode (as `ui.input_checkbox_group` does)
   - `input.map_id()` returns `dict[str, int]` for count mode
 - R Shiny (planned): character scalar/vector for single/multiple, named integer vector for count
 - React: JavaScript objects/arrays following standard patterns
@@ -382,7 +382,7 @@ def my_output():
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
 - Input components surface their state via the declared Shiny input ID with mode-appropriate return types (see External ergonomic APIs above).
 - Server helpers should minimize boilerplate while staying explicit and readable.
-- Input helpers expose the same internal unified model as the JS component: values are `{id: count}` map internally, but the Python API returns mode-appropriate types (`str | None`, `list[str]`, or `dict[str, int]`).
+- Input helpers expose the same internal unified model as the JS component: values are `{id: count}` map internally, but the Python API returns mode-appropriate types (`str | None`, `tuple[str, ...]`, or `dict[str, int]`).
 - Define JSON payload schema for the React output: regions config, fills, static tooltips, value dict, optional colorbar metadata.
 - State flow: the input component calls `Shiny.setInputValue(id, value)` for selections. The server sends updated payloads (including the value dict for selection state) to the output component. Hover is purely visual. Selection is derived from `value > 0`.
 - Package requirements: MIT license, semver, Python ≥3.12, dependencies (`shiny>=…`). Ship wheel + sdist artifacts for PyPI.

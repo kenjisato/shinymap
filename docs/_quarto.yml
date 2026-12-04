@@ -78,6 +78,7 @@ quartodoc:
       contents:
         - aes.Shape
         - aes.Line
+        - aes.Text
         - aes.ByState
         - aes.ByGroup
         - aes.Indexed
