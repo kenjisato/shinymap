@@ -236,3 +236,52 @@ def test_map_aes_group_wins_over_output_map_group():
         from shinymap.uicore._registry import _static_map_params
 
         _static_map_params.pop("_cascade_layer", None)
+
+
+@pytest.mark.unit
+def test_region_select_inherits_the_fields_it_does_not_set():
+    """A region's select that sets only the stroke keeps __all's and the group's select."""
+    entries = aes.ByGroup(
+        __all=aes.ByState(select=aes.Shape(fill_color="#3b82f6", stroke_width=3)),
+        g=aes.ByState(select=aes.Shape(fill_opacity=0.5)),
+        a=aes.ByState(select=aes.Shape(stroke_color="#ff0000")),
+    )
+    a = look(entries, "a", value={"a": 1})
+    assert (a["fill_color"], a["fill_opacity"], a["stroke_color"], a["stroke_width"]) == (
+        "#3b82f6",
+        0.5,
+        "#ff0000",
+        3,
+    )
+
+
+@pytest.mark.unit
+def test_region_hover_inherits_the_fields_it_does_not_set():
+    entries = aes.ByGroup(
+        __all=aes.ByState(hover=aes.Shape(stroke_color="#0f172a", stroke_width=4)),
+        a=aes.ByState(hover=aes.Shape(fill_color="#ff0000")),
+    )
+    a = look(entries, "a", hovered="a")
+    assert (a["fill_color"], a["stroke_color"], a["stroke_width"]) == ("#ff0000", "#0f172a", 4)
+
+
+@pytest.mark.unit
+def test_region_select_none_still_turns_select_off():
+    entries = aes.ByGroup(
+        __all=aes.ByState(select=aes.Shape(fill_color="#3b82f6")),
+        a=aes.ByState(select=None),
+    )
+    assert look(entries, "a", value={"a": 1})["fill_color"] == look(entries, "a")["fill_color"]
+
+
+@pytest.mark.unit
+def test_map_select_layers_over_output_map_select():
+    """Map(aes=...) over output_map(aes=...): a select field it leaves out is kept."""
+    output_map(
+        "cascade_select",
+        OUTLINE,
+        aes=aes.ByState(select=aes.Shape(fill_color="#3b82f6", stroke_width=3)),
+    )
+    m = Map(value={"a": 1}, aes=aes.ByState(select=aes.Shape(stroke_color="#ff0000")))
+    a = StillLife(m, map_id="cascade_select").aes("a")
+    assert (a["fill_color"], a["stroke_color"], a["stroke_width"]) == ("#3b82f6", "#ff0000", 3)

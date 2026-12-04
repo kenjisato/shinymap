@@ -121,8 +121,8 @@ def _fill_unset(state: BaseAesthetic, wash_state: BaseAesthetic | None) -> BaseA
 def _layer_by_state(lower: Any, upper: Any) -> Any:
     """Layer one user entry over another, state by state (both unresolved).
 
-    ``base`` inherits field by field; ``select`` / ``hover`` given in ``upper``
-    replace ``lower``'s (their PARENT refers to base, so they are not merged).
+    ``base``, ``select`` and ``hover`` each inherit field by field (PARENT
+    expressions are kept, to be resolved against the region's base when drawn).
     MISSING in ``upper`` keeps ``lower``; None in ``upper`` disables.
     """
     if isinstance(upper, MissingType):
@@ -138,9 +138,18 @@ def _layer_by_state(lower: Any, upper: Any) -> Any:
         base = up.base.resolve(lo.base)
     else:
         base = up.base
-    select = lo.select if isinstance(up.select, MissingType) else up.select
-    hover = lo.hover if isinstance(up.hover, MissingType) else up.hover
-    return ByState(base=base, select=select, hover=hover)
+    return ByState(
+        base=base, select=_layer_state(lo.select, up.select), hover=_layer_state(lo.hover, up.hover)
+    )
+
+
+def _layer_state(lower: Any, upper: Any) -> Any:
+    """Layer a select or hover look field by field, keeping PARENT expressions."""
+    if isinstance(upper, MissingType):
+        return lower
+    if isinstance(upper, BaseAesthetic) and isinstance(lower, BaseAesthetic):
+        return _fill_unset(upper, lower)
+    return upper
 
 
 def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
