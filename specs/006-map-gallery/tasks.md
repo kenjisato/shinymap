@@ -40,20 +40,21 @@ modify `docs/_gallery.py` (`PICTURES`), `tests/test_gallery.py`.
 
 App: `japan = load_sample("japan")`; `POPULATION: dict[str, int]` (JIS code → people,
 2020 Census, rounded to thousands, source cited); module-level
-`colors = scale_continuous(POPULATION, list(japan.main_regions()))`;
+`colors = scale_continuous({code: log10(n)}, list(japan.main_regions()))` (log scale, approved on
+review: on a linear scale Tokyo leaves the rest one pale color);
 `output_map("pop_map", japan, mode=Display(clickable=True))`, `@render_map` returns
 `Map(fill_color=colors)`; clicking shows `#about`: English name, Japanese name and
 population (e.g. "Tokyo (東京都): 14,048,000"); before a click, a hint.
 
-- [ ] Check every population value against the official 2020 Census table; the sum is
+- [X] Check every population value against the official 2020 Census table; the sum is
   about 126,146,000. Record the table's URL in the docstring.
-- [ ] Tests: `test_prefecture_population_colors_every_prefecture` (unit: `set(colors)`
+- [X] Tests: `test_prefecture_population_colors_every_prefecture` (unit: `set(colors)`
   equals `set(japan.main_regions())`, 47 IDs, all in `POPULATION`);
   `test_prefecture_population_click_shows_value` (integration: click Tokyo `"13"` →
   `#about` contains "Tokyo", "東京都" and its number).
-- [ ] Run: fails. Write the app. Run: passes.
-- [ ] Add the app to `test_gallery_app_has_no_browser_errors`.
-- [ ] `PICTURES["prefecture-population"]`: `StillLife(Map(fill_color=g["colors"]), map_id="pop_map")`
+- [X] Run: fails. Write the app. Run: passes.
+- [X] Add the app to `test_gallery_app_has_no_browser_errors`.
+- [X] `PICTURES["prefecture-population"]`: `StillLife(Map(fill_color=g["colors"]), map_id="pop_map")`
   as the flowchart entry does (check what `map_id` needs).
-- [ ] `make docs`: the app is last with picture, link, code; in `llms-full.txt`.
-- [ ] Commit `docs: prefecture-population gallery app (choropleth)`.
+- [X] `make docs`: the app is last with picture, link, code; in `llms-full.txt`.
+- [X] Commit `docs: prefecture-population gallery app (choropleth)`.

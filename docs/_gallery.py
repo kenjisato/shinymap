@@ -67,6 +67,10 @@ PICTURES: dict[str, Callable[[dict], StillLife]] = {
     "park-finder": lambda g: StillLife(
         default_wash.build(g["states"], value={"CA": 1, "UT": 1})
     ),
+    # The output_map's own look, colored as @render_map does
+    "prefecture-population": lambda g: StillLife(
+        Map(fill_color=g["colors"]), map_id="pop_map"
+    ),
 }
 
 
