@@ -16,9 +16,9 @@ from shiny import App, reactive, render, ui
 
 from shinymap import Map, StillLife, Wash, aes
 from shinymap.aes.color import scale_continuous
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-OUTLINE = load_demo("japan")
+OUTLINE = load_sample("japan")
 PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
 PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 CODES = list(PREF_NAMES_JA)

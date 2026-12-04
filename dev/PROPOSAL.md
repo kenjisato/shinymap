@@ -42,7 +42,7 @@ shinymap is designed as a layered, multi-platform system:
 - **Python Shiny adapter** (`packages/shinymap/python/`) - Bindings for Shiny for Python
 - **R Shiny adapter** (planned) - Bindings for R Shiny users
 
-**Geographic data**: the core is geometry-agnostic and has no GIS features. It ships three demo maps (world, US states, Japan) as plain shape data, loaded with `shinymap.outline.load_demo()`. Users build their own maps from GeoJSON with mapshaper (see `docs/vignettes/maps.qmd`). Asset packages such as `shinymapjp` ship further maps.
+**Geographic data**: the core is geometry-agnostic and has no GIS features. It ships three sample maps (world, US states, Japan) as plain shape data, loaded with `shinymap.outline.load_sample()`. Users build their own maps from GeoJSON with mapshaper (see `docs/vignettes/maps.qmd`). Asset packages such as `shinymapjp` ship further maps.
 
 This architecture ensures:
 1. **React library maintenance** is central to the project (all platforms depend on it)
@@ -398,7 +398,7 @@ The power of shinymap is that the same interaction patterns (single select, mult
 - This serves as the target format for:
   - SVG built from GeoJSON with mapshaper, read with `Outline.from_svg()`
   - Manual SVG integration via the `Geometry` class
-  - Bundled demo maps and asset packages
+  - Bundled sample maps and asset packages
 
 **Return types across platforms**:
 - **Python**: `dict[str, int]` for count mode, `list[str]` for multiple mode, `str | None` for single mode
@@ -456,9 +456,9 @@ All modes fit the unified `{region_id: count}` model, ensuring consistency.
 - Unified count model and mode semantics
 - Color scaling utilities for sequential, diverging, qualitative data
 - React components and Shiny (R/Python) adapters
-- Three demo maps (world, US states, Japan) as plain shape data
+- Three sample maps (world, US states, Japan) as plain shape data
 
-GIS features are a non-goal (see Non-Goals): mapping libraries cover them, and shinymap's value is shapes as inputs. Maps beyond the demos come from the user's own GeoJSON via mapshaper, or from asset packages such as `shinymapjp` (Japan variants, municipalities).
+GIS features are a non-goal (see Non-Goals): mapping libraries cover them, and shinymap's value is shapes as inputs. Maps beyond the sample maps come from the user's own GeoJSON via mapshaper, or from asset packages such as `shinymapjp` (Japan variants, municipalities).
 
 ### Cross-Platform Example
 

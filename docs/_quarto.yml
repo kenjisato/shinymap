@@ -103,7 +103,7 @@ quartodoc:
       contents:
         - outline.Regions
         - outline.export_svg
-        - outline.load_demo
+        - outline.load_sample
 
     - title: "SVG Elements"
       desc: "Element classes that make up an outline"

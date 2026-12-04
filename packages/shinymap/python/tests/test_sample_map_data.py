@@ -1,4 +1,4 @@
-"""Validate the committed demo map JSON with the maintainer script's own checks (no network)."""
+"""Validate the committed sample map JSON with the maintainer script's own checks (no network)."""
 
 import importlib.util
 from pathlib import Path
@@ -9,10 +9,10 @@ from shinymap import StillLife, Wash, aes
 from shinymap.outline import Outline
 
 _PYTHON_DIR = Path(__file__).resolve().parents[1]
-_DEMO_DIR = _PYTHON_DIR / "src" / "shinymap" / "outline" / "demo"
+_SAMPLE_DIR = _PYTHON_DIR / "src" / "shinymap" / "outline" / "sample"
 _ROOT = _PYTHON_DIR.parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "demo_maps_finish", _ROOT / "scripts" / "demo_maps" / "finish.py"
+    "sample_maps_finish", _ROOT / "scripts" / "sample_maps" / "finish.py"
 )
 assert _spec is not None and _spec.loader is not None
 finish = importlib.util.module_from_spec(_spec)
@@ -23,26 +23,26 @@ NAMES = ["world", "us_states", "japan"]
 
 @pytest.mark.unit
 @pytest.mark.parametrize("name", NAMES)
-def test_committed_demo_json_is_valid(name):
-    finish.validate(name, Outline.from_json(_DEMO_DIR / f"{name}.json"))
+def test_committed_sample_json_is_valid(name):
+    finish.validate(name, Outline.from_json(_SAMPLE_DIR / f"{name}.json"))
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("name", NAMES)
-def test_committed_demo_json_renders(name):
-    outline = Outline.from_json(_DEMO_DIR / f"{name}.json")
+def test_committed_sample_json_renders(name):
+    outline = Outline.from_json(_SAMPLE_DIR / f"{name}.json")
     svg = StillLife(Wash(shape=aes.Shape(fill_color="#ddd")).build(outline)).to_svg()
     assert svg and "<path" in svg
 
 
 @pytest.mark.unit
-def test_demo_json_total_size_within_budget():
-    assert sum((_DEMO_DIR / f"{n}.json").stat().st_size for n in NAMES) <= 1_000_000
+def test_sample_json_total_size_within_budget():
+    assert sum((_SAMPLE_DIR / f"{n}.json").stat().st_size for n in NAMES) <= 1_000_000
 
 
 @pytest.mark.unit
 def test_validate_rejects_a_missing_name():
-    outline = Outline.from_json(_DEMO_DIR / "japan.json")
+    outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
     del outline.metadata["names"]["ja"]["13"]
     with pytest.raises(ValueError, match="names"):
         finish.validate("japan", outline)
@@ -57,7 +57,7 @@ def _with_frame(outline, box):
 
 @pytest.mark.unit
 def test_validate_rejects_frame_enclosing_an_unrelated_region():
-    outline = Outline.from_json(_DEMO_DIR / "japan.json")
+    outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
     okinawa, tokyo = finish._box(outline, "47"), finish._box(outline, "13")
     union = (
         min(okinawa[0], tokyo[0]),
@@ -71,7 +71,7 @@ def test_validate_rejects_frame_enclosing_an_unrelated_region():
 
 @pytest.mark.unit
 def test_validate_rejects_frame_not_containing_its_region():
-    outline = Outline.from_json(_DEMO_DIR / "japan.json")
+    outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
     x0, y0, x1, y1 = finish._box(outline, "47")
     with pytest.raises(ValueError, match="does not contain region '47'"):
         finish.validate("japan", _with_frame(outline, (x0 + 1, y0, x1, y1)))

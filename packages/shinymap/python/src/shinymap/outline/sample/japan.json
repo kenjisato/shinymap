@@ -105,7 +105,7 @@
     "source_url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces.zip",
     "license": "Public domain",
     "id_scheme": "JIS X 0401",
-    "generated_by": "scripts/demo_maps/build.sh (mapshaper 0.8.13)",
+    "generated_by": "scripts/sample_maps/build.sh (mapshaper 0.8.13)",
     "overlay": [
       "_inset_frames"
     ],
