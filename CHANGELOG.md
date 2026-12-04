@@ -80,6 +80,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- A polygon's `points` given as an SVG string (`"0,0 10,0 5,8"`) in `Outline.from_dict()`
+  is read as numbers. Before, it reached the browser split into characters and the
+  polygon was not drawn; a polygon read back from JSON had the same problem (#100).
 - `PARENT` in a `select` or `hover` look is relative to the region's base (for hover,
   to its selected look when selected), in the browser and in `StillLife`, as documented.
   Before, it was evaluated against the wash's `select` / `hover` when the wash set the

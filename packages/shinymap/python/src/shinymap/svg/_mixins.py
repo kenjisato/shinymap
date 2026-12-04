@@ -288,6 +288,9 @@ class JSONSerializableMixin:
         if "class" in attrs:
             # class → class_ (Python reserved word)
             attrs["class_"] = attrs.pop("class").split()
+        if isinstance(attrs.get("points"), str):
+            # SVG points string ("0,0 10,0 5,8") → list of numbers, as from_svg() does
+            attrs["points"] = [float(p) for p in attrs["points"].replace(",", " ").split()]
 
         # For path elements, svg.py can accept string for d parameter
         # It will be handled by svg.py's constructor

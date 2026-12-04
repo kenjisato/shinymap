@@ -213,7 +213,7 @@ Shinymap supports two JSON formats:
 - `Rect`: x, y, width, height, rx, ry
 - `Ellipse`: cx, cy, rx, ry
 - `Path`: d (path data)
-- `Polygon`: points
+- `Polygon`: points (a list of numbers `[x1, y1, x2, y2, ...]`, or an SVG points string `"0,0 10,0 5,8"`)
 - `Line`: x1, y1, x2, y2
 - `Text`: x, y, text, font_size, font_family, text_anchor, dominant_baseline
 

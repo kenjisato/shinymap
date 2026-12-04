@@ -200,6 +200,15 @@ class TestPolygonJSON:
         reconstructed = Polygon.from_dict(data)
 
         assert reconstructed.fill == original.fill
+        assert reconstructed.points == original.points
+
+    def test_from_dict_svg_points_string(self):
+        """An SVG points string (commas and/or spaces) becomes a list of numbers (#100)."""
+        polygon = Polygon.from_dict({"type": "polygon", "points": "0,0 10,0 5,8"})
+
+        assert polygon.points == [0, 0, 10, 0, 5, 8]
+        assert polygon.to_dict()["points"] == "0.0 0.0 10.0 0.0 5.0 8.0"
+        assert polygon.bounds() == (0, 0, 10, 8)
 
 
 class TestEllipseJSON:
