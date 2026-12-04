@@ -344,9 +344,9 @@ export function OutputMap(props: OutputMapProps) {
       <g>{renderNonInteractiveLayer(layerAssignment.overlay, "overlay")}</g>
 
       {/* Layer 4: Selection overlay - render active regions on top to ensure borders are visible */}
-      {/* Skip when no aesSelect is defined - no point rendering duplicate paths */}
+      {/* Skip with aesIndexed (the base layer already shows the value), as in InputMap */}
       <g>
-        {Array.from(activeSet).flatMap((id) => {
+        {(aesIndexed ? [] : Array.from(activeSet)).flatMap((id) => {
           // Only render selection overlay for regions in base layer
           if (!layerAssignment.base.has(id)) return [];
 
@@ -446,11 +446,36 @@ export function OutputMap(props: OutputMapProps) {
                 ? { fillOpacity: normalizedFillOpacity[hovered] }
                 : {}),
             };
+            // Indexed value of the hovered region, as in the base layer
+            const indexedData = getIndexedDataForRegion(aesIndexed, hovered, outlineMetadata);
+            if (indexedData) {
+              const indexedAes = resolveIndexedAesthetic(
+                indexedData,
+                countMap[hovered] ?? 0,
+                undefined
+              );
+              baseAes = {
+                ...baseAes,
+                ...(indexedAes.fillColor !== undefined ? { fillColor: indexedAes.fillColor } : {}),
+                ...(indexedAes.fillOpacity !== undefined
+                  ? { fillOpacity: indexedAes.fillOpacity }
+                  : {}),
+                ...(indexedAes.strokeColor !== undefined
+                  ? { strokeColor: indexedAes.strokeColor }
+                  : {}),
+                ...(indexedAes.strokeWidth !== undefined
+                  ? { strokeWidth: indexedAes.strokeWidth }
+                  : {}),
+                ...(indexedAes.strokeDasharray !== undefined
+                  ? { strokeDasharray: indexedAes.strokeDasharray }
+                  : {}),
+              };
+            }
             const baseRegion = createRenderedRegion(hovered, baseAes);
 
             // Step 2: If active, create selection RenderedRegion with base as parent
             let parentRegion: RenderedRegion = baseRegion;
-            if (activeSet.has(hovered) && regionAes.select) {
+            if (!aesIndexed && activeSet.has(hovered) && regionAes.select) {
               parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
             }
 

@@ -177,3 +177,20 @@ def test_colored_selection_keeps_data_color(shiny_app: Page):
         ).to_have_count(1)
         # No region takes the default selection fill
         expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)
+
+
+@pytest.mark.integration
+def test_output_map_indexed_value_is_not_covered_by_selection(shiny_app_output: Page):
+    """Display(aes=aes.Indexed(...)) shows the value; no selection overlay covers it (#126)."""
+    page = shiny_app_output
+    page.locator("#square").fill("2")
+    page.locator("#square").press("Enter")
+    svg = page.locator("#opacity_output svg[role='img']")
+    square = svg.locator("path[d^='M10 10']")
+    expect(square).to_have_count(1)  # base layer only
+    expect(square).to_have_attribute("fill", "#ef4444")
+    expect(square).to_have_attribute("fill-opacity", "0.5")
+    expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)
+    # Hover keeps the value's look as its parent
+    square.hover()
+    expect(svg.locator("path[d^='M10 10'][fill-opacity='0.5']")).to_have_count(2)
