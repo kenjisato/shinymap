@@ -177,6 +177,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#color-wheel" id="toc-color-wheel" class="nav-link" data-scroll-target="#color-wheel">Color wheel</a></li>
   <li><a href="#floor-plan" id="toc-floor-plan" class="nav-link" data-scroll-target="#floor-plan">Floor plan</a></li>
   <li><a href="#flowchart" id="toc-flowchart" class="nav-link" data-scroll-target="#flowchart">Flowchart</a></li>
+  <li><a href="#park-finder" id="toc-park-finder" class="nav-link" data-scroll-target="#park-finder">Park finder</a></li>
+  <li><a href="#prefecture-population" id="toc-prefecture-population" class="nav-link" data-scroll-target="#prefecture-population">Prefecture population</a></li>
   </ul>
 </nav>
     </div>
@@ -207,7 +209,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a flowchart. Each app below is one directory with <code>app.py</code> and <code>requirements.txt</code>. Copy it, run <code>pip install -r requirements.txt</code> and <code>shiny run app.py</code>, or try it in your browser.</p>
+<p>shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a flowchart. Each app below is one directory with <code>app.py</code> and <code>requirements.txt</code>. Copy it, run <code>pip install -r requirements.txt</code> and <code>shiny run app.py</code>, or try it in your browser. The last apps use the sample maps that come with shinymap.</p>
 <section id="seat-picker" class="level2">
 <h2 class="anchored" data-anchor-id="seat-picker">Seat picker</h2>
 <p>Click seats to choose up to four. Each seat is a region drawn from a plain SVG path; no map is involved. input.seats() is the list of chosen seat IDs, like a checkbox group.</p>
@@ -546,6 +548,177 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="park-finder" class="level2">
+<h2 class="anchored" data-anchor-id="park-finder">Park finder</h2>
+<p>Click states on a map to filter a table of national parks. The map is the US states sample map that comes with shinymap; its region IDs are two-letter postal codes, so data keyed by state joins to it directly. input.states() is the list of clicked states; with none clicked, the table lists every park. Parks are a selection of the US national parks, from the National Park Service list (https://www.nps.gov/aboutus/national-park-system.htm).</p>
+<p><img src="images/generated/gallery-park-finder.svg" class="img-fluid" style="width:60.0%" alt="Park finder"></p>
+<p><a href="https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFKAJwGtkAzASwgAmcNimIAbXsS4BnClCrTk5ZFGQwMyCqR68xVNis1QARmLhLuyaBV7koY5OnYdpWOhHcAVABbn16ZF5FCl9kAFUAZWRZeThFaVh0MzUNEPlkMnhFAHdeEOjvflx-AG5AikU2OABzWwhkAEkAEUV2OHcKbNIAWjMKfUdSGIcyIWkiaW0BeVUOOFw4AWRjXGi5KmQAK1J+YO085AFeKuIKMVw3CH50AFcKLBiFAAoASkDg0IlZCwyJKUW1rFpGVcvkIORzOJJHMBEQQuY5KZzF8Ku44AA3YSrJycLDIVicVpVQzSOBmU51H7w8JRax1eyOZzjHhsUgwTShABy8npDgJHHcEWE6MkyKCFGQT28-XQ0kQAHp5dllVgILKsNVSOj5SZSHcbtJ5XS7GJujiON1pLhZHAYFhpTAXpd3AAlG4QFDSQoQVZsd0qTA4XDuJiMRgeCDcVnsr1FQIwdCkNgSgCCmCIVUEwiIN14Icj0YKRX88cTycCaruAH1-O4o2yiz7-Fg9Wd+OZeAmkxKxKQoAIqwkE2Z8484sgALzIXv9weJMxPBgGwfrOIMF6CzwpzwAUSrnJTAFkd1Ep2PXPA5NM5MAGNAsgwALq3sDUJ-IZAAYmQDAA6gBNBhkG6AA+H8wF-XA2X4aomAjb9+WAsDqXPcpp14cd+HcZgUxdABpU9kBAdwPw-BgU2IfteCgBgUEXMBjwYAgXgIEjSPIthiF8aRaMlBgwk8JiWLYsiwAAIV4apkDE6gBF4+jPAADSE1j6nY8S2FwYhzAAYSgH1yHk-jBMIYS1NEvSDIgMR9IEHjaHogSVJE8CdJuXAoG8UhqlUAA1ewzGDByGAAeQACWc8zwKaOB5G8ZB-LEQKjLAHSUyY8DOV89dVNI6LqHsPNgrAFM8MivKGB3TE2GqGyxhSgAxAAZcr1IAcRs4gMLYFLDxM5jcvathbOQSyoI8YqUwALVa0S2uGwRkE8OAtAmui-0A0zBrmqp0giGBSA4VZDz1SgoF2FLOR0jKGE8TkcpchgwqgbJzroG4AAYACZjGMXgEtIMRKPBNdirChpZvAgApIZvBuVRPCqdpirSyGGEPWADvyPTMRSvDNoGx6GNOiUXXOq5hBS390q2onOTgbJkBdXhquQNqk2qZH1og7Laai0LzgTSQqZpwn+bAF1SCkY6SfJlKdJCtGwCFABHG4dholHRbMirld8aBBD7bwUt87XtvA-8yV7bJZAhKmCfAvqbrAZoHvF-8hltPIub41KzaJqa6hSpy+YAX3zDB0CrXNJ2QXMcCgTmqz4AAPRZFyi+PvAAZnonS-hkVc9h0Rb4WOKweRNRlCTdvLrmrfx6PPDLzyIA6hAnBgYBuPReCSZGiF8STpU7sBs4ANg+9AU9r0j49bW4KCrKgU4oJuvNyCBYLAHW594Fs7kX6PeHo817LMjcI3cIRLFJNhqqeeuKCIBe7gmOJpDqF5EBcgABTMhBsCwCvCgLkb4FFIJvaorwf5RTyugaEAIzzdnTk-B4RdXhKAMMAR8l88p5SqBQG4bB6gMAiBvGCKAgIAGpfZEAYFgbY-AngRC3LufcR4TzAGkI+HgSZogVkcIggQbx+EMACoCBQ658x5X-rJYQWBcxgLgJYM+MCXLwOEbHUka80HnkwfwnBeD8Efm-CmauMgN45H1ioH0Pw8jxCLu8IR-xYRYJUGIV61pAiWHBBADsPE4GkVZDbWOt4gkmPjnIaorgKBsCeFExOsSBBPHNCxOO+9onJPovQsAjCdgQCeNkXwVQXhlI0SYvhBhzREGKcIDs9QcL4QiFgb2MBpCvAqSY3gvjSASgQa49xAyYTIAAGTRBWkUkpcBjEmMfF05AhDiH1ESTE4BJgFwLLyqs2Jvh+wJMyUk4B8SdnAO8PRfkOUMnrLWSEeiEQi7rjKebSp1ysnAOMKQAQuAngACoQnSF3q8j84goDSGkFWUeiJkjQrgJadk2RuhQDuKQJiCzL4R0wLHNM6AniR2Pu-e+whL6EFQBQXA6AEAoDACAsAociDgHvFS1AVQ1bHFtNQCowDV6krAGQSgnLaBgFjE2DA7heXkspUK2lodHxAA">Try it in your browser</a> · <a href="https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/park-finder">Source</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Park finder: click states on a map to filter a table of national parks.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">The map is the US states sample map that comes with shinymap; its region IDs are</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">two-letter postal codes, so data keyed by state joins to it directly.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">input.states() is the list of clicked states; with none clicked, the table lists</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">every park. Parks are a selection of the US national parks, from the National Park</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">Service list (https://www.nps.gov/aboutus/national-park-system.htm).</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">Run: shiny run app.py</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, render, ui</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_sample</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>states <span class="op">=</span> load_sample(<span class="st">"us_states"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>STATE_NAMES <span class="op">=</span> states.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>]  <span class="co"># "WY" -&gt; "Wyoming"</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Park -&gt; the states it lies in</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>PARKS <span class="op">=</span> {</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Acadia"</span>: (<span class="st">"ME"</span>,),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Arches"</span>: (<span class="st">"UT"</span>,),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Big Bend"</span>: (<span class="st">"TX"</span>,),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bryce Canyon"</span>: (<span class="st">"UT"</span>,),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Canyonlands"</span>: (<span class="st">"UT"</span>,),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Cuyahoga Valley"</span>: (<span class="st">"OH"</span>,),</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Death Valley"</span>: (<span class="st">"CA"</span>, <span class="st">"NV"</span>),</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Denali"</span>: (<span class="st">"AK"</span>,),</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Everglades"</span>: (<span class="st">"FL"</span>,),</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Glacier"</span>: (<span class="st">"MT"</span>,),</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Grand Canyon"</span>: (<span class="st">"AZ"</span>,),</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Grand Teton"</span>: (<span class="st">"WY"</span>,),</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Great Smoky Mountains"</span>: (<span class="st">"NC"</span>, <span class="st">"TN"</span>),</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hawaiʻi Volcanoes"</span>: (<span class="st">"HI"</span>,),</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Joshua Tree"</span>: (<span class="st">"CA"</span>,),</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mammoth Cave"</span>: (<span class="st">"KY"</span>,),</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mount Rainier"</span>: (<span class="st">"WA"</span>,),</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"New River Gorge"</span>: (<span class="st">"WV"</span>,),</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Olympic"</span>: (<span class="st">"WA"</span>,),</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rocky Mountain"</span>: (<span class="st">"CO"</span>,),</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sequoia"</span>: (<span class="st">"CA"</span>,),</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Shenandoah"</span>: (<span class="st">"VA"</span>,),</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yellowstone"</span>: (<span class="st">"WY"</span>, <span class="st">"MT"</span>, <span class="st">"ID"</span>),</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yosemite"</span>: (<span class="st">"CA"</span>,),</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Zion"</span>: (<span class="st">"UT"</span>,),</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    ui.h3(<span class="st">"Click states to find their national parks"</span>),</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    input_map(<span class="st">"states"</span>, states, mode<span class="op">=</span><span class="st">"multiple"</span>, height<span class="op">=</span><span class="st">"360px"</span>),</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    ui.output_text(<span class="st">"showing"</span>),</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    ui.output_ui(<span class="st">"parks"</span>),</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.text</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> showing():</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>        picked <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">input</span>.states() <span class="kw">or</span> [])</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"Showing: "</span> <span class="op">+</span> (<span class="st">", "</span>.join(STATE_NAMES[s] <span class="cf">for</span> s <span class="kw">in</span> picked) <span class="kw">or</span> <span class="st">"all states"</span>)</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.ui</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> parks():</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>        picked <span class="op">=</span> <span class="bu">set</span>(<span class="bu">input</span>.states() <span class="kw">or</span> [])</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>        <span class="co"># A park shows when any of its states is picked, or always if none is</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>        rows <span class="op">=</span> [</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>            ui.tags.tr(ui.tags.td(park), ui.tags.td(<span class="st">", "</span>.join(where)))</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> park, where <span class="kw">in</span> PARKS.items()</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="kw">not</span> picked <span class="kw">or</span> picked <span class="op">&amp;</span> <span class="bu">set</span>(where)</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>        ]</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> ui.tags.table(</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>            ui.tags.thead(ui.tags.tr(ui.tags.th(<span class="st">"Park"</span>), ui.tags.th(<span class="st">"States"</span>))),</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>            ui.tags.tbody(<span class="op">*</span>rows),</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>            class_<span class="op">=</span><span class="st">"table table-sm w-auto"</span>,</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="prefecture-population" class="level2">
+<h2 class="anchored" data-anchor-id="prefecture-population">Prefecture population</h2>
+<p>A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.</p>
+<p><img src="images/generated/gallery-prefecture-population.svg" class="img-fluid" style="width:60.0%" alt="Prefecture population"></p>
+<p><a href="https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA">Try it in your browser</a> · <a href="https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population">Source</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Prefecture population: a map of Japan colored by population.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">The map is the Japan sample map that comes with shinymap; its region IDs are the</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">two-digit prefecture codes "01" to "47", so data keyed by code joins to it</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">directly. scale_continuous turns the numbers into colors, darker for more people,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">on a log scale. Display(clickable=True) makes the prefectures clickable:</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">input.pop_map_click() is the code of the one clicked. Population: 2020 Census of</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">Japan, basic complete tabulation, Statistics Bureau of Japan</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">(https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf.</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">Rounded to thousands.</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">Run: shiny run app.py</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, reactive, render, ui</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Display</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_sample</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>japan <span class="op">=</span> load_sample(<span class="st">"japan"</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>NAMES_EN <span class="op">=</span> japan.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>]  <span class="co"># "13" -&gt; "Tokyo"</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>NAMES_JA <span class="op">=</span> japan.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>]  <span class="co"># "13" -&gt; "東京都"</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Prefecture code -&gt; population, 2020 Census</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>POPULATION <span class="op">=</span> {</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"01"</span>: <span class="dv">5_225_000</span>, <span class="st">"02"</span>: <span class="dv">1_238_000</span>, <span class="st">"03"</span>: <span class="dv">1_211_000</span>, <span class="st">"04"</span>: <span class="dv">2_302_000</span>,</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"05"</span>: <span class="dv">960_000</span>, <span class="st">"06"</span>: <span class="dv">1_068_000</span>, <span class="st">"07"</span>: <span class="dv">1_833_000</span>, <span class="st">"08"</span>: <span class="dv">2_867_000</span>,</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"09"</span>: <span class="dv">1_933_000</span>, <span class="st">"10"</span>: <span class="dv">1_939_000</span>, <span class="st">"11"</span>: <span class="dv">7_345_000</span>, <span class="st">"12"</span>: <span class="dv">6_284_000</span>,</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"13"</span>: <span class="dv">14_048_000</span>, <span class="st">"14"</span>: <span class="dv">9_237_000</span>, <span class="st">"15"</span>: <span class="dv">2_201_000</span>, <span class="st">"16"</span>: <span class="dv">1_035_000</span>,</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"17"</span>: <span class="dv">1_133_000</span>, <span class="st">"18"</span>: <span class="dv">767_000</span>, <span class="st">"19"</span>: <span class="dv">810_000</span>, <span class="st">"20"</span>: <span class="dv">2_048_000</span>,</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"21"</span>: <span class="dv">1_979_000</span>, <span class="st">"22"</span>: <span class="dv">3_633_000</span>, <span class="st">"23"</span>: <span class="dv">7_542_000</span>, <span class="st">"24"</span>: <span class="dv">1_770_000</span>,</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"25"</span>: <span class="dv">1_414_000</span>, <span class="st">"26"</span>: <span class="dv">2_578_000</span>, <span class="st">"27"</span>: <span class="dv">8_838_000</span>, <span class="st">"28"</span>: <span class="dv">5_465_000</span>,</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"29"</span>: <span class="dv">1_324_000</span>, <span class="st">"30"</span>: <span class="dv">923_000</span>, <span class="st">"31"</span>: <span class="dv">553_000</span>, <span class="st">"32"</span>: <span class="dv">671_000</span>,</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"33"</span>: <span class="dv">1_888_000</span>, <span class="st">"34"</span>: <span class="dv">2_800_000</span>, <span class="st">"35"</span>: <span class="dv">1_342_000</span>, <span class="st">"36"</span>: <span class="dv">720_000</span>,</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">"37"</span>: <span class="dv">950_000</span>, <span class="st">"38"</span>: <span class="dv">1_335_000</span>, <span class="st">"39"</span>: <span class="dv">692_000</span>, <span class="st">"40"</span>: <span class="dv">5_135_000</span>,</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"41"</span>: <span class="dv">811_000</span>, <span class="st">"42"</span>: <span class="dv">1_312_000</span>, <span class="st">"43"</span>: <span class="dv">1_738_000</span>, <span class="st">"44"</span>: <span class="dv">1_124_000</span>,</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"45"</span>: <span class="dv">1_070_000</span>, <span class="st">"46"</span>: <span class="dv">1_588_000</span>, <span class="st">"47"</span>: <span class="dv">1_467_000</span>,</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>}  <span class="co"># fmt: skip</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Prefecture code -&gt; fill color; the colors never change, so compute them once.</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Color by log10 of the population: Tokyo has 25 times as many people as Tottori,</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a><span class="co"># so on a linear scale every prefecture but a few would be the same pale blue.</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(</span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>    {code: math.log10(n) <span class="cf">for</span> code, n <span class="kw">in</span> POPULATION.items()}, <span class="bu">list</span>(japan.main_regions())</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>    ui.h3(<span class="st">"Population of Japan's prefectures, 2020"</span>),</span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>    output_map(<span class="st">"pop_map"</span>, japan, mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>), height<span class="op">=</span><span class="st">"480px"</span>),</span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>    ui.output_ui(<span class="st">"about"</span>),</span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
+<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a>    <span class="co"># input.pop_map_click() has no value until the first click, so keep the last one</span></span>
+<span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a>    clicked <span class="op">=</span> reactive.value(<span class="va">None</span>)</span>
+<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.effect</span></span>
+<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.pop_map_click)</span>
+<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _():</span>
+<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a>        clicked.<span class="bu">set</span>(<span class="bu">input</span>.pop_map_click())</span>
+<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.ui</span></span>
+<span id="cb6-73"><a href="#cb6-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> about():</span>
+<span id="cb6-74"><a href="#cb6-74" aria-hidden="true" tabindex="-1"></a>        code <span class="op">=</span> clicked()</span>
+<span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> code <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> ui.p(<span class="st">"Click a prefecture to see its population."</span>)</span>
+<span id="cb6-77"><a href="#cb6-77" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> ui.p(<span class="ss">f"</span><span class="sc">{</span>NAMES_EN[code]<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>NAMES_JA[code]<span class="sc">}</span><span class="ss">): </span><span class="sc">{</span>POPULATION[code]<span class="sc">:,}</span><span class="ss">"</span>)</span>
+<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

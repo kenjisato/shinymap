@@ -695,7 +695,7 @@ Several features filled with the same value trip the duplicate id error above, s
 
 Small shinymap apps to copy: each is one directory with app.py and requirements.txt.
 
-shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a flowchart. Each app below is one directory with `app.py` and `requirements.txt`. Copy it, run `pip install -r requirements.txt` and `shiny run app.py`, or try it in your browser.
+shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a flowchart. Each app below is one directory with `app.py` and `requirements.txt`. Copy it, run `pip install -r requirements.txt` and `shiny run app.py`, or try it in your browser. The last apps use the sample maps that come with shinymap.
 
 ## Seat picker
 
@@ -1051,6 +1051,187 @@ def server(input, output, session):
             return ui.p("Click a step to read about it.")
         label, description = STEPS[clicked()]
         return ui.p(ui.strong(label), ": ", description)
+
+
+app = App(app_ui, server)
+```
+
+## Park finder
+
+Click states on a map to filter a table of national parks. The map is the US states sample map that comes with shinymap; its region IDs are two-letter postal codes, so data keyed by state joins to it directly. input.states() is the list of clicked states; with none clicked, the table lists every park. Parks are a selection of the US national parks, from the National Park Service list (https://www.nps.gov/aboutus/national-park-system.htm).
+
+![Park finder](images/generated/gallery-park-finder.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFKAJwGtkAzASwgAmcNimIAbXsS4BnClCrTk5ZFGQwMyCqR68xVNis1QARmLhLuyaBV7koY5OnYdpWOhHcAVABbn16ZF5FCl9kAFUAZWRZeThFaVh0MzUNEPlkMnhFAHdeEOjvflx-AG5AikU2OABzWwhkAEkAEUV2OHcKbNIAWjMKfUdSGIcyIWkiaW0BeVUOOFw4AWRjXGi5KmQAK1J+YO085AFeKuIKMVw3CH50AFcKLBiFAAoASkDg0IlZCwyJKUW1rFpGVcvkIORzOJJHMBEQQuY5KZzF8Ku44AA3YSrJycLDIVicVpVQzSOBmU51H7w8JRax1eyOZzjHhsUgwTShABy8npDgJHHcEWE6MkyKCFGQT28-XQ0kQAHp5dllVgILKsNVSOj5SZSHcbtJ5XS7GJujiON1pLhZHAYFhpTAXpd3AAlG4QFDSQoQVZsd0qTA4XDuJiMRgeCDcVnsr1FQIwdCkNgSgCCmCIVUEwiIN14Icj0YKRX88cTycCaruAH1-O4o2yiz7-Fg9Wd+OZeAmkxKxKQoAIqwkE2Z8484sgALzIXv9weJMxPBgGwfrOIMF6CzwpzwAUSrnJTAFkd1Ep2PXPA5NM5MAGNAsgwALq3sDUJ-IZAAYmQDAA6gBNBhkG6AA+H8wF-XA2X4aomAjb9+WAsDqXPcpp14cd+HcZgUxdABpU9kBAdwPw-BgU2IfteCgBgUEXMBjwYAgXgIEjSPIthiF8aRaMlBgwk8JiWLYsiwAAIV4apkDE6gBF4+jPAADSE1j6nY8S2FwYhzAAYSgH1yHk-jBMIYS1NEvSDIgMR9IEHjaHogSVJE8CdJuXAoG8UhqlUAA1ewzGDByGAAeQACWc8zwKaOB5G8ZB-LEQKjLAHSUyY8DOV89dVNI6LqHsPNgrAFM8MivKGB3TE2GqGyxhSgAxAAZcr1IAcRs4gMLYFLDxM5jcvathbOQSyoI8YqUwALVa0S2uGwRkE8OAtAmui-0A0zBrmqp0giGBSA4VZDz1SgoF2FLOR0jKGE8TkcpchgwqgbJzroG4AAYACZjGMXgEtIMRKPBNdirChpZvAgApIZvBuVRPCqdpirSyGGEPWADvyPTMRSvDNoGx6GNOiUXXOq5hBS390q2onOTgbJkBdXhquQNqk2qZH1og7Laai0LzgTSQqZpwn+bAF1SCkY6SfJlKdJCtGwCFABHG4dholHRbMirld8aBBD7bwUt87XtvA-8yV7bJZAhKmCfAvqbrAZoHvF-8hltPIub41KzaJqa6hSpy+YAX3zDB0CrXNJ2QXMcCgTmqz4AAPRZFyi+PvAAZnonS-hkVc9h0Rb4WOKweRNRlCTdvLrmrfx6PPDLzyIA6hAnBgYBuPReCSZGiF8STpU7sBs4ANg+9AU9r0j49bW4KCrKgU4oJuvNyCBYLAHW594Fs7kX6PeHo817LMjcI3cIRLFJNhqqeeuKCIBe7gmOJpDqF5EBcgABTMhBsCwCvCgLkb4FFIJvaorwf5RTyugaEAIzzdnTk-B4RdXhKAMMAR8l88p5SqBQG4bB6gMAiBvGCKAgIAGpfZEAYFgbY-AngRC3LufcR4TzAGkI+HgSZogVkcIggQbx+EMACoCBQ658x5X-rJYQWBcxgLgJYM+MCXLwOEbHUka80HnkwfwnBeD8Efm-CmauMgN45H1ioH0Pw8jxCLu8IR-xYRYJUGIV61pAiWHBBADsPE4GkVZDbWOt4gkmPjnIaorgKBsCeFExOsSBBPHNCxOO+9onJPovQsAjCdgQCeNkXwVQXhlI0SYvhBhzREGKcIDs9QcL4QiFgb2MBpCvAqSY3gvjSASgQa49xAyYTIAAGTRBWkUkpcBjEmMfF05AhDiH1ESTE4BJgFwLLyqs2Jvh+wJMyUk4B8SdnAO8PRfkOUMnrLWSEeiEQi7rjKebSp1ysnAOMKQAQuAngACoQnSF3q8j84goDSGkFWUeiJkjQrgJadk2RuhQDuKQJiCzL4R0wLHNM6AniR2Pu-e+whL6EFQBQXA6AEAoDACAsAociDgHvFS1AVQ1bHFtNQCowDV6krAGQSgnLaBgFjE2DA7heXkspUK2lodHxAA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/park-finder)
+
+``` python
+"""Park finder: click states on a map to filter a table of national parks.
+
+The map is the US states sample map that comes with shinymap; its region IDs are
+two-letter postal codes, so data keyed by state joins to it directly.
+input.states() is the list of clicked states; with none clicked, the table lists
+every park. Parks are a selection of the US national parks, from the National Park
+Service list (https://www.nps.gov/aboutus/national-park-system.htm).
+
+Run: shiny run app.py
+"""
+
+from shiny import App, render, ui
+
+from shinymap import input_map
+from shinymap.outline import load_sample
+
+states = load_sample("us_states")
+STATE_NAMES = states.metadata["names"]["en"]  # "WY" -> "Wyoming"
+
+# Park -> the states it lies in
+PARKS = {
+    "Acadia": ("ME",),
+    "Arches": ("UT",),
+    "Big Bend": ("TX",),
+    "Bryce Canyon": ("UT",),
+    "Canyonlands": ("UT",),
+    "Cuyahoga Valley": ("OH",),
+    "Death Valley": ("CA", "NV"),
+    "Denali": ("AK",),
+    "Everglades": ("FL",),
+    "Glacier": ("MT",),
+    "Grand Canyon": ("AZ",),
+    "Grand Teton": ("WY",),
+    "Great Smoky Mountains": ("NC", "TN"),
+    "Hawaiʻi Volcanoes": ("HI",),
+    "Joshua Tree": ("CA",),
+    "Mammoth Cave": ("KY",),
+    "Mount Rainier": ("WA",),
+    "New River Gorge": ("WV",),
+    "Olympic": ("WA",),
+    "Rocky Mountain": ("CO",),
+    "Sequoia": ("CA",),
+    "Shenandoah": ("VA",),
+    "Yellowstone": ("WY", "MT", "ID"),
+    "Yosemite": ("CA",),
+    "Zion": ("UT",),
+}
+
+app_ui = ui.page_fixed(
+    ui.h3("Click states to find their national parks"),
+    input_map("states", states, mode="multiple", height="360px"),
+    ui.output_text("showing"),
+    ui.output_ui("parks"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def showing():
+        picked = sorted(input.states() or [])
+        return "Showing: " + (", ".join(STATE_NAMES[s] for s in picked) or "all states")
+
+    @render.ui
+    def parks():
+        picked = set(input.states() or [])
+        # A park shows when any of its states is picked, or always if none is
+        rows = [
+            ui.tags.tr(ui.tags.td(park), ui.tags.td(", ".join(where)))
+            for park, where in PARKS.items()
+            if not picked or picked & set(where)
+        ]
+        return ui.tags.table(
+            ui.tags.thead(ui.tags.tr(ui.tags.th("Park"), ui.tags.th("States"))),
+            ui.tags.tbody(*rows),
+            class_="table table-sm w-auto",
+        )
+
+
+app = App(app_ui, server)
+```
+
+## Prefecture population
+
+A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
+
+![Prefecture population](images/generated/gallery-prefecture-population.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population)
+
+``` python
+"""Prefecture population: a map of Japan colored by population.
+
+The map is the Japan sample map that comes with shinymap; its region IDs are the
+two-digit prefecture codes "01" to "47", so data keyed by code joins to it
+directly. scale_continuous turns the numbers into colors, darker for more people,
+on a log scale. Display(clickable=True) makes the prefectures clickable:
+input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
+Japan, basic complete tabulation, Statistics Bureau of Japan
+(https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
+is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf.
+Rounded to thousands.
+
+Run: shiny run app.py
+"""
+
+import math
+
+from shiny import App, reactive, render, ui
+
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+from shinymap.mode import Display
+from shinymap.outline import load_sample
+
+japan = load_sample("japan")
+NAMES_EN = japan.metadata["names"]["en"]  # "13" -> "Tokyo"
+NAMES_JA = japan.metadata["names"]["ja"]  # "13" -> "東京都"
+
+# Prefecture code -> population, 2020 Census
+POPULATION = {
+    "01": 5_225_000, "02": 1_238_000, "03": 1_211_000, "04": 2_302_000,
+    "05": 960_000, "06": 1_068_000, "07": 1_833_000, "08": 2_867_000,
+    "09": 1_933_000, "10": 1_939_000, "11": 7_345_000, "12": 6_284_000,
+    "13": 14_048_000, "14": 9_237_000, "15": 2_201_000, "16": 1_035_000,
+    "17": 1_133_000, "18": 767_000, "19": 810_000, "20": 2_048_000,
+    "21": 1_979_000, "22": 3_633_000, "23": 7_542_000, "24": 1_770_000,
+    "25": 1_414_000, "26": 2_578_000, "27": 8_838_000, "28": 5_465_000,
+    "29": 1_324_000, "30": 923_000, "31": 553_000, "32": 671_000,
+    "33": 1_888_000, "34": 2_800_000, "35": 1_342_000, "36": 720_000,
+    "37": 950_000, "38": 1_335_000, "39": 692_000, "40": 5_135_000,
+    "41": 811_000, "42": 1_312_000, "43": 1_738_000, "44": 1_124_000,
+    "45": 1_070_000, "46": 1_588_000, "47": 1_467_000,
+}  # fmt: skip
+
+# Prefecture code -> fill color; the colors never change, so compute them once.
+# Color by log10 of the population: Tokyo has 25 times as many people as Tottori,
+# so on a linear scale every prefecture but a few would be the same pale blue.
+colors = scale_continuous(
+    {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
+)
+
+app_ui = ui.page_fixed(
+    ui.h3("Population of Japan's prefectures, 2020"),
+    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    ui.output_ui("about"),
+)
+
+
+def server(input, output, session):
+    @render_map
+    def pop_map():
+        return Map(fill_color=colors)
+
+    # input.pop_map_click() has no value until the first click, so keep the last one
+    clicked = reactive.value(None)
+
+    @reactive.effect
+    @reactive.event(input.pop_map_click)
+    def _():
+        clicked.set(input.pop_map_click())
+
+    @render.ui
+    def about():
+        code = clicked()
+        if code is None:
+            return ui.p("Click a prefecture to see its population.")
+        return ui.p(f"{NAMES_EN[code]} ({NAMES_JA[code]}): {POPULATION[code]:,}")
 
 
 app = App(app_ui, server)
