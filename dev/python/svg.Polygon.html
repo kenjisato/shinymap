@@ -189,7 +189,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>svg.Polygon</h1>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>svg.Polygon()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Polygon element with bounds calculation and JSON serialization.</p>
-<p>Inherits all attributes from svg.Polygon: points: List of coordinates [x1, y1, x2, y2, …] fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Polygon attributes</p>
+<p>Inherits all attributes from svg.Polygon: points: List of coordinates [x1, y1, x2, y2, …]. In a dict for <code>from_dict()</code> it may also be an SVG points string (“0,0 10,0 5,8”). fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Polygon attributes</p>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
 <pre class="pycon"><code>&gt;&gt;&gt; polygon = Polygon(points=[0, 0, 100, 0, 100, 100, 0, 100])
