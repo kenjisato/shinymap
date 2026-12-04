@@ -25,7 +25,7 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Added
 
-- `shinymap.outline.load_demo("world" | "us_states" | "japan")` loads demo maps
+- `shinymap.outline.load_sample("world" | "us_states" | "japan")` loads sample maps
   bundled with the package (Natural Earth, public domain; works offline). Each has
   English names in `outline.metadata["names"]`, `japan` also Japanese ones.
 - `aes.color.scale_continuous(values, region_ids, vmin=..., vmax=...)` colors data
@@ -67,7 +67,7 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 - The JavaScript bundle is React's production build, minified: `shinymap.global.js`
   goes from 1.17 MB to 211 KB (#59).
 - The examples' CC BY-SA Japan map (`examples/data/`, `japan_prefectures.py`) is removed;
-  `app_japan.py` and `app_stilllife.py` use `load_demo("japan")`, with English names
+  `app_japan.py` and `app_stilllife.py` use `load_sample("japan")`, with English names
   in tooltips instead of romaji.
 
 ### Removed
