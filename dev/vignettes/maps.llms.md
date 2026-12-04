@@ -1,17 +1,17 @@
 # Maps
 
-shinymap draws any SVG outline. This page covers two ways to get one: the demo maps that ship with the package, and a map you make from your own boundary data.
+shinymap draws any SVG outline. This page covers two ways to get one: the sample maps that ship with the package, and a map you make from your own boundary data.
 
-## Demo maps
+## Sample maps
 
-`load_demo()` returns an `Outline` for one of three maps: `"world"`, `"us_states"` and `"japan"`. They are bundled with the package, so they work offline.
+`load_sample()` returns an `Outline` for one of three maps: `"world"`, `"us_states"` and `"japan"`. They are bundled with the package, so they work offline, and you can use them in your own apps within the limits below.
 
 ``` python
 from shiny import App, ui
 from shinymap import input_map
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-app_ui = ui.page_fluid(input_map("state", load_demo("us_states"), mode="single"))
+app_ui = ui.page_fluid(input_map("state", load_sample("us_states"), mode="single"))
 app = App(app_ui, None)
 ```
 
@@ -34,9 +34,9 @@ Join your data to the map by region ID, then turn the values into colors with `s
 ``` python
 from shinymap import Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-world = load_demo("world")
+world = load_sample("world")
 region_ids = list(world.main_regions())
 gdp_index = {  # keyed by ISO code
     "USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20,
@@ -59,7 +59,7 @@ A world map with seven countries in shades of blue (made-up values)
 `outline.metadata["names"]` maps language to `{region_id: name}`. Every map has `"en"`; `japan` also has `"ja"`.
 
 ``` python
-japan = load_demo("japan")
+japan = load_sample("japan")
 japan.metadata["names"]["en"]["13"]   # 'Tokyo'
 japan.metadata["names"]["ja"]["13"]   # '東京都'
 ```
@@ -69,7 +69,7 @@ japan.metadata["names"]["ja"]["13"]   # '東京都'
 `us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
 
 ``` python
-outline = load_demo("us_states").move_layer("hidden", "_inset_frames")
+outline = load_sample("us_states").move_layer("hidden", "_inset_frames")
 ```
 
 ### Sources and limits
@@ -79,14 +79,14 @@ The maps come from [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (pub
 - `CYN` (Northern Cyprus) and `SOL` (Somaliland) have no ISO code, and `XKX` (Kosovo) uses the widely used user-assigned code. All other IDs are ISO 3166-1 alpha-3.
 - The 1:110m data leaves out small countries and territories, such as Singapore, Malta, Monaco, the Maldives and Hong Kong. If your data has them, they are not on the map.
 
-The full list is in `NOTICE.md` in the package’s `outline/demo/` directory.
+The full list is in `NOTICE.md` in the package’s `outline/sample/` directory.
 
 ## Your own map
 
 shinymap does not read GeoJSON or shapefiles and does not project coordinates: it draws SVG paths. [mapshaper](https://mapshaper.org) turns boundary data into an SVG whose shapes carry an ID, and runs in the browser, so there is nothing to install.
 
 1.  Open [mapshaper.org](https://mapshaper.org) and import your GeoJSON or shapefile.
-2.  Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: `-proj +proj=eqearth` (Equal Earth, as in the world demo map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g. `-proj +proj=tmerc +lon_0=137` for Japan. Avoid Web Mercator (`EPSG:3857`), which inflates high latitudes.
+2.  Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: `-proj +proj=eqearth` (Equal Earth, as in the world sample map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g. `-proj +proj=tmerc +lon_0=137` for Japan. Avoid Web Mercator (`EPSG:3857`), which inflates high latitudes.
 3.  Simplify with `-simplify 10% keep-shapes`. `keep-shapes` stops small regions from disappearing. Then run `-clean` to repair slivers and overlaps.
 4.  Pick the property that holds your region IDs (below, `code`).
 5.  Export as SVG with the option `id-field=code`. Each shape’s `id` is then that property.

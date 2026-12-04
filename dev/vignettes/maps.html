@@ -172,7 +172,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#demo-maps" id="toc-demo-maps" class="nav-link active" data-scroll-target="#demo-maps">Demo maps</a>
+  <li><a href="#sample-maps" id="toc-sample-maps" class="nav-link active" data-scroll-target="#sample-maps">Sample maps</a>
   <ul class="collapse">
   <li><a href="#color-regions-by-value" id="toc-color-regions-by-value" class="nav-link" data-scroll-target="#color-regions-by-value">Color regions by value</a></li>
   <li><a href="#names" id="toc-names" class="nav-link" data-scroll-target="#names">Names</a></li>
@@ -209,15 +209,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>shinymap draws any SVG outline. This page covers two ways to get one: the demo maps that ship with the package, and a map you make from your own boundary data.</p>
-<section id="demo-maps" class="level2">
-<h2 class="anchored" data-anchor-id="demo-maps">Demo maps</h2>
-<p><code>load_demo()</code> returns an <code>Outline</code> for one of three maps: <code>"world"</code>, <code>"us_states"</code> and <code>"japan"</code>. They are bundled with the package, so they work offline.</p>
+<p>shinymap draws any SVG outline. This page covers two ways to get one: the sample maps that ship with the package, and a map you make from your own boundary data.</p>
+<section id="sample-maps" class="level2">
+<h2 class="anchored" data-anchor-id="sample-maps">Sample maps</h2>
+<p><code>load_sample()</code> returns an <code>Outline</code> for one of three maps: <code>"world"</code>, <code>"us_states"</code> and <code>"japan"</code>. They are bundled with the package, so they work offline, and you can use them in your own apps within the limits below.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_demo</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_sample</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fluid(input_map(<span class="st">"state"</span>, load_demo(<span class="st">"us_states"</span>), mode<span class="op">=</span><span class="st">"single"</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fluid(input_map(<span class="st">"state"</span>, load_sample(<span class="st">"us_states"</span>), mode<span class="op">=</span><span class="st">"single"</span>))</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, <span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -257,9 +257,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Join your data to the map by region ID, then turn the values into colors with <code>scale_continuous</code> (see <a href="../vignettes/aesthetics.html#coloring-by-value">Aesthetics</a>). Countries without a value get a neutral gray.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_demo</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_sample</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>world <span class="op">=</span> load_demo(<span class="st">"world"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>world <span class="op">=</span> load_sample(<span class="st">"world"</span>)</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>region_ids <span class="op">=</span> <span class="bu">list</span>(world.main_regions())</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>gdp_index <span class="op">=</span> {  <span class="co"># keyed by ISO code</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"USA"</span>: <span class="dv">80</span>, <span class="st">"CHN"</span>: <span class="dv">62</span>, <span class="st">"IND"</span>: <span class="dv">35</span>, <span class="st">"BRA"</span>: <span class="dv">28</span>, <span class="st">"DEU"</span>: <span class="dv">55</span>, <span class="st">"JPN"</span>: <span class="dv">48</span>, <span class="st">"AUS"</span>: <span class="dv">20</span>,</span>
@@ -281,14 +281,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="names" class="level3">
 <h3 class="anchored" data-anchor-id="names">Names</h3>
 <p><code>outline.metadata["names"]</code> maps language to <code>{region_id: name}</code>. Every map has <code>"en"</code>; <code>japan</code> also has <code>"ja"</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>japan <span class="op">=</span> load_demo(<span class="st">"japan"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>japan <span class="op">=</span> load_sample(<span class="st">"japan"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>japan.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>][<span class="st">"13"</span>]   <span class="co"># 'Tokyo'</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>japan.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>][<span class="st">"13"</span>]   <span class="co"># '東京都'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="frames-around-alaska-hawaii-and-okinawa" class="level3">
 <h3 class="anchored" data-anchor-id="frames-around-alaska-hawaii-and-okinawa">Frames around Alaska, Hawaii and Okinawa</h3>
 <p><code>us_states</code> and <code>japan</code> draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named <code>_inset_frames</code>, not a clickable region. To drop them, move them to the hidden layer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> load_demo(<span class="st">"us_states"</span>).move_layer(<span class="st">"hidden"</span>, <span class="st">"_inset_frames"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> load_sample(<span class="st">"us_states"</span>).move_layer(<span class="st">"hidden"</span>, <span class="st">"_inset_frames"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="sources-and-limits" class="level3">
 <h3 class="anchored" data-anchor-id="sources-and-limits">Sources and limits</h3>
@@ -297,7 +297,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>CYN</code> (Northern Cyprus) and <code>SOL</code> (Somaliland) have no ISO code, and <code>XKX</code> (Kosovo) uses the widely used user-assigned code. All other IDs are ISO 3166-1 alpha-3.</li>
 <li>The 1:110m data leaves out small countries and territories, such as Singapore, Malta, Monaco, the Maldives and Hong Kong. If your data has them, they are not on the map.</li>
 </ul>
-<p>The full list is in <code>NOTICE.md</code> in the package’s <code>outline/demo/</code> directory.</p>
+<p>The full list is in <code>NOTICE.md</code> in the package’s <code>outline/sample/</code> directory.</p>
 </section>
 </section>
 <section id="your-own-map" class="level2">
@@ -305,7 +305,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>shinymap does not read GeoJSON or shapefiles and does not project coordinates: it draws SVG paths. <a href="https://mapshaper.org">mapshaper</a> turns boundary data into an SVG whose shapes carry an ID, and runs in the browser, so there is nothing to install.</p>
 <ol type="1">
 <li>Open <a href="https://mapshaper.org">mapshaper.org</a> and import your GeoJSON or shapefile.</li>
-<li>Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: <code>-proj +proj=eqearth</code> (Equal Earth, as in the world demo map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g.&nbsp;<code>-proj +proj=tmerc +lon_0=137</code> for Japan. Avoid Web Mercator (<code>EPSG:3857</code>), which inflates high latitudes.</li>
+<li>Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: <code>-proj +proj=eqearth</code> (Equal Earth, as in the world sample map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g.&nbsp;<code>-proj +proj=tmerc +lon_0=137</code> for Japan. Avoid Web Mercator (<code>EPSG:3857</code>), which inflates high latitudes.</li>
 <li>Simplify with <code>-simplify 10% keep-shapes</code>. <code>keep-shapes</code> stops small regions from disappearing. Then run <code>-clean</code> to repair slivers and overlaps.</li>
 <li>Pick the property that holds your region IDs (below, <code>code</code>).</li>
 <li>Export as SVG with the option <code>id-field=code</code>. Each shape’s <code>id</code> is then that property.</li>

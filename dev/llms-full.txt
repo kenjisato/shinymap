@@ -100,7 +100,7 @@ Tutorials and practical examples for common use cases.
 - [Selection Modes](../vignettes/modes.llms.md) - Single, multiple, cycle and count
 - [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
 - [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
-- [Maps](../vignettes/maps.llms.md) - Demo maps, and making a map from your own boundary data
+- [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
 
 ## Use Cases
 
@@ -543,18 +543,18 @@ Lines get the line look (`aes.Line`, or `Wash(line=...)`) and no fill. The sketc
 <!-- vignettes/maps.llms.md -->
 # Maps
 
-shinymap draws any SVG outline. This page covers two ways to get one: the demo maps that ship with the package, and a map you make from your own boundary data.
+shinymap draws any SVG outline. This page covers two ways to get one: the sample maps that ship with the package, and a map you make from your own boundary data.
 
-## Demo maps
+## Sample maps
 
-`load_demo()` returns an `Outline` for one of three maps: `"world"`, `"us_states"` and `"japan"`. They are bundled with the package, so they work offline.
+`load_sample()` returns an `Outline` for one of three maps: `"world"`, `"us_states"` and `"japan"`. They are bundled with the package, so they work offline, and you can use them in your own apps within the limits below.
 
 ``` python
 from shiny import App, ui
 from shinymap import input_map
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-app_ui = ui.page_fluid(input_map("state", load_demo("us_states"), mode="single"))
+app_ui = ui.page_fluid(input_map("state", load_sample("us_states"), mode="single"))
 app = App(app_ui, None)
 ```
 
@@ -577,9 +577,9 @@ Join your data to the map by region ID, then turn the values into colors with `s
 ``` python
 from shinymap import Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-world = load_demo("world")
+world = load_sample("world")
 region_ids = list(world.main_regions())
 gdp_index = {  # keyed by ISO code
     "USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20,
@@ -602,7 +602,7 @@ A world map with seven countries in shades of blue (made-up values)
 `outline.metadata["names"]` maps language to `{region_id: name}`. Every map has `"en"`; `japan` also has `"ja"`.
 
 ``` python
-japan = load_demo("japan")
+japan = load_sample("japan")
 japan.metadata["names"]["en"]["13"]   # 'Tokyo'
 japan.metadata["names"]["ja"]["13"]   # '東京都'
 ```
@@ -612,7 +612,7 @@ japan.metadata["names"]["ja"]["13"]   # '東京都'
 `us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
 
 ``` python
-outline = load_demo("us_states").move_layer("hidden", "_inset_frames")
+outline = load_sample("us_states").move_layer("hidden", "_inset_frames")
 ```
 
 ### Sources and limits
@@ -622,14 +622,14 @@ The maps come from [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (pub
 - `CYN` (Northern Cyprus) and `SOL` (Somaliland) have no ISO code, and `XKX` (Kosovo) uses the widely used user-assigned code. All other IDs are ISO 3166-1 alpha-3.
 - The 1:110m data leaves out small countries and territories, such as Singapore, Malta, Monaco, the Maldives and Hong Kong. If your data has them, they are not on the map.
 
-The full list is in `NOTICE.md` in the package’s `outline/demo/` directory.
+The full list is in `NOTICE.md` in the package’s `outline/sample/` directory.
 
 ## Your own map
 
 shinymap does not read GeoJSON or shapefiles and does not project coordinates: it draws SVG paths. [mapshaper](https://mapshaper.org) turns boundary data into an SVG whose shapes carry an ID, and runs in the browser, so there is nothing to install.
 
 1.  Open [mapshaper.org](https://mapshaper.org) and import your GeoJSON or shapefile.
-2.  Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: `-proj +proj=eqearth` (Equal Earth, as in the world demo map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g. `-proj +proj=tmerc +lon_0=137` for Japan. Avoid Web Mercator (`EPSG:3857`), which inflates high latitudes.
+2.  Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: `-proj +proj=eqearth` (Equal Earth, as in the world sample map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g. `-proj +proj=tmerc +lon_0=137` for Japan. Avoid Web Mercator (`EPSG:3857`), which inflates high latitudes.
 3.  Simplify with `-simplify 10% keep-shapes`. `keep-shapes` stops small regions from disappearing. Then run `-clean` to repair slivers and overlaps.
 4.  Pick the property that holds your region IDs (below, `code`).
 5.  Export as SVG with the option `id-field=code`. Each shape’s `id` is then that property.
@@ -1129,7 +1129,7 @@ Tools for working with SVG outlines
 |----|----|
 | [outline.Regions](../python/outline.Regions.llms.md#shinymap.outline.Regions) | Dictionary subclass with clean repr for region data. |
 | [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
-| [outline.load_demo](../python/outline.load_demo.llms.md#shinymap.outline.load_demo) | Load one of the demo maps bundled with shinymap. |
+| [outline.load_sample](../python/outline.load_sample.llms.md#shinymap.outline.load_sample) | Load one of the sample maps bundled with shinymap. |
 
 ## SVG Elements
 
@@ -3505,22 +3505,22 @@ This function preserves original SVG aesthetics (fill, stroke, etc.) from the ou
 
 Exported SVG preserves aesthetic attributes (fill, stroke, etc.) from the original outline. These aesthetics are NOT used by shinymap for interactive rendering - they’re preserved for SVG export only.
 
-<!-- python/outline.load_demo.llms.md -->
-# outline.load_demo
+<!-- python/outline.load_sample.llms.md -->
+# outline.load_sample
 
 ``` python
-outline.load_demo(name)
+outline.load_sample(name)
 ```
 
-Load one of the demo maps bundled with shinymap.
+Load one of the sample maps bundled with shinymap.
 
-The maps are derived from Natural Earth (public domain) and work offline. Region IDs are ISO 3166-1 alpha-3 codes for `"world"` (except `CYN`, `SOL` and `XKX`, which have no ISO code; see `shinymap/outline/demo/NOTICE.md`), USPS codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`. `outline.metadata["names"]` maps each ID to its name, by language (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an `_inset_frames` overlay: the frames around Okinawa, Alaska and Hawaii.
+The maps are derived from Natural Earth (public domain) and work offline. They may be used in apps; the shapes are schematic and borders follow Natural Earth’s de facto conventions. Region IDs are ISO 3166-1 alpha-3 codes for `"world"` (except `CYN`, `SOL` and `XKX`, which have no ISO code; see `shinymap/outline/sample/NOTICE.md`), USPS codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`. `outline.metadata["names"]` maps each ID to its name, by language (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an `_inset_frames` overlay: the frames around Okinawa, Alaska and Hawaii.
 
 ## Parameters
 
-| Name | Type     | Description                           | Default    |
-|------|----------|---------------------------------------|------------|
-| name | DemoName | `"world"`, `"us_states"` or `"japan"` | *required* |
+| Name | Type       | Description                           | Default    |
+|------|------------|---------------------------------------|------------|
+| name | SampleName | `"world"`, `"us_states"` or `"japan"` | *required* |
 
 ## Returns
 
@@ -3530,15 +3530,15 @@ The maps are derived from Natural Earth (public domain) and work offline. Region
 
 ## Raises
 
-| Name | Type       | Description                           |
-|------|------------|---------------------------------------|
-|      | ValueError | If `name` is not one of the demo maps |
+| Name | Type       | Description                             |
+|------|------------|-----------------------------------------|
+|      | ValueError | If `name` is not one of the sample maps |
 
 ## Examples
 
 ``` pycon
->>> from shinymap.outline import load_demo
->>> outline = load_demo("japan")
+>>> from shinymap.outline import load_sample
+>>> outline = load_sample("japan")
 >>> len(outline.main_regions())
 47
 >>> outline.metadata["names"]["en"]["13"]

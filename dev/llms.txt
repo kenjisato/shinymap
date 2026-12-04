@@ -63,7 +63,7 @@
 
 - [outline.Regions](python/outline.Regions.llms.md)
 - [outline.export_svg](python/outline.export_svg.llms.md)
-- [outline.load_demo](python/outline.load_demo.llms.md)
+- [outline.load_sample](python/outline.load_sample.llms.md)
 
 ## Python API: SVG Elements
 

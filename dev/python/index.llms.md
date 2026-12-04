@@ -70,7 +70,7 @@ Tools for working with SVG outlines
 |----|----|
 | [outline.Regions](../python/outline.Regions.llms.md#shinymap.outline.Regions) | Dictionary subclass with clean repr for region data. |
 | [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
-| [outline.load_demo](../python/outline.load_demo.llms.md#shinymap.outline.load_demo) | Load one of the demo maps bundled with shinymap. |
+| [outline.load_sample](../python/outline.load_sample.llms.md#shinymap.outline.load_sample) | Load one of the sample maps bundled with shinymap. |
 
 ## SVG Elements
 

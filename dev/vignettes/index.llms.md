@@ -11,7 +11,7 @@ Tutorials and practical examples for common use cases.
 - [Selection Modes](../vignettes/modes.llms.md) - Single, multiple, cycle and count
 - [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
 - [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
-- [Maps](../vignettes/maps.llms.md) - Demo maps, and making a map from your own boundary data
+- [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
 
 ## Use Cases
 

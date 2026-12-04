@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>outline.load_demo – shinymap</title>
+<title>outline.load_sample – shinymap</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -172,7 +172,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap.outline.load_demo" id="toc-shinymap.outline.load_demo" class="nav-link active" data-scroll-target="#shinymap.outline.load_demo">outline.load_demo</a>
+  <li><a href="#shinymap.outline.load_sample" id="toc-shinymap.outline.load_sample" class="nav-link active" data-scroll-target="#shinymap.outline.load_sample">outline.load_sample</a>
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
@@ -188,19 +188,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<section id="shinymap.outline.load_demo" class="level1">
-<h1>outline.load_demo</h1>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>outline.load_demo(name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Load one of the demo maps bundled with shinymap.</p>
-<p>The maps are derived from Natural Earth (public domain) and work offline. Region IDs are ISO 3166-1 alpha-3 codes for <code>"world"</code> (except <code>CYN</code>, <code>SOL</code> and <code>XKX</code>, which have no ISO code; see <code>shinymap/outline/demo/NOTICE.md</code>), USPS codes for <code>"us_states"</code> and JIS X 0401 codes (<code>"01"</code> to <code>"47"</code>) for <code>"japan"</code>. <code>outline.metadata["names"]</code> maps each ID to its name, by language (<code>"en"</code>, and <code>"ja"</code> for <code>"japan"</code>). <code>"japan"</code> and <code>"us_states"</code> also have an <code>_inset_frames</code> overlay: the frames around Okinawa, Alaska and Hawaii.</p>
+<section id="shinymap.outline.load_sample" class="level1">
+<h1>outline.load_sample</h1>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>outline.load_sample(name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Load one of the sample maps bundled with shinymap.</p>
+<p>The maps are derived from Natural Earth (public domain) and work offline. They may be used in apps; the shapes are schematic and borders follow Natural Earth’s de facto conventions. Region IDs are ISO 3166-1 alpha-3 codes for <code>"world"</code> (except <code>CYN</code>, <code>SOL</code> and <code>XKX</code>, which have no ISO code; see <code>shinymap/outline/sample/NOTICE.md</code>), USPS codes for <code>"us_states"</code> and JIS X 0401 codes (<code>"01"</code> to <code>"47"</code>) for <code>"japan"</code>. <code>outline.metadata["names"]</code> maps each ID to its name, by language (<code>"en"</code>, and <code>"ja"</code> for <code>"japan"</code>). <code>"japan"</code> and <code>"us_states"</code> also have an <code>_inset_frames</code> overlay: the frames around Okinawa, Alaska and Hawaii.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
-<col style="width: 14%">
-<col style="width: 56%">
-<col style="width: 17%">
+<col style="width: 16%">
+<col style="width: 54%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -213,7 +213,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>name</td>
-<td>DemoName</td>
+<td>SampleName</td>
 <td><code>"world"</code>, <code>"us_states"</code> or <code>"japan"</code></td>
 <td><em>required</em></td>
 </tr>
@@ -258,15 +258,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td></td>
 <td>ValueError</td>
-<td>If <code>name</code> is not one of the demo maps</td>
+<td>If <code>name</code> is not one of the sample maps</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<pre class="pycon"><code>&gt;&gt;&gt; from shinymap.outline import load_demo
-&gt;&gt;&gt; outline = load_demo("japan")
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap.outline import load_sample
+&gt;&gt;&gt; outline = load_sample("japan")
 &gt;&gt;&gt; len(outline.main_regions())
 47
 &gt;&gt;&gt; outline.metadata["names"]["en"]["13"]
