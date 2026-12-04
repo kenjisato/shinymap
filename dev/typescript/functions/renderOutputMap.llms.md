@@ -8,7 +8,7 @@
 
 > **renderOutputMap**(`target`, `props`): `Root`
 
-Defined in: [index.tsx:59](https://github.com/kenjisato/shinymap/blob/c698f62fd22cb99e4f6bdb3d95fdf3ca3fe0b201/packages/shinymap/js/src/index.tsx#L59)
+Defined in: [index.tsx:59](https://github.com/kenjisato/shinymap/blob/7d542a0aecfbf1a80bb6b138df65f7060f45b66a/packages/shinymap/js/src/index.tsx#L59)
 
 Imperatively render an OutputMap into a target element. Useful for non-React hosts (e.g., Shiny).
 
