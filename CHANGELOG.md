@@ -80,6 +80,13 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- A `select` or `hover` look set for a region, group or type keeps the properties it
+  leaves out from the less specific entries, as `base` does and as the Aesthetics guide
+  says. Before, it replaced theirs, and the missing properties came from the wash: with
+  `__all`'s select filled blue, a region's select that set only the stroke color was
+  filled with the wash's light blue. The same holds for `Map(aes=...)` over
+  `output_map(aes=...)`. A map whose more specific `select` or `hover` relied on the
+  old rule may look different.
 - `output_map` and `StillLife` draw a selected region like `input_map`: the base layer
   keeps the region's base look and the `select` look is drawn once, by the selection
   overlay, on top. Before, they applied `select` to the base layer as well, so a

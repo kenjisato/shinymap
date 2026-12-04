@@ -137,7 +137,7 @@ type it is written for (a `Line` reaches line regions, not shapes); a region's o
 always applies. Exception: if the wash has no default for a type (e.g. a custom
 `Wash(shape=...)` without `line=`), regions of that type have no type entry and fall back
 to `__all`, whatever it is written for (#81). Per state the layering rules of `Map()` over `output_map()` apply
-(`select`/`hover` given by a more specific entry replace the inherited one). This is
+(`select`/`hover`, like `base`, inherit field by field). This is
 done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
 the most specific one: the region's own entry, else the first group holding the region
 that has an entry, else the type, else `__all`. `StillLife` looks up the same way.
@@ -742,8 +742,9 @@ Static parameters defined in `output_map()` are merged with dynamic parameters f
 **Layering `Map()` over `output_map()`**: `output_map()` records its unresolved `aes` and
 its wash. `@render_map` layers `Map(aes=...)` over that aes, state by state, then resolves
 the result through the wash once:
-- `base` inherits field by field
-- `select` / `hover` replace when given
+- `base`, `select` and `hover` each inherit field by field: a field the upper layer
+  leaves out keeps the lower one's (a `PARENT` expression is kept as written, and is
+  resolved against the region's base when drawn)
 - an unset field keeps the lower value; `None` turns the state off
 
 `Map(fill_color={region_id: color})` and `MapBuilder.with_fill_color()` color regions
