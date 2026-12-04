@@ -152,7 +152,9 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
   resolved against that base. The select look is not applied to the base layer, so a
   translucent `select` fill tints the base. `input_map`, `output_map` and `StillLife`
   draw it the same way (#126). Indexed modes (`Cycle`, `Count`, `Display` with
-  `aes.Indexed`) show the value in the base look and draw no selection overlay.
+  `aes.Indexed`) show the value in the base look and draw no selection overlay. A
+  region whose `select` is `None` (lines, with the default wash) gets no selection
+  overlay either. `tests/test_renderer_parity.py` checks that the three draw alike (#128).
 - `aes=` takes aes objects only; a plain `dict` raises `TypeError`.
 
 **Hover implementation**:

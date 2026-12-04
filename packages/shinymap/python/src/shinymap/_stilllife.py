@@ -527,12 +527,14 @@ class StillLife:
             if region_id in overlays:
                 render(region_id)
 
-        # Selection overlay
+        # Selection overlay: only regions that have a select look, as in the JS
+        # components (lines have none by default)
         for region_id in self._outline.regions:
             if (
                 region_id not in hidden | underlays | overlays | annotations
                 and self._value.get(region_id, 0) > 0
                 and not self._uses_indexed()
+                and isinstance(self._lookup_by_state(region_id).select, BaseAesthetic)
             ):
                 render(region_id, overlay=True)
 
