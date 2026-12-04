@@ -36,6 +36,7 @@ Classes for styling map regions
 |----|----|
 | [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
 | [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
+| [aes.Text](../python/aes.Text.llms.md#shinymap.aes.Text) | Create text aesthetic (fill for color, stroke for outline). |
 | [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
 | [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
 | [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |

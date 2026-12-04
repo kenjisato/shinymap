@@ -41,6 +41,7 @@
 
 - [aes.Shape](python/aes.Shape.llms.md)
 - [aes.Line](python/aes.Line.llms.md)
+- [aes.Text](python/aes.Text.llms.md)
 - [aes.ByState](python/aes.ByState.llms.md)
 - [aes.ByGroup](python/aes.ByGroup.llms.md)
 - [aes.Indexed](python/aes.Indexed.llms.md)

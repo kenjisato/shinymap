@@ -13,7 +13,7 @@ Use when you need options beyond the simple mode=“multiple” string: - Initia
 | Name | Type | Description | Default |
 |----|----|----|----|
 | selected | list\[str\] \| None | Initially selected region IDs. | `None` |
-| max_selection | int \| None | Maximum number of selections allowed. None = unlimited. | `None` |
+| max_selection | int \| None | Maximum number of selections allowed. None = unlimited. Once reached, clicks on unselected regions are ignored; clicking a selected region still deselects it. | `None` |
 | aes | IndexedAesthetic \| ByGroup \| None | Two-state aesthetic \[unselected, selected\]. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. | `None` |
 
 ## Examples

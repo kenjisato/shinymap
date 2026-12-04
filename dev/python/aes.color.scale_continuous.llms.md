@@ -21,7 +21,7 @@ For data rather than click counts: values may be floats, the range is set by `vm
 |----|----|----|----|
 | values | Mapping\[str, float \| None\] | Mapping of region_id to a number (int, float, numpy scalars). | *required* |
 | region_ids | list\[str\] | All region IDs to include. | *required* |
-| palette | list\[str\] | Color palette to use (default: SEQUENTIAL_BLUE). | `SEQUENTIAL_BLUE` |
+| palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`). | `SEQUENTIAL_BLUE` |
 | neutral_color | str | Color for regions without a value. | `NEUTRALS['fill']` |
 | vmin | float \| None | Value mapped to `palette[0]`. Default: the minimum value. | `None` |
 | vmax | float \| None | Value mapped to `palette[-1]`. Default: the maximum value. | `None` |

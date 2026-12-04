@@ -104,12 +104,7 @@ Tutorials and practical examples for common use cases.
 
 ## Use Cases
 
-*Coming soon*
-
-- Creating a choropleth map
-- Interactive region selection
-- Custom SVG geometry
-- Styling with aesthetics
+The [Gallery](../gallery.llms.md) has complete apps, each with its code: picking seats, a color wheel, a floor plan, a flowchart, filtering a table by clicking states, and a choropleth of Japan’s prefectures.
 
 <!-- vignettes/getting-started.llms.md -->
 # Getting Started
@@ -213,7 +208,7 @@ input_map("choices", outline, mode="multiple")   # or Multiple(max_selection=3)
 
 Each click toggles one region. With `Multiple(max_selection=n)`, clicks that would select more than `n` regions are ignored.
 
-`input.choices()` → `["r1", "r8", "r12", "r16"]`
+`input.choices()` → `("r1", "r8", "r12", "r16")`
 
 ## Cycle: a fixed number of states
 
@@ -423,6 +418,51 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ![Hexagons in blue, green and orange](../images/generated/scale-qualitative.svg)
 
 `scale_qualitative`: categories
+
+## Selecting on a map colored by data
+
+A region that is selected takes the wash’s `select` look, and the default one has its own fill: the data color of a selected region is hidden. A region’s `select` that leaves out `fill_color` takes the wash’s select fill too, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:
+
+``` python
+from shinymap import aes
+
+keep_color = aes.ByGroup(**{
+    rid: aes.ByState(
+        base=aes.Shape(fill_color=c),
+        select=aes.Shape(fill_color=c, stroke_color="#0f172a", stroke_width=3),
+    )
+    for rid, c in colors.items()  # colors from a scale, as above
+})
+```
+
+The same `aes` works for an input and for an output; which to use depends on where the selection should live:
+
+``` python
+# input_map: the selection is input.picked(), a tuple of region IDs
+input_map("picked", outline, mode="multiple", aes=keep_color)
+
+# output_map: clicks arrive as input.chosen_click(); the server keeps the selection
+output_map("chosen", outline, mode=Display(clickable=True), aes=keep_color)
+
+picked = reactive.value(frozenset())
+
+@reactive.effect
+@reactive.event(input.chosen_click)
+def _():
+    picked.set(picked() ^ {input.chosen_click()})  # each click toggles
+
+@render_map
+def chosen():
+    return Map(value={rid: 1 for rid in picked()})
+```
+
+|  | `input_map` | `output_map` with clicks |
+|----|----|----|
+| Selection | `input.<id>()`; the mode toggles, caps (`max_selection`) and steps it | a `reactive.value` you update on each click |
+| A click is drawn | at once, in the browser | after the server renders the map again |
+| Colors change later | with `update_map(id, aes=...)` | each time `@render_map` runs, e.g. from a slider |
+
+Choose `input_map` when the colors are fixed and choosing is the point; choose `output_map` when the colors follow other inputs or the selection follows your own rule. `examples/app_colored_selection.py` shows both side by side.
 
 ## Where to set aesthetics
 
@@ -1276,6 +1316,7 @@ Classes for styling map regions
 |----|----|
 | [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
 | [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
+| [aes.Text](../python/aes.Text.llms.md#shinymap.aes.Text) | Create text aesthetic (fill for color, stroke for outline). |
 | [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
 | [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
 | [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |
@@ -1376,7 +1417,7 @@ A map whose regions the user clicks to choose, as a Shiny input.
 `input.<id>()` depends on the mode:
 
 - `"single"` / `Single()`: the selected region ID (`str`), or `None` when nothing is selected, as before the first click.
-- `"multiple"` / `Multiple()`: a `list[str]` of selected region IDs, `[]` before the first click. The order is not guaranteed; sort it if it matters.
+- `"multiple"` / `Multiple()`: a `tuple[str, ...]` of selected region IDs, `()` before the first click, like `ui.input_checkbox_group`. The order is not meaningful; sort it if it matters.
 - `Cycle()` / `Count()`: a `dict[str, int]` from region ID to its count.
 
 With `raw=True` every mode gives the `dict[str, int]`.
@@ -1395,7 +1436,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Layer configuration {underlays: \[…\], overlays: \[…\], hidden: \[…\]} | `None` |
-| raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, list for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
+| raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
 | class\_ | str \| None | Additional CSS classes | `None` |
@@ -1424,7 +1465,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 ... )
 ```
 
-In the server, `input.region()` is `["a"]` until the user clicks.
+In the server, `input.region()` is `("a",)` until the user clicks.
 
 <!-- python/output_map.llms.md -->
 # output_map
@@ -2747,7 +2788,7 @@ Use when you need options beyond the simple mode=“multiple” string: - Initia
 | Name | Type | Description | Default |
 |----|----|----|----|
 | selected | list\[str\] \| None | Initially selected region IDs. | `None` |
-| max_selection | int \| None | Maximum number of selections allowed. None = unlimited. | `None` |
+| max_selection | int \| None | Maximum number of selections allowed. None = unlimited. Once reached, clicks on unselected regions are ignored; clicking a selected region still deselects it. | `None` |
 | aes | IndexedAesthetic \| ByGroup \| None | Two-state aesthetic \[unselected, selected\]. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. | `None` |
 
 ## Examples
@@ -3079,6 +3120,48 @@ Use for line elements where only stroke properties are relevant.
 >>> grid_aes = aes.Line(stroke_color="#ddd", stroke_dasharray=aes.line.dashed)
 ```
 
+<!-- python/aes.Text.llms.md -->
+# aes.Text
+
+``` python
+aes.Text(
+    fill_color=MISSING,
+    fill_opacity=MISSING,
+    stroke_color=MISSING,
+    stroke_width=MISSING,
+    stroke_dasharray=MISSING,
+    non_scaling_stroke=MISSING,
+)
+```
+
+Create text aesthetic (fill for color, stroke for outline).
+
+Use for text labels where fill controls text color and stroke adds outline.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| fill_color | str \| None \| MissingType | Text color (e.g., “#000”). None means “none” (transparent). | `MISSING` |
+| fill_opacity | float \| RelativeExpr \| None \| MissingType | Text opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
+| stroke_color | str \| None \| MissingType | Outline color (e.g., “#fff” for white outline). None means “none”. | `MISSING` |
+| stroke_width | float \| RelativeExpr \| None \| MissingType | Outline width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Outline dash pattern (rarely used for text) | `MISSING` |
+| non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
+
+## Returns
+
+| Name | Type          | Description            |
+|------|---------------|------------------------|
+|      | TextAesthetic | TextAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+>>> label_aes = aes.Text(fill_color="#000", stroke_color="#fff", stroke_width=0.5)
+```
+
 <!-- python/aes.ByState.llms.md -->
 # aes.ByState
 
@@ -3348,7 +3431,7 @@ Regions with count=0 get the neutral color. Regions with counts are colored from
 |----|----|----|----|
 | counts | Mapping\[str, int\] | Mapping of region_id to count | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
-| palette | list\[str\] | Color palette to use (default: SEQUENTIAL_BLUE) | `SEQUENTIAL_BLUE` |
+| palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`) | `SEQUENTIAL_BLUE` |
 | neutral_color | str | Color for regions with count=0 | `NEUTRALS['fill']` |
 | max_count | int \| None | Fixed maximum for scaling. If None, uses dynamic max from counts. For interactive visualizations, use a fixed value to prevent other regions from changing color when one region is clicked. | `None` |
 
@@ -3382,7 +3465,7 @@ For data rather than click counts: values may be floats, the range is set by `vm
 |----|----|----|----|
 | values | Mapping\[str, float \| None\] | Mapping of region_id to a number (int, float, numpy scalars). | *required* |
 | region_ids | list\[str\] | All region IDs to include. | *required* |
-| palette | list\[str\] | Color palette to use (default: SEQUENTIAL_BLUE). | `SEQUENTIAL_BLUE` |
+| palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`). | `SEQUENTIAL_BLUE` |
 | neutral_color | str | Color for regions without a value. | `NEUTRALS['fill']` |
 | vmin | float \| None | Value mapped to `palette[0]`. Default: the minimum value. | `None` |
 | vmax | float \| None | Value mapped to `palette[-1]`. Default: the maximum value. | `None` |
@@ -3864,7 +3947,9 @@ svg.Text()
 
 Text element with bounds calculation and JSON serialization.
 
-Inherits all attributes from svg.Text: x: Text anchor x coordinate y: Text anchor y coordinate text: Text content (via Element.text field) font_size: Font size (preserved but not used by shinymap) font_family: Font family (preserved but not used by shinymap) fill: Text color (preserved but not used by shinymap) … and all other svg.Text attributes
+Inherits all attributes from svg.Text. The map draws these: x: Text anchor x coordinate y: Text anchor y coordinate text: Text content (via Element.text field) font_size: Font size in viewBox units font_family, font_weight, font_style: As in SVG text_anchor: Horizontal alignment at x (“start”, “middle”, “end”) dominant_baseline: Vertical alignment at y (e.g. “middle”, “central”) transform: SVG transform, e.g. to rotate a label
+
+In `Outline.from_dict` the same names are keys, e.g. `{"type": "text", "x": 50, "y": 50, "text": "A", "text_anchor": "middle"}`. The text color comes from `aes.Text`; `fill` and `stroke` on the element are preserved but not used by shinymap.
 
 ## Note
 

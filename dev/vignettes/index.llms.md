@@ -15,9 +15,4 @@ Tutorials and practical examples for common use cases.
 
 ## Use Cases
 
-*Coming soon*
-
-- Creating a choropleth map
-- Interactive region selection
-- Custom SVG geometry
-- Styling with aesthetics
+The [Gallery](../gallery.llms.md) has complete apps, each with its code: picking seats, a color wheel, a floor plan, a flowchart, filtering a table by clicking states, and a choropleth of Japan’s prefectures.

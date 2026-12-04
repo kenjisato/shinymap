@@ -199,10 +199,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 8%">
-<col style="width: 21%">
-<col style="width: 63%">
 <col style="width: 6%">
+<col style="width: 16%">
+<col style="width: 71%">
+<col style="width: 4%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -222,7 +222,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td>max_selection</td>
 <td>int | None</td>
-<td>Maximum number of selections allowed. None = unlimited.</td>
+<td>Maximum number of selections allowed. None = unlimited. Once reached, clicks on unselected regions are ignored; clicking a selected region still deselects it.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
