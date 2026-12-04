@@ -21,8 +21,8 @@ app_ui = ui.page_fixed(
                 mode="multiple",
                 aes=aes.ByState(
                     base=aes.Shape(
-                        fill_color="#e2e8f0",
-                        stroke_color="#94a3b8",
+                        fill_color="gainsboro",
+                        stroke_color="darkgray",
                         stroke_width=1,
                     )
                 ),
@@ -65,8 +65,8 @@ def server(input, output, session):
         update_map(
             "test_update",
             aes_select={
-                "fill_color": "#fbbf24",
-                "stroke_color": "#f59e0b",
+                "fill_color": "gold",
+                "stroke_color": "orange",
                 "stroke_width": 3,
                 "fill_opacity": 1.0,
             },
@@ -93,11 +93,11 @@ def server(input, output, session):
         # Reset aesthetics and selection to default
         update_map(
             "test_update",
-            fill_color="#e2e8f0",
+            fill_color="gainsboro",
             stroke_width=1,
             value={},
             aes_select={
-                "fill_color": "#cbd5e1",
+                "fill_color": "lightgray",
                 "stroke_width": 1,
             },
         )

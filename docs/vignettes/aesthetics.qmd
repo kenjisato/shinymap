@@ -14,7 +14,7 @@ lines and `aes.Text` for text.
 ```python
 from shinymap import aes, input_map
 
-input_map("region", outline, mode="single", aes=aes.Shape(fill_color="#c7d2fe"))
+input_map("region", outline, mode="single", aes=aes.Shape(fill_color="lightsteelblue"))
 ```
 
 Anything you leave out keeps the library default, including the hover and selection
@@ -27,9 +27,9 @@ base look, so they only need the properties that change.
 
 ```python
 aes.ByState(
-    base=aes.Shape(fill_color="#e2e8f0", stroke_color="#ffffff", stroke_width=1.5),
-    hover=aes.Shape(stroke_color="#0f172a", stroke_width=2.5),
-    select=aes.Shape(fill_color="#3b82f6", stroke_color="#1e40af"),
+    base=aes.Shape(fill_color="gainsboro", stroke_color="white", stroke_width=1.5),
+    hover=aes.Shape(stroke_color="black", stroke_width=2.5),
+    select=aes.Shape(fill_color="royalblue", stroke_color="navy"),
 )
 ```
 
@@ -57,8 +57,8 @@ outline = Outline.from_dict({
 })
 
 aes.ByGroup(
-    north=aes.Shape(fill_color="#fde68a"),
-    south=aes.Shape(fill_color="#a7f3d0"),
+    north=aes.Shape(fill_color="khaki"),
+    south=aes.Shape(fill_color="aquamarine"),
 )
 ```
 
@@ -81,8 +81,8 @@ own entry and its thick dark outline from the group `north`:
 
 ```python
 aes.ByGroup(
-    north=aes.Shape(stroke_color="#0f172a", stroke_width=3),
-    r7=aes.Shape(fill_color="#f87171"),
+    north=aes.Shape(stroke_color="black", stroke_width=3),
+    r7=aes.Shape(fill_color="lightcoral"),
 )
 ```
 
@@ -92,8 +92,8 @@ two rows are `north` and the right two columns are `east`; the four hexagons in 
 `east`'s outline either way, and their fill from whichever group is written last:
 
 ```python
-north = aes.Shape(fill_color="#fde68a")
-east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+north = aes.Shape(fill_color="khaki")
+east = aes.Shape(fill_color="aquamarine", stroke_color="black", stroke_width=2.5)
 
 aes.ByGroup(north=north, east=east)  # left: east written last
 aes.ByGroup(east=east, north=north)  # right: north written last
@@ -113,16 +113,16 @@ written for. Each picture below adds one more specific entry:
 
 ![`__all`](../images/generated/prec-2-all.svg){fig-alt="All hexagons lavender" width="100%"}
 
-![+ group `north`](../images/generated/prec-3-group.svg){fig-alt="Top half yellow, bottom half lavender" width="100%"}
+![+ group `north`](../images/generated/prec-3-group.svg){fig-alt="Top half yellow, bottom half light steel blue" width="100%"}
 
 ![+ region `r7`](../images/generated/prec-4-region.svg){fig-alt="As before, with one hexagon red" width="100%"}
 :::
 
 ```python
 aes.ByGroup(
-    __all=aes.Shape(fill_color="#c7d2fe"),
-    north=aes.Shape(fill_color="#fde68a"),
-    r7=aes.Shape(fill_color="#f87171"),
+    __all=aes.Shape(fill_color="lightsteelblue"),
+    north=aes.Shape(fill_color="khaki"),
+    r7=aes.Shape(fill_color="lightcoral"),
 )
 ```
 
@@ -217,7 +217,7 @@ from shinymap import aes
 keep_color = aes.ByGroup(**{
     rid: aes.ByState(
         base=aes.Shape(fill_color=c),
-        select=aes.Shape(fill_color=c, stroke_color="#0f172a", stroke_width=3),
+        select=aes.Shape(fill_color=c, stroke_color="black", stroke_width=3),
     )
     for rid, c in colors.items()  # colors from a scale, as above
 })
@@ -289,7 +289,7 @@ def snapshot():  # the same map, as a static SVG
     return ui.HTML(StillLife(Map(fill_color=colors), map_id="result").to_svg(fit=True))
 ```
 
-![`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines" width="50%"}
+![`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="black")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines" width="50%"}
 
 The example app `examples/app_stilllife.py` shows the live map and its `StillLife`
 side by side, with a download button.

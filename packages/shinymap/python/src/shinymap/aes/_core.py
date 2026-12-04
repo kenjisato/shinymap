@@ -48,9 +48,9 @@ class BaseAesthetic:
 
         Examples:
             ```pycon
-            >>> aes = ShapeAesthetic(fill_color="#fff", stroke_color=None)
+            >>> aes = ShapeAesthetic(fill_color="white", stroke_color=None)
             >>> aes.to_dict()
-            {'fill_color': '#fff', 'stroke_color': None, 'type': 'shape'}
+            {'fill_color': 'white', 'stroke_color': None, 'type': 'shape'}
 
             ```
         """
@@ -75,12 +75,12 @@ class BaseAesthetic:
 
         Examples:
             ```pycon
-            >>> shape = ShapeAesthetic(stroke_width=1, fill_color="#fff")
+            >>> shape = ShapeAesthetic(stroke_width=1, fill_color="white")
             >>> updated = shape.update(stroke_width=2)
             >>> updated.stroke_width
             2
             >>> updated.fill_color  # Unchanged
-            '#fff'
+            'white'
 
             ```
         """
@@ -107,11 +107,11 @@ class BaseAesthetic:
         Examples:
             ```pycon
             >>> from shinymap import aes, PARENT
-            >>> parent = aes.Shape(fill_color="#fff", stroke_width=1.0)
+            >>> parent = aes.Shape(fill_color="white", stroke_width=1.0)
             >>> child = aes.Shape(stroke_width=PARENT.stroke_width + 1)
             >>> resolved = child.resolve(parent)
             >>> resolved.fill_color  # inherited from parent
-            '#fff'
+            'white'
             >>> resolved.stroke_width  # resolved: 1.0 + 1 = 2.0
             2.0
 
@@ -151,9 +151,9 @@ class ShapeAesthetic(BaseAesthetic):
     Supports all aesthetic properties including fill and stroke.
 
     Args:
-        fill_color: Fill color (e.g., "#3b82f6", "none" for transparent)
+        fill_color: Fill color (e.g., "royalblue", "none" for transparent)
         fill_opacity: Fill opacity (0.0 to 1.0)
-        stroke_color: Stroke color (e.g., "#000")
+        stroke_color: Stroke color (e.g., "black")
         stroke_width: Stroke width in viewBox units (default) or screen pixels
         stroke_dasharray: Dash pattern (e.g., "5,5" for dashed, "1,3" for dotted)
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -161,7 +161,7 @@ class ShapeAesthetic(BaseAesthetic):
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> region_aes = aes.Shape(fill_color="#3b82f6", stroke_width=1)
+        >>> region_aes = aes.Shape(fill_color="royalblue", stroke_width=1)
 
         ```
     """
@@ -212,7 +212,7 @@ class LineAesthetic(BaseAesthetic):
     no fill is applied (lines are stroke-only by definition).
 
     Args:
-        stroke_color: Stroke color (e.g., "#ddd")
+        stroke_color: Stroke color (e.g., "gainsboro")
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative
         stroke_dasharray: Dash pattern (e.g., "5,5" for dashed)
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -220,7 +220,7 @@ class LineAesthetic(BaseAesthetic):
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> grid_aes = aes.Line(stroke_color="#ddd", stroke_dasharray=aes.line.dashed)
+        >>> grid_aes = aes.Line(stroke_color="gainsboro", stroke_dasharray=aes.line.dashed)
 
         ```
     """
@@ -262,9 +262,9 @@ class TextAesthetic(BaseAesthetic):
     Supports fill for text color and stroke for outline effects.
 
     Args:
-        fill_color: Text color (e.g., "#000")
+        fill_color: Text color (e.g., "black")
         fill_opacity: Text opacity (0.0 to 1.0), or RelativeExpr for parent-relative
-        stroke_color: Outline color (e.g., "#fff" for white outline)
+        stroke_color: Outline color (e.g., "white" for white outline)
         stroke_width: Outline width in viewBox units, or RelativeExpr for parent-relative
         stroke_dasharray: Outline dash pattern (rarely used for text)
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -272,7 +272,7 @@ class TextAesthetic(BaseAesthetic):
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> label_aes = aes.Text(fill_color="#000", stroke_color="#fff", stroke_width=0.5)
+        >>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
 
         ```
     """
@@ -332,7 +332,7 @@ class PathAesthetic(BaseAesthetic):
               Default is MISSING (no type hint, treated as shape).
         fill_color: Fill color. None means "none" (no fill, stroke-only).
         fill_opacity: Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative
-        stroke_color: Stroke color (e.g., "#000"). None means "none" (no stroke).
+        stroke_color: Stroke color (e.g., "black"). None means "none" (no stroke).
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative
         stroke_dasharray: Dash pattern (e.g., "5,5" for dashed)
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -341,11 +341,11 @@ class PathAesthetic(BaseAesthetic):
         ```pycon
         >>> from shinymap import aes
         >>> # Path used as a line (apply line defaults from wash)
-        >>> divider_aes = aes.Path(kind="line", stroke_color="#000")
+        >>> divider_aes = aes.Path(kind="line", stroke_color="black")
         >>> # Path with explicit no-fill (stroke only)
-        >>> border_aes = aes.Path(fill_color=None, stroke_color="#000")
+        >>> border_aes = aes.Path(fill_color=None, stroke_color="black")
         >>> # Path used as a shape (filled)
-        >>> region_aes = aes.Path(fill_color="#3b82f6", stroke_color="#fff")
+        >>> region_aes = aes.Path(fill_color="royalblue", stroke_color="white")
 
         ```
     """
@@ -439,13 +439,13 @@ class ByState[T: BaseAesthetic]:
 
         >>> # Full form with all states
         >>> shape_states = aes.ByState(
-        ...     aes.Shape(fill_color="#f0f9ff"),
-        ...     select=aes.Shape(fill_color="#7dd3fc"),
+        ...     aes.Shape(fill_color="aliceblue"),
+        ...     select=aes.Shape(fill_color="lightskyblue"),
         ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
         ... )
 
         >>> # Base only (select/hover inherit defaults)
-        >>> line_states = aes.ByState(aes.Line(stroke_color="#0369a1"))
+        >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 
         ```
     """
@@ -577,22 +577,22 @@ class ByState[T: BaseAesthetic]:
         Examples:
             ```pycon
             >>> from shinymap import aes, PARENT
-            >>> default = aes.Shape(fill_color="#e5e7eb", stroke_width=1.0)
+            >>> default = aes.Shape(fill_color="gainsboro", stroke_width=1.0)
             >>> states = aes.ByState(
-            ...     base=aes.Shape(fill_color="#3b82f6"),
-            ...     select=aes.Shape(fill_color="#1e40af"),
+            ...     base=aes.Shape(fill_color="royalblue"),
+            ...     select=aes.Shape(fill_color="navy"),
             ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
             ... )
             >>> # Not selected, not hovered
             >>> resolved = states.resolve_for_region(default)
             >>> resolved.fill_color
-            '#3b82f6'
+            'royalblue'
             >>> resolved.stroke_width  # inherited from default
             1.0
             >>> # Selected and hovered
             >>> resolved = states.resolve_for_region(default, is_selected=True, is_hovered=True)
             >>> resolved.fill_color  # from select
-            '#1e40af'
+            'navy'
             >>> resolved.stroke_width  # 1.0 + 1 from hover
             2.0
 
@@ -635,11 +635,11 @@ class ByType:
         >>> # Full form with ByState for each element type
         >>> _ = aes.ByType(
         ...     shape=aes.ByState(
-        ...         base=aes.Shape(fill_color="#f0f9ff"),
+        ...         base=aes.Shape(fill_color="aliceblue"),
         ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
         ...     ),
-        ...     line=aes.Line(stroke_color="#0369a1"),  # base only shorthand
-        ...     text=aes.Text(fill_color="#0c4a6e"),
+        ...     line=aes.Line(stroke_color="steelblue"),  # base only shorthand
+        ...     text=aes.Text(fill_color="midnightblue"),
         ... )
 
         ```
@@ -743,13 +743,13 @@ class ByGroup:
 
         >>> _ = aes.ByGroup(
         ...     __all=aes.ByState(
-        ...         base=aes.Shape(fill_color="#e5e7eb"),
+        ...         base=aes.Shape(fill_color="gainsboro"),
         ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
         ...     ),
-        ...     coastal=aes.Shape(fill_color="#3b82f6"),  # base only shorthand
+        ...     coastal=aes.Shape(fill_color="royalblue"),  # base only shorthand
         ...     mountain=aes.ByState(
-        ...         base=aes.Shape(fill_color="#10b981"),
-        ...         select=aes.Shape(fill_color="#6ee7b7"),
+        ...         base=aes.Shape(fill_color="mediumseagreen"),
+        ...         select=aes.Shape(fill_color="mediumaquamarine"),
         ...     ),
         ... )
 
@@ -854,14 +854,14 @@ class IndexedAesthetic:
         >>> from shinymap import aes
 
         >>> # Two-state (off/on) with different colors
-        >>> _ = aes.Indexed(fill_color=["#e5e7eb", "#3b82f6"])
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "royalblue"])
 
         >>> # Heat map with opacity gradient
         >>> from shinymap.utils import linspace
-        >>> _ = aes.Indexed(fill_color="#f97316", fill_opacity=linspace(0.0, 1.0, num=6))
+        >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
         >>> # Traffic light (4 states)
-        >>> _ = aes.Indexed(fill_color=["#e2e8f0", "#ef4444", "#eab308", "#22c55e"])
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
 
         ```
     """
@@ -944,14 +944,14 @@ def from_dict(d: dict[str, Any]) -> AnyAesthetic:
 
     Examples:
         ```pycon
-        >>> from_dict({"type": "shape", "fill_color": "#fff"})  # doctest: +ELLIPSIS
-        ShapeAesthetic(fill_color='#fff', ...)
+        >>> from_dict({"type": "shape", "fill_color": "white"})  # doctest: +ELLIPSIS
+        ShapeAesthetic(fill_color='white', ...)
 
         >>> from_dict({
         ...     "type": "bystate",
-        ...     "base": {"type": "shape", "fill_color": "#fff"},
+        ...     "base": {"type": "shape", "fill_color": "white"},
         ... })  # doctest: +ELLIPSIS
-        ByState(base=ShapeAesthetic(fill_color='#fff', ...))
+        ByState(base=ShapeAesthetic(fill_color='white', ...))
 
         ```
     """

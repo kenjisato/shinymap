@@ -23,8 +23,8 @@ outline = Outline.from_dict({
 # Create a wash with custom aesthetics
 wc = Wash(
     shape=aes.ByState(
-        base=aes.Shape(fill_color="#e2e8f0", stroke_color="#94a3b8", stroke_width=1.0),
-        select=aes.Shape(fill_color="#3b82f6", stroke_color="#1e40af"),
+        base=aes.Shape(fill_color="gainsboro", stroke_color="darkgray", stroke_width=1.0),
+        select=aes.Shape(fill_color="royalblue", stroke_color="navy"),
         hover=aes.Shape(stroke_width=2.0),
     )
 )
@@ -132,7 +132,7 @@ def example_override_value():
     print("\nWith overridden value (square selected):")
     for region in ["circle", "square", "triangle"]:
         fill = pic.aes(region)["fill_color"]
-        status = "selected" if pic.aes(region)["fill_color"] == "#3b82f6" else "not selected"
+        status = "selected" if pic.aes(region)["fill_color"] == "royalblue" else "not selected"
         print(f"  {region}: {status} ({fill})")
 
 

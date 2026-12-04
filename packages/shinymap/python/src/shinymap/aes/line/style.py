@@ -8,7 +8,7 @@ Usage:
     >>> from shinymap.aes import line
     >>>
     >>> # Dashed line
-    >>> grid_aes = aes.Line(stroke_color="#ddd", stroke_dasharray=line.dashed)
+    >>> grid_aes = aes.Line(stroke_color="gainsboro", stroke_dasharray=line.dashed)
     >>>
     >>> # Dotted line
     >>> dotted_aes = aes.Line(stroke_dasharray=line.dotted)

@@ -53,7 +53,7 @@ _ui_opacity = ui.card(
         "opacity_output",
         DEMO_OUTLINE,
         tooltips=TOOLTIPS,
-        mode=Display(aes=aes.Indexed(fill_color="#ef4444", fill_opacity=[0, 0.25, 0.5, 0.75, 1])),
+        mode=Display(aes=aes.Indexed(fill_color="crimson", fill_opacity=[0, 0.25, 0.5, 0.75, 1])),
     ),
 )
 

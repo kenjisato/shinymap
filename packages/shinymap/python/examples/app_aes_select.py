@@ -21,20 +21,20 @@ app_ui = ui.page_fixed(
                 aes=aes.ByState(
                     # Base aesthetic (baseline)
                     base=aes.Shape(
-                        fill_color="#e2e8f0",
-                        stroke_color="#94a3b8",
+                        fill_color="gainsboro",
+                        stroke_color="darkgray",
                         stroke_width=1,
                         fill_opacity=0.8,
                     ),
                     # Hover aesthetic
                     hover=aes.Shape(
                         stroke_width=3,
-                        stroke_color="#0284c7",
+                        stroke_color="dodgerblue",
                     ),
                     # Selected aesthetic
                     select=aes.Shape(
-                        fill_color="#fbbf24",
-                        stroke_color="#f59e0b",
+                        fill_color="gold",
+                        stroke_color="orange",
                         stroke_width=2,
                         fill_opacity=1.0,
                     ),

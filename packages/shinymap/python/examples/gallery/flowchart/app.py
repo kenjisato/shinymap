@@ -64,16 +64,16 @@ chart = (
 )
 
 chart_aes = aes.ByGroup(
-    _shafts=aes.Line(stroke_color="#64748b", stroke_width=1.5),
-    _heads=aes.Shape(fill_color="#64748b", stroke_color="#64748b"),
-    _labels=aes.Text(fill_color="#0f172a", stroke_color=None),
+    _shafts=aes.Line(stroke_color="slategray", stroke_width=1.5),
+    _heads=aes.Shape(fill_color="slategray", stroke_color="slategray"),
+    _labels=aes.Text(fill_color="black", stroke_color=None),
 )
 
 
 def step_colors(current: int) -> dict[str, str]:
     """Fill per step: done green, current blue, ahead gray."""
     return {
-        rid: "#bbf7d0" if i < current else "#93c5fd" if i == current else "#e2e8f0"
+        rid: "palegreen" if i < current else "lightskyblue" if i == current else "gainsboro"
         for i, rid in enumerate(IDS)
     }
 

@@ -53,7 +53,7 @@ from shinymap.mode import Cycle
 
 input_map(
     "status", outline,
-    mode=Cycle(n=4, aes=aes.Indexed(fill_color=["#e2e8f0", "#86efac", "#fde047", "#f87171"])),
+    mode=Cycle(n=4, aes=aes.Indexed(fill_color=["gainsboro", "lightgreen", "gold", "lightcoral"])),
 )
 ```
 
@@ -73,7 +73,7 @@ one color per state, which suits ratings, traffic lights or "not started / doing
 ```python
 from shinymap.mode import Count
 
-palette = ["#e2e8f0", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#1d4ed8"]  # counts 0..5+
+palette = ["gainsboro", "lightblue", "lightskyblue", "cornflowerblue", "royalblue", "mediumblue"]  # counts 0..5+
 input_map(
     "votes", outline,
     mode=Count(aes=aes.Indexed(fill_color=palette)),

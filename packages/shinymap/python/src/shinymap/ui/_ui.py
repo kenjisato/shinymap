@@ -17,7 +17,7 @@ Usage:
         return Map().with_value(counts)
 
     # Update existing map
-    update_map("my_map", aes=aes.ByGroup(region1=aes.Shape(fill_color="#ff0000")))
+    update_map("my_map", aes=aes.ByGroup(region1=aes.Shape(fill_color="red")))
 """
 
 from __future__ import annotations

@@ -33,22 +33,22 @@ TOOLTIPS = {code: f"{name} ({PREF_NAMES_EN[code]})" for code, name in PREF_NAMES
 wc = Wash(
     shape=aes.ByState(
         base=aes.Shape(
-            fill_color="#ddd",
-            stroke_color="#fff",
+            fill_color="gainsboro",
+            stroke_color="white",
             stroke_width=0.3,
         ),
         select=aes.Shape(
             fill_color="darkseagreen",
         ),
         hover=aes.Shape(
-            fill_color="#ffff66",
-            stroke_color="#d1d5db",
+            fill_color="khaki",
+            stroke_color="lightgray",
             stroke_width=0.6,
         ),
     ),
     # Line defaults: applied to aes.Path(kind="line", ...) elements
     line=aes.Line(
-        stroke_color="#999",
+        stroke_color="darkgray",
         stroke_width=1.5,
     ),
 )
@@ -262,7 +262,7 @@ _ui_regions = ui.card(
                 @render_map
                 def categorical_map():
                     # pref_categories() => { '01': 'green', '02': 'red', ... }
-                    # COLORS => { 'green': "#84cc16", 'red': "#ef4444", ... }
+                    # COLORS => { 'green': "yellowgreen", 'red': "crimson", ... }
                     region_aes = {
                         region: aes.Shape(fill_color=COLORS[group])
                         for region, group in pref_categories().items()
@@ -293,11 +293,11 @@ _ui_regions = ui.card(
 def _server_regions(input, output, session):
 
     COLORS = {
-        "red": "#ef4444",
-        "orange": "#f59e0b",
-        "green": "#84cc16",
-        "blue": "#3b82f6",
-        "purple": "#8b5cf6",
+        "red": "crimson",
+        "orange": "orange",
+        "green": "yellowgreen",
+        "blue": "royalblue",
+        "purple": "mediumpurple",
     }
 
     pref_categories = reactive.value()

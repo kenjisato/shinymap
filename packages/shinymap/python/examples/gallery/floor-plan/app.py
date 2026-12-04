@@ -22,7 +22,7 @@ ROOMS = {
     "storage": ("Storage", 210, 90, 90, 110),
 }
 STATES = ["free", "in use", "cleaning"]
-STATE_COLORS = ["#dcfce7", "#fca5a5", "#fde68a"]  # one fill per state
+STATE_COLORS = ["honeydew", "lightpink", "khaki"]  # one fill per state
 
 plan = Outline.from_dict(
     {
@@ -46,7 +46,7 @@ plan = Outline.from_dict(
 
 # One fill per state for the rooms only, so the labels keep their own color
 mode = Cycle(n=len(STATES), aes=aes.ByGroup(rooms=aes.Indexed(fill_color=STATE_COLORS)))
-labels_aes = aes.ByGroup(_labels=aes.Text(fill_color="#1e293b", stroke_color=None))
+labels_aes = aes.ByGroup(_labels=aes.Text(fill_color="black", stroke_color=None))
 
 app_ui = ui.page_fixed(
     ui.h3("Click a room to change its state"),

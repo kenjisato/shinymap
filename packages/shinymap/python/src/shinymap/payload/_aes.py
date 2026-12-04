@@ -57,8 +57,8 @@ def build_aes_payload(
         ```pycon
         >>> from shinymap import Wash, aes, Outline
         >>> from shinymap.payload import build_aes_payload
-        >>> wc = Wash(shape=aes.Shape(fill_color="#e5e7eb"))
-        >>> coastal_aes = aes.ByGroup(coastal=aes.Shape(fill_color="#3b82f6"))
+        >>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
+        >>> coastal_aes = aes.ByGroup(coastal=aes.Shape(fill_color="royalblue"))
         >>> outline = Outline.from_dict({
         ...     "r1": "M 0 0 L 10 10",
         ...     "_metadata": {"groups": {"coastal": ["r1"]}}
@@ -66,7 +66,7 @@ def build_aes_payload(
         >>> resolved = wc.config.apply(coastal_aes, outline)
         >>> payload = build_aes_payload(resolved, outline)
         >>> payload["coastal"]["base"]["fill_color"]
-        '#3b82f6'
+        'royalblue'
 
         ```
     """

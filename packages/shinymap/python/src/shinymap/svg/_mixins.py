@@ -189,13 +189,13 @@ class JSONSerializableMixin:
         Examples:
             ```pycon
             >>> from shinymap.svg import Circle
-            >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+            >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
             >>> for key, val in circle.attrs():
             ...     print(f"{key}={val}")
             cx=100
             cy=100
             r=50
-            fill=#ff0000
+            fill=red
 
             ```
         """
@@ -213,8 +213,8 @@ class JSONSerializableMixin:
                 "cx": 100,
                 "cy": 100,
                 "r": 50,
-                "fill": "#ff0000",  # Preserved but not used by shinymap
-                "stroke": "#000000",
+                "fill": "red",  # Preserved but not used by shinymap
+                "stroke": "black",
                 ...
             }
 
@@ -331,11 +331,11 @@ class ShinymapElementMixin(BoundsMixin, JSONSerializableMixin):
         Examples:
             ```pycon
             >>> from shinymap.svg import Circle
-            >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+            >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
             >>> repr(circle)
-            "Circle(cx=100, cy=100, r=50, fill='#ff0000')"
+            "Circle(cx=100, cy=100, r=50, fill='red')"
             >>> str(circle)  # SVG markup from svg.py
-            '<circle cx="100" cy="100" r="50" fill="#ff0000"/>'
+            '<circle cx="100" cy="100" r="50" fill="red"/>'
 
             ```
         """
