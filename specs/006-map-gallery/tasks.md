@@ -20,18 +20,18 @@ Great Smoky Mountains, Death Valley); `input_map("states", states, mode="multipl
 a table `#parks` (park, states) of the parks in any selected state, every park when
 none is selected; a line above it saying which states filter it, or "all states".
 
-- [ ] Test `test_park_finder_filters_by_state` (integration): on load `#parks` has
+- [X] Test `test_park_finder_filters_by_state` (integration): on load `#parks` has
   one row per park; click Wyoming → only Wyoming parks, Yellowstone among them; click
   Montana too → Yellowstone listed once. Region index from
   `list(load_demo("us_states").main_regions()).index(id)` (check against the page).
-- [ ] Run: fails. Write the app. Run: passes; `test_examples.py` gallery import passes.
-- [ ] Add `gallery/park-finder/app.py` to `test_gallery_app_has_no_browser_errors`.
-- [ ] `PICTURES["park-finder"]`: `default_wash.build(g["states"], value={"CA": 1, "UT": 1})`
+- [X] Run: fails. Write the app. Run: passes; `test_examples.py` gallery import passes.
+- [X] Add `gallery/park-finder/app.py` to `test_gallery_app_has_no_browser_errors`.
+- [X] `PICTURES["park-finder"]`: `default_wash.build(g["states"], value={"CA": 1, "UT": 1})`
   (with the app's aes if it sets one). `INTRO`: one sentence that the last apps use
   the demo maps that come with shinymap.
-- [ ] `make docs`: the app is after flowchart with picture, link, code; it is in
+- [X] `make docs`: the app is after flowchart with picture, link, code; it is in
   `docs/_site/llms-full.txt`.
-- [ ] Commit `docs: park-finder gallery app (click-to-filter on a map)`.
+- [X] Commit `docs: park-finder gallery app (click-to-filter on a map)`.
 
 ## T002 prefecture-population
 
