@@ -1,7 +1,14 @@
 """Integration tests for the gallery apps (examples/gallery/<name>/app.py)."""
 
+import runpy
+from pathlib import Path
+
 import pytest
 from playwright.sync_api import Page, expect
+
+from shinymap.outline import load_sample
+
+GALLERY = Path(__file__).parent.parent / "examples" / "gallery"
 
 
 def click_paths(page: Page, indices: list[int], svg: int = 0, tag: str = "path") -> None:
@@ -64,6 +71,42 @@ def test_flowchart_click_shows_description(shiny_app: Page):
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/park-finder/app.py"], indirect=True)
+def test_park_finder_filters_by_state(shiny_app: Page):
+    # Each sample-map region is one path, drawn in outline order
+    order = list(load_sample("us_states").main_regions())
+    rows = shiny_app.locator("#parks tbody tr")
+    expect(rows).to_have_count(25)  # every park before any click
+    click_paths(shiny_app, [order.index("WY")])
+    expect(rows).to_have_count(2)  # Grand Teton, Yellowstone
+    expect(shiny_app.locator("#parks tbody")).to_contain_text("Yellowstone")
+    click_paths(shiny_app, [order.index("MT")])
+    expect(rows).to_have_count(3)  # Glacier joins; Yellowstone is listed once
+    expect(rows.filter(has_text="Yellowstone")).to_have_count(1)
+
+
+def test_prefecture_population_colors_every_prefecture():
+    g = runpy.run_path(str(GALLERY / "prefecture-population" / "app.py"))
+    prefectures = set(load_sample("japan").main_regions())
+    assert len(prefectures) == 47
+    assert set(g["POPULATION"]) == prefectures  # no gray "no data" region
+    assert set(g["colors"]) == prefectures
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", ["gallery/prefecture-population/app.py"], indirect=True)
+def test_prefecture_population_click_shows_value(shiny_app: Page):
+    about = shiny_app.locator("#about")
+    expect(about).to_contain_text("Click a prefecture")
+    # Find Tokyo by its path data: JS puts integer-like keys ("10"-"47") before
+    # "01"-"09", so drawing order is not outline order on this map. Its islands
+    # put the box's center at sea, so dispatch the click instead of aiming it.
+    d = str(load_sample("japan").main_regions()["13"][0].d)
+    shiny_app.locator(f'svg[role="img"] path[d^="{d[:40]}"]').dispatch_event("click")
+    expect(about).to_contain_text("Tokyo (東京都): 14,048,000")
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize(
     "shiny_app",
     [
@@ -71,6 +114,8 @@ def test_flowchart_click_shows_description(shiny_app: Page):
         "gallery/color-wheel/app.py",
         "gallery/floor-plan/app.py",
         "gallery/flowchart/app.py",
+        "gallery/park-finder/app.py",
+        "gallery/prefecture-population/app.py",
     ],
     indirect=True,
 )
