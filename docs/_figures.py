@@ -14,6 +14,8 @@ from shinymap import Map, Outline, StillLife, Wash, aes
 from shinymap.mode import Count, Cycle
 from shinymap.aes import color
 from shinymap.aes.color import (
+    HUE_CYCLE_4,
+    SEQUENTIAL_BLUE,
     scale_continuous,
     scale_diverging,
     scale_qualitative,
@@ -98,8 +100,8 @@ WASH = Wash(
     line=aes.Line(stroke_color="dodgerblue", stroke_width=2.5),
 )
 
-CYCLE_COLORS = ["gainsboro", "lightgreen", "gold", "lightcoral"]  # Cycle(n=4)
-COUNT_COLORS = ["gainsboro", "lightblue", "lightskyblue", "cornflowerblue", "royalblue", "mediumblue"]
+CYCLE_COLORS = HUE_CYCLE_4  # Cycle(n=4)
+COUNT_COLORS = SEQUENTIAL_BLUE
 
 
 def save(
@@ -173,13 +175,13 @@ def aesthetics() -> None:
         HEX_GROUPS,
         aes=aes.ByGroup(
             north=aes.Shape(fill_color="khaki"),
-            south=aes.Shape(fill_color="aquamarine"),
+            south=aes.Shape(fill_color="lightblue"),
         ),
     )
 
     # A region in two groups: properties merge; on conflict the later-written wins
     north = aes.Shape(fill_color="khaki")
-    east = aes.Shape(fill_color="aquamarine", stroke_color="black", stroke_width=2.5)
+    east = aes.Shape(fill_color="lightblue", stroke_color="black", stroke_width=2.5)
     save("groups-east-last", HEX_OVERLAP, aes=aes.ByGroup(north=north, east=east))
     save("groups-north-last", HEX_OVERLAP, aes=aes.ByGroup(east=east, north=north))
 

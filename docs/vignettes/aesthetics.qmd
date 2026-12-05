@@ -58,11 +58,11 @@ outline = Outline.from_dict({
 
 aes.ByGroup(
     north=aes.Shape(fill_color="khaki"),
-    south=aes.Shape(fill_color="aquamarine"),
+    south=aes.Shape(fill_color="lightblue"),
 )
 ```
 
-![](../images/generated/bygroup.svg){fig-alt="Top half of the grid yellow, bottom half green" width="50%"}
+![](../images/generated/bygroup.svg){fig-alt="Top half of the grid yellow, bottom half light blue" width="50%"}
 
 Each value can itself be an `aes.ByState`, so a group can have its own hover and
 selection look.
@@ -93,14 +93,14 @@ two rows are `north` and the right two columns are `east`; the four hexagons in 
 
 ```python
 north = aes.Shape(fill_color="khaki")
-east = aes.Shape(fill_color="aquamarine", stroke_color="black", stroke_width=2.5)
+east = aes.Shape(fill_color="lightblue", stroke_color="black", stroke_width=2.5)
 
 aes.ByGroup(north=north, east=east)  # left: east written last
 aes.ByGroup(east=east, north=north)  # right: north written last
 ```
 
 ::: {layout-ncol=2}
-![`east` written last: green](../images/generated/groups-east-last.svg){fig-alt="Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines" width="100%"}
+![`east` written last: light blue](../images/generated/groups-east-last.svg){fig-alt="Top two rows yellow, right two columns light blue with dark outlines; the four hexagons in both are light blue with dark outlines" width="100%"}
 
 ![`north` written last: yellow](../images/generated/groups-north-last.svg){fig-alt="Same grid; the four hexagons in both groups are yellow with dark outlines" width="100%"}
 :::

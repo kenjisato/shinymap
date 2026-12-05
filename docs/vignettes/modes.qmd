@@ -49,11 +49,12 @@ select more than `n` regions are ignored.
 
 ```python
 from shinymap import aes
+from shinymap.aes.color import HUE_CYCLE_4  # gray, vermilion, yellow, blue
 from shinymap.mode import Cycle
 
 input_map(
     "status", outline,
-    mode=Cycle(n=4, aes=aes.Indexed(fill_color=["gainsboro", "lightgreen", "gold", "lightcoral"])),
+    mode=Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),
 )
 ```
 
@@ -62,7 +63,9 @@ input_map(
 
 ::: {}
 Each click moves a region to the next state, `0 → 1 → 2 → 3 → 0`. `aes.Indexed` gives
-one color per state, which suits ratings, traffic lights or "not started / doing / done".
+one color per state, which suits ratings or "not started / doing / done". Any list of
+colors works; the bundled palettes are listed in
+[Aesthetics](aesthetics.qmd#bundled-palettes).
 
 `input.status()` → `{"r0": 0, "r1": 3, "r2": 2, ...}`
 :::
@@ -71,12 +74,12 @@ one color per state, which suits ratings, traffic lights or "not started / doing
 ## Count: click to increment
 
 ```python
+from shinymap.aes.color import SEQUENTIAL_BLUE  # seven blues, light to dark
 from shinymap.mode import Count
 
-palette = ["gainsboro", "lightblue", "lightskyblue", "cornflowerblue", "royalblue", "mediumblue"]  # counts 0..5+
 input_map(
     "votes", outline,
-    mode=Count(aes=aes.Indexed(fill_color=palette)),
+    mode=Count(aes=aes.Indexed(fill_color=SEQUENTIAL_BLUE)),
 )
 ```
 
@@ -85,7 +88,7 @@ input_map(
 
 ::: {}
 Each click adds one, without a cap. The color stops at the last entry of
-`aes.Indexed`, so with six colors every count of 5 or more shares the darkest one.
+`aes.Indexed`, so with seven colors every count of 6 or more shares the darkest one.
 `Count(max_count=k)` stops it earlier, at entry `k`.
 
 `input.votes()` → `{"r6": 3, "r7": 5, ...}`
