@@ -41,9 +41,10 @@ export type LayerAssignment = {
  * @param annotation - Group names for annotation layer (renders above hover)
  * @param hidden - Group names to hide
  * @param metadata - Optional outline metadata
+ * @param regionOrder - Region IDs in drawing order (each layer keeps it)
  * @returns Layer assignment for each region
  */
-export declare function assignLayers(regions: Record<RegionId, Element[]>, underlay?: string[], overlay?: string[], annotation?: string[], hidden?: string[], metadata?: OutlineMetadata): LayerAssignment;
+export declare function assignLayers(regions: Record<RegionId, Element[]>, underlay?: string[], overlay?: string[], annotation?: string[], hidden?: string[], metadata?: OutlineMetadata, regionOrder?: RegionId[]): LayerAssignment;
 /**
  * Resolves aesthetic for a region based on group membership.
  *

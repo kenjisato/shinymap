@@ -541,6 +541,11 @@ This multi-layer approach guarantees:
 - All overlays use `pointer-events: none` so clicks pass through to base regions
 - No z-index conflicts or CSS hacks needed
 
+Within each layer, regions are drawn in the outline's order, in the browser and in
+`StillLife` alike, so placing a region later in the outline puts it on top. JS objects
+list integer-like keys ("2", "10") first, so the payload carries `region_order`, the
+outline's region IDs as a list, and the JS components draw in that order (#115).
+
 **Example with hover highlighting** (v0.2.0 syntax):
 
 ```python

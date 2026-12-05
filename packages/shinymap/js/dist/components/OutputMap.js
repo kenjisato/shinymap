@@ -31,7 +31,7 @@ function normalize(value, regions) {
 }
 export function OutputMap(props) {
     var _a, _b, _c, _d, _e, _f;
-    const { regions, tooltips, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, fillColor, strokeWidth: strokeWidthProp, strokeColor: strokeColorProp, fillOpacity: fillOpacityProp, value, onRegionClick, resolveAesthetic, regionProps, } = props;
+    const { regions, regionOrder, tooltips, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, fillColor, strokeWidth: strokeWidthProp, strokeColor: strokeColorProp, fillOpacity: fillOpacityProp, value, onRegionClick, resolveAesthetic, regionProps, } = props;
     // Extract from nested mode config (supports both string shorthand and full config)
     const normalizedMode = typeof modeConfig === "string" ? { type: modeConfig } : modeConfig;
     const aesIndexed = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.aesIndexed;
@@ -65,7 +65,7 @@ export function OutputMap(props) {
     // Normalize regions to Element[] format (handles both v0.x strings and v1.x polymorphic elements)
     const normalizedRegions = useMemo(() => normalizeRegions(regions), [regions]);
     // New layer system: assign regions to layers
-    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata]);
+    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder]);
     const [hovered, setHovered] = useState(null);
     // Derive active/selected regions from value (value > 0 means selected)
     const activeSet = deriveActiveFromValue(value);
@@ -257,7 +257,9 @@ export function OutputMap(props) {
                         tooltip,
                         extraProps: regionOverrides,
                     }));
-                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: (aesIndexed ? [] : Array.from(activeSet)).flatMap((id) => {
+                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: (aesIndexed
+                    ? []
+                    : Array.from(layerAssignment.base).filter((id) => activeSet.has(id))).flatMap((id) => {
                     var _a;
                     // Only render selection overlay for regions in base layer
                     if (!layerAssignment.base.has(id))

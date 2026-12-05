@@ -16,6 +16,7 @@ SCENARIOS = {
     "idx": ["a", "b", "c"],
     "fill": ["a", "b", "c"],
     "lay": ["a", "b", "road"],
+    "num": ["09", "10", "2"],
 }
 CASES = [(s, h) for s, regions in SCENARIOS.items() for h in [None, *regions]]
 

@@ -52,6 +52,7 @@ function normalize<T>(
 export function OutputMap(props: OutputMapProps) {
   const {
     regions,
+    regionOrder,
     tooltips,
     className,
     containerStyle,
@@ -112,8 +113,16 @@ export function OutputMap(props: OutputMapProps) {
   // New layer system: assign regions to layers
   const layerAssignment = useMemo(
     () =>
-      assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata),
-    [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata]
+      assignLayers(
+        normalizedRegions,
+        underlays,
+        overlays,
+        annotations,
+        hidden,
+        outlineMetadata,
+        regionOrder
+      ),
+    [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder]
   );
 
   const [hovered, setHovered] = useState<RegionId | null>(null);
@@ -346,7 +355,10 @@ export function OutputMap(props: OutputMapProps) {
       {/* Layer 4: Selection overlay - render active regions on top to ensure borders are visible */}
       {/* Skip with aesIndexed (the base layer already shows the value), as in InputMap */}
       <g>
-        {(aesIndexed ? [] : Array.from(activeSet)).flatMap((id) => {
+        {(aesIndexed
+          ? []
+          : Array.from(layerAssignment.base).filter((id) => activeSet.has(id))
+        ).flatMap((id) => {
           // Only render selection overlay for regions in base layer
           if (!layerAssignment.base.has(id)) return [];
 

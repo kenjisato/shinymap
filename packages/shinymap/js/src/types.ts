@@ -702,6 +702,8 @@ export type ResolveAestheticArgs = {
 
 export type InputMapProps = {
   regions: RegionsMap;
+  /** Region IDs in drawing order; JS objects put integer-like IDs first otherwise. */
+  regionOrder?: RegionId[];
   tooltips?: TooltipMap;
   fillColor?: FillMap;
   viewBox?: string;
@@ -746,6 +748,8 @@ export type ResolveOutputAestheticArgs = {
 
 export type OutputMapProps = {
   regions: RegionsMap;
+  /** Region IDs in drawing order; JS objects put integer-like IDs first otherwise. */
+  regionOrder?: RegionId[];
   tooltips?: TooltipMap;
   viewBox?: string;
   className?: string;
