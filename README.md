@@ -40,7 +40,7 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-`input.seats()` is the list of chosen seat IDs, such as `["B4", "B5"]`.
+`input.seats()` is the tuple of chosen seat IDs, such as `("B4", "B5")`.
 
 ## Install
 

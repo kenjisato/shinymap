@@ -147,7 +147,8 @@ class MapBuilder:
         """Set layer configuration.
 
         Args:
-            layers: Nested dict with keys 'underlay', 'overlay', 'hidden'
+            layers: Region or group IDs per layer, with keys 'underlay', 'overlay',
+                'annotation', 'hidden'
         """
         from .outline._outline import reject_plural_layer_keys
 
@@ -185,7 +186,8 @@ def Map(
             ByState and single aesthetics apply to every region.
         fill_color: Mapping of region ID to fill color, e.g. from
             ``aes.color.scale_sequential``. Layered over ``aes``.
-        layers: Layer configuration (nested dict: underlay, overlay, hidden)
+        layers: Region or group IDs per layer (keys: underlay, overlay, annotation,
+            hidden)
 
     Examples:
         ```pycon

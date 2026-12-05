@@ -138,7 +138,8 @@ quartodoc:
       desc: "Inspect resolved aesthetics and export static SVG without a Shiny session"
       contents:
         - StillLife
-        - swatches
+        - name: swatches
+          dynamic: shinymap.uicore._wash:WashResult.swatches
 
     - title: "Kit: Preparing SVG Files"
       desc: "Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)"

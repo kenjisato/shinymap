@@ -17,7 +17,7 @@ Usage:
         return Map().with_value(counts)
 
     # Update existing map
-    update_map("my_map", aes=aes.ByGroup(region1=aes.Shape(fill_color="red")))
+    update_map("region", value={})  # clear the selection
 """
 
 from __future__ import annotations

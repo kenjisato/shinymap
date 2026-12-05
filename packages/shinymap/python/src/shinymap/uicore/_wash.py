@@ -639,7 +639,8 @@ class WashResult:
             value: Initial selection state as {region_id: count}, e.g.
                 ``{"r1": 1}`` to start with ``r1`` selected
             view_box: Override viewBox tuple
-            layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
+            layers: Region or group IDs per layer, e.g.
+                ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
             raw: If True, return raw dict[str, int] value instead of transformed
                 types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
@@ -727,7 +728,8 @@ class WashResult:
             aes: Group-wise aesthetic overrides
             tooltips: Optional static tooltips
             view_box: Optional viewBox tuple
-            layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
+            layers: Region or group IDs per layer, e.g.
+                ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes

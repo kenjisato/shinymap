@@ -1,7 +1,7 @@
 """Seat picker: click seats to choose up to four.
 
 Each seat is a region drawn from a plain SVG path; no map is involved.
-input.seats() is the list of chosen seat IDs, like a checkbox group.
+input.seats() is the tuple of chosen seat IDs, like a checkbox group.
 
 Run: shiny run app.py
 """
