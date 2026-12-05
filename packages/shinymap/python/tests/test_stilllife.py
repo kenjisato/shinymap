@@ -1114,3 +1114,11 @@ class TestStillLifeNonScalingStroke:
         wash = Wash(shape=aes.Shape(non_scaling_stroke=True))
         svg_text = StillLife(Map(self.OUTLINE), wash=wash).to_svg()
         assert 'vector-effect="non-scaling-stroke"' in svg_text
+
+
+def test_none_fill_and_stroke_draw_none():
+    """None means "none", as in the browser; a missing fill would be black (#144)."""
+    outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+    look = aes.Shape(fill_color=None, stroke_color=None)
+    svg_text = StillLife(Map(outline, aes=look)).to_svg()
+    assert 'fill="none"' in svg_text and 'stroke="none"' in svg_text

@@ -95,10 +95,14 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- `StillLife` draws `fill_color=None` and `stroke_color=None` as "none", as the browser
+  does. Before, it left the `fill` attribute out, so a region with no fill came out
+  black (#144).
+
 - `non_scaling_stroke` defaults to `False` everywhere, as the API docs say: stroke
   widths are in the outline's units and scale with the map. Before, a custom `Wash()`
   that left out a type (e.g. `Wash(text=...)` without `shape=`) drew that type with
-  screen-pixel strokes in the browser. `StillLife` now honours `non_scaling_stroke=True`
+  screen-pixel strokes in the browser. `StillLife` now honors `non_scaling_stroke=True`
   (`vector-effect="non-scaling-stroke"`), as the browser does; before, it ignored it, so
   its outlines could be thicker or thinner than the browser's (#141).
 
@@ -110,7 +114,7 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 - The browser draws regions in the outline's order, as `StillLife` does. Before, region
   IDs that look like integers (`"10"`–`"47"` on the `japan` sample map) were drawn
   before the others, because JavaScript objects put such keys first; where regions
-  touch, the wrong neighbour could cover a border (#115).
+  touch, the wrong neighbor could cover a border (#115).
 - A `select` or `hover` look set for a region, group or type keeps the properties it
   leaves out from the less specific entries, as `base` does and as the Aesthetics guide
   says. Before, it replaced theirs, and the missing properties came from the wash: with
@@ -137,7 +141,7 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   Before, it was evaluated against the wash's `select` / `hover` when the wash set the
   property: base `stroke_width=10` with `select` `PARENT.stroke_width + 1` gave 2, not 11
   (#82).
-- `Single(allow_deselect=False)` is honoured: clicking the selected region keeps it
+- `Single(allow_deselect=False)` is honored: clicking the selected region keeps it
   selected (#27, #61).
 - `Count(max_count=...)` caps the indexed aesthetic, in the browser and in `StillLife`;
   before, it had no effect (#53).
