@@ -219,6 +219,11 @@ class WashConfig:
 
         if isinstance(wash_state, ByState):
             base = wash_state.base if isinstance(wash_state.base, BaseAesthetic) else lib_base
+            if kind == "text":
+                # The browser has no text defaults of its own: it would fill what
+                # the text base leaves unset from its shape defaults, giving text
+                # a stroke (#131). Send the text base complete.
+                base = _fill_unset(base, lib_base)
             select = wash_state.select if isinstance(wash_state.select, BaseAesthetic) else None
             # hover: use wash if set, else library default
             if isinstance(wash_state.hover, BaseAesthetic):
@@ -419,7 +424,13 @@ class WashConfig:
             # Add entry if:
             # - user explicitly provided it, OR
             # - wash config has a non-MISSING value for this type
-            if not isinstance(user_type, MissingType) or not isinstance(wash_attr, MissingType):
+            # __text is always sent, for the same reason as in get_by_state_for_kind:
+            # without it the browser draws text with the __all (shape) look.
+            if (
+                type_key == "__text"
+                or not isinstance(user_type, MissingType)
+                or not isinstance(wash_attr, MissingType)
+            ):
                 result_entries[type_key] = resolve_by_state(user_type, elem_type)
 
         # 3. Add group entries

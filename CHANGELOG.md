@@ -89,6 +89,11 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- Text regions (labels and interactive text) get no stroke unless one is set. Before,
+  `input_map`/`output_map` drew a thin light outline around the letters and `StillLife`
+  a thicker dark one. A `Wash(text=...)` that sets only part of the text look (e.g. the
+  stroke) keeps the default text color, instead of taking the shape fill (#131).
+
 - The browser draws regions in the outline's order, as `StillLife` does. Before, region
   IDs that look like integers (`"10"`–`"47"` on the `japan` sample map) were drawn
   before the others, because JavaScript objects put such keys first; where regions

@@ -17,6 +17,8 @@ SCENARIOS = {
     "fill": ["a", "b", "c"],
     "lay": ["a", "b", "road"],
     "num": ["09", "10", "2"],
+    "txt": ["a"],
+    "txw": ["a"],
 }
 CASES = [(s, h) for s, regions in SCENARIOS.items() for h in [None, *regions]]
 
@@ -29,15 +31,15 @@ _DRAWN = """(sel) => [...document.querySelector(sel + ' svg')
 def _drawn(page, selector):
     """Each drawn element as (d, fill, fill-opacity, stroke, stroke-width).
 
-    Numbers are compared as numbers ("1" and "1.0" are the same), and a missing
-    fill-opacity counts as 1, the SVG default.
+    Numbers are compared as numbers ("1" and "1.0" are the same); a missing
+    fill-opacity counts as 1 and a missing stroke as "none", the SVG defaults.
     """
 
     def num(v, default=None):
         return float(v) if v is not None else default
 
     return [
-        (d, fill, num(op, 1.0), stroke, num(sw))
+        (d, fill, num(op, 1.0), stroke or "none", num(sw))
         for d, fill, op, stroke, sw in page.evaluate(_DRAWN, selector)
     ]
 
