@@ -101,6 +101,9 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- The wheel and sdist include the MIT `LICENSE` file; the package metadata gives the
+  license as the SPDX expression `MIT` (#152).
+
 - Docs promise only what `update_map` does: it sets an `input_map`'s selection with
   `value=`. Its `aes=` does not update the look yet, and on an `input_map` a
   `tooltips=` update without `value=` resets the selection (#155). The examples
