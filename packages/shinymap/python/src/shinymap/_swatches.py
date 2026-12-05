@@ -102,7 +102,9 @@ class Swatches:
     def to_svg(self) -> str:
         """The swatches as an SVG string."""
         columns = _columns(self._mode)
-        width = len(columns) * (CELL_W + GAP) - GAP
+        # Columns as wide as the widest label (about 6.5 units per character)
+        col_w = max(CELL_W, *(round(6.5 * len(label)) + 8 for _, label in columns))
+        width = len(columns) * (col_w + GAP) - GAP
         group_h = GROUP_H + 2 * (CELL_H + GAP)
         height = HEAD_H + len(_SAMPLES) * group_h
         font = 'font-family="sans-serif" font-size="11" fill="dimgray"'
@@ -111,7 +113,7 @@ class Swatches:
             f'width="{width}" height="{height}">'
         ]
         for j, (_, label) in enumerate(columns):
-            x = j * (CELL_W + GAP) + CELL_W / 2
+            x = j * (col_w + GAP) + col_w / 2
             parts.append(f'<text x="{x}" y="14" text-anchor="middle" {font}>{escape(label)}</text>')
         for g, kind in enumerate(_SAMPLES):
             top = HEAD_H + g * group_h
@@ -121,7 +123,7 @@ class Swatches:
             for i, hovered in enumerate((True, False)):
                 y = top + GROUP_H + i * (CELL_H + GAP)
                 for j, (value, _) in enumerate(columns):
-                    x = j * (CELL_W + GAP)
+                    x = j * (col_w + GAP) + (col_w - CELL_W) / 2
                     parts.append(self._placed_cell(kind, value, hovered, x, y))
                     if hovered:
                         tx, ty = _POINTER_AT[kind]
