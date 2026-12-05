@@ -21,7 +21,7 @@ The place in the UI where a `render_map` output is drawn.
 
 `shinymap.output_map` exports this method, bound to `default_wash`; a `Wash` you make has the same method with its own look. The `@render_map` function with the same name as `id` fills it with a `Map`. Give the outline here or in `Map(outline)`.
 
-The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centred in the box.
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box.
 
 ## Parameters
 

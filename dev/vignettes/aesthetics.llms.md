@@ -42,7 +42,7 @@ Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be r
 
 Stroke widths are in the outline’s units (its `viewBox`), so they grow and shrink with the map. To keep a width in screen pixels whatever the map’s size, set `non_scaling_stroke=True`.
 
-`select` and `hover` are drawn above every region, so their outline is always whole. A thick outline in `base` is not: neighbouring regions share an edge, and a neighbour drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use `select`, or leave a gap between the shapes, as in the group figures below.
+`select` and `hover` are drawn above every region, so their outline is always whole. A thick outline in `base` is not: neighboring regions share an edge, and a neighbor drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use `select`, or leave a gap between the shapes, as in the group figures below.
 
 ## Groups and regions: `aes.ByGroup`
 

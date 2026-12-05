@@ -31,7 +31,7 @@ A map whose regions the user clicks to choose, as a Shiny input.
 
 With `raw=True` every mode gives the `dict[str, int]`.
 
-The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centred in the box, so the height is enough to size it.
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box, so the height is enough to size it.
 
 ## Parameters
 

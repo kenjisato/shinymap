@@ -8,7 +8,7 @@
 
 > **renderInputMap**(`target`, `props`, `onChange?`): `Root`
 
-Defined in: [index.tsx:44](https://github.com/kenjisato/shinymap/blob/6b8dc92e02a0014ee90ea627cca92aafabc31aba/packages/shinymap/js/src/index.tsx#L44)
+Defined in: [index.tsx:44](https://github.com/kenjisato/shinymap/blob/9ca0104e63b4434135c2e05c4cf16bc032efdbe5/packages/shinymap/js/src/index.tsx#L44)
 
 Imperatively render an InputMap into a target element. Useful for non-React hosts (e.g., Shiny).
 

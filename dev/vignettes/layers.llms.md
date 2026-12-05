@@ -1,6 +1,6 @@
 # Layers and Lines
 
-An SVG draws later elements on top of earlier ones. shinymap uses that to keep important outlines visible: it draws the map in layers, and it redraws selected and hovered regions on top so that their borders are never covered by a neighbour.
+An SVG draws later elements on top of earlier ones. shinymap uses that to keep important outlines visible: it draws the map in layers, and it redraws selected and hovered regions on top so that their borders are never covered by a neighbor.
 
 ## The layers, bottom to top
 

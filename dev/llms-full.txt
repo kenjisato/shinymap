@@ -301,7 +301,7 @@ Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be r
 
 Stroke widths are in the outline’s units (its `viewBox`), so they grow and shrink with the map. To keep a width in screen pixels whatever the map’s size, set `non_scaling_stroke=True`.
 
-`select` and `hover` are drawn above every region, so their outline is always whole. A thick outline in `base` is not: neighbouring regions share an edge, and a neighbour drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use `select`, or leave a gap between the shapes, as in the group figures below.
+`select` and `hover` are drawn above every region, so their outline is always whole. A thick outline in `base` is not: neighboring regions share an edge, and a neighbor drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use `select`, or leave a gap between the shapes, as in the group figures below.
 
 ## Groups and regions: `aes.ByGroup`
 
@@ -586,7 +586,7 @@ StillLife(Map(outline, value={"r7": 1}), wash=wc).to_svg("selected.svg")
 <!-- vignettes/layers.llms.md -->
 # Layers and Lines
 
-An SVG draws later elements on top of earlier ones. shinymap uses that to keep important outlines visible: it draws the map in layers, and it redraws selected and hovered regions on top so that their borders are never covered by a neighbour.
+An SVG draws later elements on top of earlier ones. shinymap uses that to keep important outlines visible: it draws the map in layers, and it redraws selected and hovered regions on top so that their borders are never covered by a neighbor.
 
 ## The layers, bottom to top
 
@@ -1521,7 +1521,7 @@ A map whose regions the user clicks to choose, as a Shiny input.
 
 With `raw=True` every mode gives the `dict[str, int]`.
 
-The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centred in the box, so the height is enough to size it.
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box, so the height is enough to size it.
 
 ## Parameters
 
@@ -1590,7 +1590,7 @@ The place in the UI where a `render_map` output is drawn.
 
 `shinymap.output_map` exports this method, bound to `default_wash`; a `Wash` you make has the same method with its own look. The `@render_map` function with the same name as `id` fills it with a `Map`. Give the outline here or in `Map(outline)`.
 
-The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centred in the box.
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box.
 
 ## Parameters
 
