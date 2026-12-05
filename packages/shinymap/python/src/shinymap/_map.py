@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 ResolvedAesType = ByGroup | None
 
 # Type aliases
-AesType = ByGroup | ByState | BaseAesthetic | Mapping[str, Mapping[str, Any] | None] | None
+AesType = ByGroup | ByState | BaseAesthetic | None
 
 
 def _viewbox_to_str(view_box: tuple[float, float, float, float] | str | None) -> str | None:

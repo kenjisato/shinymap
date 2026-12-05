@@ -191,7 +191,7 @@ PARENT = ParentProxy()
 
 # Runtime imports for aesthetic resolution (placed here to avoid circular imports)
 from .aes import _defaults as _aes_default  # noqa: E402
-from .aes._core import BaseAesthetic, LineAesthetic, ShapeAesthetic, TextAesthetic  # noqa: E402
+from .aes._core import BaseAesthetic, ShapeAesthetic  # noqa: E402
 from .types import MISSING, MissingType  # noqa: E402
 
 
@@ -242,15 +242,6 @@ class AestheticConfig:
     aes_hover: BaseAesthetic | None | MissingType = MISSING
     aes_group: dict[str, BaseAesthetic] | None = None
     fill_color: str | dict[str, str] | None = None
-
-
-def _get_default_for_type(aes: BaseAesthetic) -> BaseAesthetic:
-    """Get the appropriate default aesthetic for a given type."""
-    if isinstance(aes, LineAesthetic):
-        return _aes_default.line
-    if isinstance(aes, TextAesthetic):
-        return _aes_default.text
-    return _aes_default.shape
 
 
 def _merge_aesthetic(

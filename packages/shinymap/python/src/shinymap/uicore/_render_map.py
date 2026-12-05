@@ -192,14 +192,9 @@ def _render_map(fn=None):
             if isinstance(val, (Tag, TagList)):
                 return val
 
-            # Ensure we have a MapBuilder
-            if isinstance(val, MapBuilder):
-                builder = val
-            elif hasattr(val, "as_json"):
-                # Duck typing: anything with as_json() works
-                builder = val
-            else:
+            if not isinstance(val, MapBuilder):
                 raise TypeError(f"Expected MapBuilder, got {type(val)}")
+            builder = val
 
             output_id = resolve_id(func.__name__)
             static_params = _static_map_params.get(output_id, {})
