@@ -139,8 +139,9 @@ aes.ByGroup(
 ## See the look before running: `swatches`
 
 `swatches()` takes the `mode=` and `aes=` you give `input_map` or `output_map` and
-draws one sample per kind of region and state: rows for shapes, lines and text, with
-the pointer on above the pointer off, and columns for the values the mode can take.
+draws one sample per kind of region and state: shapes, lines and text each get a
+hovered row (with a mouse pointer) above a row without hover, and the columns are the
+values the mode can take.
 Each sample is drawn the way the map draws it, so you can check the look before you run
 the app. For a custom wash, use `wash.swatches(...)`.
 
@@ -155,7 +156,7 @@ swatches(
 )
 ```
 
-![`swatches()` for `Cycle(n=4)`: the `Indexed` colors also fill text, and lines keep the wash's look](../images/generated/swatches-cycle.svg){fig-alt="A grid of samples: columns 0 to 3; rows of rectangles, lines and the letters Aa, with the pointer on and off. Rectangles and letters take gray, vermillion, yellow and blue; lines stay gray"}
+![`swatches()` for `Cycle(n=4)`: the `Indexed` colors also fill text, and lines keep the wash's look](../images/generated/swatches-cycle.svg){fig-alt="A grid of samples: columns 0 to 3; under the headings shape, line and text, a row with a mouse pointer over each sample above a row without. Rectangles and letters take gray, vermillion, yellow and blue; lines stay gray"}
 
 In Jupyter and Quarto it displays as a picture; `.to_svg()` gives the SVG.
 

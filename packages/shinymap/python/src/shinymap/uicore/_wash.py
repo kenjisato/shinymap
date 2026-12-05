@@ -554,7 +554,7 @@ class WashResult:
 
         Takes the ``mode=`` and ``aes=`` you give ``input_map`` / ``output_map``
         and draws one sample per kind of region (shape, line, text) per state:
-        rows with the pointer on (hover) above the pointer off, columns for the
+        a hovered row (drawn with a mouse pointer) above a row without hover, columns for the
         values the mode can take (not selected / selected; each ``Count`` or
         ``Cycle`` value; each ``Display`` index). Each sample is drawn by
         ``StillLife``, so it matches the browser.

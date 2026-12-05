@@ -512,8 +512,8 @@ base → indexed value → hover; and no region gets the select look or a select
 
 **Swatches** (#143): `Wash.swatches(mode="multiple", *, aes=...)`, and `shinymap.swatches`
 for `default_wash`, draw one sample per kind of region (shape, line, text) per state, from
-the same `mode=` and `aes=` a map takes. Rows: each kind with the pointer on above the
-pointer off. Columns: the values the mode can take (Single/Multiple: not selected,
+the same `mode=` and `aes=` a map takes. Rows: under a heading per kind, a hovered row
+(the samples carry a mouse pointer, drawn by `Swatches`, not by the map) above one without. Columns: the values the mode can take (Single/Multiple: not selected,
 selected; Cycle(n): 0 … n−1; Count: 0 … the last `Indexed` entry or `max_count`, plus
 "≥ k" showing where the look stops, and 0, 1, "≥ 2" without `Indexed`; Display: each
 `Indexed` index). Each cell is a `StillLife` of a one-region outline, so it matches the

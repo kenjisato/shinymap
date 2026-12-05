@@ -41,7 +41,12 @@ _SAMPLES = {
         }
     ),
 }
-LABEL_W, HEAD_H, GAP = 120, 22, 6
+HEAD_H, GROUP_H, GAP = 22, 18, 6
+
+# A mouse pointer drawn over the hovered samples, its tip at (0, 0); it is part of
+# the picture, not of the map, so no aes reaches it
+_POINTER = "M0 0 L0 13 L3.5 10 L6 15.5 L8.2 14.5 L5.7 9.2 L10 9.2 Z"
+_POINTER_AT = {"shape": (40, 24), "line": (40, 20), "text": (40, 24)}
 
 
 def _indexed_length(aes: Any) -> int | None:
@@ -73,8 +78,8 @@ def _columns(mode: Any) -> list[tuple[int, str]]:
 class Swatches:
     """Samples of the look per kind of region (rows) and state (columns).
 
-    Rows: shape, line and text, each with the pointer on (hover) above the pointer
-    off. Columns: the values the mode can take. Each cell is drawn by
+    Rows: shape, line and text, each under its heading, hovered (drawn with a
+    mouse pointer) above not hovered. Columns: the values the mode can take. Each cell is drawn by
     ``StillLife``, so it matches what ``input_map`` and ``output_map`` draw.
 
     Make it with ``shinymap.swatches()`` or ``Wash(...).swatches()``. It displays in
@@ -97,39 +102,47 @@ class Swatches:
     def to_svg(self) -> str:
         """The swatches as an SVG string."""
         columns = _columns(self._mode)
-        rows = [(kind, hovered) for kind in _SAMPLES for hovered in (True, False)]
-        width = LABEL_W + len(columns) * (CELL_W + GAP)
-        height = HEAD_H + len(rows) * (CELL_H + GAP)
+        width = len(columns) * (CELL_W + GAP) - GAP
+        group_h = GROUP_H + 2 * (CELL_H + GAP)
+        height = HEAD_H + len(_SAMPLES) * group_h
         font = 'font-family="sans-serif" font-size="11" fill="dimgray"'
         parts = [
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
             f'width="{width}" height="{height}">'
         ]
         for j, (_, label) in enumerate(columns):
-            x = LABEL_W + j * (CELL_W + GAP) + CELL_W / 2
+            x = j * (CELL_W + GAP) + CELL_W / 2
             parts.append(f'<text x="{x}" y="14" text-anchor="middle" {font}>{escape(label)}</text>')
-        for i, (kind, hovered) in enumerate(rows):
-            y = HEAD_H + i * (CELL_H + GAP)
-            label = f"{kind}, pointer {'on' if hovered else 'off'}"
-            parts.append(f'<text x="0" y="{y + CELL_H / 2 + 4}" {font}>{label}</text>')
-            for j, (value, _) in enumerate(columns):
-                cell = self._cell(kind, value, hovered)
-                # Nest the cell's SVG at its place, at its own size
-                cell = re.sub(
-                    r'^<svg ([^>]*?)width="[^"]*" height="[^"]*"',
-                    lambda m: f"<svg {m.group(1)}",
-                    cell,
-                )
-                x = LABEL_W + j * (CELL_W + GAP)
-                parts.append(
-                    cell.replace(
-                        "<svg ",
-                        f'<svg x="{x}" y="{y}" width="{CELL_W}" height="{CELL_H}" ',
-                        1,
-                    )
-                )
+        for g, kind in enumerate(_SAMPLES):
+            top = HEAD_H + g * group_h
+            parts.append(
+                f'<text x="0" y="{top + GROUP_H - 4}" font-weight="bold" {font}>{kind}</text>'
+            )
+            for i, hovered in enumerate((True, False)):
+                y = top + GROUP_H + i * (CELL_H + GAP)
+                for j, (value, _) in enumerate(columns):
+                    x = j * (CELL_W + GAP)
+                    parts.append(self._placed_cell(kind, value, hovered, x, y))
+                    if hovered:
+                        tx, ty = _POINTER_AT[kind]
+                        parts.append(
+                            f'<path transform="translate({x + tx} {y + ty})" d="{_POINTER}" '
+                            'fill="black" stroke="white" stroke-width="1" '
+                            'stroke-linejoin="round"/>'
+                        )
         parts.append("</svg>")
         return "".join(parts)
+
+    def _placed_cell(self, kind: str, value: int, hovered: bool, x: float, y: float) -> str:
+        """The cell's SVG, nested at (x, y) at its own size."""
+        cell = re.sub(
+            r'^<svg ([^>]*?)width="[^"]*" height="[^"]*"',
+            lambda m: f"<svg {m.group(1)}",
+            self._cell(kind, value, hovered),
+        )
+        return cell.replace(
+            "<svg ", f'<svg x="{x}" y="{y}" width="{CELL_W}" height="{CELL_H}" ', 1
+        )
 
     def _repr_svg_(self) -> str:
         return self.to_svg()
