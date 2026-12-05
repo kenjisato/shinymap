@@ -8,4 +8,4 @@
 
 > **MapModeType** = `"single"` \| `"multiple"` \| `"count"` \| `"cycle"` \| `"display"`
 
-Defined in: [types.ts:143](https://github.com/kenjisato/shinymap/blob/b35e44a97bdd07a1dea9b038e4e39ac311d7ff26/packages/shinymap/js/src/types.ts#L143)
+Defined in: [types.ts:143](https://github.com/kenjisato/shinymap/blob/6b8dc92e02a0014ee90ea627cca92aafabc31aba/packages/shinymap/js/src/types.ts#L143)

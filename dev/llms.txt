@@ -95,6 +95,7 @@
 ## Python API: Static Analysis and Export
 
 - [StillLife](python/StillLife.llms.md)
+- [swatches](python/swatches.llms.md)
 
 ## Python API: Kit: Preparing SVG Files
 

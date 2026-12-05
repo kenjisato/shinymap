@@ -125,6 +125,46 @@ aes.ByGroup(
 )
 ```
 
+## Check a look before you use it: `swatches`
+
+`swatches()` takes the same `mode=` and `aes=` as `input_map` and `output_map`, and draws a sample of each kind of region in each state. Check the look there, fix what you see, and then pass the same values to the map.
+
+Start with the mode, kept in a variable so the map can use it later:
+
+``` python
+from shinymap import aes, swatches
+from shinymap.aes.color import HUE_CYCLE_4
+from shinymap.mode import Cycle
+
+mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+swatches(mode)
+```
+
+![A grid of samples: columns 0 to 3; under the headings shape, line and text, a row with a mouse pointer over each sample above a row without. In the pointer row, the thin dark outline is hard to see on the blue rectangle](../images/generated/swatches-cycle-default.svg)
+
+`swatches(mode)`: on the blue of state 3, the hover outline barely shows
+
+Each heading is a kind of region; the samples with a mouse pointer show the hover look, the row below shows the look without it. The columns are the values the mode can take. Here the hover outline is hard to see on the blue of state 3, so make it black and thicker, and check again:
+
+``` python
+look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+swatches(mode, aes=look)
+```
+
+![The same grid; in the pointer row every rectangle has a thick black outline](../images/generated/swatches-cycle.svg)
+
+`swatches(mode, aes=look)`: the hover outline shows on every color. The `Indexed` colors also fill text, and lines keep the wash’s look
+
+Once the swatches look right, give the map the same `mode` and `look`:
+
+``` python
+from shinymap import input_map
+
+input_map("rating", outline, mode=mode, aes=look)
+```
+
+Each sample is drawn the way the map draws it, so the map looks like the swatches. The same goes for `output_map` (e.g. `mode=Display(aes=...)`), and for a custom wash: check with `wash.swatches(mode, aes=look)`, then use `wash.input_map(...)`. In Jupyter and Quarto the swatches display as a picture; `.to_svg()` gives the SVG.
+
 ## Coloring by value
 
 `shinymap.aes.color` turns data into one color per region. Pass the result to `Map(fill_color=...)`, typically from `@render_map` so the colors follow your data (other properties set with `aes=` are kept). `scale_sequential` is for counts from a Count input: regions not in the dict count as zero and get the lightest color.

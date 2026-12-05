@@ -114,6 +114,7 @@ Inspect resolved aesthetics and export static SVG without a Shiny session
 |  |  |
 |----|----|
 | [StillLife](../python/StillLife.llms.md#shinymap.StillLife) | Static snapshot of a map for aesthetic analysis and SVG export. |
+| [swatches](../python/swatches.llms.md#shinymap.swatches) |  |
 
 ## Kit: Preparing SVG Files
 
