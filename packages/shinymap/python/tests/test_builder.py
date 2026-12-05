@@ -53,27 +53,8 @@ def test_map_builder_with_view_box():
     view_box_tuple = (0.0, 0.0, 100.0, 100.0)
 
     builder = Map(geo).with_view_box(view_box_tuple)
-    json_output = builder.as_json()
 
-    # as_json() returns snake_case; JS handles camelCase conversion
-    assert json_output["view_box"] == "0.0 0.0 100.0 100.0"
-
-
-@pytest.mark.unit
-def test_map_builder_with_aes():
-    """Test Map builder with aesthetic configuration."""
-    geo = Outline.from_dict({"a": ["M0 0 L10 0 L10 10 L0 10 Z"]})
-
-    aes_config = {
-        "base": {"fillColor": "#e2e8f0"},
-        "hover": {"strokeWidth": 2},
-    }
-
-    builder = Map(geo).with_aes(aes_config)
-    json_output = builder.as_json()
-
-    assert json_output["aes"]["base"]["fillColor"] == "#e2e8f0"
-    assert json_output["aes"]["hover"]["strokeWidth"] == 2
+    assert builder._view_box == view_box_tuple
 
 
 @pytest.mark.unit
@@ -87,25 +68,8 @@ def test_map_builder_with_layers():
     }
 
     builder = Map(geo).with_layers(layers_config)
-    json_output = builder.as_json()
 
-    assert json_output["layers"]["overlay"] == ["overlay"]
-    assert json_output["layers"]["hidden"] == ["b"]
-
-
-@pytest.mark.unit
-def test_map_as_json():
-    """Test Map builder as_json() output."""
-    geo = Outline.from_dict({"a": ["M0 0"], "b": ["M10 10"]})
-
-    # Selection is now derived from value > 0 (no separate active param)
-    builder = Map(geo, value={"a": 1, "b": 0})
-    json_output = builder.as_json()
-
-    # Check that regions is normalized
-    assert "regions" in json_output
-    # Check that value is included (value > 0 means selected)
-    assert json_output["value"] == {"a": 1, "b": 0}
+    assert builder._layers == layers_config
 
 
 @pytest.mark.unit

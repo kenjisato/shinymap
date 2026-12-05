@@ -70,8 +70,6 @@ OutlineMap = Mapping[str, str | list[Any] | dict[str, Any]]
 
 TooltipMap = Mapping[str, str] | None
 
-FillMap = str | Mapping[str, str] | None
-
 CountMap = Mapping[str, int] | None
 
 
@@ -111,6 +109,5 @@ __all__ = [
     "WashResult",
     "OutlineMap",
     "TooltipMap",
-    "FillMap",
     "CountMap",
 ]

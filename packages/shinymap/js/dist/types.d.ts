@@ -198,10 +198,6 @@ export declare function isRelativeExpr(value: unknown): value is RelativeExpr;
  * Resolve a RelativeExpr against a parent value.
  */
 export declare function resolveRelativeExpr(expr: RelativeExpr, parentValue: number): number;
-/**
- * Resolve a value that may be a RelativeExpr or a concrete value.
- */
-export declare function resolveValue(value: number | RelativeExpr | undefined, parentValue: number | undefined, fallback: number): number;
 export type AestheticStyle = {
     /** Fill color. Use null or "none" to disable fill. */
     fillColor?: string | null;
@@ -245,32 +241,8 @@ export type RenderedRegion = {
  * These are intentionally subtle/neutral - they serve as fallback values
  * when no aesthetics are explicitly provided. For Python Shiny apps,
  * the library defaults are provided via wash() in Python.
- *
- * React developers should use LIBRARY_AESTHETIC_DEFAULTS for a complete
- * out-of-box experience, or define their own aesthetics.
  */
 export declare const DEFAULT_AESTHETIC_VALUES: Required<ResolvedAesthetic>;
-/**
- * Library defaults for React developers.
- *
- * Use these for a polished out-of-box experience. Equivalent to Python's
- * library-supplied input_map/output_map defaults.
- *
- * Usage:
- *   <InputMap
- *     aesBase={LIBRARY_AESTHETIC_DEFAULTS.base}
- *     aesSelect={LIBRARY_AESTHETIC_DEFAULTS.select}
- *     aesHover={LIBRARY_AESTHETIC_DEFAULTS.hover}
- *     ...
- *   />
- */
-export declare const LIBRARY_AESTHETIC_DEFAULTS: {
-    base: AestheticStyle;
-    select: AestheticStyle;
-    hover: AestheticStyle;
-    line: AestheticStyle;
-    text: AestheticStyle;
-};
 /**
  * Default hover aesthetic - applied when aesHover is not provided.
  *

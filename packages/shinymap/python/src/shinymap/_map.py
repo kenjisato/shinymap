@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from .aes._core import BaseAesthetic, ByGroup, ByState
 from .types import CountMap, TooltipMap
-from .uicore._util import _normalize_outline, _strip_none, _validate_value
+from .uicore._util import _validate_value
 
 if TYPE_CHECKING:
     from .outline import Outline
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 ResolvedAesType = ByGroup | None
 
 # Type aliases
-AesType = ByGroup | ByState | BaseAesthetic | Mapping[str, Mapping[str, Any] | None] | None
+AesType = ByGroup | ByState | BaseAesthetic | None
 
 
 def _viewbox_to_str(view_box: tuple[float, float, float, float] | str | None) -> str | None:
@@ -154,42 +154,6 @@ class MapBuilder:
         reject_plural_layer_keys(layers, "layers=")
         self._layers = layers
         return self
-
-    def with_outline_metadata(self, metadata: Mapping[str, Any]) -> MapBuilder:
-        """Set outline metadata (viewBox, groups)."""
-        self._outline_metadata = metadata
-        return self
-
-    def as_json(self) -> Mapping[str, Any]:
-        """Convert to JSON dict for JavaScript consumption.
-
-        Returns snake_case keys. JavaScript (shinymap-shiny.js) handles
-        conversion to camelCase.
-        """
-        data: dict[str, Any] = {}
-
-        if self._regions is not None:
-            data["regions"] = _normalize_outline(self._regions)
-        if self._tooltips is not None:
-            data["tooltips"] = self._tooltips
-        if self._value is not None:
-            data["value"] = self._value
-        if self._view_box is not None:
-            data["view_box"] = _viewbox_to_str(self._view_box)
-        if self._aes is not None:
-            # Use to_js_dict() for aes objects, pass through dicts
-            if hasattr(self._aes, "to_js_dict"):
-                data["aes"] = self._aes.to_js_dict()
-            elif hasattr(self._aes, "to_dict"):
-                data["aes"] = self._aes.to_dict()
-            else:
-                data["aes"] = self._aes
-        if self._layers is not None:
-            data["layers"] = self._layers
-        if hasattr(self, "_outline_metadata") and self._outline_metadata is not None:
-            data["outline_metadata"] = self._outline_metadata
-
-        return _strip_none(data)
 
 
 def Map(

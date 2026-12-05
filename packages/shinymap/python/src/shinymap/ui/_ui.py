@@ -38,16 +38,9 @@ if TYPE_CHECKING:
 # Default wash with sensible library defaults
 # =============================================================================
 
-# Create default Wash instance with library defaults for base, select, hover.
-# These defaults are applied when using the library-supplied input_map/output_map.
-# Users who create their own Wash() must define all aesthetics themselves.
-#
-# Design notes:
-# - TypeScript has two sets of defaults:
-#   1. DEFAULT_AESTHETIC_VALUES: reserved/subtle for user-defined wash layers
-#   2. LIBRARY_AESTHETIC_DEFAULTS: complete defaults for React developers
-# - Library defaults here provide a complete, polished out-of-box experience
-# - No hardcoded fallbacks in shinymap-shiny.js - everything flows from Python
+# The library's default look for input_map/output_map; the browser has no defaults of
+# its own beyond a neutral fallback (DEFAULT_AESTHETIC_VALUES in types.ts). A custom
+# Wash() falls back to these for hover, not for select.
 default_wash = Wash(
     shape=aes.ByState(
         base=aes.Shape(

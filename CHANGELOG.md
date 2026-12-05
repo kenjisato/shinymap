@@ -19,6 +19,12 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   floats, strings and negative values raise (#58).
 - `import shinymap.geometry` raises the migration `ImportError` on import, not only on
   attribute access (#58).
+- Removed public names nothing used (#151): `aes.ByType` (no API accepted it; `Wash`
+  takes `shape=`, `line=`, `text=`), `shinymap.types.FillMap`, `Map.as_json()`,
+  `Map.with_outline_metadata()`, and `AestheticConfig.aes_group`, `.fill_color` and
+  `RegionState.group`. `resolve_region` and `preview_region` now resolve base, select
+  and hover only; their group and fill-color layers ran in a different order from the
+  maps (`Map(fill_color=)` is layered over `aes`).
 - `Outline.from_svg()` raises `ValueError` naming the `id` and the file when two shape
   elements share an `id`, across element types too. Before, the later element silently
   replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.

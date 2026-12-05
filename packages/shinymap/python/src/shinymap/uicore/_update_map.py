@@ -4,7 +4,6 @@ This module provides the update_map function for updating
 map components without full re-render.
 """
 
-from collections.abc import Mapping
 from typing import Any
 
 from shiny.module import resolve_id
@@ -14,7 +13,7 @@ from ..aes._core import BaseAesthetic, ByGroup, ByState
 from ..types import CountMap, TooltipMap
 
 # Type alias for aes parameter
-AesType = ByGroup | ByState | BaseAesthetic | Mapping[str, Mapping[str, Any] | None] | None
+AesType = ByGroup | ByState | BaseAesthetic | None
 
 
 def update_map(

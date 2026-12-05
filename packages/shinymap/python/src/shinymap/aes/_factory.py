@@ -42,7 +42,6 @@ from ..types import MISSING, MissingType
 from ._core import (
     ByGroup,
     ByState,
-    ByType,
     IndexedAesthetic,
     LineAesthetic,
     PathAesthetic,
@@ -52,7 +51,7 @@ from ._core import (
 
 PathKind = Literal["shape", "line", "text"]
 
-__all__ = ["Line", "Shape", "Text", "Path", "Indexed", "ByState", "ByType", "ByGroup"]
+__all__ = ["Line", "Shape", "Text", "Path", "Indexed", "ByState", "ByGroup"]
 
 
 def Line(

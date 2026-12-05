@@ -397,7 +397,7 @@ LeafAesthetic = ShapeAesthetic | LineAesthetic | TextAesthetic | PathAesthetic
 def _leaf_from_dict(d: dict[str, Any]) -> LeafAesthetic:
     """Deserialize dict to leaf aesthetic type only.
 
-    Used by container types (ByState, ByType) that expect leaf aesthetics.
+    Used by ByState, which expects leaf aesthetics.
     Raises ValueError if type is a container type.
     """
     leaf_types: dict[str, type[LeafAesthetic]] = {
@@ -617,108 +617,6 @@ class ByState[T: BaseAesthetic]:
         return current
 
 
-class ByType:
-    """Container for aesthetics by element type (shape, line, text).
-
-    Used by Wash() to configure element-type defaults. Does not know about groups.
-
-    Args:
-        shape: Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse).
-               Can be ByState for full state config, or single aesthetic for base only.
-        line: Aesthetics for line elements.
-        text: Aesthetics for text elements.
-
-    Examples:
-        ```pycon
-        >>> from shinymap import aes, PARENT
-
-        >>> # Full form with ByState for each element type
-        >>> _ = aes.ByType(
-        ...     shape=aes.ByState(
-        ...         base=aes.Shape(fill_color="aliceblue"),
-        ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
-        ...     ),
-        ...     line=aes.Line(stroke_color="steelblue"),  # base only shorthand
-        ...     text=aes.Text(fill_color="midnightblue"),
-        ... )
-
-        ```
-    """
-
-    __slots__ = ("shape", "line", "text")
-
-    def __init__(
-        self,
-        *,
-        shape: ByState[ShapeAesthetic] | ShapeAesthetic | None | MissingType = MISSING,
-        line: ByState[LineAesthetic] | LineAesthetic | None | MissingType = MISSING,
-        text: ByState[TextAesthetic] | TextAesthetic | None | MissingType = MISSING,
-    ) -> None:
-        self.shape = shape
-        self.line = line
-        self.text = text
-
-    def __repr__(self) -> str:
-        parts = []
-        if not isinstance(self.shape, MissingType):
-            parts.append(f"shape={self.shape!r}")
-        if not isinstance(self.line, MissingType):
-            parts.append(f"line={self.line!r}")
-        if not isinstance(self.text, MissingType):
-            parts.append(f"text={self.text!r}")
-        if not parts:
-            return "ByType()"
-        return f"ByType({', '.join(parts)})"
-
-    def to_dict(self) -> dict[str, Any]:
-        """Convert to dict with type key, recursively converting nested aesthetics."""
-        result: dict[str, Any] = {"type": "bytype"}
-
-        def _convert_value(v: ByState | BaseAesthetic | None) -> dict[str, Any] | None:
-            if v is None:
-                return None
-            return v.to_dict()
-
-        if not isinstance(self.shape, MissingType):
-            result["shape"] = _convert_value(self.shape)
-        if not isinstance(self.line, MissingType):
-            result["line"] = _convert_value(self.line)
-        if not isinstance(self.text, MissingType):
-            result["text"] = _convert_value(self.text)
-        return result
-
-    @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> ByType:
-        """Convert dict with shape/line/text keys to ByType.
-
-        Values can be ByState dicts or leaf aesthetic dicts.
-        """
-
-        def _parse_value(
-            v: dict[str, Any] | None, expected_leaf: type[LeafAesthetic]
-        ) -> ByState | LeafAesthetic | None | MissingType:
-            if v is None:
-                return None
-            aes_type = v.get("type")
-            if aes_type == "bystate":
-                return ByState.from_dict(v)
-            # Leaf aesthetic - use expected type
-            return expected_leaf.from_dict(v)
-
-        shape: ByState[ShapeAesthetic] | ShapeAesthetic | None | MissingType = MISSING
-        line: ByState[LineAesthetic] | LineAesthetic | None | MissingType = MISSING
-        text: ByState[TextAesthetic] | TextAesthetic | None | MissingType = MISSING
-
-        if "shape" in d:
-            shape = _parse_value(d["shape"], ShapeAesthetic)  # type: ignore[assignment]
-        if "line" in d:
-            line = _parse_value(d["line"], LineAesthetic)  # type: ignore[assignment]
-        if "text" in d:
-            text = _parse_value(d["text"], TextAesthetic)  # type: ignore[assignment]
-
-        return ByType(shape=shape, line=line, text=text)
-
-
 class ByGroup:
     """Container for aesthetics by group/region name.
 
@@ -921,7 +819,6 @@ AnyAesthetic = (
     | PathAesthetic
     | IndexedAesthetic
     | ByState
-    | ByType
     | ByGroup
 )
 
@@ -930,7 +827,7 @@ def from_dict(d: dict[str, Any]) -> AnyAesthetic:
     """Deserialize dict to appropriate aesthetic type based on 'type' key.
 
     This is the top-level dispatcher for aesthetic deserialization.
-    Container types (ByState, ByGroup, ByType) call this recursively
+    Container types (ByState, ByGroup) call this recursively
     to deserialize nested aesthetics.
 
     Args:
@@ -974,8 +871,6 @@ def from_dict(d: dict[str, Any]) -> AnyAesthetic:
         return ByState.from_dict(d)
     elif aes_type == "bygroup":
         return ByGroup.from_dict(d)
-    elif aes_type == "bytype":
-        return ByType.from_dict(d)
     else:
         raise ValueError(f"Unknown aesthetic type: {aes_type!r}")
 
@@ -987,7 +882,6 @@ __all__ = [
     "TextAesthetic",
     "PathAesthetic",
     "ByState",
-    "ByType",
     "ByGroup",
     "IndexedAesthetic",
     "from_dict",

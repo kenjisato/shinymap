@@ -332,23 +332,6 @@ export function resolveRelativeExpr(expr: RelativeExpr, parentValue: number): nu
   }
 }
 
-/**
- * Resolve a value that may be a RelativeExpr or a concrete value.
- */
-export function resolveValue(
-  value: number | RelativeExpr | undefined,
-  parentValue: number | undefined,
-  fallback: number
-): number {
-  if (value === undefined) {
-    return fallback;
-  }
-  if (isRelativeExpr(value)) {
-    return resolveRelativeExpr(value, parentValue ?? fallback);
-  }
-  return value;
-}
-
 export type AestheticStyle = {
   /** Fill color. Use null or "none" to disable fill. */
   fillColor?: string | null;
@@ -395,9 +378,6 @@ export type RenderedRegion = {
  * These are intentionally subtle/neutral - they serve as fallback values
  * when no aesthetics are explicitly provided. For Python Shiny apps,
  * the library defaults are provided via wash() in Python.
- *
- * React developers should use LIBRARY_AESTHETIC_DEFAULTS for a complete
- * out-of-box experience, or define their own aesthetics.
  */
 export const DEFAULT_AESTHETIC_VALUES: Required<ResolvedAesthetic> = {
   fillColor: "#f1f5f9", // slate-100: subtle, reserved default
@@ -406,50 +386,6 @@ export const DEFAULT_AESTHETIC_VALUES: Required<ResolvedAesthetic> = {
   strokeWidth: 0.5,
   strokeDasharray: "",
   nonScalingStroke: false,
-};
-
-/**
- * Library defaults for React developers.
- *
- * Use these for a polished out-of-box experience. Equivalent to Python's
- * library-supplied input_map/output_map defaults.
- *
- * Usage:
- *   <InputMap
- *     aesBase={LIBRARY_AESTHETIC_DEFAULTS.base}
- *     aesSelect={LIBRARY_AESTHETIC_DEFAULTS.select}
- *     aesHover={LIBRARY_AESTHETIC_DEFAULTS.hover}
- *     ...
- *   />
- */
-export const LIBRARY_AESTHETIC_DEFAULTS = {
-  base: {
-    fillColor: "#e2e8f0", // slate-200: neutral base
-    strokeColor: "#94a3b8", // slate-400: subtle border
-    strokeWidth: 0.5,
-  } as AestheticStyle,
-  select: {
-    fillColor: "#bfdbfe", // blue-200: selected highlight
-    strokeColor: "#1e40af", // blue-800: strong border
-    strokeWidth: 1,
-  } as AestheticStyle,
-  hover: {
-    strokeColor: "#475569", // slate-600: darker border on hover
-    strokeWidth: {
-      __relative__: true,
-      property: "strokeWidth",
-      operator: "+",
-      operand: 0.5,
-    },
-  } as AestheticStyle,
-  line: {
-    fillColor: "none",
-    strokeColor: "#94a3b8", // slate-400
-    strokeWidth: 0.5,
-  } as AestheticStyle,
-  text: {
-    fillColor: "#1e293b", // slate-800
-  } as AestheticStyle,
 };
 
 /**
