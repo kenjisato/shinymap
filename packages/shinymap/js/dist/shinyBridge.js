@@ -87,12 +87,13 @@ function bootstrap(start = performance.now()) {
             }
             return selected;
         };
-        // Once the user has interacted, a pending initial-value retry must not
-        // overwrite their choice with the initial value.
-        let userChanged = false;
+        // Once a value has reached Shiny, a pending initial-value retry must not
+        // overwrite it with the initial value. A change made before Shiny is ready
+        // is not sent, so the retry still has to run (#147).
+        let sent = false;
         const onChange = (value) => {
-            userChanged = true;
             if (window.Shiny && typeof window.Shiny.setInputValue === "function" && inputId) {
+                sent = true;
                 const transformed = transformValue(value);
                 window.Shiny.setInputValue(inputId, transformed, { priority: "event" });
             }
@@ -106,7 +107,7 @@ function bootstrap(start = performance.now()) {
             const maxAttempts = 50;
             const trySetValue = () => {
                 attempts++;
-                if (userChanged) {
+                if (sent) {
                     return true;
                 }
                 if (window.Shiny && typeof window.Shiny.setInputValue === "function") {

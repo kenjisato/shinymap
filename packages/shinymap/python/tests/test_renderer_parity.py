@@ -21,6 +21,7 @@ SCENARIOS = {
     "txw": ["a"],
     "none": ["a", "b", "c"],
     "nss": ["a", "b", "c"],
+    "snk": ["new_york", "rhode_island"],
 }
 # A shape without fill gets no pointer events inside it, so the browser does not
 # hover "none"'s region a when the mouse is at its center

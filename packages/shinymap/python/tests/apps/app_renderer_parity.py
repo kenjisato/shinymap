@@ -108,6 +108,25 @@ NSS_AES = aes.ByState(
     hover=aes.Shape(stroke_color="#0f172a", stroke_width=PARENT.stroke_width + 2),
 )
 
+# Region and group IDs in snake_case, which the bridge must not turn into
+# camelCase (#148): a per-region aes, a group in an Indexed look, a group as a layer
+SNAKE = Outline.from_dict(
+    {
+        "grid_lines": "M0 45 L150 45",
+        "new_york": "M0 0 L40 0 L40 40 L0 40 Z",
+        "rhode_island": "M50 0 L90 0 L90 40 L50 40 Z",
+        "_metadata": {
+            "viewBox": "0 0 150 50",
+            "groups": {"big_states": ["new_york"], "grid_set": ["grid_lines"]},
+            "lines_as_path": ["grid_lines"],
+        },
+    }
+)
+SNAKE_AES = aes.ByGroup(rhode_island=aes.Shape(fill_color="#a7f3d0"))
+SNAKE_INDEXED = aes.ByGroup(big_states=INDEXED)
+SNAKE_LAYERS = {"underlay": ["grid_set"]}
+SNAKE_COUNTS = {"new_york": 2, "rhode_island": 1}
+
 SCENARIOS = {
     # name: (outline, input_map kwargs, output_map kwargs, Map kwargs, hover targets)
     "sel": (
@@ -160,6 +179,18 @@ SCENARIOS = {
         {"aes": NSS_AES},
         {"value": SELECTED},
         REGIONS,
+    ),
+    "snk": (
+        SNAKE,
+        {
+            "mode": Count(aes=SNAKE_INDEXED),
+            "aes": SNAKE_AES,
+            "value": SNAKE_COUNTS,
+            "layers": SNAKE_LAYERS,
+        },
+        {"mode": Display(aes=SNAKE_INDEXED), "aes": SNAKE_AES, "layers": SNAKE_LAYERS},
+        {"value": SNAKE_COUNTS},
+        ["new_york", "rhode_island"],
     ),
 }
 
@@ -221,6 +252,10 @@ def server(input, output, session):
     @render_map
     def out_nss():
         return Map(**SCENARIOS["nss"][3])
+
+    @render_map
+    def out_snk():
+        return Map(**SCENARIOS["snk"][3])
 
 
 app = App(app_ui, server)
