@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-05
 
-Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
+The breaking changes below follow from fixes, not redesigns.
 
 ### Breaking changes
 
@@ -30,6 +30,14 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.
 
 ### Added
+
+- A Gallery page on the docs site: small apps to copy, each one directory with `app.py`
+  and `requirements.txt`, a picture drawn by shinymap and a "Try it in your browser"
+  link (shinylive.io). Four use plain shapes (seat picker, color wheel, floor plan,
+  flowchart); two use the sample maps (park finder, prefecture population) (#74, #119).
+- A Maps vignette: the bundled sample maps and their limits, and how to make an outline
+  from your own boundary data with mapshaper (#75).
+- The README starts with what shinymap is and a seat-picker example (#87).
 
 - `shinymap.swatches(mode=..., aes=...)` and `Wash(...).swatches(...)` draw one sample
   per kind of region (shape, line, text) and state (hovered or not, each value the mode
@@ -205,7 +213,6 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   box (#99).
 - `StillLife.to_svg()` no longer draws annotation regions in the base layer, and draws
   selection copies only for base-layer regions (#50).
-- The sdist no longer includes `examples/data/scripts/README.md` (#58).
 
 ## [0.3.0] - 2026-11-22
 

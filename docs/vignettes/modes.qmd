@@ -49,7 +49,7 @@ select more than `n` regions are ignored.
 
 ```python
 from shinymap import aes
-from shinymap.aes.color import HUE_CYCLE_4  # gray, vermilion, yellow, blue
+from shinymap.aes.color import HUE_CYCLE_4  # gray, vermillion, yellow, blue
 from shinymap.mode import Cycle
 
 input_map(
