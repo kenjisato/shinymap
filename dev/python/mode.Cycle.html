@@ -216,7 +216,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>n</td>
 <td>int</td>
-<td>Number of states (e.g., 4 for gray-&gt;red-&gt;yellow-&gt;green-&gt;gray).</td>
+<td>Number of states (e.g., 4 for unrated-&gt;bad-&gt;okay-&gt;good-&gt;unrated).</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 &gt;&gt;&gt; from shinymap import aes
 &gt;&gt;&gt; from shinymap.aes.color import HUE_CYCLE_4
 
-&gt;&gt;&gt; # Traffic light survey (4 states)
+&gt;&gt;&gt; # Rating survey: unrated, bad, okay, good (4 states)
 &gt;&gt;&gt; mode = Cycle(
 ...     n=4,
 ...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),

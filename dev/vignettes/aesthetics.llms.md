@@ -162,6 +162,37 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 
 `scale_qualitative`: categories
 
+## Bundled palettes
+
+`shinymap.aes.color` also has ready-made lists of colors. Pass one as `palette=` to a scale, or as `fill_color=` to `aes.Indexed` for a Cycle or Count input:
+
+``` python
+from shinymap import aes
+from shinymap.aes.color import LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential
+from shinymap.mode import Cycle
+
+colors = scale_sequential(counts, region_ids, palette=SEQUENTIAL_ORANGE)
+mode = Cycle(n=5, aes=aes.Indexed(fill_color=LIKERT_5))
+```
+
+A palette is used from its first color: state or count 0 takes `palette[0]`, and the order reads naturally (light to dark, disagree to agree). Which state a region starts in is part of your study’s design: set it with the input’s `value=`.
+
+All of them follow Color Universal Design (CUD): no two colors differ only by red versus green, and the ordered palettes get darker at every step. `QUALITATIVE` and `HUE_CYCLE_4` use the Okabe–Ito colors; the sequential palettes, `SENTIMENT_3`, `LIKERT_5` and `PRIORITY_5` come from R’s `hcl.colors()`.
+
+| Palette | Colors | For |
+|----|----|----|
+| `QUALITATIVE` | ![Orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple](../images/generated/palette-qualitative.svg) | categories; the default of `scale_qualitative` |
+| `SEQUENTIAL_BLUE` | ![Seven blues, near white to dark navy](../images/generated/palette-sequential-blue.svg) | counts and data; the default of `scale_sequential` and `scale_continuous` |
+| `SEQUENTIAL_GREEN` | ![Seven greens, light to dark](../images/generated/palette-sequential-green.svg) | counts and data |
+| `SEQUENTIAL_ORANGE` | ![Seven oranges, light to dark](../images/generated/palette-sequential-orange.svg) | counts and data |
+| `BINARY_TOGGLE` | ![Light gray, blue](../images/generated/palette-binary-toggle.svg) | off / on |
+| `BINARY_GREEN` | ![Light gray, green](../images/generated/palette-binary-green.svg) | off / on |
+| `BINARY_RED` | ![Light gray, red](../images/generated/palette-binary-red.svg) | off / on |
+| `HUE_CYCLE_4` | ![Light gray, vermillion, yellow, blue](../images/generated/palette-hue-cycle-4.svg) | unrated / bad / okay / good |
+| `SENTIMENT_3` | ![Red, light gray, blue](../images/generated/palette-sentiment-3.svg) | negative / neutral / positive |
+| `PRIORITY_5` | ![Light gray, then light orange to dark red](../images/generated/palette-priority-5.svg) | none / low / medium / high / critical |
+| `LIKERT_5` | ![Red, pink, light gray, light blue, blue](../images/generated/palette-likert-5.svg) | strongly disagree … strongly agree |
+
 ## Selecting on a map colored by data
 
 A region that is selected takes the `select` look, and the default one has its own fill: the data color of a selected region is hidden. A `select` that leaves out `fill_color` takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:

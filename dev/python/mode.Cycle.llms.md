@@ -12,7 +12,7 @@ Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use wit
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| n | int | Number of states (e.g., 4 for gray-\>red-\>yellow-\>green-\>gray). | *required* |
+| n | int | Number of states (e.g., 4 for unrated-\>bad-\>okay-\>good-\>unrated). | *required* |
 | values | dict\[str, int\] \| None | Initial state per region {id: state_index}. Default: all 0. | `None` |
 | aes | IndexedAesthetic \| ByGroup \| None | Indexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping). | `None` |
 
@@ -23,7 +23,7 @@ Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use wit
 >>> from shinymap import aes
 >>> from shinymap.aes.color import HUE_CYCLE_4
 
->>> # Traffic light survey (4 states)
+>>> # Rating survey: unrated, bad, okay, good (4 states)
 >>> mode = Cycle(
 ...     n=4,
 ...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),

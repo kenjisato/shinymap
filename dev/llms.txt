@@ -53,6 +53,21 @@
 - [aes.color.scale_diverging](python/aes.color.scale_diverging.llms.md)
 - [aes.color.scale_qualitative](python/aes.color.scale_qualitative.llms.md)
 
+## Python API: Color Palettes
+
+- [aes.color.QUALITATIVE](python/aes.color.QUALITATIVE.llms.md)
+- [aes.color.SEQUENTIAL_BLUE](python/aes.color.SEQUENTIAL_BLUE.llms.md)
+- [aes.color.SEQUENTIAL_GREEN](python/aes.color.SEQUENTIAL_GREEN.llms.md)
+- [aes.color.SEQUENTIAL_ORANGE](python/aes.color.SEQUENTIAL_ORANGE.llms.md)
+- [aes.color.BINARY_TOGGLE](python/aes.color.BINARY_TOGGLE.llms.md)
+- [aes.color.BINARY_GREEN](python/aes.color.BINARY_GREEN.llms.md)
+- [aes.color.BINARY_RED](python/aes.color.BINARY_RED.llms.md)
+- [aes.color.HUE_CYCLE_4](python/aes.color.HUE_CYCLE_4.llms.md)
+- [aes.color.SENTIMENT_3](python/aes.color.SENTIMENT_3.llms.md)
+- [aes.color.PRIORITY_5](python/aes.color.PRIORITY_5.llms.md)
+- [aes.color.LIKERT_5](python/aes.color.LIKERT_5.llms.md)
+- [aes.color.NEUTRALS](python/aes.color.NEUTRALS.llms.md)
+
 ## Python API: Relative Expressions
 
 - [PARENT](python/PARENT.llms.md)

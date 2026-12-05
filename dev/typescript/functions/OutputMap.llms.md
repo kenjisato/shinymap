@@ -8,7 +8,7 @@
 
 > **OutputMap**(`props`): `Element`
 
-Defined in: [components/OutputMap.tsx:52](https://github.com/kenjisato/shinymap/blob/3f58126aa314545c5762ba2efec035a909337a69/packages/shinymap/js/src/components/OutputMap.tsx#L52)
+Defined in: [components/OutputMap.tsx:52](https://github.com/kenjisato/shinymap/blob/b2a2e2f28f4e1fb8276375fe49c78390ab8e76f5/packages/shinymap/js/src/components/OutputMap.tsx#L52)
 
 ## Parameters
 

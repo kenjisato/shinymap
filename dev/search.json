@@ -18,7 +18,7 @@
     "href": "typescript/variables/palette.html",
     "title": "Variable: palette",
     "section": "",
-    "text": "shinymap TypeScript API\n\nshinymap TypeScript API / palette\n\nVariable: palette\n\nconst palette: Palette\n\nDefined in: palette.ts:30"
+    "text": "shinymap TypeScript API\n\nshinymap TypeScript API / palette\n\nVariable: palette\n\nconst palette: Palette\n\nDefined in: palette.ts:33"
   },
   {
     "objectID": "typescript/type-aliases/TooltipMap.html",
@@ -459,21 +459,21 @@
     "href": "python/mode.Cycle.html",
     "title": "mode.Cycle",
     "section": "",
-    "text": "mode.Cycle(n, values=None, aes=None)\nCycle mode - finite state cycling (e.g., traffic light survey).\nEach click cycles through n states: 0 -&gt; 1 -&gt; 2 -&gt; … -&gt; n-1 -&gt; 0. Use with aes.Indexed to define visual appearance for each state.\n\n\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\nDefault\n\n\n\n\nn\nint\nNumber of states (e.g., 4 for gray-&gt;red-&gt;yellow-&gt;green-&gt;gray).\nrequired\n\n\nvalues\ndict[str, int] | None\nInitial state per region {id: state_index}. Default: all 0.\nNone\n\n\naes\nIndexedAesthetic | ByGroup | None\nIndexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping).\nNone\n\n\n\n\n\n\n&gt;&gt;&gt; from shinymap.mode import Cycle\n&gt;&gt;&gt; from shinymap import aes\n&gt;&gt;&gt; from shinymap.aes.color import HUE_CYCLE_4\n\n&gt;&gt;&gt; # Traffic light survey (4 states)\n&gt;&gt;&gt; mode = Cycle(\n...     n=4,\n...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),\n... )\n\n&gt;&gt;&gt; # Per-group palettes (color coordination quiz)\n&gt;&gt;&gt; mode = Cycle(\n...     n=2,\n...     aes=aes.ByGroup(\n...         question_1=aes.Indexed(fill_color=[\"#bfdbfe\", \"#2563eb\"]),\n...         question_2=aes.Indexed(fill_color=[\"#bbf7d0\", \"#16a34a\"]),\n...     ),\n... )\n\n\n\n\n\n\n\nName\nDescription\n\n\n\n\nto_dict\nSerialize for JavaScript (snake_case, JS converts to camelCase).\n\n\n\n\n\nmode.Cycle.to_dict()\nSerialize for JavaScript (snake_case, JS converts to camelCase)."
+    "text": "mode.Cycle(n, values=None, aes=None)\nCycle mode - finite state cycling (e.g., traffic light survey).\nEach click cycles through n states: 0 -&gt; 1 -&gt; 2 -&gt; … -&gt; n-1 -&gt; 0. Use with aes.Indexed to define visual appearance for each state.\n\n\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\nDefault\n\n\n\n\nn\nint\nNumber of states (e.g., 4 for unrated-&gt;bad-&gt;okay-&gt;good-&gt;unrated).\nrequired\n\n\nvalues\ndict[str, int] | None\nInitial state per region {id: state_index}. Default: all 0.\nNone\n\n\naes\nIndexedAesthetic | ByGroup | None\nIndexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping).\nNone\n\n\n\n\n\n\n&gt;&gt;&gt; from shinymap.mode import Cycle\n&gt;&gt;&gt; from shinymap import aes\n&gt;&gt;&gt; from shinymap.aes.color import HUE_CYCLE_4\n\n&gt;&gt;&gt; # Rating survey: unrated, bad, okay, good (4 states)\n&gt;&gt;&gt; mode = Cycle(\n...     n=4,\n...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),\n... )\n\n&gt;&gt;&gt; # Per-group palettes (color coordination quiz)\n&gt;&gt;&gt; mode = Cycle(\n...     n=2,\n...     aes=aes.ByGroup(\n...         question_1=aes.Indexed(fill_color=[\"#bfdbfe\", \"#2563eb\"]),\n...         question_2=aes.Indexed(fill_color=[\"#bbf7d0\", \"#16a34a\"]),\n...     ),\n... )\n\n\n\n\n\n\n\nName\nDescription\n\n\n\n\nto_dict\nSerialize for JavaScript (snake_case, JS converts to camelCase).\n\n\n\n\n\nmode.Cycle.to_dict()\nSerialize for JavaScript (snake_case, JS converts to camelCase)."
   },
   {
     "objectID": "python/mode.Cycle.html#parameters",
     "href": "python/mode.Cycle.html#parameters",
     "title": "mode.Cycle",
     "section": "",
-    "text": "Name\nType\nDescription\nDefault\n\n\n\n\nn\nint\nNumber of states (e.g., 4 for gray-&gt;red-&gt;yellow-&gt;green-&gt;gray).\nrequired\n\n\nvalues\ndict[str, int] | None\nInitial state per region {id: state_index}. Default: all 0.\nNone\n\n\naes\nIndexedAesthetic | ByGroup | None\nIndexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping).\nNone"
+    "text": "Name\nType\nDescription\nDefault\n\n\n\n\nn\nint\nNumber of states (e.g., 4 for unrated-&gt;bad-&gt;okay-&gt;good-&gt;unrated).\nrequired\n\n\nvalues\ndict[str, int] | None\nInitial state per region {id: state_index}. Default: all 0.\nNone\n\n\naes\nIndexedAesthetic | ByGroup | None\nIndexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping).\nNone"
   },
   {
     "objectID": "python/mode.Cycle.html#examples",
     "href": "python/mode.Cycle.html#examples",
     "title": "mode.Cycle",
     "section": "",
-    "text": "&gt;&gt;&gt; from shinymap.mode import Cycle\n&gt;&gt;&gt; from shinymap import aes\n&gt;&gt;&gt; from shinymap.aes.color import HUE_CYCLE_4\n\n&gt;&gt;&gt; # Traffic light survey (4 states)\n&gt;&gt;&gt; mode = Cycle(\n...     n=4,\n...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),\n... )\n\n&gt;&gt;&gt; # Per-group palettes (color coordination quiz)\n&gt;&gt;&gt; mode = Cycle(\n...     n=2,\n...     aes=aes.ByGroup(\n...         question_1=aes.Indexed(fill_color=[\"#bfdbfe\", \"#2563eb\"]),\n...         question_2=aes.Indexed(fill_color=[\"#bbf7d0\", \"#16a34a\"]),\n...     ),\n... )"
+    "text": "&gt;&gt;&gt; from shinymap.mode import Cycle\n&gt;&gt;&gt; from shinymap import aes\n&gt;&gt;&gt; from shinymap.aes.color import HUE_CYCLE_4\n\n&gt;&gt;&gt; # Rating survey: unrated, bad, okay, good (4 states)\n&gt;&gt;&gt; mode = Cycle(\n...     n=4,\n...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),\n... )\n\n&gt;&gt;&gt; # Per-group palettes (color coordination quiz)\n&gt;&gt;&gt; mode = Cycle(\n...     n=2,\n...     aes=aes.ByGroup(\n...         question_1=aes.Indexed(fill_color=[\"#bfdbfe\", \"#2563eb\"]),\n...         question_2=aes.Indexed(fill_color=[\"#bbf7d0\", \"#16a34a\"]),\n...     ),\n... )"
   },
   {
     "objectID": "python/mode.Cycle.html#methods",
@@ -571,7 +571,7 @@
     "href": "python/index.html",
     "title": "Python API Reference",
     "section": "",
-    "text": "Main UI components for creating interactive maps\n\n\n\ninput_map\nA map whose regions the user clicks to choose, as a Shiny input.\n\n\noutput_map\nThe place in the UI where a render_map output is drawn.\n\n\nrender_map\nDecorator for the server function that draws an output_map.\n\n\nupdate_map\nUpdate an input_map or output_map without full re-render.\n\n\nMap\nCreate map from Outline object.\n\n\ntypes.MapBuilder\nFluent builder for constructing map payloads with method chaining.\n\n\nOutline\nCanonical outline representation with polymorphic elements.\n\n\nWash\nCreate configured map functions with custom default aesthetics.\n\n\ndefault_wash\nThe look every map gets unless you make your own Wash.\n\n\n\n\n\n\nMode classes controlling selection behavior\n\n\n\nmode.Single\nSingle selection mode with customization options.\n\n\nmode.Multiple\nMultiple selection mode with customization options.\n\n\nmode.Cycle\nCycle mode - finite state cycling (e.g., traffic light survey).\n\n\nmode.Count\nCount mode - unbounded counting.\n\n\nmode.Display\nDisplay-only mode for output_map.\n\n\n\n\n\n\nClasses for styling map regions\n\n\n\naes.Shape\nCreate shape aesthetic (fill and stroke).\n\n\naes.Line\nCreate line aesthetic (stroke only, no fill).\n\n\naes.Text\nCreate text aesthetic (fill for color, stroke for outline).\n\n\naes.ByState\nContainer for element aesthetics across interaction states.\n\n\naes.ByGroup\nContainer for aesthetics by group/region name.\n\n\naes.Indexed\nCreate indexed aesthetic for multi-state modes (Cycle, Count).\n\n\n\n\n\n\nFunctions for generating fill colors\n\n\n\naes.color.scale_sequential\nCreate a sequential color scale based on counts.\n\n\naes.color.scale_continuous\nColor data values (populations, ratios, …) along a sequential palette.\n\n\naes.color.scale_diverging\nCreate a diverging color scale (red-white-blue style).\n\n\naes.color.scale_qualitative\nCreate a qualitative color scale for categorical data.\n\n\n\n\n\n\nPARENT proxy for relative aesthetic values\n\n\n\nPARENT\n\n\n\nRelativeExpr\nA deferred expression that references a parent property.\n\n\nresolve_region\nResolve the final aesthetic for a region given its state.\n\n\npreview_region\nPreview the aesthetic resolution for a region with verbose output.\n\n\n\n\n\n\nTools for working with SVG outlines\n\n\n\noutline.Regions\nDictionary subclass with clean repr for region data.\n\n\noutline.export_svg\nExport shinymap outline to SVG file.\n\n\noutline.load_sample\nLoad one of the sample maps bundled with shinymap.\n\n\n\n\n\n\nElement classes that make up an outline\n\n\n\nsvg.Circle\nCircle element with bounds calculation and JSON serialization.\n\n\nsvg.Ellipse\nEllipse element with bounds calculation and JSON serialization.\n\n\nsvg.Line\nLine element with bounds calculation and JSON serialization.\n\n\nsvg.Path\nPath element with bounds calculation and JSON serialization.\n\n\nsvg.Polygon\nPolygon element with bounds calculation and JSON serialization.\n\n\nsvg.Rect\nRectangle element with bounds calculation and JSON serialization.\n\n\nsvg.Text\nText element with bounds calculation and JSON serialization.\n\n\nsvg.is_stroke_only_candidate\nDetect if elements are likely intended as lines rather than filled shapes.\n\n\n\n\n\n\nInspect resolved aesthetics and export static SVG without a Shiny session\n\n\n\nStillLife\nStatic snapshot of a map for aesthetic analysis and SVG export.\n\n\n\n\n\n\nProgrammatic counterparts of the sketch app (python -m shinymap.kit.sketch)\n\n\n\nkit.convert\nConvert SVG or JSON file to shinymap JSON format.\n\n\nkit.apply_mapping\nApply a mapping dict to convert an outline.\n\n\nkit.generate_code\nGenerate Python code for the conversion.\n\n\nkit.describe\nGenerate Text elements with region IDs at each region’s center.\n\n\nkit.glaze\nAdd regions as overlay (default) or underlay to an existing outline."
+    "text": "Main UI components for creating interactive maps\n\n\n\ninput_map\nA map whose regions the user clicks to choose, as a Shiny input.\n\n\noutput_map\nThe place in the UI where a render_map output is drawn.\n\n\nrender_map\nDecorator for the server function that draws an output_map.\n\n\nupdate_map\nUpdate an input_map or output_map without full re-render.\n\n\nMap\nCreate map from Outline object.\n\n\ntypes.MapBuilder\nFluent builder for constructing map payloads with method chaining.\n\n\nOutline\nCanonical outline representation with polymorphic elements.\n\n\nWash\nCreate configured map functions with custom default aesthetics.\n\n\ndefault_wash\nThe look every map gets unless you make your own Wash.\n\n\n\n\n\n\nMode classes controlling selection behavior\n\n\n\nmode.Single\nSingle selection mode with customization options.\n\n\nmode.Multiple\nMultiple selection mode with customization options.\n\n\nmode.Cycle\nCycle mode - finite state cycling (e.g., traffic light survey).\n\n\nmode.Count\nCount mode - unbounded counting.\n\n\nmode.Display\nDisplay-only mode for output_map.\n\n\n\n\n\n\nClasses for styling map regions\n\n\n\naes.Shape\nCreate shape aesthetic (fill and stroke).\n\n\naes.Line\nCreate line aesthetic (stroke only, no fill).\n\n\naes.Text\nCreate text aesthetic (fill for color, stroke for outline).\n\n\naes.ByState\nContainer for element aesthetics across interaction states.\n\n\naes.ByGroup\nContainer for aesthetics by group/region name.\n\n\naes.Indexed\nCreate indexed aesthetic for multi-state modes (Cycle, Count).\n\n\n\n\n\n\nFunctions for generating fill colors\n\n\n\naes.color.scale_sequential\nCreate a sequential color scale based on counts.\n\n\naes.color.scale_continuous\nColor data values (populations, ratios, …) along a sequential palette.\n\n\naes.color.scale_diverging\nCreate a diverging color scale (red-white-blue style).\n\n\naes.color.scale_qualitative\nCreate a qualitative color scale for categorical data.\n\n\n\n\n\n\nLists of colors for scales and aes.Indexed, following Color Universal Design (CUD)\n\n\n\naes.color.QUALITATIVE\nSeven hues for categories (Okabe–Ito without black). Default of scale_qualitative.\n\n\naes.color.SEQUENTIAL_BLUE\nSeven blues, light to dark. Default of scale_sequential and scale_continuous.\n\n\naes.color.SEQUENTIAL_GREEN\nSeven greens, light to dark.\n\n\naes.color.SEQUENTIAL_ORANGE\nSeven oranges, light to dark.\n\n\naes.color.BINARY_TOGGLE\nOff and on: light gray, then blue.\n\n\naes.color.BINARY_GREEN\nOff and on: light gray, then green.\n\n\naes.color.BINARY_RED\nOff and on: light gray, then red.\n\n\naes.color.HUE_CYCLE_4\nFour states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue).\n\n\naes.color.SENTIMENT_3\nThree states: negative (red), neutral (light gray), positive (blue).\n\n\naes.color.PRIORITY_5\nFive states, darker with priority: none (gray), then light orange to dark red.\n\n\naes.color.LIKERT_5\nFive agreement levels: red, pink, light gray, light blue, blue.\n\n\naes.color.NEUTRALS\nDefault stroke, active stroke and fill: dark slate and light slate gray.\n\n\n\n\n\n\nPARENT proxy for relative aesthetic values\n\n\n\nPARENT\n\n\n\nRelativeExpr\nA deferred expression that references a parent property.\n\n\nresolve_region\nResolve the final aesthetic for a region given its state.\n\n\npreview_region\nPreview the aesthetic resolution for a region with verbose output.\n\n\n\n\n\n\nTools for working with SVG outlines\n\n\n\noutline.Regions\nDictionary subclass with clean repr for region data.\n\n\noutline.export_svg\nExport shinymap outline to SVG file.\n\n\noutline.load_sample\nLoad one of the sample maps bundled with shinymap.\n\n\n\n\n\n\nElement classes that make up an outline\n\n\n\nsvg.Circle\nCircle element with bounds calculation and JSON serialization.\n\n\nsvg.Ellipse\nEllipse element with bounds calculation and JSON serialization.\n\n\nsvg.Line\nLine element with bounds calculation and JSON serialization.\n\n\nsvg.Path\nPath element with bounds calculation and JSON serialization.\n\n\nsvg.Polygon\nPolygon element with bounds calculation and JSON serialization.\n\n\nsvg.Rect\nRectangle element with bounds calculation and JSON serialization.\n\n\nsvg.Text\nText element with bounds calculation and JSON serialization.\n\n\nsvg.is_stroke_only_candidate\nDetect if elements are likely intended as lines rather than filled shapes.\n\n\n\n\n\n\nInspect resolved aesthetics and export static SVG without a Shiny session\n\n\n\nStillLife\nStatic snapshot of a map for aesthetic analysis and SVG export.\n\n\n\n\n\n\nProgrammatic counterparts of the sketch app (python -m shinymap.kit.sketch)\n\n\n\nkit.convert\nConvert SVG or JSON file to shinymap JSON format.\n\n\nkit.apply_mapping\nApply a mapping dict to convert an outline.\n\n\nkit.generate_code\nGenerate Python code for the conversion.\n\n\nkit.describe\nGenerate Text elements with region IDs at each region’s center.\n\n\nkit.glaze\nAdd regions as overlay (default) or underlay to an existing outline."
   },
   {
     "objectID": "python/index.html#core-components",
@@ -600,6 +600,13 @@
     "title": "Python API Reference",
     "section": "",
     "text": "Functions for generating fill colors\n\n\n\naes.color.scale_sequential\nCreate a sequential color scale based on counts.\n\n\naes.color.scale_continuous\nColor data values (populations, ratios, …) along a sequential palette.\n\n\naes.color.scale_diverging\nCreate a diverging color scale (red-white-blue style).\n\n\naes.color.scale_qualitative\nCreate a qualitative color scale for categorical data."
+  },
+  {
+    "objectID": "python/index.html#color-palettes",
+    "href": "python/index.html#color-palettes",
+    "title": "Python API Reference",
+    "section": "",
+    "text": "Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)\n\n\n\naes.color.QUALITATIVE\nSeven hues for categories (Okabe–Ito without black). Default of scale_qualitative.\n\n\naes.color.SEQUENTIAL_BLUE\nSeven blues, light to dark. Default of scale_sequential and scale_continuous.\n\n\naes.color.SEQUENTIAL_GREEN\nSeven greens, light to dark.\n\n\naes.color.SEQUENTIAL_ORANGE\nSeven oranges, light to dark.\n\n\naes.color.BINARY_TOGGLE\nOff and on: light gray, then blue.\n\n\naes.color.BINARY_GREEN\nOff and on: light gray, then green.\n\n\naes.color.BINARY_RED\nOff and on: light gray, then red.\n\n\naes.color.HUE_CYCLE_4\nFour states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue).\n\n\naes.color.SENTIMENT_3\nThree states: negative (red), neutral (light gray), positive (blue).\n\n\naes.color.PRIORITY_5\nFive states, darker with priority: none (gray), then light orange to dark red.\n\n\naes.color.LIKERT_5\nFive agreement levels: red, pink, light gray, light blue, blue.\n\n\naes.color.NEUTRALS\nDefault stroke, active stroke and fill: dark slate and light slate gray."
   },
   {
     "objectID": "python/index.html#relative-expressions",
@@ -677,6 +684,48 @@
     "title": "aes.color.scale_diverging",
     "section": "",
     "text": "Name\nType\nDescription\n\n\n\n\n\ndict[str, str]\nMapping of region_id to hex color"
+  },
+  {
+    "objectID": "python/aes.color.SEQUENTIAL_ORANGE.html",
+    "href": "python/aes.color.SEQUENTIAL_ORANGE.html",
+    "title": "aes.color.SEQUENTIAL_ORANGE",
+    "section": "",
+    "text": "aes.color.SEQUENTIAL_ORANGE\naes.color.SEQUENTIAL_ORANGE\nSeven oranges, light to dark."
+  },
+  {
+    "objectID": "python/aes.color.SEQUENTIAL_BLUE.html",
+    "href": "python/aes.color.SEQUENTIAL_BLUE.html",
+    "title": "aes.color.SEQUENTIAL_BLUE",
+    "section": "",
+    "text": "aes.color.SEQUENTIAL_BLUE\naes.color.SEQUENTIAL_BLUE\nSeven blues, light to dark. Default of scale_sequential and scale_continuous."
+  },
+  {
+    "objectID": "python/aes.color.QUALITATIVE.html",
+    "href": "python/aes.color.QUALITATIVE.html",
+    "title": "aes.color.QUALITATIVE",
+    "section": "",
+    "text": "aes.color.QUALITATIVE\naes.color.QUALITATIVE\nSeven hues for categories (Okabe–Ito without black). Default of scale_qualitative."
+  },
+  {
+    "objectID": "python/aes.color.NEUTRALS.html",
+    "href": "python/aes.color.NEUTRALS.html",
+    "title": "aes.color.NEUTRALS",
+    "section": "",
+    "text": "aes.color.NEUTRALS\naes.color.NEUTRALS\nDefault stroke, active stroke and fill: dark slate and light slate gray."
+  },
+  {
+    "objectID": "python/aes.color.HUE_CYCLE_4.html",
+    "href": "python/aes.color.HUE_CYCLE_4.html",
+    "title": "aes.color.HUE_CYCLE_4",
+    "section": "",
+    "text": "aes.color.HUE_CYCLE_4\naes.color.HUE_CYCLE_4\nFour states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue)."
+  },
+  {
+    "objectID": "python/aes.color.BINARY_RED.html",
+    "href": "python/aes.color.BINARY_RED.html",
+    "title": "aes.color.BINARY_RED",
+    "section": "",
+    "text": "aes.color.BINARY_RED\naes.color.BINARY_RED\nOff and on: light gray, then red."
   },
   {
     "objectID": "python/aes.Text.html",
@@ -1078,11 +1127,53 @@
     "text": "&gt;&gt;&gt; from shinymap import aes\n&gt;&gt;&gt; region_aes = aes.Shape(fill_color=\"#3b82f6\", stroke_color=\"#000\", stroke_width=1)"
   },
   {
+    "objectID": "python/aes.color.BINARY_GREEN.html",
+    "href": "python/aes.color.BINARY_GREEN.html",
+    "title": "aes.color.BINARY_GREEN",
+    "section": "",
+    "text": "aes.color.BINARY_GREEN\naes.color.BINARY_GREEN\nOff and on: light gray, then green."
+  },
+  {
+    "objectID": "python/aes.color.BINARY_TOGGLE.html",
+    "href": "python/aes.color.BINARY_TOGGLE.html",
+    "title": "aes.color.BINARY_TOGGLE",
+    "section": "",
+    "text": "aes.color.BINARY_TOGGLE\naes.color.BINARY_TOGGLE\nOff and on: light gray, then blue."
+  },
+  {
+    "objectID": "python/aes.color.LIKERT_5.html",
+    "href": "python/aes.color.LIKERT_5.html",
+    "title": "aes.color.LIKERT_5",
+    "section": "",
+    "text": "aes.color.LIKERT_5\naes.color.LIKERT_5\nFive agreement levels: red, pink, light gray, light blue, blue."
+  },
+  {
+    "objectID": "python/aes.color.PRIORITY_5.html",
+    "href": "python/aes.color.PRIORITY_5.html",
+    "title": "aes.color.PRIORITY_5",
+    "section": "",
+    "text": "aes.color.PRIORITY_5\naes.color.PRIORITY_5\nFive states, darker with priority: none (gray), then light orange to dark red."
+  },
+  {
+    "objectID": "python/aes.color.SENTIMENT_3.html",
+    "href": "python/aes.color.SENTIMENT_3.html",
+    "title": "aes.color.SENTIMENT_3",
+    "section": "",
+    "text": "aes.color.SENTIMENT_3\naes.color.SENTIMENT_3\nThree states: negative (red), neutral (light gray), positive (blue)."
+  },
+  {
+    "objectID": "python/aes.color.SEQUENTIAL_GREEN.html",
+    "href": "python/aes.color.SEQUENTIAL_GREEN.html",
+    "title": "aes.color.SEQUENTIAL_GREEN",
+    "section": "",
+    "text": "aes.color.SEQUENTIAL_GREEN\naes.color.SEQUENTIAL_GREEN\nSeven greens, light to dark."
+  },
+  {
     "objectID": "python/aes.color.scale_continuous.html",
     "href": "python/aes.color.scale_continuous.html",
     "title": "aes.color.scale_continuous",
     "section": "",
-    "text": "aes.color.scale_continuous(\n    values,\n    region_ids,\n    palette=SEQUENTIAL_BLUE,\n    neutral_color=NEUTRALS['fill'],\n    vmin=None,\n    vmax=None,\n)\nColor data values (populations, ratios, …) along a sequential palette.\nFor data rather than click counts: values may be floats, the range is set by vmin / vmax (values outside are clamped), and regions without a value (missing, None or NaN) get neutral_color, so “no data” stays distinguishable from the lowest value. For counts from a Count input, use scale_sequential, which treats a missing region as zero.\n\n\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\nDefault\n\n\n\n\nvalues\nMapping[str, float | None]\nMapping of region_id to a number (int, float, numpy scalars).\nrequired\n\n\nregion_ids\nlist[str]\nAll region IDs to include.\nrequired\n\n\npalette\nlist[str]\nColor palette to use (default: shinymap.aes.color.SEQUENTIAL_BLUE).\nSEQUENTIAL_BLUE\n\n\nneutral_color\nstr\nColor for regions without a value.\nNEUTRALS['fill']\n\n\nvmin\nfloat | None\nValue mapped to palette[0]. Default: the minimum value.\nNone\n\n\nvmax\nfloat | None\nValue mapped to palette[-1]. Default: the maximum value.\nNone\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\n\n\n\n\n\ndict[str, str]\nMapping of region_id to hex color.\n\n\n\n\n\n\n&gt;&gt;&gt; from shinymap.aes.color import scale_continuous\n&gt;&gt;&gt; fills = scale_continuous({\"a\": 1.5, \"b\": 4.5}, [\"a\", \"b\", \"c\"])\n&gt;&gt;&gt; fills[\"a\"], fills[\"b\"], fills[\"c\"]\n('#eff6ff', '#1d4ed8', '#e2e8f0')"
+    "text": "aes.color.scale_continuous(\n    values,\n    region_ids,\n    palette=SEQUENTIAL_BLUE,\n    neutral_color=NEUTRALS['fill'],\n    vmin=None,\n    vmax=None,\n)\nColor data values (populations, ratios, …) along a sequential palette.\nFor data rather than click counts: values may be floats, the range is set by vmin / vmax (values outside are clamped), and regions without a value (missing, None or NaN) get neutral_color, so “no data” stays distinguishable from the lowest value. For counts from a Count input, use scale_sequential, which treats a missing region as zero.\n\n\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\nDefault\n\n\n\n\nvalues\nMapping[str, float | None]\nMapping of region_id to a number (int, float, numpy scalars).\nrequired\n\n\nregion_ids\nlist[str]\nAll region IDs to include.\nrequired\n\n\npalette\nlist[str]\nColor palette to use (default: shinymap.aes.color.SEQUENTIAL_BLUE).\nSEQUENTIAL_BLUE\n\n\nneutral_color\nstr\nColor for regions without a value.\nNEUTRALS['fill']\n\n\nvmin\nfloat | None\nValue mapped to palette[0]. Default: the minimum value.\nNone\n\n\nvmax\nfloat | None\nValue mapped to palette[-1]. Default: the maximum value.\nNone\n\n\n\n\n\n\n\n\n\nName\nType\nDescription\n\n\n\n\n\ndict[str, str]\nMapping of region_id to hex color.\n\n\n\n\n\n\n&gt;&gt;&gt; from shinymap.aes.color import scale_continuous\n&gt;&gt;&gt; fills = scale_continuous({\"a\": 1.5, \"b\": 4.5}, [\"a\", \"b\", \"c\"])\n&gt;&gt;&gt; fills[\"a\"], fills[\"b\"], fills[\"c\"]\n('#f9f9f9', '#00366c', '#e2e8f0')"
   },
   {
     "objectID": "python/aes.color.scale_continuous.html#parameters",
@@ -1103,7 +1194,7 @@
     "href": "python/aes.color.scale_continuous.html#examples",
     "title": "aes.color.scale_continuous",
     "section": "",
-    "text": "&gt;&gt;&gt; from shinymap.aes.color import scale_continuous\n&gt;&gt;&gt; fills = scale_continuous({\"a\": 1.5, \"b\": 4.5}, [\"a\", \"b\", \"c\"])\n&gt;&gt;&gt; fills[\"a\"], fills[\"b\"], fills[\"c\"]\n('#eff6ff', '#1d4ed8', '#e2e8f0')"
+    "text": "&gt;&gt;&gt; from shinymap.aes.color import scale_continuous\n&gt;&gt;&gt; fills = scale_continuous({\"a\": 1.5, \"b\": 4.5}, [\"a\", \"b\", \"c\"])\n&gt;&gt;&gt; fills[\"a\"], fills[\"b\"], fills[\"c\"]\n('#f9f9f9', '#00366c', '#e2e8f0')"
   },
   {
     "objectID": "python/aes.color.scale_qualitative.html",
@@ -1512,6 +1603,13 @@
     "text": "Coloring by value\nshinymap.aes.color turns data into one color per region. Pass the result to Map(fill_color=...), typically from @render_map so the colors follow your data (other properties set with aes= are kept). scale_sequential is for counts from a Count input: regions not in the dict count as zero and get the lightest color.\nfrom shinymap import Map, output_map, render_map\nfrom shinymap.aes.color import scale_sequential\n\noutput_map(\"result\", outline)\n\n@render_map\ndef result():\n    colors = scale_sequential(counts, region_ids, max_count=5)\n    return Map(fill_color=colors)\nFor data such as populations or ratios, use scale_continuous. It takes floats, maps vmin to the lightest color and vmax to the darkest, and gives regions without a value a neutral gray, so “no data” does not look like the lowest value:\nfrom shinymap.aes.color import scale_continuous\n\nrates = {\"r0\": 12.5, \"r1\": 48.0, \"r2\": None}  # r2 and regions not listed: no data\ncolors = scale_continuous(rates, region_ids, vmin=0, vmax=100)\n\n\n\n\n\n\nscale_sequential: counts\n\n\n\n\n\n\n\nscale_continuous: data, gray where missing\n\n\n\n\n\n\n\n\n\nscale_diverging: below / above a midpoint\n\n\n\n\n\n\n\nscale_qualitative: categories"
   },
   {
+    "objectID": "vignettes/aesthetics.html#bundled-palettes",
+    "href": "vignettes/aesthetics.html#bundled-palettes",
+    "title": "Aesthetics",
+    "section": "Bundled palettes",
+    "text": "Bundled palettes\nshinymap.aes.color also has ready-made lists of colors. Pass one as palette= to a scale, or as fill_color= to aes.Indexed for a Cycle or Count input:\nfrom shinymap import aes\nfrom shinymap.aes.color import LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential\nfrom shinymap.mode import Cycle\n\ncolors = scale_sequential(counts, region_ids, palette=SEQUENTIAL_ORANGE)\nmode = Cycle(n=5, aes=aes.Indexed(fill_color=LIKERT_5))\nA palette is used from its first color: state or count 0 takes palette[0], and the order reads naturally (light to dark, disagree to agree). Which state a region starts in is part of your study’s design: set it with the input’s value=.\nAll of them follow Color Universal Design (CUD): no two colors differ only by red versus green, and the ordered palettes get darker at every step. QUALITATIVE and HUE_CYCLE_4 use the Okabe–Ito colors; the sequential palettes, SENTIMENT_3, LIKERT_5 and PRIORITY_5 come from R’s hcl.colors().\n\n\n\n\n\n\n\n\nPalette\nColors\nFor\n\n\n\n\nQUALITATIVE\n\ncategories; the default of scale_qualitative\n\n\nSEQUENTIAL_BLUE\n\ncounts and data; the default of scale_sequential and scale_continuous\n\n\nSEQUENTIAL_GREEN\n\ncounts and data\n\n\nSEQUENTIAL_ORANGE\n\ncounts and data\n\n\nBINARY_TOGGLE\n\noff / on\n\n\nBINARY_GREEN\n\noff / on\n\n\nBINARY_RED\n\noff / on\n\n\nHUE_CYCLE_4\n\nunrated / bad / okay / good\n\n\nSENTIMENT_3\n\nnegative / neutral / positive\n\n\nPRIORITY_5\n\nnone / low / medium / high / critical\n\n\nLIKERT_5\n\nstrongly disagree … strongly agree"
+  },
+  {
     "objectID": "vignettes/aesthetics.html#selecting-on-a-map-colored-by-data",
     "href": "vignettes/aesthetics.html#selecting-on-a-map-colored-by-data",
     "title": "Aesthetics",
@@ -1712,6 +1810,6 @@
     "href": "typescript/variables/qualitative.html",
     "title": "Variable: qualitative",
     "section": "",
-    "text": "shinymap TypeScript API\n\nshinymap TypeScript API / qualitative\n\nVariable: qualitative\n\nconst qualitative: string[]\n\nDefined in: palette.ts:8"
+    "text": "shinymap TypeScript API\n\nshinymap TypeScript API / qualitative\n\nVariable: qualitative\n\nconst qualitative: string[]\n\nDefined in: palette.ts:9"
   }
 ]

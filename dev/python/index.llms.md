@@ -52,6 +52,25 @@ Functions for generating fill colors
 | [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
 | [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
 
+## Color Palettes
+
+Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)
+
+|  |  |
+|----|----|
+| [aes.color.QUALITATIVE](../python/aes.color.QUALITATIVE.llms.md#shinymap.aes.color.QUALITATIVE) | Seven hues for categories (Okabe–Ito without black). Default of `scale_qualitative`. |
+| [aes.color.SEQUENTIAL_BLUE](../python/aes.color.SEQUENTIAL_BLUE.llms.md#shinymap.aes.color.SEQUENTIAL_BLUE) | Seven blues, light to dark. Default of `scale_sequential` and `scale_continuous`. |
+| [aes.color.SEQUENTIAL_GREEN](../python/aes.color.SEQUENTIAL_GREEN.llms.md#shinymap.aes.color.SEQUENTIAL_GREEN) | Seven greens, light to dark. |
+| [aes.color.SEQUENTIAL_ORANGE](../python/aes.color.SEQUENTIAL_ORANGE.llms.md#shinymap.aes.color.SEQUENTIAL_ORANGE) | Seven oranges, light to dark. |
+| [aes.color.BINARY_TOGGLE](../python/aes.color.BINARY_TOGGLE.llms.md#shinymap.aes.color.BINARY_TOGGLE) | Off and on: light gray, then blue. |
+| [aes.color.BINARY_GREEN](../python/aes.color.BINARY_GREEN.llms.md#shinymap.aes.color.BINARY_GREEN) | Off and on: light gray, then green. |
+| [aes.color.BINARY_RED](../python/aes.color.BINARY_RED.llms.md#shinymap.aes.color.BINARY_RED) | Off and on: light gray, then red. |
+| [aes.color.HUE_CYCLE_4](../python/aes.color.HUE_CYCLE_4.llms.md#shinymap.aes.color.HUE_CYCLE_4) | Four states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue). |
+| [aes.color.SENTIMENT_3](../python/aes.color.SENTIMENT_3.llms.md#shinymap.aes.color.SENTIMENT_3) | Three states: negative (red), neutral (light gray), positive (blue). |
+| [aes.color.PRIORITY_5](../python/aes.color.PRIORITY_5.llms.md#shinymap.aes.color.PRIORITY_5) | Five states, darker with priority: none (gray), then light orange to dark red. |
+| [aes.color.LIKERT_5](../python/aes.color.LIKERT_5.llms.md#shinymap.aes.color.LIKERT_5) | Five agreement levels: red, pink, light gray, light blue, blue. |
+| [aes.color.NEUTRALS](../python/aes.color.NEUTRALS.llms.md#shinymap.aes.color.NEUTRALS) | Default stroke, active stroke and fill: dark slate and light slate gray. |
+
 ## Relative Expressions
 
 PARENT proxy for relative aesthetic values
