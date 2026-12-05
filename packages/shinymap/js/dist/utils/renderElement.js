@@ -14,10 +14,16 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * @returns React SVG element
  */
 export function renderElement(props) {
-    const { element, key, fill, fillOpacity, stroke, strokeWidth, strokeDasharray, nonScalingStroke, cursor, pointerEvents, onClick, onMouseEnter, onMouseLeave, onFocus, onBlur, tooltip, extraProps, } = props;
+    const { element, key, fill, fillOpacity, stroke, strokeWidth, strokeDasharray, nonScalingStroke, cursor, pointerEvents, onClick, onMouseEnter, onMouseLeave, onFocus, onBlur, onKeyDown, tabIndex, role, ariaChecked, ariaLabel, elementRef, tooltip, extraProps, } = props;
     // Non-scaling stroke: default to true for predictable stroke widths
     // When true, stroke-width is in screen pixels regardless of viewBox scaling
     const vectorEffect = nonScalingStroke !== false ? "non-scaling-stroke" : undefined;
+    // Focusable elements suppress the UA focus ring: shinymap draws its own
+    // focus overlay, which is not obscured by neighboring regions' fills.
+    const focusable = tabIndex !== undefined;
+    const style = cursor || focusable
+        ? { ...(cursor ? { cursor } : {}), ...(focusable ? { outline: "none" } : {}) }
+        : undefined;
     // Common props for all SVG elements
     const commonProps = {
         fill,
@@ -26,13 +32,19 @@ export function renderElement(props) {
         strokeWidth,
         strokeDasharray,
         vectorEffect,
-        style: cursor ? { cursor } : undefined,
+        style,
         pointerEvents,
         onClick,
         onMouseEnter,
         onMouseLeave,
         onFocus,
         onBlur,
+        onKeyDown,
+        tabIndex,
+        role,
+        "aria-checked": ariaChecked,
+        "aria-label": ariaLabel,
+        ref: elementRef,
         ...extraProps,
     };
     // Title element for tooltip (works inside any SVG element)

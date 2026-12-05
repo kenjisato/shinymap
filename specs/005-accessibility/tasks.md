@@ -1,8 +1,8 @@
 # Tasks: Keyboard Navigation and ARIA Support
 
 **Branching**: `feature/005-accessibility` (this branch) ← `task/T00X-*`
-branches, squash-merged. Rebase this feature branch onto `dev` after PR #19
-merges. All design decisions in [plan.md](plan.md); requirements in
+branches, squash-merged. `dev` merged in on 2026-12-04 (#106); not in
+0.4.0. All design decisions in [plan.md](plan.md); requirements in
 [spec.md](spec.md). Implementation sessions: Sonnet-class per AGENTS.md
 model routing.
 
@@ -90,6 +90,10 @@ model routing.
 ## Phase 3: OutputMap (`packages/shinymap/js/src/components/OutputMap.tsx`)
 
 - [ ] T008 Clickable Display mode a11y (depends: T007 — reuse patterns)
+  - Re-check after the dev merge (#106): line refs below predate #57;
+    onFocus/onBlur are now at OutputMap.tsx:336-337, and OutputMap has
+    per-region looks from #57 (mirror merged InputMap). Since #56,
+    `output_map()` without an outline keeps click input — cover it too.
   - Gate everything on `mode.clickable` (OutputMap.tsx:77): roving
     tabindex, handleKeyDown (navigation + Enter/Space → onRegionClick),
     `role="group"` root / `role="button"` regions, focus overlay
@@ -119,6 +123,8 @@ model routing.
 ## Phase 4: Tests
 
 - [ ] T009 Playwright integration tests (depends: T008)
+  - Bundles were regenerated with T004-T007 at the #106 handoff; rerun
+    `make build` and commit only if T008/T014 changed them.
   - **First** run `make build` and commit the regenerated bundles
     (`js/dist/`, `python/src/shinymap/www/`) as one `chore:` commit —
     T002-T008 deliberately keep generated artifacts out of task commits so
@@ -140,10 +146,13 @@ model routing.
 ## Phase 5: Docs and wrap-up
 
 - [ ] T011 Documentation (depends: T010) [P with T012]
-  - Rewrite dev/SPEC.md §Accessibility (lines ~730-747): implemented
+  - Rewrite dev/SPEC.md §Accessibility (now ~795-814): implemented
     behavior, D1 rationale (selection does not follow focus), documented
     limitations (DOM-order navigation, few-hundred-regions guidance)
-  - CHANGELOG.md entry under Unreleased/0.3.0
+  - CHANGELOG.md entry under `[Unreleased]` (0.3.0 is released)
+  - Constitution v1.1.0 VII (docs grow with the code): no Python API
+    change here (plan D6), but decide with the user whether a `docs/`
+    page on keyboard use is added
 - [ ] T012 Manual cross-browser check (depends: T010, T014) [P with T011]
   - Firefox + Safari: Tab reaches map, ring visible, arrows/Enter work
     (CI is chromium-only); record results here

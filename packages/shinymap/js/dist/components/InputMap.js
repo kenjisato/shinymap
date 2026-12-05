@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRenderedRegion, DEFAULT_AESTHETIC_VALUES, DEFAULT_HOVER_AESTHETIC, getAesForRegion, getIndexedDataForRegion, isAesPayload, resolveIndexedAesthetic, } from "../types";
+import { DEFAULT_FOCUS_AESTHETIC, KEY_BINDINGS } from "../a11y";
 import { normalizeRegions } from "../utils/regions";
 import { assignLayers, resolveGroupAesthetic } from "../utils/layers";
 import { renderElement } from "../utils/renderElement";
@@ -24,7 +25,7 @@ function normalizeFillColor(fillColor, regions) {
     return fillColor;
 }
 export function InputMap(props) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l;
     const { regions, tooltips, fillColor, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, value, onChange, resolveAesthetic, regionProps, } = props;
     // Detect v0.3 payload format (has __all or _metadata at top level)
     const isV03Format = isAesPayload(aes);
@@ -64,9 +65,30 @@ export function InputMap(props) {
     const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata]);
     const normalizedFillColor = useMemo(() => normalizeFillColor(fillColor, normalizedRegions), [fillColor, normalizedRegions]);
     const [hovered, setHovered] = useState(null);
+    // Keyboard focus is tracked separately from hover: the two states are
+    // independent and can be visible at the same time (spec AC6).
+    const [focusedRegion, setFocusedRegion] = useState(null);
+    // Roving tabindex: exactly one region is reachable by Tab; arrow keys move
+    // between regions inside the widget. null until the user focuses a region,
+    // at which point the effective target below takes over.
+    const [tabTarget, setTabTarget] = useState(null);
+    // First rendered SVG element per region, for programmatic focus
+    const regionRefs = useRef(new Map());
     // Use internal state for counts, initialized from value prop
     const [counts, setCounts] = useState(value !== null && value !== void 0 ? value : {});
     const selected = useMemo(() => buildSelected(counts), [counts]);
+    // Keyboard navigation order: base-layer regions in DOM order. Overlay,
+    // underlay, hidden and annotation regions are excluded by construction,
+    // as are base regions that render no elements.
+    const interactiveIds = useMemo(() => Array.from(layerAssignment.base).filter((id) => { var _a; return (_a = normalizedRegions[id]) === null || _a === void 0 ? void 0 : _a.length; }), [layerAssignment.base, normalizedRegions]);
+    // The single region with tabIndex=0. Until the user focuses one, Tab lands
+    // on the first selected region (radio convention), else the first region.
+    const effectiveTabTarget = (_k = (_j = (_h = (tabTarget !== null && interactiveIds.includes(tabTarget) ? tabTarget : null)) !== null && _h !== void 0 ? _h : interactiveIds.find((id) => selected.has(id))) !== null && _j !== void 0 ? _j : interactiveIds[0]) !== null && _k !== void 0 ? _k : null;
+    const focusRegion = (id) => {
+        var _a;
+        setTabTarget(id);
+        (_a = regionRefs.current.get(id)) === null || _a === void 0 ? void 0 : _a.focus();
+    };
     // Sync internal state when value prop changes (for update_map)
     useEffect(() => {
         if (value !== undefined) {
@@ -114,6 +136,76 @@ export function InputMap(props) {
         setCounts(next);
         onChange === null || onChange === void 0 ? void 0 : onChange(next);
     };
+    // Step a region's value by delta without going through the click path.
+    // Only count and cycle modes expose this (spec R1); count is unbounded
+    // upward and floors at 0, cycle wraps modulo n.
+    const adjustCount = (id, delta) => {
+        var _a;
+        const current = (_a = counts[id]) !== null && _a !== void 0 ? _a : 0;
+        const next = modeType === "cycle"
+            ? (((current + delta) % effectiveCycle) + effectiveCycle) % effectiveCycle
+            : Math.max(0, current + delta);
+        if (next === current)
+            return;
+        const updated = { ...counts, [id]: next };
+        setCounts(updated);
+        onChange === null || onChange === void 0 ? void 0 : onChange(updated);
+    };
+    const handleKeyDown = (id, event) => {
+        const action = KEY_BINDINGS[event.key];
+        // Unbound keys must fall through untouched so browser and screen-reader
+        // shortcuts keep working.
+        if (!action)
+            return;
+        const index = interactiveIds.indexOf(id);
+        if (index === -1)
+            return;
+        const total = interactiveIds.length;
+        switch (action) {
+            case "next":
+                event.preventDefault();
+                focusRegion(interactiveIds[(index + 1) % total]);
+                break;
+            case "prev":
+                event.preventDefault();
+                focusRegion(interactiveIds[(index - 1 + total) % total]);
+                break;
+            case "first":
+                event.preventDefault();
+                focusRegion(interactiveIds[0]);
+                break;
+            case "last":
+                event.preventDefault();
+                focusRegion(interactiveIds[total - 1]);
+                break;
+            case "activate":
+                // Same code path as a mouse click, so every mode behaves identically
+                // whether it was reached by pointer or keyboard (spec R1).
+                event.preventDefault();
+                handleClick(id);
+                break;
+            case "increment":
+            case "decrement":
+                // +/- only mean something where a region holds a value. Elsewhere
+                // they stay unhandled so the keystroke reaches the browser.
+                if (modeType !== "count" && modeType !== "cycle")
+                    return;
+                event.preventDefault();
+                adjustCount(id, action === "increment" ? 1 : -1);
+                break;
+        }
+    };
+    // ARIA roles per spec R2. Single selection is a radio group; every other
+    // input mode is a plain group, because no native role captures "counter"
+    // or "cycling state" semantics.
+    const rootRole = modeType === "single" ? "radiogroup" : "group";
+    const regionRole = modeType === "single" ? "radio" : modeType === "multiple" ? "checkbox" : "button";
+    // Only radio and checkbox carry a checked state. For count and cycle the
+    // value goes into the accessible name instead ("Tokyo, 3"), since a button
+    // has nothing to be checked about.
+    const usesCheckedState = modeType === "single" || modeType === "multiple";
+    // The root svg has no accessible name: input_map() has no label to point
+    // at (see plan.md D4 / T001). Regions are named individually below.
     // Helper to determine element type for a region from _metadata
     const getElementType = (regionId) => {
         var _a, _b;
@@ -180,7 +272,7 @@ export function InputMap(props) {
         const groupAes = resolveGroupAesthetic(id, aesGroup, outlineMetadata);
         return { base: { ...aesBase, ...(groupAes !== null && groupAes !== void 0 ? groupAes : {}) }, select: aesSelect, hover: aesHover };
     };
-    return (_jsxs("svg", { role: "img", className: className, style: { width: "100%", height: "100%", ...containerStyle }, viewBox: viewBox, children: [_jsx("g", { children: renderNonInteractiveLayer(layerAssignment.underlay, "underlay") }), _jsx("g", { children: Array.from(layerAssignment.base).flatMap((id) => {
+    return (_jsxs("svg", { role: rootRole, className: className, style: { width: "100%", height: "100%", ...containerStyle }, viewBox: viewBox, children: [_jsx("g", { children: renderNonInteractiveLayer(layerAssignment.underlay, "underlay") }), _jsx("g", { children: Array.from(layerAssignment.base).flatMap((id) => {
                     var _a;
                     const elements = normalizedRegions[id];
                     if (!elements)
@@ -259,25 +351,58 @@ export function InputMap(props) {
                     });
                     const handleMouseEnter = () => setHovered(id);
                     const handleMouseLeave = () => setHovered((current) => (current === id ? null : current));
+                    // Focusing a region also makes it the roving tab target, so Tab
+                    // re-entry returns to wherever the user last was — including after
+                    // a mouse click, which focuses the element it hits.
+                    const handleFocus = () => {
+                        setFocusedRegion(id);
+                        setTabTarget(id);
+                    };
+                    const handleBlur = () => setFocusedRegion((current) => (current === id ? null : current));
                     // Render each element in the region
-                    return elements.map((element, index) => renderElement({
-                        element,
-                        key: `${id}-${index}`,
-                        fill: region.aesthetic.fillColor,
-                        fillOpacity: region.aesthetic.fillOpacity,
-                        stroke: region.aesthetic.strokeColor,
-                        strokeWidth: region.aesthetic.strokeWidth,
-                        strokeDasharray: region.aesthetic.strokeDasharray,
-                        nonScalingStroke: region.aesthetic.nonScalingStroke,
-                        cursor: "pointer",
-                        onMouseEnter: handleMouseEnter,
-                        onMouseLeave: handleMouseLeave,
-                        onFocus: handleMouseEnter,
-                        onBlur: handleMouseLeave,
-                        onClick: () => handleClick(id),
-                        tooltip,
-                        extraProps: extraProps,
-                    }));
+                    return elements.map((element, index) => {
+                        // A region may consist of several elements (e.g. a mainland plus
+                        // islands). Only the first carries the keyboard affordances, so
+                        // the region is one stop for arrow navigation and one node for
+                        // assistive technology.
+                        const isFocusTarget = index === 0;
+                        // Fall back to the region id when no tooltip is supplied: an
+                        // imperfect name beats an unnamed control.
+                        const accessibleName = usesCheckedState
+                            ? (tooltip !== null && tooltip !== void 0 ? tooltip : id)
+                            : `${tooltip !== null && tooltip !== void 0 ? tooltip : id}, ${count}`;
+                        return renderElement({
+                            element,
+                            key: `${id}-${index}`,
+                            fill: region.aesthetic.fillColor,
+                            fillOpacity: region.aesthetic.fillOpacity,
+                            stroke: region.aesthetic.strokeColor,
+                            strokeWidth: region.aesthetic.strokeWidth,
+                            strokeDasharray: region.aesthetic.strokeDasharray,
+                            nonScalingStroke: region.aesthetic.nonScalingStroke,
+                            cursor: "pointer",
+                            onMouseEnter: handleMouseEnter,
+                            onMouseLeave: handleMouseLeave,
+                            onFocus: handleFocus,
+                            onBlur: handleBlur,
+                            onClick: () => handleClick(id),
+                            onKeyDown: isFocusTarget ? (event) => handleKeyDown(id, event) : undefined,
+                            tabIndex: isFocusTarget ? (id === effectiveTabTarget ? 0 : -1) : undefined,
+                            role: isFocusTarget ? regionRole : undefined,
+                            ariaChecked: isFocusTarget && usesCheckedState ? isSelected : undefined,
+                            ariaLabel: isFocusTarget ? accessibleName : undefined,
+                            elementRef: isFocusTarget
+                                ? (el) => {
+                                    if (el)
+                                        regionRefs.current.set(id, el);
+                                    else
+                                        regionRefs.current.delete(id);
+                                }
+                                : undefined,
+                            tooltip,
+                            extraProps: extraProps,
+                        });
+                    });
                 }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: !aesIndexed &&
                     Array.from(selected).flatMap((id) => {
                         var _a;
@@ -401,5 +526,16 @@ export function InputMap(props) {
                                 pointerEvents: "none",
                             });
                         });
-                    })() }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.annotation, "annotation") })] }));
+                    })() }), _jsx("g", { children: focusedRegion &&
+                    layerAssignment.base.has(focusedRegion) &&
+                    ((_l = normalizedRegions[focusedRegion]) === null || _l === void 0 ? void 0 : _l.map((element, index) => renderElement({
+                        element,
+                        key: `focus-overlay-${focusedRegion}-${index}`,
+                        fill: DEFAULT_FOCUS_AESTHETIC.fillColor,
+                        stroke: DEFAULT_FOCUS_AESTHETIC.strokeColor,
+                        strokeWidth: DEFAULT_FOCUS_AESTHETIC.strokeWidth,
+                        strokeDasharray: DEFAULT_FOCUS_AESTHETIC.strokeDasharray,
+                        nonScalingStroke: DEFAULT_FOCUS_AESTHETIC.nonScalingStroke,
+                        pointerEvents: "none",
+                    }))) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.annotation, "annotation") })] }));
 }
