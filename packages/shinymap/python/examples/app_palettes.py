@@ -2,10 +2,11 @@
 
 Every color of the chosen palette is on the map: sequential palettes run from
 count 0 in the north to the highest count in the south, the others repeat their
-states or categories from prefecture to prefecture. "CUD check" shows the same
-map as seen with protanopia, deuteranopia or tritanopia, so you can see that the
-palettes follow Color Universal Design (CUD). The app names the model and
-library behind the simulation (CUD_NOTE below).
+states or categories from prefecture to prefecture. The palettes aim to read
+well for everyone (Color Universal Design, CUD). "CUD check" helps you check
+that: it recolors the map with simulated protanopia, deuteranopia or
+tritanopia. The app names the model and library behind the simulation
+(CUD_NOTE below).
 
 Needs colour-science, which the `demo` extra installs (pip install "shinymap[demo]").
 
@@ -59,8 +60,8 @@ DEFICIENCY = {"protan": "Protanomaly", "deutan": "Deuteranomaly", "tritan": "Tri
 
 
 def simulate(hex_color: str, view: str) -> str:
-    """The color as seen with the given color-vision type ("normal" returns it)."""
-    if view == "normal":
+    """The color under the simulated view ("original" returns it unchanged)."""
+    if view == "original":
         return hex_color
     matrix = colour.blindness.matrix_cvd_Machado2009(DEFICIENCY[view], 1.0)
     linear = colour.cctf_decoding(colour.notation.HEX_to_RGB(hex_color), function="sRGB")
@@ -69,7 +70,8 @@ def simulate(hex_color: str, view: str) -> str:
 
 
 CUD_NOTE = f"""
-**CUD check.** The simulation follows Machado, Oliveira & Fernandes (2009),
+**CUD check.** The palettes aim to read well for everyone (Color Universal
+Design). This view helps check that with a simulation. It follows Machado, Oliveira & Fernandes (2009),
 "A Physiologically-based Model for Simulation of Color Vision Deficiency", *IEEE
 Transactions on Visualization and Computer Graphics* 15(6), 1291–1298,
 [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity
@@ -92,12 +94,12 @@ app_ui = ui.page_sidebar(
         ui.input_select("palette", "Palette", CHOICES, selected="SEQUENTIAL_BLUE"),
         ui.input_radio_buttons(
             "view",
-            "CUD check: seen with",
+            "CUD check: simulated vision",
             {
-                "normal": "Normal color vision",
-                "protan": "Protanopia",
-                "deutan": "Deuteranopia",
-                "tritan": "Tritanopia",
+                "original": "Off (original colors)",
+                "protan": "Simulated protanopia",
+                "deutan": "Simulated deuteranopia",
+                "tritan": "Simulated tritanopia",
             },
         ),
         ui.output_ui("legend"),
