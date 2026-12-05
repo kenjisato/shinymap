@@ -111,22 +111,6 @@ def test_import_app_colored_selection():
 
 
 @pytest.mark.unit
-def test_import_app_update_simple():
-    """Test that app_update_simple.py can be imported."""
-    import app_update_simple
-
-    assert hasattr(app_update_simple, "app")
-
-
-@pytest.mark.unit
-def test_import_app_update_map():
-    """Test that app_update_map.py can be imported."""
-    import app_update_map
-
-    assert hasattr(app_update_map, "app")
-
-
-@pytest.mark.unit
 def test_import_app_japan():
     """Test that app_japan.py can be imported."""
     import app_japan

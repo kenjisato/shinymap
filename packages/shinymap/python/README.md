@@ -40,7 +40,7 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-`input.seats()` is the list of chosen seat IDs, such as `["B4", "B5"]`.
+`input.seats()` is the tuple of chosen seat IDs, such as `("B4", "B5")`.
 
 ## Install
 
@@ -51,7 +51,7 @@ pip install shinymap
 ## What it does
 
 - Inputs that behave like familiar controls. `mode="single"` works like radio buttons
-  and gives `str | None`; `mode="multiple"` works like checkboxes and gives `list[str]`;
+  and gives `str | None`; `mode="multiple"` works like checkboxes and gives `tuple[str, ...]`;
   `Cycle` and `Count` step a region through states or count clicks and give
   `dict[str, int]`.
 - Outputs that color regions by value: `output_map()` with `@render_map` returning

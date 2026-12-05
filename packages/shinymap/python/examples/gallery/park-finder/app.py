@@ -2,7 +2,7 @@
 
 The map is the US states sample map that comes with shinymap; its region IDs are
 two-letter postal codes, so data keyed by state joins to it directly.
-input.states() is the list of clicked states; with none clicked, the table lists
+input.states() is the tuple of clicked states; with none clicked, the table lists
 every park. Parks are a selection of the US national parks, from the National Park
 Service list (https://www.nps.gov/aboutus/national-park-system.htm).
 

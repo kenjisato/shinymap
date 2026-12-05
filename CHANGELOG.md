@@ -101,6 +101,13 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- Docs promise only what `update_map` does: it sets an `input_map`'s selection with
+  `value=`. Its `aes=` does not update the look yet, and on an `input_map` a
+  `tooltips=` update without `value=` resets the selection (#155). The examples
+  `app_update_map.py` and `app_update_simple.py`, which called keywords that do not
+  exist, are removed. The `layers=` docstrings show the singular keys, and the
+  `swatches` reference page shows its signature and example (#150).
+
 - An `input_map` with an initial selection (`value=`, `Single(selected=)`,
   `Multiple(selected=)`, `Count(values=)`) sends it to the server before any click.
   Before, when the map mounted before Shiny was ready, `input.<id>()` could stay unset
