@@ -71,7 +71,8 @@ def simulate(hex_color: str, view: str) -> str:
 
 CUD_NOTE = f"""
 **CUD check.** The palettes aim to read well for everyone (Color Universal
-Design). This view helps check that with a simulation. It follows Machado, Oliveira & Fernandes (2009),
+Design). This view helps check that with a simulation. It follows Machado,
+Oliveira & Fernandes (2009),
 "A Physiologically-based Model for Simulation of Color Vision Deficiency", *IEEE
 Transactions on Visualization and Computer Graphics* 15(6), 1291–1298,
 [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity
@@ -97,9 +98,9 @@ app_ui = ui.page_sidebar(
             "CUD check: simulated vision",
             {
                 "original": "Off (original colors)",
-                "protan": "Simulated protanopia",
-                "deutan": "Simulated deuteranopia",
-                "tritan": "Simulated tritanopia",
+                "protan": "Protanopia",
+                "deutan": "Deuteranopia",
+                "tritan": "Tritanopia",
             },
         ),
         ui.output_ui("legend"),
