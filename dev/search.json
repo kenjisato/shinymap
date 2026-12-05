@@ -137,7 +137,7 @@
     "href": "vignettes/modes.html#cycle-a-fixed-number-of-states",
     "title": "Selection Modes",
     "section": "Cycle: a fixed number of states",
-    "text": "Cycle: a fixed number of states\nfrom shinymap import aes\nfrom shinymap.aes.color import HUE_CYCLE_4  # gray, vermilion, yellow, blue\nfrom shinymap.mode import Cycle\n\ninput_map(\n    \"status\", outline,\n    mode=Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),\n)\n\n\n\n\n\n\nEach click moves a region to the next state, 0 → 1 → 2 → 3 → 0. aes.Indexed gives one color per state, which suits ratings or “not started / doing / done”. Any list of colors works; the bundled palettes are listed in Aesthetics.\ninput.status() → {\"r0\": 0, \"r1\": 3, \"r2\": 2, ...}"
+    "text": "Cycle: a fixed number of states\nfrom shinymap import aes\nfrom shinymap.aes.color import HUE_CYCLE_4  # gray, vermillion, yellow, blue\nfrom shinymap.mode import Cycle\n\ninput_map(\n    \"status\", outline,\n    mode=Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),\n)\n\n\n\n\n\n\nEach click moves a region to the next state, 0 → 1 → 2 → 3 → 0. aes.Indexed gives one color per state, which suits ratings or “not started / doing / done”. Any list of colors works; the bundled palettes are listed in Aesthetics.\ninput.status() → {\"r0\": 0, \"r1\": 3, \"r2\": 2, ...}"
   },
   {
     "objectID": "vignettes/modes.html#count-click-to-increment",

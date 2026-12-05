@@ -34,7 +34,7 @@ Each click toggles one region. With `Multiple(max_selection=n)`, clicks that wou
 
 ``` python
 from shinymap import aes
-from shinymap.aes.color import HUE_CYCLE_4  # gray, vermilion, yellow, blue
+from shinymap.aes.color import HUE_CYCLE_4  # gray, vermillion, yellow, blue
 from shinymap.mode import Cycle
 
 input_map(
