@@ -19,9 +19,18 @@ SCENARIOS = {
     "num": ["09", "10", "2"],
     "txt": ["a"],
     "txw": ["a"],
+    "none": ["a", "b", "c"],
     "nss": ["a", "b", "c"],
 }
-CASES = [(s, h) for s, regions in SCENARIOS.items() for h in [None, *regions]]
+# A shape without fill gets no pointer events inside it, so the browser does not
+# hover "none"'s region a when the mouse is at its center
+UNHOVERABLE = {("none", "a")}
+CASES = [
+    (s, h)
+    for s, regions in SCENARIOS.items()
+    for h in [None, *regions]
+    if (s, h) not in UNHOVERABLE
+]
 
 _DRAWN = """(sel) => [...document.querySelector(sel + ' svg')
     .querySelectorAll('path,circle,rect,polygon,ellipse,line,text')]

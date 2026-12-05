@@ -46,7 +46,7 @@ W="$DL/ne_110m_admin_0_countries/ne_110m_admin_0_countries.shp"
 U="$DL/ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.shp"
 J="$DL/ne_10m_admin_1_states_provinces/ne_10m_admin_1_states_provinces.shp"
 
-# World: Antarctica out; Equal Earth (equal-area) centred on 11 E so the seam falls in the Bering Strait.
+# World: Antarctica out; Equal Earth (equal-area) centered on 11 E so the seam falls in the Bering Strait.
 mapshaper "$W" -filter 'ADM0_A3 != "ATA"' \
   -simplify 30% keep-shapes -clean \
   -proj +proj=eqearth +lon_0=11 \

@@ -478,13 +478,14 @@ class StillLife:
             is_line = hasattr(elem, "element_name") and elem.element_name == "line"
 
             # Map aes keys to SVG attrs (skip fill for lines)
+            # None means "none", as in the browser; a missing fill would be black (#144)
             if not is_line:
                 if "fill_color" in aes_dict:
-                    kwargs["fill"] = aes_dict["fill_color"]
+                    kwargs["fill"] = aes_dict["fill_color"] or "none"
                 if "fill_opacity" in aes_dict:
                     kwargs["fill_opacity"] = aes_dict["fill_opacity"]
             if "stroke_color" in aes_dict:
-                kwargs["stroke"] = aes_dict["stroke_color"]
+                kwargs["stroke"] = aes_dict["stroke_color"] or "none"
             if "stroke_width" in aes_dict:
                 kwargs["stroke_width"] = aes_dict["stroke_width"]
             if "stroke_dasharray" in aes_dict:

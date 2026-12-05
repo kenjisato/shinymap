@@ -69,7 +69,7 @@ Teachers and researchers can use the bundled maps in their own figures without s
 
 - A feature split into several parts (islands): stays one region with that feature's ID.
 - Several features sharing one ID value, or features without the ID field: the docs say how this shows up and how to fix it in mapshaper (e.g. dissolve by the field).
-- Coordinates spanning the antimeridian (e.g. Russia, Fiji in the world map): the bundled world map must not draw wrap-around artefacts.
+- Coordinates spanning the antimeridian (e.g. Russia, Fiji in the world map): the bundled world map must not draw wrap-around artifacts.
 - Small territories (islands, enclaves) in demo maps: kept only where they are regions in their own right or needed for recognisable outlines; documented.
 
 ## Requirements *(mandatory)*

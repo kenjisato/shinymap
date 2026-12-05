@@ -17,7 +17,7 @@
 **Independent test**: in a fresh env, `load_demo(name)` for each name renders in `input_map`/`output_map`; counts and IDs per data-model.md.
 
 - [X] T003 [US1] Maintainer build for the demo data (depends on T001, T002):
-  - `scripts/demo_maps/build.sh`: download Natural Earth 5.1.1 zips into a git-ignored cache (`scripts/demo_maps/.cache/`, add to `.gitignore`), run `npx --yes mapshaper@0.8.13` with the per-map commands in [research.md](research.md) (World, US states, Japan sections, including `-clean`, Equal Earth centred on 11°E, `albersusa`, the Japan clip and Okinawa `-affine`), producing one SVG per map plus a GeoJSON/CSV of names.
+  - `scripts/demo_maps/build.sh`: download Natural Earth 5.1.1 zips into a git-ignored cache (`scripts/demo_maps/.cache/`, add to `.gitignore`), run `npx --yes mapshaper@0.8.13` with the per-map commands in [research.md](research.md) (World, US states, Japan sections, including `-clean`, Equal Earth centered on 11°E, `albersusa`, the Japan clip and Okinawa `-affine`), producing one SVG per map plus a GeoJSON/CSV of names.
   - `scripts/demo_maps/finish.py`: load each SVG with `Outline.from_svg()`; apply the world ID renames (`SAH→ESH`, `PSX→PSE`, `SDS→SSD`, `KOS→XKX`); add metadata keys per data-model.md (`DemoMap.names`, `DemoMap.source`, `DemoMap.source_url`, `DemoMap.license`, `DemoMap.id_scheme`, `DemoMap.generated_by`); add the inset frames per [research.md](research.md) "Inset frames" (rectangles from the relocated areas' bounding boxes plus padding → one `_inset_frames` path region listed in `_metadata["overlay"]` and marked stroke-only with `path_as_line`; fail if a frame box overlaps another region's box); run the data-model.md validation (counts, ID shapes, names) and fail loudly; write `packages/shinymap/python/src/shinymap/outline/demo/{world,us_states,japan}.json` with `Outline.to_json()`.
   - `packages/shinymap/python/src/shinymap/outline/demo/NOTICE.md`: source, version, URLs, public-domain statement, the world code exceptions (`CYN`, `SOL`, `XKX`) and the missing small countries.
   - `Makefile`: `demo-maps` target running the script; add it to `make help`.
@@ -40,7 +40,7 @@
 **Independent test**: quickstart.md step 7, following only the new page.
 
 - [X] T006 [US2] Docs page `docs/vignettes/maps.qmd` (constitution VII, spec FR-008), linked from `docs/vignettes/index.qmd`:
-  - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(fill_color=...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and licence, the world code exceptions and missing small countries.
+  - Demo maps: 5-line `input_map` example with `load_demo("us_states")` (SC-001); a world choropleth with `Map(fill_color=...)` joined by ISO code; how to read names from `outline.metadata["names"]`; how to remove `_inset_frames`; sources and license, the world code exceptions and missing small countries.
   - Your own map: GeoJSON → mapshaper.org (browser, no install): import, project, simplify (`keep shapes`), `clean`, choose the ID field, export SVG with that field as id → `Outline.from_svg()` → `input_map`. Include the equivalent mapshaper command line. Explain the duplicate-id error from T002 and how to fix it in mapshaper (dissolve by the ID field). Say plainly that shinymap does not read GeoJSON or project.
   - Render the docs locally the way CI does and confirm the page and the `load_demo` reference build.
   - Delivered in the T004 PR (constitution VII: the PR that adds `load_demo` carries its user-facing page).
@@ -51,7 +51,7 @@
 
 ## Phase 6: Review follow-up
 
-- [X] T008 Fix the spec-reviewer findings on `dev...feature/003-demo-maps` (docs and comments only, no behaviour change): document in `docs/vignettes/maps.qmd` that an SVG element without `id` gets an automatic id such as `path_1` and how to fix it in mapshaper; align `plan.md` (shipped size ~150 KB; docs folded into the T004 PR), `research.md` (Alaska/Hawaii `-affine` nudges and why) and this file (T002 auto-id behaviour; T006 uses `Map(fill_color=...)`) with what shipped; make the world choropleth caption match its values; refresh stale comments in `examples/app_japan.py` and the `outline/_core.py` docstring example.
+- [X] T008 Fix the spec-reviewer findings on `dev...feature/003-demo-maps` (docs and comments only, no behavior change): document in `docs/vignettes/maps.qmd` that an SVG element without `id` gets an automatic id such as `path_1` and how to fix it in mapshaper; align `plan.md` (shipped size ~150 KB; docs folded into the T004 PR), `research.md` (Alaska/Hawaii `-affine` nudges and why) and this file (T002 auto-id behavior; T006 uses `Map(fill_color=...)`) with what shipped; make the world choropleth caption match its values; refresh stale comments in `examples/app_japan.py` and the `outline/_core.py` docstring example.
 
 ## Dependencies
 

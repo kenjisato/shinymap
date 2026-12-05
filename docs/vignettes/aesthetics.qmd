@@ -50,7 +50,7 @@ the map. To keep a width in screen pixels whatever the map's size, set
 `non_scaling_stroke=True`.
 
 `select` and `hover` are drawn above every region, so their outline is always whole.
-A thick outline in `base` is not: neighbouring regions share an edge, and a neighbour
+A thick outline in `base` is not: neighboring regions share an edge, and a neighbor
 drawn later covers the outer half of it. Regions are drawn in the outline's order, so
 to make some regions stand out, list them last in the outline, use `select`, or leave a
 gap between the shapes, as in the group figures below.

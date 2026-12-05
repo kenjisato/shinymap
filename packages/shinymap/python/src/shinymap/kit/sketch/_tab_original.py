@@ -54,7 +54,7 @@ def server_tab_original(input, globals):
         file_info = input.path_file()
         if not file_info:
             # TODO: check if it's working.
-            ui.notification_show("Cancelled.")
+            ui.notification_show("Canceled.")
             return
 
         # Read the uploaded file
