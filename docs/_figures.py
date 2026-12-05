@@ -159,7 +159,10 @@ def modes() -> None:
     )
     count = {"r2": 1, "r6": 3, "r7": 5, "r8": 2, "r12": 4, "r13": 1}
     save(
-        "mode-count", mode=Count(aes=aes.Indexed(fill_color=COUNT_COLORS)), value=count
+        "mode-count",
+        mode=Count(aes=aes.Indexed(fill_color=COUNT_COLORS)),
+        aes=aes.Shape(stroke_color="silver", stroke_width=0.75),  # count 0 is near white
+        value=count,
     )
 
 

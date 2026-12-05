@@ -80,6 +80,7 @@ from shinymap.mode import Count
 input_map(
     "votes", outline,
     mode=Count(aes=aes.Indexed(fill_color=SEQUENTIAL_BLUE)),
+    aes=aes.Shape(stroke_color="silver", stroke_width=0.75),
 )
 ```
 
@@ -89,7 +90,9 @@ input_map(
 ::: {}
 Each click adds one, without a cap. The color stops at the last entry of
 `aes.Indexed`, so with seven colors every count of 6 or more shares the darkest one.
-`Count(max_count=k)` stops it earlier, at entry `k`.
+`Count(max_count=k)` stops it earlier, at entry `k`. Count 0 takes the palette's
+lightest color, near white, so a gray outline keeps those regions visible on a white
+page.
 
 `input.votes()` → `{"r6": 3, "r7": 5, ...}`
 :::
