@@ -135,6 +135,14 @@ def test_import_app_japan():
 
 
 @pytest.mark.unit
+def test_import_app_palettes():
+    """Test that app_palettes.py can be imported."""
+    import app_palettes
+
+    assert hasattr(app_palettes, "app")
+
+
+@pytest.mark.unit
 def test_import_main_app():
     """Test that the main app.py can be imported."""
     import app
