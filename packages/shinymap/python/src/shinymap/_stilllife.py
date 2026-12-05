@@ -337,15 +337,11 @@ class StillLife:
         # Build config
         config = self._build_aesthetic_config(by_state)
 
-        region_group = self._region_group(region)
-
         if self._uses_indexed():
             # Indexed modes show state through the base look and draw no select
             # layer, for every region: base -> indexed values (if any) -> hover,
             # as in the JS components
-            base_state = RegionState(
-                region_id=region, value=0, is_hovered=False, group=region_group
-            )
+            base_state = RegionState(region_id=region, value=0, is_hovered=False)
             base: BaseAesthetic = resolve_region(base_state, config)
             indexed = self._indexed_for(region)
             if indexed is not None:
@@ -355,9 +351,7 @@ class StillLife:
             hover_config = AestheticConfig(
                 aes_base=base, aes_select=None, aes_hover=config.aes_hover
             )
-            hover_state = RegionState(
-                region_id=region, value=0, is_hovered=True, group=region_group
-            )
+            hover_state = RegionState(region_id=region, value=0, is_hovered=True)
             return self._aesthetic_to_dict(resolve_region(hover_state, hover_config))
 
         # Build state
@@ -365,7 +359,6 @@ class StillLife:
             region_id=region,
             value=value,
             is_hovered=hovered,
-            group=region_group,
         )
 
         # TODO: resolve_region() always returns ShapeAesthetic regardless of element type.

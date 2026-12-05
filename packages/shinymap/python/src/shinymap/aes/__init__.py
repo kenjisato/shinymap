@@ -2,7 +2,7 @@
 
 This module provides:
 - Factory functions for creating aesthetics: Shape(), Line(), Text(), Path(), Indexed()
-- Grouping classes: ByState, ByGroup, ByType
+- Grouping classes: ByState, ByGroup
 - Submodules: color, line, default
 
 Usage:
@@ -30,7 +30,6 @@ from . import color, line
 from ._factory import (
     ByGroup,
     ByState,
-    ByType,
     Indexed,
     Line,
     Path,
@@ -47,7 +46,6 @@ __all__ = [
     "Indexed",
     # Grouping classes
     "ByState",
-    "ByType",
     "ByGroup",
     # Submodules
     "color",

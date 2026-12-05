@@ -115,9 +115,7 @@ def _build_payload(
 
     # Get outline metadata
     outline_metadata = None
-    if hasattr(builder, "_outline_metadata") and builder._outline_metadata is not None:
-        outline_metadata = builder._outline_metadata
-    elif outline is not None:
+    if outline is not None:
         outline_metadata = outline.metadata_dict(
             view_box if not isinstance(view_box, str) else None
         )

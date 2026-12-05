@@ -208,13 +208,11 @@ class RegionState:
             - IndexedAesthetic lookup
             - Determining selection state (value > 0 means selected)
         is_hovered: Whether the region is currently hovered
-        group: Optional group name for group-based aesthetics
     """
 
     region_id: str
     value: int = 0
     is_hovered: bool = False
-    group: str | None = None
 
     @property
     def is_selected(self) -> bool:
@@ -233,15 +231,11 @@ class AestheticConfig:
         aes_base: Base aesthetic for all regions
         aes_select: Aesthetic override for selected regions
         aes_hover: Aesthetic for hovered regions (None = disabled)
-        aes_group: Per-group aesthetic overrides
-        fill_color: Per-region or global fill color override
     """
 
     aes_base: BaseAesthetic | None = None
     aes_select: BaseAesthetic | None = None
     aes_hover: BaseAesthetic | None | MissingType = MISSING
-    aes_group: dict[str, BaseAesthetic] | None = None
-    fill_color: str | dict[str, str] | None = None
 
 
 def _merge_aesthetic(
@@ -287,14 +281,14 @@ def resolve_region(
     """Resolve the final aesthetic for a region given its state.
 
     This function walks the aesthetic hierarchy recursively:
-        DEFAULT → BASE → GROUP → SELECT (if selected) → HOVER (if hovered)
+        DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)
 
     Each layer merges onto the previous, with RelativeExpr values
     resolved against the parent layer's values.
 
     Args:
-        state: The region's current state (selected, hovered, group)
-        config: The aesthetic configuration (base, select, hover, group aesthetics)
+        state: The region's current state (selected, hovered)
+        config: The aesthetic configuration (base, select, hover)
 
     Returns:
         A fully resolved ShapeAesthetic with all properties set
@@ -320,33 +314,11 @@ def resolve_region(
     # Layer 1: BASE
     current = _merge_aesthetic(config.aes_base, current)
 
-    # Layer 1.5: Per-region fill_color override
-    if config.fill_color is not None:
-        fill: str | None
-        if isinstance(config.fill_color, str):
-            fill = config.fill_color
-        else:
-            fill = config.fill_color.get(state.region_id)
-        if fill is not None:
-            current = ShapeAesthetic(
-                fill_color=fill,
-                fill_opacity=current.fill_opacity,
-                stroke_color=current.stroke_color,
-                stroke_width=current.stroke_width,
-                stroke_dasharray=current.stroke_dasharray,
-                non_scaling_stroke=current.non_scaling_stroke,
-            )
-
-    # Layer 2: GROUP (if region belongs to a group)
-    if state.group and config.aes_group:
-        group_aes = config.aes_group.get(state.group)
-        current = _merge_aesthetic(group_aes, current)
-
-    # Layer 3: SELECT (if selected)
+    # Layer 2: SELECT (if selected)
     if state.is_selected:
         current = _merge_aesthetic(config.aes_select, current)
 
-    # Layer 4: HOVER (if hovered)
+    # Layer 3: HOVER (if hovered)
     if state.is_hovered:
         # Determine effective hover aesthetic
         hover_aes: BaseAesthetic | None
@@ -397,7 +369,7 @@ def preview_region(
     lines.append(f"=== Aesthetic Resolution for '{state.region_id}' ===")
     lines.append(
         f"State: value={state.value}, is_selected={state.is_selected}, "
-        f"is_hovered={state.is_hovered}, group={state.group}"
+        f"is_hovered={state.is_hovered}"
     )
     lines.append("")
 
@@ -457,49 +429,9 @@ def preview_region(
     lines.append("")
     prev = current
 
-    # Layer 1.5: fill_color override
-    if config.fill_color is not None:
-        lines.append("[1.5] fill_color override")
-        fill_override: str | None
-        if isinstance(config.fill_color, str):
-            fill_override = config.fill_color
-            lines.append(f"  Input: '{fill_override}' (global)")
-        else:
-            fill_override = config.fill_color.get(state.region_id)
-            lines.append(f"  Input: {config.fill_color}")
-            lines.append(f"  For region '{state.region_id}': {fill_override}")
-        if fill_override is not None:
-            current = ShapeAesthetic(
-                fill_color=fill_override,
-                fill_opacity=current.fill_opacity,
-                stroke_color=current.stroke_color,
-                stroke_width=current.stroke_width,
-                stroke_dasharray=current.stroke_dasharray,
-                non_scaling_stroke=current.non_scaling_stroke,
-            )
-        lines.append("  Resolved:")
-        lines.extend(format_aes(current, prev))
-        lines.append("")
-        prev = current
-
-    # Layer 2: GROUP
-    if state.group:
-        lines.append(f"[2] GROUP (group='{state.group}')")
-        group_aes = config.aes_group.get(state.group) if config.aes_group else None
-        lines.append("  Input:")
-        lines.extend(format_input(group_aes))
-        current = _merge_aesthetic(group_aes, current)
-        lines.append("  Resolved:")
-        lines.extend(format_aes(current, prev))
-        lines.append("")
-        prev = current
-    else:
-        lines.append("[2] GROUP (skipped - no group)")
-        lines.append("")
-
-    # Layer 3: SELECT
+    # Layer 2: SELECT
     if state.is_selected:
-        lines.append("[3] SELECT (is_selected=True)")
+        lines.append("[2] SELECT (is_selected=True)")
         lines.append("  Input:")
         lines.extend(format_input(config.aes_select))
         current = _merge_aesthetic(config.aes_select, current)
@@ -508,12 +440,12 @@ def preview_region(
         lines.append("")
         prev = current
     else:
-        lines.append("[3] SELECT (skipped - not selected)")
+        lines.append("[2] SELECT (skipped - not selected)")
         lines.append("")
 
-    # Layer 4: HOVER
+    # Layer 3: HOVER
     if state.is_hovered:
-        lines.append("[4] HOVER (is_hovered=True)")
+        lines.append("[3] HOVER (is_hovered=True)")
         hover_aes_preview: BaseAesthetic | None
         if isinstance(config.aes_hover, MissingType):
             hover_aes_preview = _aes_default.hover
@@ -530,7 +462,7 @@ def preview_region(
         lines.extend(format_aes(current, prev))
         lines.append("")
     else:
-        lines.append("[4] HOVER (skipped - not hovered)")
+        lines.append("[3] HOVER (skipped - not hovered)")
         lines.append("")
 
     lines.append("(* = changed from previous layer)")
