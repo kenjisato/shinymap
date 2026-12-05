@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -73,15 +73,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -113,18 +112,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">shinymap</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -132,6 +132,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="../index.html"> 
 <span class="menu-text">Get Started</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../gallery.html"> 
+<span class="menu-text">Gallery</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/index.html"> 
@@ -156,7 +160,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -165,7 +168,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+        <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -205,7 +208,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 
 
 
@@ -257,7 +260,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 &gt;&gt;&gt; # v1.x format (polymorphic elements)
 &gt;&gt;&gt; from shinymap.svg import Circle
-&gt;&gt;&gt; geo = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})</code></pre>
+&gt;&gt;&gt; geo = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
+</code></pre>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
@@ -395,7 +399,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 ...     "_metadata": {"annotation": ["_label"]}
 ... })
 &gt;&gt;&gt; geo.annotation_ids()
-['_label']</code></pre>
+['_label']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.from_dict" class="level3">
@@ -484,7 +489,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 &gt;&gt;&gt; data = {"a": [{"type": "circle", "cx": 100, "cy": 100, "r": 50}]}
 &gt;&gt;&gt; outline = Outline.from_dict(data)
 &gt;&gt;&gt; outline.regions["a"]
-[Circle(cx=100, cy=100, r=50)]</code></pre>
+[Circle(cx=100, cy=100, r=50)]
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.from_json" class="level3">
@@ -539,9 +545,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="examples-3" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-3">Examples</h4>
-<pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_json("japan_prefectures.json")  # doctest: +SKIP
+<pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_json("my_map.json")  # doctest: +SKIP
 &gt;&gt;&gt; geo.regions.keys()  # doctest: +SKIP
-dict_keys(['01', '02', ...])</code></pre>
+dict_keys(['01', '02', ...])
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.from_svg" class="level3">
@@ -610,6 +617,11 @@ dict_keys(['01', '02', ...])</code></pre>
 <section id="raises-1" class="level4 doc-section doc-section-raises">
 <h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-1">Raises</h4>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 67%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -626,7 +638,7 @@ dict_keys(['01', '02', ...])</code></pre>
 <tr class="even">
 <td></td>
 <td>ValueError</td>
-<td>If SVG parsing fails</td>
+<td>If SVG parsing fails, or two elements share an <code>id</code></td>
 </tr>
 </tbody>
 </table>
@@ -642,7 +654,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 &gt;&gt;&gt; geo = Outline.from_svg("map.svg")  # doctest: +SKIP
 &gt;&gt;&gt; geo.relabel({"hokkaido": ["circle_1", "circle_2"]})  # doctest: +SKIP
 &gt;&gt;&gt; geo.set_overlays(["_border"])  # doctest: +SKIP
-&gt;&gt;&gt; geo.to_json("output.json")  # doctest: +SKIP</code></pre>
+&gt;&gt;&gt; geo.to_json("output.json")  # doctest: +SKIP
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.groups" class="level3">
@@ -681,7 +694,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 ...     "_metadata": {"groups": {"coastal": ["region1", "region2"]}}
 ... })
 &gt;&gt;&gt; geo.groups()
-{'coastal': ['region1', 'region2']}</code></pre>
+{'coastal': ['region1', 'region2']}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.hidden_ids" class="level3">
@@ -715,7 +729,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 ...     "_metadata": {"hidden": ["_temp"]}
 ... })
 &gt;&gt;&gt; geo.hidden_ids()
-['_temp']</code></pre>
+['_temp']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.layers_dict" class="level3">
@@ -755,7 +770,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 ...     "_metadata": {"overlay": ["_border"], "underlay": ["_bg"]}
 ... })
 &gt;&gt;&gt; geo.layers_dict()
-{'overlay': ['_border'], 'underlay': ['_bg']}</code></pre>
+{'overlay': ['_border'], 'underlay': ['_bg']}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.main_regions" class="level3">
@@ -801,7 +817,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 &gt;&gt;&gt; geo.main_regions()
 Regions({
   'region': ['M 0 0'],
-})</code></pre>
+})
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.merge_layers" class="level3">
@@ -868,7 +885,8 @@ Regions({
 {'overlay': ['_border'], 'underlay': ['_bg']}
 &gt;&gt;&gt; merged = outline.merge_layers({"overlay": ["_custom"]})
 &gt;&gt;&gt; merged.metadata
-{'overlay': ['_custom']}</code></pre>
+{'overlay': ['_custom']}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.metadata_dict" class="level3">
@@ -934,7 +952,8 @@ Regions({
 ...     "_metadata": {"groups": {"coastal": ["region1"]}}
 ... })
 &gt;&gt;&gt; outline.metadata_dict()
-{'viewBox': '-2.0 -2.0 104.0 104.0', 'groups': {'coastal': ['region1']}}</code></pre>
+{'viewBox': '-2.0 -2.0 104.0 104.0', 'groups': {'coastal': ['region1']}}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.move_group" class="level3">
@@ -1022,16 +1041,17 @@ Regions({
 ... })
 &gt;&gt;&gt; # Merge multiple regions
 &gt;&gt;&gt; geo2 = geo.move_group("combined", "path_1", "path_2")
-&gt;&gt;&gt; sorted(geo2.region_ids())
+&gt;&gt;&gt; sorted(geo2.regions)
 ['combined', 'path_3']
 &gt;&gt;&gt; # Rename single region
 &gt;&gt;&gt; geo3 = geo.move_group("renamed", "path_3")
-&gt;&gt;&gt; "renamed" in geo3.region_ids()
+&gt;&gt;&gt; "renamed" in geo3.regions
 True
 &gt;&gt;&gt; # Pass list of IDs
 &gt;&gt;&gt; geo4 = geo.move_group("merged", ["path_1", "path_2", "path_3"])
-&gt;&gt;&gt; list(geo4.region_ids())
-['merged']</code></pre>
+&gt;&gt;&gt; list(geo4.regions)
+['merged']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.move_layer" class="level3">
@@ -1113,7 +1133,8 @@ True
 &gt;&gt;&gt; # Pass list of IDs
 &gt;&gt;&gt; geo4 = geo.move_layer("overlay", ["_border", "_grid"])
 &gt;&gt;&gt; sorted(geo4.overlay_ids())
-['_border', '_grid']</code></pre>
+['_border', '_grid']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.overlay_ids" class="level3">
@@ -1147,7 +1168,8 @@ True
 ...     "_metadata": {"overlay": ["_border"]}
 ... })
 &gt;&gt;&gt; geo.overlay_ids()
-['_border']</code></pre>
+['_border']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.overlay_regions" class="level3">
@@ -1193,7 +1215,8 @@ True
 &gt;&gt;&gt; geo.overlay_regions()
 Regions({
   '_border': ['M 0 0 L 100 0'],
-})</code></pre>
+})
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.path_as_line" class="level3">
@@ -1259,7 +1282,8 @@ Regions({
 ...     "_divider": ["M 50 0 L 50 100"]
 ... })
 &gt;&gt;&gt; geo2 = geo.path_as_line("_divider")
-&gt;&gt;&gt; # Now _divider will use stroke-only rendering</code></pre>
+&gt;&gt;&gt; # Now _divider will use stroke-only rendering
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.region_types" class="level3">
@@ -1309,7 +1333,8 @@ Regions({
 ...     "_border": [Path(d="M 0 0 L 100 0")],
 ... }, metadata={}).path_as_line("_border")
 &gt;&gt;&gt; outline.region_types()
-{'_border': 'line'}</code></pre>
+{'_border': 'line'}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.relabel" class="level3">
@@ -1395,7 +1420,8 @@ Regions({
 ...     "_border": "path_3"                 # Rename
 ... })
 &gt;&gt;&gt; geo2.regions.keys()
-dict_keys(['region_a', '_border'])</code></pre>
+dict_keys(['region_a', '_border'])
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.set_overlays" class="level3">
@@ -1456,7 +1482,8 @@ dict_keys(['region_a', '_border'])</code></pre>
 ... })
 &gt;&gt;&gt; geo2 = geo.set_overlays(["_border"])
 &gt;&gt;&gt; geo2.overlay_ids()
-['_border']</code></pre>
+['_border']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.to_dict" class="level3">
@@ -1499,7 +1526,8 @@ dict_keys(['region_a', '_border'])</code></pre>
 &gt;&gt;&gt; from shinymap.svg import Circle
 &gt;&gt;&gt; outline = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
 &gt;&gt;&gt; outline.to_dict()
-{'r1': [{'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50}]}</code></pre>
+{'r1': [{'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50}]}
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.to_json" class="level3">
@@ -1530,7 +1558,8 @@ dict_keys(['region_a', '_border'])</code></pre>
 <section id="examples-20" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-20">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_svg("map.svg")  # doctest: +SKIP
-&gt;&gt;&gt; geo.to_json("output.json")  # doctest: +SKIP</code></pre>
+&gt;&gt;&gt; geo.to_json("output.json")  # doctest: +SKIP
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.underlay_ids" class="level3">
@@ -1564,7 +1593,8 @@ dict_keys(['region_a', '_border'])</code></pre>
 ...     "_metadata": {"underlay": ["_bg"]}
 ... })
 &gt;&gt;&gt; geo.underlay_ids()
-['_bg']</code></pre>
+['_bg']
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.update_metadata" class="level3">
@@ -1616,11 +1646,12 @@ dict_keys(['region_a', '_border'])</code></pre>
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-22">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({"region": ["M 0 0"]})
 &gt;&gt;&gt; geo2 = geo.update_metadata({
-...     "source": "Wikimedia Commons",
-...     "license": "CC BY-SA 3.0"
+...     "source": "Natural Earth",
+...     "license": "Public domain"
 ... })
 &gt;&gt;&gt; geo2.metadata["source"]
-'Wikimedia Commons'</code></pre>
+'Natural Earth'
+</code></pre>
 </section>
 </section>
 <section id="shinymap.Outline.viewbox" class="level3">
@@ -1683,7 +1714,8 @@ dict_keys(['region_a', '_border'])</code></pre>
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-23">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({"a": ["M 0 0 L 100 100"]})
 &gt;&gt;&gt; geo.viewbox()  # Returns with 2% padding
-(-2.0, -2.0, 104.0, 104.0)</code></pre>
+(-2.0, -2.0, 104.0, 104.0)
+</code></pre>
 
 
 </section>
@@ -1770,8 +1802,7 @@ dict_keys(['region_a', '_border'])</code></pre>
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1780,69 +1811,8 @@ dict_keys(['region_a', '_border'])</code></pre>
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1856,7 +1826,6 @@ dict_keys(['region_a', '_border'])</code></pre>
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -2019,54 +1988,44 @@ dict_keys(['region_a', '_border'])</code></pre>
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2164,9 +2123,6 @@ dict_keys(['region_a', '_border'])</code></pre>
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 

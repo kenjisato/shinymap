@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -38,15 +38,14 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -78,18 +77,19 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">shinymap</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -97,6 +97,10 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="../index.html"> 
 <span class="menu-text">Get Started</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../gallery.html"> 
+<span class="menu-text">Gallery</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/index.html"> 
@@ -121,7 +125,6 @@ ul.task-list li input[type="checkbox"] {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -130,7 +133,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+        <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -140,6 +143,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#selection-modes" id="toc-selection-modes" class="nav-link" data-scroll-target="#selection-modes">Selection Modes</a></li>
   <li><a href="#aesthetics" id="toc-aesthetics" class="nav-link" data-scroll-target="#aesthetics">Aesthetics</a></li>
   <li><a href="#color-scales" id="toc-color-scales" class="nav-link" data-scroll-target="#color-scales">Color Scales</a></li>
+  <li><a href="#color-palettes" id="toc-color-palettes" class="nav-link" data-scroll-target="#color-palettes">Color Palettes</a></li>
   <li><a href="#relative-expressions" id="toc-relative-expressions" class="nav-link" data-scroll-target="#relative-expressions">Relative Expressions</a></li>
   <li><a href="#outline-utilities" id="toc-outline-utilities" class="nav-link" data-scroll-target="#outline-utilities">Outline Utilities</a></li>
   <li><a href="#svg-elements" id="toc-svg-elements" class="nav-link" data-scroll-target="#svg-elements">SVG Elements</a></li>
@@ -150,7 +154,7 @@ ul.task-list li input[type="checkbox"] {
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 
 
 
@@ -164,31 +168,39 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td><a href="../python/input_map.html#shinymap.input_map">input_map</a></td>
-<td></td>
+<td>A map whose regions the user clicks to choose, as a Shiny input.</td>
 </tr>
 <tr class="even">
 <td><a href="../python/output_map.html#shinymap.output_map">output_map</a></td>
-<td></td>
+<td>The place in the UI where a <code>render_map</code> output is drawn.</td>
 </tr>
 <tr class="odd">
 <td><a href="../python/render_map.html#shinymap.render_map">render_map</a></td>
-<td></td>
+<td>Decorator for the server function that draws an <code>output_map</code>.</td>
 </tr>
 <tr class="even">
 <td><a href="../python/update_map.html#shinymap.update_map">update_map</a></td>
-<td>Update an input_map or output_map without full re-render.</td>
+<td>Change an input_map’s selection from the server.</td>
 </tr>
 <tr class="odd">
 <td><a href="../python/Map.html#shinymap.Map">Map</a></td>
 <td>Create map from Outline object.</td>
 </tr>
 <tr class="even">
+<td><a href="../python/types.MapBuilder.html#shinymap.types.MapBuilder">types.MapBuilder</a></td>
+<td>Fluent builder for constructing map payloads with method chaining.</td>
+</tr>
+<tr class="odd">
 <td><a href="../python/Outline.html#shinymap.Outline">Outline</a></td>
 <td>Canonical outline representation with polymorphic elements.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../python/Wash.html#shinymap.Wash">Wash</a></td>
 <td>Create configured map functions with custom default aesthetics.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/default_wash.html#shinymap.default_wash">default_wash</a></td>
+<td>The look every map gets unless you make your own <code>Wash</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -235,14 +247,18 @@ ul.task-list li input[type="checkbox"] {
 <td>Create line aesthetic (stroke only, no fill).</td>
 </tr>
 <tr class="odd">
+<td><a href="../python/aes.Text.html#shinymap.aes.Text">aes.Text</a></td>
+<td>Create text aesthetic (fill for color, stroke for outline).</td>
+</tr>
+<tr class="even">
 <td><a href="../python/aes.ByState.html#shinymap.aes.ByState">aes.ByState</a></td>
 <td>Container for element aesthetics across interaction states.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../python/aes.ByGroup.html#shinymap.aes.ByGroup">aes.ByGroup</a></td>
 <td>Container for aesthetics by group/region name.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../python/aes.Indexed.html#shinymap.aes.Indexed">aes.Indexed</a></td>
 <td>Create indexed aesthetic for multi-state modes (Cycle, Count).</td>
 </tr>
@@ -259,12 +275,72 @@ ul.task-list li input[type="checkbox"] {
 <td>Create a sequential color scale based on counts.</td>
 </tr>
 <tr class="even">
+<td><a href="../python/aes.color.scale_continuous.html#shinymap.aes.color.scale_continuous">aes.color.scale_continuous</a></td>
+<td>Color data values (populations, ratios, …) along a sequential palette.</td>
+</tr>
+<tr class="odd">
 <td><a href="../python/aes.color.scale_diverging.html#shinymap.aes.color.scale_diverging">aes.color.scale_diverging</a></td>
 <td>Create a diverging color scale (red-white-blue style).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../python/aes.color.scale_qualitative.html#shinymap.aes.color.scale_qualitative">aes.color.scale_qualitative</a></td>
 <td>Create a qualitative color scale for categorical data.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="color-palettes" class="level2">
+<h2 class="anchored" data-anchor-id="color-palettes">Color Palettes</h2>
+<p>Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)</p>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td><a href="../python/aes.color.QUALITATIVE.html#shinymap.aes.color.QUALITATIVE">aes.color.QUALITATIVE</a></td>
+<td>Seven hues for categories (Okabe–Ito without black). Default of <code>scale_qualitative</code>.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.SEQUENTIAL_BLUE.html#shinymap.aes.color.SEQUENTIAL_BLUE">aes.color.SEQUENTIAL_BLUE</a></td>
+<td>Seven blues, light to dark. Default of <code>scale_sequential</code> and <code>scale_continuous</code>.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/aes.color.SEQUENTIAL_GREEN.html#shinymap.aes.color.SEQUENTIAL_GREEN">aes.color.SEQUENTIAL_GREEN</a></td>
+<td>Seven greens, light to dark.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.SEQUENTIAL_ORANGE.html#shinymap.aes.color.SEQUENTIAL_ORANGE">aes.color.SEQUENTIAL_ORANGE</a></td>
+<td>Seven oranges, light to dark.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/aes.color.BINARY_TOGGLE.html#shinymap.aes.color.BINARY_TOGGLE">aes.color.BINARY_TOGGLE</a></td>
+<td>Off and on: light gray, then blue.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.BINARY_GREEN.html#shinymap.aes.color.BINARY_GREEN">aes.color.BINARY_GREEN</a></td>
+<td>Off and on: light gray, then green.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/aes.color.BINARY_RED.html#shinymap.aes.color.BINARY_RED">aes.color.BINARY_RED</a></td>
+<td>Off and on: light gray, then red.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.HUE_CYCLE_4.html#shinymap.aes.color.HUE_CYCLE_4">aes.color.HUE_CYCLE_4</a></td>
+<td>Four states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue).</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/aes.color.SENTIMENT_3.html#shinymap.aes.color.SENTIMENT_3">aes.color.SENTIMENT_3</a></td>
+<td>Three states: negative (red), neutral (light gray), positive (blue).</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.PRIORITY_5.html#shinymap.aes.color.PRIORITY_5">aes.color.PRIORITY_5</a></td>
+<td>Five states, darker with priority: none (gray), then light orange to dark red.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/aes.color.LIKERT_5.html#shinymap.aes.color.LIKERT_5">aes.color.LIKERT_5</a></td>
+<td>Five agreement levels: red, pink, light gray, light blue, blue.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/aes.color.NEUTRALS.html#shinymap.aes.color.NEUTRALS">aes.color.NEUTRALS</a></td>
+<td>Default stroke, active stroke and fill: dark slate and light slate gray.</td>
 </tr>
 </tbody>
 </table>
@@ -305,6 +381,10 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td><a href="../python/outline.export_svg.html#shinymap.outline.export_svg">outline.export_svg</a></td>
 <td>Export shinymap outline to SVG file.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/outline.load_sample.html#shinymap.outline.load_sample">outline.load_sample</a></td>
+<td>Load one of the sample maps bundled with shinymap.</td>
 </tr>
 </tbody>
 </table>
@@ -357,6 +437,10 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="../python/StillLife.html#shinymap.StillLife">StillLife</a></td>
 <td>Static snapshot of a map for aesthetic analysis and SVG export.</td>
+</tr>
+<tr class="even">
+<td><a href="../python/swatches.html#shinymap.swatches">swatches</a></td>
+<td>Check the look of a map before you use it.</td>
 </tr>
 </tbody>
 </table>
@@ -472,8 +556,7 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -482,69 +565,8 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -558,7 +580,6 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -721,54 +742,44 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -866,9 +877,6 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 

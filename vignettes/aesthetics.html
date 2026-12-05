@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Aesthetics – shinymap</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">shinymap</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Get Started</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../gallery.html"> 
+<span class="menu-text">Gallery</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/index.html"> 
+<span class="menu-text">Vignettes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../python/index.html"> 
+<span class="menu-text">Python API</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../typescript/index.html"> 
+<span class="menu-text">TypeScript API</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/kenjisato/shinymap"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#one-look-for-every-region" id="toc-one-look-for-every-region" class="nav-link active" data-scroll-target="#one-look-for-every-region">One look for every region</a></li>
+  <li><a href="#states-base-hover-select" id="toc-states-base-hover-select" class="nav-link" data-scroll-target="#states-base-hover-select">States: base, hover, select</a></li>
+  <li><a href="#groups-and-regions-aes.bygroup" id="toc-groups-and-regions-aes.bygroup" class="nav-link" data-scroll-target="#groups-and-regions-aes.bygroup">Groups and regions: <code>aes.ByGroup</code></a></li>
+  <li><a href="#which-setting-wins" id="toc-which-setting-wins" class="nav-link" data-scroll-target="#which-setting-wins">Which setting wins</a></li>
+  <li><a href="#check-a-look-before-you-use-it-swatches" id="toc-check-a-look-before-you-use-it-swatches" class="nav-link" data-scroll-target="#check-a-look-before-you-use-it-swatches">Check a look before you use it: <code>swatches</code></a></li>
+  <li><a href="#coloring-by-value" id="toc-coloring-by-value" class="nav-link" data-scroll-target="#coloring-by-value">Coloring by value</a></li>
+  <li><a href="#bundled-palettes" id="toc-bundled-palettes" class="nav-link" data-scroll-target="#bundled-palettes">Bundled palettes</a></li>
+  <li><a href="#selecting-on-a-map-colored-by-data" id="toc-selecting-on-a-map-colored-by-data" class="nav-link" data-scroll-target="#selecting-on-a-map-colored-by-data">Selecting on a map colored by data</a></li>
+  <li><a href="#where-to-set-aesthetics" id="toc-where-to-set-aesthetics" class="nav-link" data-scroll-target="#where-to-set-aesthetics">Where to set aesthetics</a></li>
+  <li><a href="#static-pictures" id="toc-static-pictures" class="nav-link" data-scroll-target="#static-pictures">Static pictures</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Aesthetics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aesthetics decide how regions look: fill, stroke, width, opacity. You can set them for every region at once, for a group, or for a single region, and separately for the base, hover and selected states. This page builds that up one layer at a time.</p>
+<section id="one-look-for-every-region" class="level2">
+<h2 class="anchored" data-anchor-id="one-look-for-every-region">One look for every region</h2>
+<p>Pass a single aesthetic to <code>aes=</code>. <code>aes.Shape</code> is for filled shapes, <code>aes.Line</code> for lines and <code>aes.Text</code> for text.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, input_map</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>, aes<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightsteelblue"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Anything you leave out keeps the library default, including the hover and selection styles.</p>
+</section>
+<section id="states-base-hover-select" class="level2">
+<h2 class="anchored" data-anchor-id="states-base-hover-select">States: base, hover, select</h2>
+<p><code>aes.ByState</code> sets a look per state. <code>select</code> and <code>hover</code> are drawn <em>on top of</em> the base look, so they only need the properties that change.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>aes.ByState(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"gainsboro"</span>, stroke_color<span class="op">=</span><span class="st">"white"</span>, stroke_width<span class="op">=</span><span class="fl">1.5</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"royalblue"</span>, stroke_color<span class="op">=</span><span class="st">"navy"</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/state-base.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagon grid, all regions in the base color"></p>
+<figcaption>base</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/state-hover.svg" class="img-fluid figure-img" style="width:100.0%" alt="One hexagon outlined in dark navy"></p>
+<figcaption>hover</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/state-select.svg" class="img-fluid figure-img" style="width:100.0%" alt="One hexagon filled in blue"></p>
+<figcaption>select</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Set a state to <code>None</code> to switch it off, e.g.&nbsp;<code>hover=None</code>. Values can also be relative to the base look: <code>hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)</code> (<code>from shinymap import PARENT</code>).</p>
+<p>Stroke widths are in the outline’s units (its <code>viewBox</code>), so they grow and shrink with the map. To keep a width in screen pixels whatever the map’s size, set <code>non_scaling_stroke=True</code>.</p>
+<p><code>select</code> and <code>hover</code> are drawn above every region, so their outline is always whole. A thick outline in <code>base</code> is not: neighboring regions share an edge, and a neighbor drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use <code>select</code>, or leave a gap between the shapes, as in the group figures below.</p>
+</section>
+<section id="groups-and-regions-aes.bygroup" class="level2">
+<h2 class="anchored" data-anchor-id="groups-and-regions-aes.bygroup">Groups and regions: <code>aes.ByGroup</code></h2>
+<p><code>aes.ByGroup</code> assigns looks by key. A key can be a <strong>region ID</strong> or a <strong>group name</strong>. Groups are defined in the outline’s metadata:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> Outline.from_dict({</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"r0"</span>: ..., <span class="st">"r1"</span>: ..., ...,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"_metadata"</span>: {<span class="st">"groups"</span>: {<span class="st">"north"</span>: [<span class="st">"r0"</span>, ..., <span class="st">"r9"</span>], <span class="st">"south"</span>: [<span class="st">"r10"</span>, ..., <span class="st">"r19"</span>]}},</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    south<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightblue"</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="../images/generated/bygroup.svg" class="img-fluid" style="width:50.0%" alt="Top half of the grid yellow, bottom half light blue"></p>
+<p>Each value can itself be an <code>aes.ByState</code>, so a group can have its own hover and selection look.</p>
+</section>
+<section id="which-setting-wins" class="level2">
+<h2 class="anchored" data-anchor-id="which-setting-wins">Which setting wins</h2>
+<p>When several entries apply to a region, the most specific one wins:</p>
+<p><strong>region ID</strong> › <strong>group</strong> › <strong>type</strong> (<code>__shape</code>, <code>__line</code>, <code>__text</code>) › <strong>everything</strong> (<code>__all</code>)</p>
+<p>The same order applies to each state: base, select and hover.</p>
+<p>A more specific entry only overrides the properties it sets. The rest come from the less specific entries, then from the library defaults. Here <code>r7</code> gets its fill from its own entry and its thick dark outline from the group <code>north</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightcoral"</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A region can belong to several groups. It takes properties from all of them; where they set the same property, the group written <strong>later</strong> in <code>aes.ByGroup</code> wins. Below, the top two rows are <code>north</code> and the right two columns are <code>east</code>; the four hexagons in both get <code>east</code>’s outline either way, and their fill from whichever group is written last:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>north <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>east <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"lightblue"</span>, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(north<span class="op">=</span>north, east<span class="op">=</span>east)  <span class="co"># left: east written last</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(east<span class="op">=</span>east, north<span class="op">=</span>north)  <span class="co"># right: north written last</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/groups-east-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top two rows yellow, right two columns light blue with dark outlines; the four hexagons in both are light blue with dark outlines"></p>
+<figcaption><code>east</code> written last: light blue</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/groups-north-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Same grid; the four hexagons in both groups are yellow with dark outlines"></p>
+<figcaption><code>north</code> written last: yellow</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>A single aesthetic passed to <code>aes=</code> counts as <code>__all</code> for the element type it is written for. Each picture below adds one more specific entry:</p>
+<div class="quarto-layout-panel" data-layout-ncol="4">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/prec-1-wash.svg" class="img-fluid figure-img" style="width:100.0%" alt="All hexagons gray"></p>
+<figcaption>Library default</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/prec-2-all.svg" class="img-fluid figure-img" style="width:100.0%" alt="All hexagons lavender"></p>
+<figcaption><code>__all</code></figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/prec-3-group.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top half yellow, bottom half light steel blue"></p>
+<figcaption>+ group <code>north</code></figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/prec-4-region.svg" class="img-fluid figure-img" style="width:100.0%" alt="As before, with one hexagon red"></p>
+<figcaption>+ region <code>r7</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    __all<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightsteelblue"</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightcoral"</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="check-a-look-before-you-use-it-swatches" class="level2">
+<h2 class="anchored" data-anchor-id="check-a-look-before-you-use-it-swatches">Check a look before you use it: <code>swatches</code></h2>
+<p><code>swatches()</code> takes the same <code>mode=</code> and <code>aes=</code> as <code>input_map</code> and <code>output_map</code>, and draws a sample of each kind of region in each state. Check the look there, fix what you see, and then pass the same values to the map.</p>
+<p>Start with the mode, kept in a variable so the map can use it later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, swatches</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> HUE_CYCLE_4</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>mode <span class="op">=</span> Cycle(n<span class="op">=</span><span class="dv">4</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>HUE_CYCLE_4))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>swatches(mode)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-cycle-default.svg" class="img-fluid figure-img" alt="A grid of samples: columns 0 to 3; under the headings shape, line and text, a row with a mouse pointer over each sample above a row without. In the pointer row, the thin dark outline is hard to see on the blue rectangle"></p>
+<figcaption><code>swatches(mode)</code>: on the blue of state 3, the hover outline barely shows</figcaption>
+</figure>
+</div>
+<p>Each heading is a kind of region; the samples with a mouse pointer show the hover look, the row below shows the look without it. The columns are the values the mode can take. Here the hover outline is hard to see on the blue of state 3, so make it black and thicker, and check again:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>look <span class="op">=</span> aes.ByState(hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>swatches(mode, aes<span class="op">=</span>look)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-cycle.svg" class="img-fluid figure-img" alt="The same grid; in the pointer row every rectangle has a thick black outline"></p>
+<figcaption><code>swatches(mode, aes=look)</code>: the hover outline shows on every color. The <code>Indexed</code> colors also fill text, and lines keep the wash’s look</figcaption>
+</figure>
+</div>
+<p>Once the swatches look right, give the map the same <code>mode</code> and <code>look</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"rating"</span>, outline, mode<span class="op">=</span>mode, aes<span class="op">=</span>look)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each sample is drawn the way the map draws it, so the map looks like the swatches. The same goes for <code>output_map</code> (e.g.&nbsp;<code>mode=Display(aes=...)</code>), and for a custom wash: check with <code>wash.swatches(mode, aes=look)</code>, then use <code>wash.input_map(...)</code>. In Jupyter and Quarto the swatches display as a picture; <code>.to_svg()</code> gives the SVG.</p>
+</section>
+<section id="coloring-by-value" class="level2">
+<h2 class="anchored" data-anchor-id="coloring-by-value">Coloring by value</h2>
+<p><code>shinymap.aes.color</code> turns data into one color per region. Pass the result to <code>Map(fill_color=...)</code>, typically from <code>@render_map</code> so the colors follow your data (other properties set with <code>aes=</code> are kept). <code>scale_sequential</code> is for counts from a Count input: regions not in the dict count as zero and get the lightest color.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_sequential</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> scale_sequential(counts, region_ids, max_count<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For data such as populations or ratios, use <code>scale_continuous</code>. It takes floats, maps <code>vmin</code> to the lightest color and <code>vmax</code> to the darkest, and gives regions without a value a neutral gray, so “no data” does not look like the lowest value:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> {<span class="st">"r0"</span>: <span class="fl">12.5</span>, <span class="st">"r1"</span>: <span class="fl">48.0</span>, <span class="st">"r2"</span>: <span class="va">None</span>}  <span class="co"># r2 and regions not listed: no data</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(rates, region_ids, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/scale-sequential.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagons in light to dark blue"></p>
+<figcaption><code>scale_sequential</code>: counts</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/scale-continuous.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagons in shades of blue, a few in gray"></p>
+<figcaption><code>scale_continuous</code>: data, gray where missing</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/scale-diverging.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagons from red through gray to blue"></p>
+<figcaption><code>scale_diverging</code>: below / above a midpoint</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/scale-qualitative.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagons in blue, green and orange"></p>
+<figcaption><code>scale_qualitative</code>: categories</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="bundled-palettes" class="level2">
+<h2 class="anchored" data-anchor-id="bundled-palettes">Bundled palettes</h2>
+<p><code>shinymap.aes.color</code> also has ready-made lists of colors. Pass one as <code>palette=</code> to a scale, or as <code>fill_color=</code> to <code>aes.Indexed</code> for a Cycle or Count input:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_sequential(counts, region_ids, palette<span class="op">=</span>SEQUENTIAL_ORANGE)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>mode <span class="op">=</span> Cycle(n<span class="op">=</span><span class="dv">5</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>LIKERT_5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A palette is used from its first color: state or count 0 takes <code>palette[0]</code>, and the order reads naturally (light to dark, disagree to agree). Which state a region starts in is part of your study’s design: set it with the input’s <code>value=</code>.</p>
+<p>All of them follow Color Universal Design (CUD): no two colors differ only by red versus green, and the ordered palettes get darker at every step. <code>QUALITATIVE</code> and <code>HUE_CYCLE_4</code> use the Okabe–Ito colors; the sequential palettes, <code>SENTIMENT_3</code>, <code>LIKERT_5</code> and <code>PRIORITY_5</code> come from R’s <code>hcl.colors()</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Palette</th>
+<th>Colors</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>QUALITATIVE</code></td>
+<td><img src="../images/generated/palette-qualitative.svg" style="height:1.6em" alt="Orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple"></td>
+<td>categories; the default of <code>scale_qualitative</code></td>
+</tr>
+<tr class="even">
+<td><code>SEQUENTIAL_BLUE</code></td>
+<td><img src="../images/generated/palette-sequential-blue.svg" style="height:1.6em" alt="Seven blues, near white to dark navy"></td>
+<td>counts and data; the default of <code>scale_sequential</code> and <code>scale_continuous</code></td>
+</tr>
+<tr class="odd">
+<td><code>SEQUENTIAL_GREEN</code></td>
+<td><img src="../images/generated/palette-sequential-green.svg" style="height:1.6em" alt="Seven greens, light to dark"></td>
+<td>counts and data</td>
+</tr>
+<tr class="even">
+<td><code>SEQUENTIAL_ORANGE</code></td>
+<td><img src="../images/generated/palette-sequential-orange.svg" style="height:1.6em" alt="Seven oranges, light to dark"></td>
+<td>counts and data</td>
+</tr>
+<tr class="odd">
+<td><code>BINARY_TOGGLE</code></td>
+<td><img src="../images/generated/palette-binary-toggle.svg" style="height:1.6em" alt="Light gray, blue"></td>
+<td>off / on</td>
+</tr>
+<tr class="even">
+<td><code>BINARY_GREEN</code></td>
+<td><img src="../images/generated/palette-binary-green.svg" style="height:1.6em" alt="Light gray, green"></td>
+<td>off / on</td>
+</tr>
+<tr class="odd">
+<td><code>BINARY_RED</code></td>
+<td><img src="../images/generated/palette-binary-red.svg" style="height:1.6em" alt="Light gray, red"></td>
+<td>off / on</td>
+</tr>
+<tr class="even">
+<td><code>HUE_CYCLE_4</code></td>
+<td><img src="../images/generated/palette-hue-cycle-4.svg" style="height:1.6em" alt="Light gray, vermillion, yellow, blue"></td>
+<td>unrated / bad / okay / good</td>
+</tr>
+<tr class="odd">
+<td><code>SENTIMENT_3</code></td>
+<td><img src="../images/generated/palette-sentiment-3.svg" style="height:1.6em" alt="Red, light gray, blue"></td>
+<td>negative / neutral / positive</td>
+</tr>
+<tr class="even">
+<td><code>PRIORITY_5</code></td>
+<td><img src="../images/generated/palette-priority-5.svg" style="height:1.6em" alt="Light gray, then light orange to dark red"></td>
+<td>none / low / medium / high / critical</td>
+</tr>
+<tr class="odd">
+<td><code>LIKERT_5</code></td>
+<td><img src="../images/generated/palette-likert-5.svg" style="height:1.6em" alt="Red, pink, light gray, light blue, blue"></td>
+<td>strongly disagree … strongly agree</td>
+</tr>
+</tbody>
+</table>
+<p>The example app <code>examples/app_palettes.py</code> shows each palette on a map of Japan. To check that a palette reads well for everyone, the app can also recolor the map with simulated protanopia, deuteranopia and tritanopia. The simulation follows Machado, Oliveira &amp; Fernandes (2009), “A Physiologically-based Model for Simulation of Color Vision Deficiency”, <em>IEEE Transactions on Visualization and Computer Graphics</em> 15(6), 1291–1298, <a href="https://doi.org/10.1109/TVCG.2009.113">doi:10.1109/TVCG.2009.113</a>, at full severity, computed with <a href="https://www.colour-science.org/">colour-science</a> 0.4.7 or later (installed with the <code>demo</code> extra). The tritanopia result is an approximation, as Machado et al.&nbsp;say themselves. It is a simulation for checking palettes, not what any one person sees.</p>
+</section>
+<section id="selecting-on-a-map-colored-by-data" class="level2">
+<h2 class="anchored" data-anchor-id="selecting-on-a-map-colored-by-data">Selecting on a map colored by data</h2>
+<p>A region that is selected takes the <code>select</code> look, and the default one has its own fill: the data color of a selected region is hidden. A <code>select</code> that leaves out <code>fill_color</code> takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a <code>select</code> look with its own color. <code>ByState</code> per region does this, and the selection then shows as an outline:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>keep_color <span class="op">=</span> aes.ByGroup(<span class="op">**</span>{</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    rid: aes.ByState(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rid, c <span class="kw">in</span> colors.items()  <span class="co"># colors from a scale, as above</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The same <code>aes</code> works for an input and for an output; which to use depends on where the selection should live:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># input_map: the selection is input.picked(), a tuple of region IDs</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"picked"</span>, outline, mode<span class="op">=</span><span class="st">"multiple"</span>, aes<span class="op">=</span>keep_color)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># output_map: clicks arrive as input.chosen_click(); the server keeps the selection</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"chosen"</span>, outline, mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>), aes<span class="op">=</span>keep_color)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>picked <span class="op">=</span> reactive.value(<span class="bu">frozenset</span>())</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.effect</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.event</span>(<span class="bu">input</span>.chosen_click)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    picked.<span class="bu">set</span>(picked() <span class="op">^</span> {<span class="bu">input</span>.chosen_click()})  <span class="co"># each click toggles</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chosen():</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(value<span class="op">=</span>{rid: <span class="dv">1</span> <span class="cf">for</span> rid <span class="kw">in</span> picked()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 36%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><code>input_map</code></th>
+<th><code>output_map</code> with clicks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Selection</td>
+<td><code>input.&lt;id&gt;()</code>; the mode toggles, caps (<code>max_selection</code>) and steps it</td>
+<td>a <code>reactive.value</code> you update on each click</td>
+</tr>
+<tr class="even">
+<td>A click is drawn</td>
+<td>at once, in the browser</td>
+<td>after the server renders the map again</td>
+</tr>
+<tr class="odd">
+<td>Colors change later</td>
+<td>no: they are set when the page is built</td>
+<td>each time <code>@render_map</code> runs, e.g.&nbsp;from a slider</td>
+</tr>
+</tbody>
+</table>
+<p>Choose <code>input_map</code> when the colors are fixed and choosing is the point; choose <code>output_map</code> when the colors follow other inputs or the selection follows your own rule. <code>examples/app_colored_selection.py</code> shows both side by side.</p>
+</section>
+<section id="where-to-set-aesthetics" class="level2">
+<h2 class="anchored" data-anchor-id="where-to-set-aesthetics">Where to set aesthetics</h2>
+<ul>
+<li><code>input_map(..., aes=...)</code> and <code>output_map(..., aes=...)</code> set the look when the page is built.</li>
+<li><code>Map(aes=...)</code> returned from <code>@render_map</code> is layered on top of <code>output_map()</code>’s look each time it renders. Properties it does not set are kept.</li>
+<li><code>Wash(shape=..., line=..., text=...)</code> replaces the library defaults for every map made from it (<code>wc.input_map</code>, <code>wc.output_map</code>, <code>wc.render_map</code>).</li>
+</ul>
+<p>The library defaults are themselves a wash, <code>shinymap.default_wash</code>; <code>input_map</code> and friends are its methods.</p>
+</section>
+<section id="static-pictures" class="level2">
+<h2 class="anchored" data-anchor-id="static-pictures">Static pictures</h2>
+<p><code>StillLife</code> draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same <code>Map(...)</code> you return from <code>@render_map</code>, with <code>map_id=</code> naming the <code>output_map()</code>: the picture uses that output’s outline, mode, wash and <code>aes</code>, and matches what the browser shows.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines"></p>
+<figcaption><code>StillLife(Map(fill_color=colors), map_id="result")</code> with <code>output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="black")))</code>: the colors come from <code>Map()</code>, the dark outlines of the <code>north</code> group from <code>output_map()</code></figcaption>
+</figure>
+</div>
+<p>The example app <code>examples/app_stilllife.py</code> shows the live map and its <code>StillLife</code> side by side, with a download button.</p>
+<p>Outside an app, pass the outline to <code>Map()</code>. The picture uses <code>default_wash</code>, or the wash you give with <code>wash=</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

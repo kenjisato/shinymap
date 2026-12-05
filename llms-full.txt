@@ -1,0 +1,4573 @@
+<!-- index.llms.md -->
+# shinymap
+
+Interactive SVG map components for Shiny for Python.
+
+![Hexagon grid with one hexagon highlighted in blue](images/generated/single.svg)
+
+Single selection
+
+![Hexagon grid with four hexagons highlighted in blue](images/generated/multiple.svg)
+
+Multiple selection
+
+![Hexagon grid with one hexagon outlined in dark navy](images/generated/hover.svg)
+
+Hover
+
+![Hexagon grid shaded in blues by value](images/generated/choropleth.svg)
+
+Choropleth
+
+These pictures are drawn by shinymap itself (`StillLife.to_svg()`) when the site is built. Any SVG paths work, not only maps.
+
+## Overview
+
+**shinymap** provides **visual alternatives to standard HTML form inputs** using SVG regions:
+
+- `input_map(mode="single")` - Visual radio buttons (select one region)
+- `input_map(mode="multiple")` - Visual checkboxes (select multiple regions)
+- `input_map(mode=Count())` - Visual counter (click to increment)
+- `input_map(mode=Cycle(n))` - Visual state cycling (n discrete states)
+
+Additionally, `output_map` provides simplified statistical visualizations (choropleths, categorical coloring) with a declarative API.
+
+**Not just maps**: Works with any SVG paths - geographic maps, diagrams, floor plans, anatomical illustrations, etc.
+
+## Installation
+
+### Python
+
+``` bash
+pip install shinymap
+```
+
+Or with uv:
+
+``` bash
+uv add shinymap
+```
+
+## Quick Start
+
+``` python
+from shiny import App, ui
+from shinymap import input_map, output_map, render_map, Map
+from shinymap.outline import Outline
+
+# Create simple geometry
+OUTLINE = Outline.from_dict({
+    "circle": [{"type": "circle", "cx": 25, "cy": 50, "r": 20}],
+    "square": [{"type": "rect", "x": 55, "y": 30, "width": 40, "height": 40}],
+    "_metadata": {"viewBox": "0 0 100 100"},
+})
+
+app_ui = ui.page_fluid(
+    ui.h2("shinymap demo"),
+    ui.layout_columns(
+        input_map("region", OUTLINE, mode="single"),
+        output_map("result", OUTLINE),
+    ),
+)
+
+def server(input, output, session):
+    @render_map
+    def result():
+        selected = input.region()
+        value = {selected: 1} if selected else {}
+        return Map().with_value(value)
+
+app = App(app_ui, server)
+```
+
+## Documentation
+
+- [Vignettes](vignettes/index.llms.md) - Tutorials and use cases
+- [Python API](python/index.llms.md) - API reference
+- [TypeScript API](typescript/index.llms.md) - React component API
+
+<!-- vignettes/index.llms.md -->
+# Vignettes
+
+Tutorials and practical examples for common use cases.
+
+## Getting Started
+
+- [Getting Started](../vignettes/getting-started.llms.md) - Basic setup and first map
+
+## Concepts
+
+- [Selection Modes](../vignettes/modes.llms.md) - Single, multiple, cycle and count
+- [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
+- [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
+- [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
+
+## Use Cases
+
+The [Gallery](../gallery.llms.md) has complete apps, each with its code: picking seats, a color wheel, a floor plan, a flowchart, filtering a table by clicking states, and a choropleth of Japan’s prefectures.
+
+<!-- vignettes/getting-started.llms.md -->
+# Getting Started
+
+This guide walks you through creating your first interactive map with shinymap.
+
+## Installation
+
+``` bash
+pip install shinymap
+```
+
+Or with uv:
+
+``` bash
+uv add shinymap
+```
+
+## Basic Example
+
+``` python
+from shiny import App, render, ui
+from shinymap import input_map, output_map, render_map, Map
+from shinymap.outline import Outline
+
+# Define a simple outline
+OUTLINE = Outline.from_dict({
+    "region_a": [{"type": "rect", "x": 10, "y": 10, "width": 30, "height": 30}],
+    "region_b": [{"type": "rect", "x": 50, "y": 10, "width": 30, "height": 30}],
+    "region_c": [{"type": "rect", "x": 30, "y": 50, "width": 30, "height": 30}],
+    "_metadata": {"viewBox": "0 0 100 100"},
+})
+
+app_ui = ui.page_fluid(
+    ui.h2("My First Map"),
+    input_map("selection", OUTLINE, mode="single"),
+    ui.output_text("selected"),
+)
+
+def server(input, output, session):
+    @render.text
+    def selected():
+        return f"Selected: {input.selection()}"
+
+app = App(app_ui, server)
+```
+
+Run it with `shiny run app.py`. The three squares are the regions; the map works like a set of radio buttons:
+
+![Three gray squares](../images/generated/gs-before.svg)
+
+Start: nothing selected
+
+![The top-right square with a darker border](../images/generated/gs-hover.svg)
+
+Pointer over `region_b`
+
+![The top-right square filled in light blue](../images/generated/gs-after.svg)
+
+After clicking `region_b`
+
+After the click, `input.selection()` is `"region_b"` and the text below the map reads “Selected: region_b”.
+
+## Next Steps
+
+- [Selection modes](../vignettes/modes.llms.md): single, multiple, cycle and count, and what each returns
+- [Aesthetics](../vignettes/aesthetics.llms.md): colors per state, per group and per region, and coloring by value
+- [Layers and lines](../vignettes/layers.llms.md): backgrounds, borders and lines drawn above or below the regions
+- Prepare your own SVG with `python -m shinymap.kit.sketch -f map.svg`
+- The [Python API reference](../python/index.llms.md) lists every function and class
+- Runnable examples live in [`packages/shinymap/python/examples/`](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples)
+
+<!-- vignettes/modes.llms.md -->
+# Selection Modes
+
+`input_map()` turns SVG regions into a form input. The `mode` decides what a click does and what value your server receives. Internally every mode keeps a count per region (`{region_id: int}`); the mode only changes how clicks update it and how it is returned.
+
+The pictures below use a grid of hexagons: any SVG paths work, not only maps.
+
+## Single: a visual radio button
+
+``` python
+from shinymap import input_map
+
+input_map("choice", outline, mode="single")      # or mode=Single()
+```
+
+![Hexagon grid with one hexagon selected](../images/generated/mode-single.svg)
+
+Clicking a region selects it and clears the previous one. Clicking the selected region again clears it.
+
+`input.choice()` → `"r7"`, or `None` when nothing is selected.
+
+## Multiple: visual checkboxes
+
+``` python
+input_map("choices", outline, mode="multiple")   # or Multiple(max_selection=3)
+```
+
+![Hexagon grid with four hexagons selected](../images/generated/mode-multiple.svg)
+
+Each click toggles one region. With `Multiple(max_selection=n)`, clicks that would select more than `n` regions are ignored.
+
+`input.choices()` → `("r1", "r8", "r12", "r16")`
+
+## Cycle: a fixed number of states
+
+``` python
+from shinymap import aes
+from shinymap.aes.color import HUE_CYCLE_4  # gray, vermillion, yellow, blue
+from shinymap.mode import Cycle
+
+input_map(
+    "status", outline,
+    mode=Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),
+)
+```
+
+![Hexagon grid colored in four states](../images/generated/mode-cycle.svg)
+
+Each click moves a region to the next state, `0 → 1 → 2 → 3 → 0`. `aes.Indexed` gives one color per state, which suits ratings or “not started / doing / done”. Any list of colors works; the bundled palettes are listed in [Aesthetics](../vignettes/aesthetics.llms.md#bundled-palettes).
+
+`input.status()` → `{"r0": 0, "r1": 3, "r2": 2, ...}`
+
+## Count: click to increment
+
+``` python
+from shinymap.aes.color import SEQUENTIAL_BLUE  # seven blues, light to dark
+from shinymap.mode import Count
+
+input_map(
+    "votes", outline,
+    mode=Count(aes=aes.Indexed(fill_color=SEQUENTIAL_BLUE)),
+    aes=aes.Shape(stroke_color="silver", stroke_width=0.75),
+)
+```
+
+![Hexagon grid shaded darker where counts are higher](../images/generated/mode-count.svg)
+
+Each click adds one, without a cap. The color stops at the last entry of `aes.Indexed`, so with seven colors every count of 6 or more shares the darkest one. `Count(max_count=k)` stops it earlier, at entry `k`. Count 0 takes the palette’s lightest color, near white, so a gray outline keeps those regions visible on a white page.
+
+`input.votes()` → `{"r6": 3, "r7": 5, ...}`
+
+## Raw values
+
+Pass `raw=True` to receive the underlying `dict[str, int]` in every mode, e.g. when you want the same processing for single and multiple selection.
+
+## Output maps
+
+`output_map()` shows a map without collecting input. Use `mode=Display(clickable=True)` when you still want to react to clicks: they arrive as `input.<id>_click` (or the `input_id` you pass). See [Aesthetics](../vignettes/aesthetics.llms.md) for coloring regions by value.
+
+<!-- vignettes/aesthetics.llms.md -->
+# Aesthetics
+
+Aesthetics decide how regions look: fill, stroke, width, opacity. You can set them for every region at once, for a group, or for a single region, and separately for the base, hover and selected states. This page builds that up one layer at a time.
+
+## One look for every region
+
+Pass a single aesthetic to `aes=`. `aes.Shape` is for filled shapes, `aes.Line` for lines and `aes.Text` for text.
+
+``` python
+from shinymap import aes, input_map
+
+input_map("region", outline, mode="single", aes=aes.Shape(fill_color="lightsteelblue"))
+```
+
+Anything you leave out keeps the library default, including the hover and selection styles.
+
+## States: base, hover, select
+
+`aes.ByState` sets a look per state. `select` and `hover` are drawn *on top of* the base look, so they only need the properties that change.
+
+``` python
+aes.ByState(
+    base=aes.Shape(fill_color="gainsboro", stroke_color="white", stroke_width=1.5),
+    hover=aes.Shape(stroke_color="black", stroke_width=2.5),
+    select=aes.Shape(fill_color="royalblue", stroke_color="navy"),
+)
+```
+
+![Hexagon grid, all regions in the base color](../images/generated/state-base.svg)
+
+base
+
+![One hexagon outlined in dark navy](../images/generated/state-hover.svg)
+
+hover
+
+![One hexagon filled in blue](../images/generated/state-select.svg)
+
+select
+
+Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be relative to the base look: `hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)` (`from shinymap import PARENT`).
+
+Stroke widths are in the outline’s units (its `viewBox`), so they grow and shrink with the map. To keep a width in screen pixels whatever the map’s size, set `non_scaling_stroke=True`.
+
+`select` and `hover` are drawn above every region, so their outline is always whole. A thick outline in `base` is not: neighboring regions share an edge, and a neighbor drawn later covers the outer half of it. Regions are drawn in the outline’s order, so to make some regions stand out, list them last in the outline, use `select`, or leave a gap between the shapes, as in the group figures below.
+
+## Groups and regions: `aes.ByGroup`
+
+`aes.ByGroup` assigns looks by key. A key can be a **region ID** or a **group name**. Groups are defined in the outline’s metadata:
+
+``` python
+outline = Outline.from_dict({
+    "r0": ..., "r1": ..., ...,
+    "_metadata": {"groups": {"north": ["r0", ..., "r9"], "south": ["r10", ..., "r19"]}},
+})
+
+aes.ByGroup(
+    north=aes.Shape(fill_color="khaki"),
+    south=aes.Shape(fill_color="lightblue"),
+)
+```
+
+![Top half of the grid yellow, bottom half light blue](../images/generated/bygroup.svg)
+
+Each value can itself be an `aes.ByState`, so a group can have its own hover and selection look.
+
+## Which setting wins
+
+When several entries apply to a region, the most specific one wins:
+
+**region ID** › **group** › **type** (`__shape`, `__line`, `__text`) › **everything** (`__all`)
+
+The same order applies to each state: base, select and hover.
+
+A more specific entry only overrides the properties it sets. The rest come from the less specific entries, then from the library defaults. Here `r7` gets its fill from its own entry and its thick dark outline from the group `north`:
+
+``` python
+aes.ByGroup(
+    north=aes.Shape(stroke_color="black", stroke_width=3),
+    r7=aes.Shape(fill_color="lightcoral"),
+)
+```
+
+A region can belong to several groups. It takes properties from all of them; where they set the same property, the group written **later** in `aes.ByGroup` wins. Below, the top two rows are `north` and the right two columns are `east`; the four hexagons in both get `east`’s outline either way, and their fill from whichever group is written last:
+
+``` python
+north = aes.Shape(fill_color="khaki")
+east = aes.Shape(fill_color="lightblue", stroke_color="black", stroke_width=2.5)
+
+aes.ByGroup(north=north, east=east)  # left: east written last
+aes.ByGroup(east=east, north=north)  # right: north written last
+```
+
+![Top two rows yellow, right two columns light blue with dark outlines; the four hexagons in both are light blue with dark outlines](../images/generated/groups-east-last.svg)
+
+`east` written last: light blue
+
+![Same grid; the four hexagons in both groups are yellow with dark outlines](../images/generated/groups-north-last.svg)
+
+`north` written last: yellow
+
+A single aesthetic passed to `aes=` counts as `__all` for the element type it is written for. Each picture below adds one more specific entry:
+
+![All hexagons gray](../images/generated/prec-1-wash.svg)
+
+Library default
+
+![All hexagons lavender](../images/generated/prec-2-all.svg)
+
+`__all`
+
+![Top half yellow, bottom half light steel blue](../images/generated/prec-3-group.svg)
+
+\+ group `north`
+
+![As before, with one hexagon red](../images/generated/prec-4-region.svg)
+
+\+ region `r7`
+
+``` python
+aes.ByGroup(
+    __all=aes.Shape(fill_color="lightsteelblue"),
+    north=aes.Shape(fill_color="khaki"),
+    r7=aes.Shape(fill_color="lightcoral"),
+)
+```
+
+## Check a look before you use it: `swatches`
+
+`swatches()` takes the same `mode=` and `aes=` as `input_map` and `output_map`, and draws a sample of each kind of region in each state. Check the look there, fix what you see, and then pass the same values to the map.
+
+Start with the mode, kept in a variable so the map can use it later:
+
+``` python
+from shinymap import aes, swatches
+from shinymap.aes.color import HUE_CYCLE_4
+from shinymap.mode import Cycle
+
+mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+swatches(mode)
+```
+
+![A grid of samples: columns 0 to 3; under the headings shape, line and text, a row with a mouse pointer over each sample above a row without. In the pointer row, the thin dark outline is hard to see on the blue rectangle](../images/generated/swatches-cycle-default.svg)
+
+`swatches(mode)`: on the blue of state 3, the hover outline barely shows
+
+Each heading is a kind of region; the samples with a mouse pointer show the hover look, the row below shows the look without it. The columns are the values the mode can take. Here the hover outline is hard to see on the blue of state 3, so make it black and thicker, and check again:
+
+``` python
+look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+swatches(mode, aes=look)
+```
+
+![The same grid; in the pointer row every rectangle has a thick black outline](../images/generated/swatches-cycle.svg)
+
+`swatches(mode, aes=look)`: the hover outline shows on every color. The `Indexed` colors also fill text, and lines keep the wash’s look
+
+Once the swatches look right, give the map the same `mode` and `look`:
+
+``` python
+from shinymap import input_map
+
+input_map("rating", outline, mode=mode, aes=look)
+```
+
+Each sample is drawn the way the map draws it, so the map looks like the swatches. The same goes for `output_map` (e.g. `mode=Display(aes=...)`), and for a custom wash: check with `wash.swatches(mode, aes=look)`, then use `wash.input_map(...)`. In Jupyter and Quarto the swatches display as a picture; `.to_svg()` gives the SVG.
+
+## Coloring by value
+
+`shinymap.aes.color` turns data into one color per region. Pass the result to `Map(fill_color=...)`, typically from `@render_map` so the colors follow your data (other properties set with `aes=` are kept). `scale_sequential` is for counts from a Count input: regions not in the dict count as zero and get the lightest color.
+
+``` python
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import scale_sequential
+
+output_map("result", outline)
+
+@render_map
+def result():
+    colors = scale_sequential(counts, region_ids, max_count=5)
+    return Map(fill_color=colors)
+```
+
+For data such as populations or ratios, use `scale_continuous`. It takes floats, maps `vmin` to the lightest color and `vmax` to the darkest, and gives regions without a value a neutral gray, so “no data” does not look like the lowest value:
+
+``` python
+from shinymap.aes.color import scale_continuous
+
+rates = {"r0": 12.5, "r1": 48.0, "r2": None}  # r2 and regions not listed: no data
+colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+```
+
+![Hexagons in light to dark blue](../images/generated/scale-sequential.svg)
+
+`scale_sequential`: counts
+
+![Hexagons in shades of blue, a few in gray](../images/generated/scale-continuous.svg)
+
+`scale_continuous`: data, gray where missing
+
+![Hexagons from red through gray to blue](../images/generated/scale-diverging.svg)
+
+`scale_diverging`: below / above a midpoint
+
+![Hexagons in blue, green and orange](../images/generated/scale-qualitative.svg)
+
+`scale_qualitative`: categories
+
+## Bundled palettes
+
+`shinymap.aes.color` also has ready-made lists of colors. Pass one as `palette=` to a scale, or as `fill_color=` to `aes.Indexed` for a Cycle or Count input:
+
+``` python
+from shinymap import aes
+from shinymap.aes.color import LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential
+from shinymap.mode import Cycle
+
+colors = scale_sequential(counts, region_ids, palette=SEQUENTIAL_ORANGE)
+mode = Cycle(n=5, aes=aes.Indexed(fill_color=LIKERT_5))
+```
+
+A palette is used from its first color: state or count 0 takes `palette[0]`, and the order reads naturally (light to dark, disagree to agree). Which state a region starts in is part of your study’s design: set it with the input’s `value=`.
+
+All of them follow Color Universal Design (CUD): no two colors differ only by red versus green, and the ordered palettes get darker at every step. `QUALITATIVE` and `HUE_CYCLE_4` use the Okabe–Ito colors; the sequential palettes, `SENTIMENT_3`, `LIKERT_5` and `PRIORITY_5` come from R’s `hcl.colors()`.
+
+| Palette | Colors | For |
+|----|----|----|
+| `QUALITATIVE` | ![Orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple](../images/generated/palette-qualitative.svg) | categories; the default of `scale_qualitative` |
+| `SEQUENTIAL_BLUE` | ![Seven blues, near white to dark navy](../images/generated/palette-sequential-blue.svg) | counts and data; the default of `scale_sequential` and `scale_continuous` |
+| `SEQUENTIAL_GREEN` | ![Seven greens, light to dark](../images/generated/palette-sequential-green.svg) | counts and data |
+| `SEQUENTIAL_ORANGE` | ![Seven oranges, light to dark](../images/generated/palette-sequential-orange.svg) | counts and data |
+| `BINARY_TOGGLE` | ![Light gray, blue](../images/generated/palette-binary-toggle.svg) | off / on |
+| `BINARY_GREEN` | ![Light gray, green](../images/generated/palette-binary-green.svg) | off / on |
+| `BINARY_RED` | ![Light gray, red](../images/generated/palette-binary-red.svg) | off / on |
+| `HUE_CYCLE_4` | ![Light gray, vermillion, yellow, blue](../images/generated/palette-hue-cycle-4.svg) | unrated / bad / okay / good |
+| `SENTIMENT_3` | ![Red, light gray, blue](../images/generated/palette-sentiment-3.svg) | negative / neutral / positive |
+| `PRIORITY_5` | ![Light gray, then light orange to dark red](../images/generated/palette-priority-5.svg) | none / low / medium / high / critical |
+| `LIKERT_5` | ![Red, pink, light gray, light blue, blue](../images/generated/palette-likert-5.svg) | strongly disagree … strongly agree |
+
+The example app `examples/app_palettes.py` shows each palette on a map of Japan. To check that a palette reads well for everyone, the app can also recolor the map with simulated protanopia, deuteranopia and tritanopia. The simulation follows Machado, Oliveira & Fernandes (2009), “A Physiologically-based Model for Simulation of Color Vision Deficiency”, *IEEE Transactions on Visualization and Computer Graphics* 15(6), 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity, computed with [colour-science](https://www.colour-science.org/) 0.4.7 or later (installed with the `demo` extra). The tritanopia result is an approximation, as Machado et al. say themselves. It is a simulation for checking palettes, not what any one person sees.
+
+## Selecting on a map colored by data
+
+A region that is selected takes the `select` look, and the default one has its own fill: the data color of a selected region is hidden. A `select` that leaves out `fill_color` takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:
+
+``` python
+from shinymap import aes
+
+keep_color = aes.ByGroup(**{
+    rid: aes.ByState(
+        base=aes.Shape(fill_color=c),
+        select=aes.Shape(fill_color=c, stroke_color="black", stroke_width=3),
+    )
+    for rid, c in colors.items()  # colors from a scale, as above
+})
+```
+
+The same `aes` works for an input and for an output; which to use depends on where the selection should live:
+
+``` python
+# input_map: the selection is input.picked(), a tuple of region IDs
+input_map("picked", outline, mode="multiple", aes=keep_color)
+
+# output_map: clicks arrive as input.chosen_click(); the server keeps the selection
+output_map("chosen", outline, mode=Display(clickable=True), aes=keep_color)
+
+picked = reactive.value(frozenset())
+
+@reactive.effect
+@reactive.event(input.chosen_click)
+def _():
+    picked.set(picked() ^ {input.chosen_click()})  # each click toggles
+
+@render_map
+def chosen():
+    return Map(value={rid: 1 for rid in picked()})
+```
+
+|  | `input_map` | `output_map` with clicks |
+|----|----|----|
+| Selection | `input.<id>()`; the mode toggles, caps (`max_selection`) and steps it | a `reactive.value` you update on each click |
+| A click is drawn | at once, in the browser | after the server renders the map again |
+| Colors change later | no: they are set when the page is built | each time `@render_map` runs, e.g. from a slider |
+
+Choose `input_map` when the colors are fixed and choosing is the point; choose `output_map` when the colors follow other inputs or the selection follows your own rule. `examples/app_colored_selection.py` shows both side by side.
+
+## Where to set aesthetics
+
+- `input_map(..., aes=...)` and `output_map(..., aes=...)` set the look when the page is built.
+- `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`’s look each time it renders. Properties it does not set are kept.
+- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+
+The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and friends are its methods.
+
+## Static pictures
+
+`StillLife` draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same `Map(...)` you return from `@render_map`, with `map_id=` naming the `output_map()`: the picture uses that output’s outline, mode, wash and `aes`, and matches what the browser shows.
+
+``` python
+from shiny import render, ui
+from shinymap import Map, StillLife, output_map, render_map
+
+output_map("result", outline, aes=...)
+
+@render_map
+def result():
+    return Map(fill_color=colors)
+
+@render.ui
+def snapshot():  # the same map, as a static SVG
+    return ui.HTML(StillLife(Map(fill_color=colors), map_id="result").to_svg(fit=True))
+```
+
+![Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines](../images/generated/still-from-map.svg)
+
+`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="black")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`
+
+The example app `examples/app_stilllife.py` shows the live map and its `StillLife` side by side, with a download button.
+
+Outside an app, pass the outline to `Map()`. The picture uses `default_wash`, or the wash you give with `wash=`:
+
+``` python
+StillLife(Map(outline, fill_color=colors)).to_svg("map.svg")
+StillLife(Map(outline, value={"r7": 1}), wash=wc).to_svg("selected.svg")
+```
+
+<!-- vignettes/layers.llms.md -->
+# Layers and Lines
+
+An SVG draws later elements on top of earlier ones. shinymap uses that to keep important outlines visible: it draws the map in layers, and it redraws selected and hovered regions on top so that their borders are never covered by a neighbor.
+
+## The layers, bottom to top
+
+Each picture adds one layer to the previous one.
+
+![A light blue background rectangle](../images/generated/layer-1-underlay.svg)
+
+1\. underlay
+
+![Hexagon grid on the background](../images/generated/layer-2-base.svg)
+
+2\. base
+
+![A blue river line drawn over the grid](../images/generated/layer-3-overlay.svg)
+
+3\. overlay
+
+![Two selected hexagons drawn over the river](../images/generated/layer-4-select.svg)
+
+4\. selection
+
+![A hovered hexagon outlined above the selection](../images/generated/layer-5-hover.svg)
+
+5\. hover
+
+![An orange marker drawn above the hovered hexagon](../images/generated/layer-6-annotation.svg)
+
+6\. annotation
+
+| Layer | What goes there | Clickable |
+|----|----|----|
+| underlay | backgrounds, sea, frames | no |
+| base | the regions users click | **yes** |
+| overlay | borders, dividers, rivers, grids | no |
+| selection | copies of the selected regions, in the select look | no (clicks pass through) |
+| hover | a copy of the hovered region, in the hover look | no (clicks pass through) |
+| annotation | labels and marks that must stay on top of everything | no |
+
+Regions in the `hidden` layer are not drawn at all.
+
+## Putting regions on a layer
+
+A region’s layer is recorded in the outline’s metadata; its ID does not matter. Use `move_layer` to set it:
+
+``` python
+outline = (
+    Outline.from_svg("map.svg")
+    .move_layer("underlay", "_background")
+    .move_layer("overlay", "_river", "_borders")
+)
+```
+
+`layers=` on `input_map()` / `output_map()` does the same for one map: `layers={"overlay": ["_river"]}`. The keys are singular: `underlay`, `overlay`, `annotation`, `hidden`.
+
+## Lines need `path_as_line`
+
+An SVG `<path>` can be a filled shape or a line; the path data alone does not say which. Unless told otherwise, shinymap fills paths as shapes. An open path such as a river then turns into a filled area:
+
+![The river path filled in gray, covering part of the grid](../images/generated/line-as-shape.svg)
+
+Without `path_as_line`
+
+![The river drawn as a blue line](../images/generated/line-as-line.svg)
+
+With `path_as_line("_river")`
+
+``` python
+outline = outline.path_as_line("_river").move_layer("overlay", "_river")
+```
+
+Lines get the line look (`aes.Line`, or `Wash(line=...)`) and no fill. The sketch app (`python -m shinymap.kit.sketch`) suggests likely lines for you: open paths and paths with `fill="none"`.
+
+<!-- vignettes/maps.llms.md -->
+# Maps
+
+shinymap draws any SVG outline. This page covers two ways to get one: the sample maps that ship with the package, and a map you make from your own boundary data.
+
+## Sample maps
+
+`load_sample()` returns an `Outline` for one of three maps: `"world"`, `"us_states"` and `"japan"`. They are bundled with the package, so they work offline, and you can use them in your own apps within the limits below.
+
+``` python
+from shiny import App, ui
+from shinymap import input_map
+from shinymap.outline import load_sample
+
+app_ui = ui.page_fluid(input_map("state", load_sample("us_states"), mode="single"))
+app = App(app_ui, None)
+```
+
+![A map of the United States with Alaska and Hawaii in frames below the lower 48; Texas is filled in light blue](../images/generated/maps-us-states.svg)
+
+Clicking Texas in `us_states`
+
+| Map           | Regions          | Region IDs                          |
+|---------------|------------------|-------------------------------------|
+| `"world"`     | 176 countries    | ISO 3166-1 alpha-3, such as `"JPN"` |
+| `"us_states"` | 50 states and DC | USPS, such as `"TX"`                |
+| `"japan"`     | 47 prefectures   | JIS X 0401, `"01"` to `"47"`        |
+
+Each call returns a new `Outline`, so you can change it freely.
+
+### Color regions by value
+
+Join your data to the map by region ID, then turn the values into colors with `scale_continuous` (see [Aesthetics](../vignettes/aesthetics.llms.md#coloring-by-value)). Countries without a value get a neutral gray.
+
+``` python
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+from shinymap.outline import load_sample
+
+world = load_sample("world")
+region_ids = list(world.main_regions())
+gdp_index = {  # keyed by ISO code
+    "USA": 80, "CHN": 62, "IND": 35, "BRA": 28, "DEU": 55, "JPN": 48, "AUS": 20,
+}
+
+output_map("result", world)
+
+@render_map
+def result():
+    colors = scale_continuous(gdp_index, region_ids, vmin=0, vmax=100)
+    return Map(fill_color=colors)
+```
+
+![A world map; the United States, China, India, Brazil, Germany, Japan and Australia are blue, the rest gray](../images/generated/maps-world-choropleth.svg)
+
+A world map with seven countries in shades of blue (made-up values)
+
+### Names
+
+`outline.metadata["names"]` maps language to `{region_id: name}`. Every map has `"en"`; `japan` also has `"ja"`.
+
+``` python
+japan = load_sample("japan")
+japan.metadata["names"]["en"]["13"]   # 'Tokyo'
+japan.metadata["names"]["ja"]["13"]   # '東京都'
+```
+
+### Frames around Alaska, Hawaii and Okinawa
+
+`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
+
+``` python
+outline = load_sample("us_states").move_layer("hidden", "_inset_frames")
+```
+
+### Sources and limits
+
+The maps come from [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), simplified and projected: `world` is Equal Earth, `us_states` is Albers USA, `japan` is transverse Mercator. The shapes are schematic, not survey-grade, and borders follow Natural Earth’s de facto conventions. Antarctica is not on the world map.
+
+- `CYN` (Northern Cyprus) and `SOL` (Somaliland) have no ISO code, and `XKX` (Kosovo) uses the widely used user-assigned code. All other IDs are ISO 3166-1 alpha-3.
+- The 1:110m data leaves out small countries and territories, such as Singapore, Malta, Monaco, the Maldives and Hong Kong. If your data has them, they are not on the map.
+
+The full list is in `NOTICE.md` in the package’s `outline/sample/` directory.
+
+## Your own map
+
+shinymap does not read GeoJSON or shapefiles and does not project coordinates: it draws SVG paths. [mapshaper](https://mapshaper.org) turns boundary data into an SVG whose shapes carry an ID, and runs in the browser, so there is nothing to install.
+
+1.  Open [mapshaper.org](https://mapshaper.org) and import your GeoJSON or shapefile.
+2.  Open the console and project to a flat map. For coloring by value, use an equal-area projection so sizes stay honest: `-proj +proj=eqearth` (Equal Earth, as in the world sample map) works anywhere. For a single country, a local projection keeps shapes familiar, e.g. `-proj +proj=tmerc +lon_0=137` for Japan. Avoid Web Mercator (`EPSG:3857`), which inflates high latitudes.
+3.  Simplify with `-simplify 10% keep-shapes`. `keep-shapes` stops small regions from disappearing. Then run `-clean` to repair slivers and overlaps.
+4.  Pick the property that holds your region IDs (below, `code`).
+5.  Export as SVG with the option `id-field=code`. Each shape’s `id` is then that property.
+
+The same steps on the command line (`npm install -g mapshaper`):
+
+``` bash
+mapshaper regions.geojson \
+  -proj +proj=eqearth \
+  -simplify 10% keep-shapes \
+  -clean \
+  -o regions.svg id-field=code
+```
+
+Then load the SVG and use it like any outline:
+
+``` python
+from shinymap import input_map
+from shinymap.outline import Outline
+
+outline = Outline.from_svg("regions.svg")
+input_map("region", outline, mode="single")
+```
+
+Region IDs are the `id` of each SVG element, so the property you choose must be unique per region.
+
+### Duplicate id error
+
+If a region is made of several features (an island chain, say) they all get the same `id`, and `Outline.from_svg()` stops:
+
+``` text
+ValueError: Duplicate id 'BBB' in SVG file regions.svg
+```
+
+Merge the features that share an ID before exporting, by dissolving on the ID field:
+
+``` bash
+mapshaper regions.geojson \
+  -proj +proj=eqearth \
+  -simplify 10% keep-shapes \
+  -clean \
+  -dissolve code \
+  -o regions.svg id-field=code
+```
+
+In the browser, run `-dissolve code` in the console before exporting.
+
+### Features without an ID
+
+An SVG element with no `id` is not an error: `Outline.from_svg()` gives it an automatic id such as `path_1` (auto ids skip any id the SVG already uses, so they never collide with yours). mapshaper leaves out `id` when the ID field is an empty string, and writes the text `undefined` when the feature does not have the field at all. Either way the region gets an id you did not choose, so fill or drop those features before exporting:
+
+``` bash
+# give them a value ...
+mapshaper regions.geojson -each 'if (!code) code = "unknown"' -o regions.svg id-field=code
+# ... or drop them
+mapshaper regions.geojson -filter '!!code' -o regions.svg id-field=code
+```
+
+Several features filled with the same value trip the duplicate id error above, so give each its own value or dissolve them.
+
+<!-- gallery.llms.md -->
+# Gallery
+
+Small shinymap apps to copy: each is one directory with app.py and requirements.txt.
+
+shinymap works with any shapes, not only maps: seats, a color wheel, a floor plan, a flowchart. Each app below is one directory with `app.py` and `requirements.txt`. Copy it, run `pip install -r requirements.txt` and `shiny run app.py`, or try it in your browser. The last apps use the sample maps that come with shinymap.
+
+## Seat picker
+
+Click seats to choose up to four. Each seat is a region drawn from a plain SVG path; no map is involved. input.seats() is the tuple of chosen seat IDs, like a checkbox group.
+
+![Seat picker](images/generated/gallery-seat-picker.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGBlOKC5dAS2IGs4ATimIAbHr2QBnNhUnIKpZMQAWpUtOQBXdPMUAzUpoFY6EUwFEoKqTORc5UZALgBzLuWQATAVADuEZD0BUhhkR3QRKC4A5gA1AHFOdmUAbmQIRRgMOzlogDdSETy4TxMIaPRNCixpdkkACgBKHPllOHltEXbSPSVVaQDajgBJABFJIjF+ML64PgAjUgAPZBdg7TLTACVNCBRJZWjcJ12wzBxcUyZGRjMIIJCpQ4hjrhh0UgEOAEFMImcIJ5BERNFwrvdgqEDkcsjo3h8vsgAPJVMQQOBECpVAD6sNMDyhz1wsKwMFIQLs70+HAAspoRBQuBE4OCAMTIABihgETlIvjkPWQcC4LmUHCGkhQDG+AEYGMgsIrkAxRgAOBhENjWRwygAMyBWeqkAEdNFBnKYJcgALzI1HROBYAnYzw8Cj1UzIL3IECe73+vQMEDBXwAXxAEFDDBQgbANJAMoATMgAFTpUM+pOpuwZgASCeTaYCAGpkHqM7EC9muMhS+XkPms0WMwAtJgBf3egw8rj-Pl2ALUTTwHxUD1gb4AIQAwqMGI0-Z3Ap90gOnFAIC44PUZUQAJwLjteqMQQ+mDDobGgm1aLg4KBb7F6LhLEoeo+3rDKADM4+nqnUdptF0ZcjBsOp5wIRcB0qChcQwccJQ1cDZCIMkgWtOkGSZLp6iyJZsWkLpiEZchrQAFkaIg2hFMVrQYRNyN1dAlkg6DQSwQwKFg7EqCWd0GBUQCzDAKjTDPO4gV6aQBGKAR6ixCgiC42CiGkSRJHcU9EGggABAEgWMPiKGgqS+mEpodI-f1nAoIwAhYOBiKoTwpTAWtkHHIgGCwAArUhonqSRqTfRSahkBpGii5AVwYDJ0XncFz0wG9fnQeoLyvXsbFkwRD0IVAKFwdAEBQMBjLAUMiHAaB4FoMBnFNLhnHgShJCwCh+IKsAyEoagKHq6EXjxCBuqKkr6oq0MAF0gA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/seat-picker)
+
+``` python
+"""Seat picker: click seats to choose up to four.
+
+Each seat is a region drawn from a plain SVG path; no map is involved.
+input.seats() is the tuple of chosen seat IDs, like a checkbox group.
+
+Run: shiny run app.py
+"""
+
+from shiny import App, render, ui
+
+from shinymap import Outline, input_map
+from shinymap.mode import Multiple
+
+# Four rows of eight seats: "A1" ... "D8", each a 10 x 10 square
+seats = Outline.from_dict(
+    {
+        f"{row}{n}": f"M{12 * n} {12 * i} H{12 * n + 10} V{12 * i + 10} H{12 * n} Z"
+        for i, row in enumerate("ABCD")
+        for n in range(1, 9)
+    }
+)
+
+app_ui = ui.page_fixed(
+    ui.h3("Choose up to four seats"),
+    input_map("seats", seats, mode=Multiple(max_selection=4), height="240px"),
+    ui.output_text("chosen"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def chosen():
+        return "Selected: " + (", ".join(sorted(input.seats())) or "none")
+
+
+app = App(app_ui, server)
+```
+
+## Color wheel
+
+Click a circle to pick one color. Twelve circles in a ring, one for each 30 degrees of hue at full saturation. Choosing a circle never changes its color: the chosen one only grows by an outline in its own color. With mode=“single” the wheel works like radio buttons: input.color() is the chosen circle’s ID, or None before the first click.
+
+![Color wheel](images/generated/gallery-color-wheel.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGBhUgG1ICdkB3ACzhw2KYmwCWxANbIoyYmM6i4yCqWToJ08srIdOWOhEMAVHkIBuOhUoDOyMRBnJODgOZFtyAGZdkcKMR8yADMAAzIACZwrpyCdqReyHwArspQFN7JbGzINunJnOli5AYQzHykpDZuTvKKbMoQcJbcgVAQrnB2YhR2ulwoFAJyFTbUyJ7kbLjIMaQ8dgBGM+2GpMkU4k32jj3xPI79+sgA6j1BMKRRALwM1R0NDCrD-II5PFySduKSyoURxUMiw2qggNhQDnQGywRwAFABKex2IY6UbjOpKADkdgAkgARDzcABynkWcB8sWeyi8ChsFEMok0pUMACVkhAUDY+A4Zpx2TJMDhcIYmIxGEYIGIYOguBkYOk+CKIF5OKQYLluRAZlKZZwMgBBTBEWIQKKcIjJMRKlVqjU8+XoezS2XIADyGy2cCIUC6REhGwA+g7DDb1Vz7RgsDZzK4nbqMsxrI8JQBiJI2NiwsLIABU9iIAEZQqEAKREACspcRFPsyGuyHCWCbyALBcMzFdABlXSyAMp15AgQzIEfIBixCIMFAMFNeLzF4sMAjD0cMLjtTpTsdgWdeAAcC6XK5HDFwQg4PC3M7nc8XhGP27aetiyTGV53B9voSPjlXYBighGLQM7Fl+P6jtuNjoC4HQALQAdQ74pqB+7fvev4nmAxC4KswE7ihc7gX+UAAF4FHASHFp+XhEZhixsKklELoR6EQQw5jFA09J4SmB4obR27yp0lBQEhX4scuGHbqqb48V+B4-gAvkqhhRIkESkBQsJiBClBEByOwZPWBYAEzGm4KBeBw6QDpWxqWdZRktgWiKwQAfMgib1HAiAPqKLBJsoYgTIkjjkE4MGxlAqrshEyCwqERChPCRB0tFFA1DZKIqKQ2D+eKEGyPWJm5sg8pDDgwV5sFAD0yCOLBZUKpVyB1SZD6xBQBSOF5SiwsQAAe1wxaasKRaV5V8DCVSwlAKXICZ83YcN6yjeNeaTVGDizfNi3GsN8IqRAabGMMHFwDwABCpADcgDRQJYdiqraNbZesmwOMoQw2fKvx2LIgRVOigWzKql4QK8QgDu6H1NLCHXRMUYLXCA0DwCgwAaVpYjwgAut4vhiPpsBBY41DJPAhRULCHbdn28KKZJEHwBQUAROkUAo+xYgXddA3vrBABsgvIELIsFsEJUS+1YCM4Yh2psgJITB6n0yKa9VqBULR+HOcDEBQqVqBAmmarGwIZNlKR-P4gRdFSfhngA3FShhpoDYyHCDnS9E4QyaCrsOk-YvvzIc7BcIYkNsAGPp2PWcdYJduAAOIxeg8NSTmOZDlJEFoz5MhdEnuC9qz1MPhBEGLFAYzXInvZ8BgcCwjS2QBkc1wCANAapRQqq-AGPBiBEQzXMlTNV1P2twJw1wkk0k9TxBYwNAb9fF43zet2I7ed93ve5P3pCD-vcA933A9wEPI9j4LKWV6OCvLwT3AF0QB87J5XY9r2WA9HAGANgEQPmUhABWhgMDoADJaAclocBQE6AGGkA04AREzhBeBfBgjwzAAABQDgDCOnAGAPykv6CgQYMC4KOEuXgAghBEEuDcO4bhHiECLjYa40dY6+iSHAMQrg+AUFuGASWoR0D8zAGQzBYgsDvShJQy0NC0RATIRAiUalcizxaNpCAiiPAbAMdomw1RyDwl8lJAAAiaM0WBLQPi0R7agCJLEvwLgOCh009AgLzqOMQoUSZIiVtoNxL9RydW6sgeBGcWCqJQCbJopDH4jhsDwdIgQ4FyIBOYWEdJcANGuDRMAw9R58EQILQBTsBCCOERUqpNcpBzFiogEAtNf7AALrjRSTt5ScFcA4WCixNKqBgIgUIWByyAOSX4kckTOCOHgTkvJ6SKCBAtHIjOxTyhAwMqjEmil4ptJ-n2TpJNumHWkRoyBmAByGgzlAmBRNtGcBaArDhYAKC4HQAgFAnzz4UFlkQcABdaBgFiAAR0tLEeAlAbBYAoANQFRAsLkCoDQP54YtTBggB8r5PywVUCRbLXGQA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/color-wheel)
+
+``` python
+"""Color wheel: click a circle to pick one color.
+
+Twelve circles in a ring, one for each 30 degrees of hue at full saturation.
+Choosing a circle never changes its color: the chosen one only grows by an
+outline in its own color. With mode="single" the wheel works like radio
+buttons: input.color() is the chosen circle's ID, or None before the first
+click.
+
+Run: shiny run app.py
+"""
+
+import math
+
+from shiny import App, render, ui
+
+from shinymap import Outline, aes, input_map
+from shinymap.svg import Circle
+
+# hsl(30 * i, 100%, 50%) for i = 0 ... 11
+COLORS = {
+    "red": "#ff0000",
+    "orange": "#ff8000",
+    "yellow": "#ffff00",
+    "chartreuse": "#80ff00",
+    "green": "#00ff00",
+    "spring-green": "#00ff80",
+    "cyan": "#00ffff",
+    "azure": "#0080ff",
+    "blue": "#0000ff",
+    "violet": "#8000ff",
+    "magenta": "#ff00ff",
+    "rose": "#ff0080",
+}
+
+
+def dot(i: int, n: int = 12, ring: float = 50, r: float = 11) -> Circle:
+    """Circle i of n on a ring around (0, 0), starting at the top."""
+    a = 2 * math.pi * i / n - math.pi / 2
+    return Circle(cx=round(ring * math.cos(a), 2), cy=round(ring * math.sin(a), 2), r=r)
+
+
+# The viewBox leaves room for the outline that makes a chosen circle grow
+wheel = Outline(
+    regions={name: [dot(i)] for i, name in enumerate(COLORS)},
+    metadata={"viewBox": "-66 -66 132 132"},
+)
+
+# No outline and no hover effect, so nothing but the hue reaches the eye; the
+# chosen circle gets a thick outline in its own color
+wheel_aes = aes.ByGroup(
+    **{
+        name: aes.ByState(
+            base=aes.Shape(fill_color=hex_, stroke_width=0),
+            hover=None,
+            select=aes.Shape(fill_color=hex_, stroke_color=hex_, stroke_width=6),
+        )
+        for name, hex_ in COLORS.items()
+    }
+)
+
+app_ui = ui.page_fixed(
+    ui.h3("Pick a color"),
+    input_map("color", wheel, mode="single", aes=wheel_aes, height="320px"),
+    ui.output_ui("chosen"),
+)
+
+
+def server(input, output, session):
+    @render.ui
+    def chosen():
+        name = input.color()
+        if name is None:
+            return ui.p("Chosen: none")
+        swatch = ui.div(style=f"width:6em;height:6em;background:{COLORS[name]};margin-bottom:0.5em")
+        return ui.div(swatch, ui.p(f"Chosen: {name} ({COLORS[name]})"))
+
+
+app = App(app_ui, server)
+```
+
+## Floor plan
+
+Click a room to step it through free, in use and cleaning. Rooms are rectangles drawn as SVG paths; their names are text in the annotation layer, drawn on top and not clickable. Cycle(n=3) moves a room to its next state on each click, and input.rooms() maps every room to its state number.
+
+![Floor plan](images/generated/gallery-floor-plan.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAxAG1NICdl1WoIUxVgEtiAa2RRknDjGQVSyAM5V0yYRXkALGQFcA5luQAzTnDhFhEZLqVxJEACbIhcflf1Y6EbwCVZSpJm0nDEFPz6rHCBjpxQAO7WUIEAygBqAOI8UBRaSgDc2nDC3NDwgVDBVAAemlZFDhCk4RTC5N58uHCcRLEJ1uTypGr8zk2aQqJiUABGUVjIAMK4rgAUEAC8AMwAlMgwpABu0ZLSskPqFIEQcLXKLXDeg27ERpPiRKPqEOi6FFgyUgwJSrPYwDCBODHTi4M5Ai4aQIqHL2CC6GAzbpeHwQXy6ATKLRWWGcfGSTA4XDeJiMRg40zwpREiCw4QwdBcTQAQUwRDMTm6RF0wmpEAZciZxPBajZHM4mgA8n8RDdPtFLD8-gB9aXecWEqUYLAHRz2WWcpYrKKigDEyH88IAkgARZAAWgAfMh1rALMhqkRcER4sJHLkiFpioYKDs-AqFQBZFLIDbIEDeZCZ5AMdgzGZU2irBgAGVIeYLRAADFWiABGABM1eQAE5KzsCBmswxSMZjKI4FqoAwUEWwAre-3kFyGHXGzWW03W+3O5nuxPiAOZsPvQxx32N8gAEIz5D12tNxeX5fWLtgMQaV7UbejgDSD8jPkIyEvRFbdfP15ZtmYDwHArQQPoz4MAm5jgZBX5-gus5NrWAEdjeq5gCoXBQPojyFgwKQKHEeEnmeP5IcgqFtuhAC+3gpAAKlyjEAKLJqmwAMKY5gngw9S2PhRAMK47gQQwAC6DHMWxWqLAqxYKr4HHIFxYBaOQcC4Ka8R8WAIjRugVhiHpYhaFA96SZmdqaSYwisKwPDdPcKKirw-ApsgSoUCqcBYOKWqOKIFBFhhaYrkByAAFRRSAnChigxjQSA1S0WmuBpQAEilyAANTIPEaVpCAsL5VoWUpWlABaDAmFw0ihkQqxakQAbIEGBURns9S+PGSZYBocDAqCtHoZFt5anwmKsEo25cWF42ZumC2LUBDAULg6D4Sg623BQM4Rata1gNU27VHlBXIAA9KeY1HeNDAFigpXIEYN31nd93HTU+20GUFiHV9u21IOECvFw24MDAoaONahCA-dDCOECVj8BQWozMkcC+ZDIEw3Dn1fZhxjkOjSjCAAXttVEACyE0T3Gk1qxiwPZT3AUo-BKG6djxUl8MreN9GC5FJOlL6rWBsGEbfPafUpFghxQKwujRKCCPIBJ9MTfA4SODkQ60OmYCHMIcDxIepCnbQDBuvW7r21slY06ezt6foejoLNRsMICwLbiIKirL1iYpDstGjRFws7MaRwDp03Sjvw4w5G0n7CWAk2zNj3uxjidoKjcdkOU53DIlQdXcLk9h+4E5CsB1SiKNXyBTTnyBiOYajVyUyCkIkLikOwnDeCa9ipssaybFEECrExLHse2kjRBsUDRFgh64BknurLXq-r46ArVHAjirH2DlamQw8bPPsnyYpyk7E-HTZzNg4nKma9KBvW871n01KH3t-Rie0z72VYJfIeXANgMDmFAcQJ4VAyE7pA6+AA5TSz8cQYHQFqYUnlhQ4FwgOPsx9T4RUIVoLYo5FgiHEKcP2FxXgRDNFcFyVAGCASzFYX46NpSjlriedyEAiBjw2GPNUgC25vy-hGKMWgKAwLAFsRs6BrZcMzIQ0gfxeF4OEKOcuthOHoTzqKU0xhlDdGhKsHhfwiDaIoLwogdglDk3IDsRAEUAAC-JTScCwMKCK5j2G2FBJ4kW5cP7fF4QCAIoI+7cBAMLVaMh4iBE4hrIChDwj6G-hQTgqxsm4Tyaff6S8im5KwBQU+t92LAEid-PCIV4qOCrDsCSWCiZiwaq070-0iBRS1N1awId+qDWGnnVaUkRZmAoLoTg1gKl5NmFEUKRMllVMjFAU+Gz8mFOEFU4pmzRwOhgMYmwBycl5K0KOIirkwBPw0UdXZMxSCOFwKsKKqSlBPNWkIZISgtRKPCHMewIKog8zkPEN0UA-ikAOiLUx2DMCeR5OgVYOC9HOKsd0POX4wAbS2rQAle0wCjTTJAX0xKzAAEdhRmHgJQPJtR8VkEoNQCgxLJQsl1BAfFhKEAoBJSy2iEkgA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/floor-plan)
+
+``` python
+"""Floor plan: click a room to step it through free, in use and cleaning.
+
+Rooms are rectangles drawn as SVG paths; their names are text in the annotation
+layer, drawn on top and not clickable. Cycle(n=3) moves a room to its next state
+on each click, and input.rooms() maps every room to its state number.
+
+Run: shiny run app.py
+"""
+
+from shiny import App, render, ui
+
+from shinymap import Outline, aes, input_map
+from shinymap.mode import Cycle
+
+# Room ID -> (name, x, y, width, height)
+ROOMS = {
+    "lobby": ("Lobby", 0, 0, 120, 90),
+    "office_a": ("Office A", 120, 0, 90, 90),
+    "office_b": ("Office B", 210, 0, 90, 90),
+    "kitchen": ("Kitchen", 0, 90, 90, 110),
+    "meeting": ("Meeting", 90, 90, 120, 110),
+    "storage": ("Storage", 210, 90, 90, 110),
+}
+STATES = ["free", "in use", "cleaning"]
+STATE_COLORS = ["honeydew", "lightpink", "khaki"]  # one fill per state
+
+plan = Outline.from_dict(
+    {
+        **{rid: f"M{x} {y} H{x + w} V{y + h} H{x} Z" for rid, (_, x, y, w, h) in ROOMS.items()},
+        "_labels": [
+            {
+                "type": "text",
+                "x": x + w / 2,
+                "y": y + h / 2,
+                "text": name,
+                "text_anchor": "middle",
+                "dominant_baseline": "middle",
+                "font_size": 14,
+                "font_family": "sans-serif",
+            }
+            for name, x, y, w, h in ROOMS.values()
+        ],
+        "_metadata": {"viewBox": "-2 -2 304 204", "groups": {"rooms": list(ROOMS)}},
+    }
+).move_layer("annotation", "_labels")
+
+# One fill per state for the rooms only, so the labels keep their own color
+mode = Cycle(n=len(STATES), aes=aes.ByGroup(rooms=aes.Indexed(fill_color=STATE_COLORS)))
+labels_aes = aes.ByGroup(_labels=aes.Text(fill_color="black", stroke_color=None))
+
+app_ui = ui.page_fixed(
+    ui.h3("Click a room to change its state"),
+    input_map("rooms", plan, mode=mode, aes=labels_aes, height="320px"),
+    ui.output_ui("status"),
+)
+
+
+def server(input, output, session):
+    @render.ui
+    def status():
+        states = input.rooms() or {}
+        rows = [
+            ui.tags.tr(ui.tags.td(name), ui.tags.td(STATES[states.get(rid, 0)]))
+            for rid, (name, *_) in ROOMS.items()
+        ]
+        return ui.tags.table(
+            ui.tags.thead(ui.tags.tr(ui.tags.th("Room"), ui.tags.th("State"))),
+            ui.tags.tbody(*rows),
+            class_="table table-sm w-auto",
+        )
+
+
+app = App(app_ui, server)
+```
+
+## Flowchart
+
+A process that shows where you are, and explains each step. The boxes are an output_map: the server colors them with @render_map, steps done in green, the current step in blue, steps ahead in gray. Back and Next move the current step. Display(clickable=True) also makes the boxes clickable: input.chart_click() is the ID of the box clicked.
+
+![Flowchart](images/generated/gallery-flowchart.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAxAG1IHdiALKAJwoooydH1LE4AZ0nIKvCskndOMjtzh84yXKQCuyfnCJQIAE2RwAHulZQAlhBlwoPRVWx0IngCrrkAI1JLKQNNAwhkPQp0XQoAfRgMFDktSQ0ANw1kMnY+GRSYZA47OWQAAU0zDQSMIkl3GVNyOE8HZABzTWoiFOzdPkqFerh0ZDb-Vl0jNxGZKHUoczbOqFwsZAAhFwBrcPMAOSsFGFJM2XVPYn7BmexkABE7SRtVgApiVjtibagJuABebx8KYASgMrEkpGQiW2IV6gWCMg+Xx+f0QrQgMQoWB4-HiyO+rzBT3OWgAkvdIgAzUkBILZT7fOCmLCeTwAJV0EBQSgcuGQwIiGGweDZjHFbIgVLEhV5EH5dhg6FIAmQAEFMERNC4KHZMlrqKYNERdHZJdLSLLuHzEqNFcrVQBZWrIADysU+EGmUCkRCiWJq6ANVT4gc8FqtNowWBORrGSpVCkez1suElAGJkABldzICnIAC0AD5kK9bP44KwiEbJMQ+HZ0LryCDPFnvABRAAKWeQ-2QIE8yCHyAYOVYcGIFAYKFeDAAwqRWOPJwwiAwAOJQFJ8Wl8KAcZCmLdQFBUuzjyTGRT9TK4YwRNWdsmssAggiD4ej8cmael+ffrxCBHMBmDsSxZFwdBfUPMRRlMXQbC+LdoKNYg7DjNQt1kKEmiKEpuA6DBJBfN8PyHBgrBsFUWloWcwHbaxchotcwE7dgFBMcxJF0GBEnrAAvLQKChNItEwhReiPChhGIExwkkDgNBI98Ik-MBY0rX86MdUgjVYVdgNAjjoV0ytziwkwFI0fI-AARymeo7HIZSyOAzQHSnWiGHZEZEwMhgAHV6yoZAENpSzFJ3YpSl6M92n6OF5GvTBEzGbEGFIiAAF9PApHs+0+epXjbLssxbCAAqIAAJIh10fXtkAADgABiIAAWVrkAAZmaodMwRRQ7EEvZaWeFwtCpFVwlCMQDwrChFOoOlEU8R18z7KrkAAemQAAmSVPCNGkETiSxXjsFAHAoMFizGSh0VUodNAofoIjsZAACpSwC5AAGpkDqztyslXFVT7WdHrdD0HDgLAIziUwvgoCHh1R-tXLR4cPo+kB61MU8GEdEATrOuwQSy5Beu4EAAop9IQCqinqYLWnkAALQYZBJp3OwtXQu6LAgHiNGQ148vJlTMcxzM1QGFQAjgBa4CWhEpCERReCpBQyxhsFOIMZAFnMV4KHrEx2nHcqpbRhg4iUKAtckX9gAx63hwHMAKEgmiUAYT1mOAywAEZfxJ86boB+r-raljcBD2g1vuFjLH22gw7Jwsmtj1OUETnLIbd4dubGAW9wgdo4FeIOiHHCAxfuMqrcL5AAF1Jeb22jad2gXYL5uPa9qDfwYZVWFwdpyH8sBlSu7uUGAcCC2QABOIhE8zmPkEX5Bq+QROiG31e9-zaOW-z5u0eL8C2ledOwWL962jLiuq5r6h68bpvC7b13Mdt8tKxz2QL3C+qMBx91AcBQePsoFHFXL-UBDBLChyCKdcOf1kA-R2rtdukDUYMDTAnCkuC8HkU9nA2gACqwIIvgwKglh4gmB4CqYe6l0KmHHPAiBiCwBNBgA4Ew8R-BQDSP7Vh-DTAcOYjQjuYBJqUDtkNGBQccEyMLgweR8QqSwHPIQ32YBJCWQLGkesVIuGkPPngh+RAyy-ErEQOIxIIjUGFnuKgxUOzdiwOkKAkwpBEi-m7H+3D8FgASIrRYx5fwe3SHYOAHANhBF-GYsABZdqFnScTVBZ1a4fxBBHQGGC2oUwZkUnKYAsokNRpYocgSYynDgHEVMGg6INL4KmKedtNYUG7ixOIXcMquXqZkJpqwWkMBMBAUg0kmyAT6VQ7u5VgYQFBowkIfYfTEQ2LgdcYgEIo2HF0h2PT-ibKwAAGRhq8eoYhYRxByCqf4DBJC2CoCsQhdRTakDucUUwch-hBywAAVkyqjfpzhTCSFOVILAWZeBQVeGeJc9zFyPOea8uA7yDI3O+Y0h5fAnkGIxVi18JDRkVghNC4i3gjiIvPKwFFuRCUTB2Nir5dz8X-H2M0TKyzDpwBpMMdAjKVSSHeNcaggg7rXULCWRGk5gA3M+XwFuD1QlMBAvSkQWQhUoCaF6DoXQIBECuAMSVAQ-HGCNoa1YL4NWuWeq9dG3C8b6PQL4zFRrOZ2BpO9AAPH0M1lALAQi0H7Ow7RuA9O2LgCYUxvW+t7H2U1NxAFhrAO0ewjhAhiCYNw6xAp+ZtBcfANxldxauXzpKYUcRTQNVNDgKAFc4hnmCKYA5Q4G3cC6nRe4x5wi+NwJIJ4nyRgBH5EKjKJD-SxEDHRVZBlVlEA0v8ZMLxcDvEZKiccgJgRwDfAYKQ-xVlxE2UQdQEao2EqDgANmaugZBpLXINocAGHUTkIBxH8LEYSdcGDCO+FPLYgGn2QxfZiWd77yBfp-eQOiXoGFT0OIh0DqMG0zviPQ5Gzz3AGQcP7XdoISHodiAGU0dFfhRCnZ4PlVRBUZBaa+2IfpSPMcUFIYdzY1XDhTeavs2pJx6lhj4vxrxmrLNRhUZwgnMhYAFVSCcU5IZSffbJuAmRKDnQg9iAD2xAlHWQHEIk3HMa8coFgNIyNEhnTM8jCOu9xMSeHCpmTsN5OKdci53UamNPIyY9iBD11XIGaMyCEzaNbMWcVq8fhddbNEgwbvXJ4tM5B3yZKSTlQjShltMFgV2ReACGMwgx1fAIjOnQHS5FnKhUiryOKoNdn0teGU1lpSWG8uCvcMVl1isnUpJzGOkA8WwT-SDhTUgNIQDJYbuTFAIASrdmAHlYAI2W4t2AM1M+ebXKZn8ziQr+It0Jd4DIKZyARNTFCpQc8tIzx5AUASbYdQoSwjHb0Ww9RIhelck95kDUBPeeE74qYrxuVeic0OLzQm5NUgUyuVr0mgdyd81prEB28T3K3fp-LoXwuoz+yySzaPYgY4EFjlEASMvOba3wLAppOsGECLEHr1sfUMhRMyBLUyFBtEW1mfHUtSsRAbZV-8KIDZCuwgKCFTOohpRIggqh1YpB1gbLMhq-PVtbq5yCFuJW+tldCnYHArwG04vLrYilB7WEq9rPWRsH7aPCgahqSrNbTR1AY3wcqQFPbe1oOQhhFSiDgGgPAQPmh7J2E0PASgxEKDB6IGAMglBJWB7lLgXLEA-fQMD1hipLcgA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/flowchart)
+
+``` python
+"""Flowchart: a process that shows where you are, and explains each step.
+
+The boxes are an output_map: the server colors them with @render_map, steps done
+in green, the current step in blue, steps ahead in gray. Back and Next move the
+current step. Display(clickable=True) also makes the boxes clickable:
+input.chart_click() is the ID of the box clicked.
+
+Run: shiny run app.py
+"""
+
+from shiny import App, reactive, render, ui
+
+from shinymap import Map, Outline, aes, output_map, render_map
+from shinymap.mode import Display
+
+# Step ID -> (label, description)
+STEPS = {
+    "collect": ("Collect", "Gather the raw data: files, a survey, an API."),
+    "clean": ("Clean", "Fix types, drop duplicates, decide what to do with gaps."),
+    "explore": ("Explore", "Plot and summarize to see what the data can answer."),
+    "model": ("Model", "Fit a model that answers the question."),
+    "report": ("Report", "Write up the answer with the figures that support it."),
+}
+IDS = list(STEPS)
+W, H, GAP = 80, 40, 30  # box size and the space for an arrow between boxes
+MID = H / 2
+
+
+def box_x(i: int) -> int:
+    return i * (W + GAP)
+
+
+chart = (
+    Outline.from_dict(
+        {
+            **{rid: f"M{box_x(i)} 0 h{W} v{H} h{-W} Z" for i, rid in enumerate(IDS)},
+            # Arrows between boxes: a shaft (line) and a head (triangle)
+            "_shafts": [
+                {"type": "line", "x1": box_x(i) - GAP + 4, "y1": MID, "x2": box_x(i) - 8, "y2": MID}
+                for i in range(1, len(IDS))
+            ],
+            "_heads": [
+                {"type": "polygon", "points": [x - 9, MID - 4, x - 1, MID, x - 9, MID + 4]}
+                for x in (box_x(i) for i in range(1, len(IDS)))
+            ],
+            "_labels": [
+                {
+                    "type": "text",
+                    "x": box_x(i) + W / 2,
+                    "y": MID,
+                    "text": label,
+                    "text_anchor": "middle",
+                    "dominant_baseline": "middle",
+                    "font_size": 12,
+                    "font_family": "sans-serif",
+                }
+                for i, (label, _) in enumerate(STEPS.values())
+            ],
+            "_metadata": {"viewBox": f"-2 -2 {box_x(len(IDS)) - GAP + 4} {H + 4}"},
+        }
+    )
+    .move_layer("overlay", "_shafts", "_heads")
+    .move_layer("annotation", "_labels")
+)
+
+chart_aes = aes.ByGroup(
+    _shafts=aes.Line(stroke_color="slategray", stroke_width=1.5),
+    _heads=aes.Shape(fill_color="slategray", stroke_color="slategray"),
+    _labels=aes.Text(fill_color="black", stroke_color=None),
+)
+
+
+def step_colors(current: int) -> dict[str, str]:
+    """Fill per step: done green, current blue, ahead gray."""
+    return {
+        rid: "palegreen" if i < current else "lightskyblue" if i == current else "gainsboro"
+        for i, rid in enumerate(IDS)
+    }
+
+
+app_ui = ui.page_fixed(
+    ui.h3("Data analysis, step by step"),
+    output_map("chart", chart, mode=Display(clickable=True), aes=chart_aes, height="160px"),
+    ui.input_action_button("back", "Back"),
+    ui.input_action_button("next", "Next"),
+    ui.output_text("step", inline=True),
+    ui.output_ui("about"),
+)
+
+
+def server(input, output, session):
+    current = reactive.value(0)
+
+    @reactive.effect
+    @reactive.event(input.back)
+    def _():
+        current.set(max(current() - 1, 0))
+
+    @reactive.effect
+    @reactive.event(input.next)
+    def _():
+        current.set(min(current() + 1, len(IDS) - 1))
+
+    @render_map
+    def chart():
+        return Map(fill_color=step_colors(current()))
+
+    @render.text
+    def step():
+        return f"Step {current() + 1} of {len(IDS)}: {STEPS[IDS[current()]][0]}"
+
+    # input.chart_click() has no value until the first click, so keep the last one
+    clicked = reactive.value(None)
+
+    @reactive.effect
+    @reactive.event(input.chart_click)
+    def _():
+        clicked.set(input.chart_click())
+
+    @render.ui
+    def about():
+        if clicked() not in STEPS:
+            return ui.p("Click a step to read about it.")
+        label, description = STEPS[clicked()]
+        return ui.p(ui.strong(label), ": ", description)
+
+
+app = App(app_ui, server)
+```
+
+## Park finder
+
+Click states on a map to filter a table of national parks. The map is the US states sample map that comes with shinymap; its region IDs are two-letter postal codes, so data keyed by state joins to it directly. input.states() is the tuple of clicked states; with none clicked, the table lists every park. Parks are a selection of the US national parks, from the National Park Service list (https://www.nps.gov/aboutus/national-park-system.htm).
+
+![Park finder](images/generated/gallery-park-finder.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFKAJwGtkAzASwgAmcNimIAbXsS4BnClCrTk5ZFGQwMyCqR68xVNis1QARmLhLuyaBV7koY5OnYdpWOhHcAVABbn16ZF5FCl9kAFUAZWRZeThFaVh0MzUNEPlkMnhFAHdeEOjvflx-AG5AikU2OABzWwhkAEkAEUV2OHcKbNIAWjMKfUdSGIcyIWkiaW0BeVUOOFw4AWRjXGi5KmQAK1J+YO085AFeKuIKMVw3CH50AFcKLBiFAAoASkDg0IobpPNSS3FJHMlo84mVcvkIORzACpIsiCFzHJTOYJLJpO44AA3YSrJycLDIVicVpVQzSOBmU51CyaUKRKzyOr2RzOcY8NikGC08wAOUZdgcRI47giwkxkhRQQoyCe3n66GkiAA9ErsmqsBAFVhqqRMUqTKQ7jdpErrEyxN08RxutJcLI4DAsHKYC9Lu4AEo3CAoaSFCCrNhelSYHC4dxMRiMDwQbgcrm+oqBGDoUhsaUAQUwRCqgmERBuvHDMbjBSK-iTKbTgU1dwA+v53LHOaX-f4sIazvxzLxk6npWJSFABLWEsmzEWQYoALzIAdDkeJMxPBjGkfrOIMF4izzpzwAUVrPPTAFk91EZ5OsPA5NM5MAGNAsgwALr3sDUF-IZAAYmQDAA6gAmgwyDdAAfH+YD-rgnL8NUTDRr+QqgRBCJrLEigHBIcTVu4zDpu6ADS57ICA7hfl+DDpsQQ68FADAoMuYCngwBAvAQ5EUVRbDEL46K0ExYSeKx7GcZRYAAEK8NUyASdQAgMTKDCeAAGiJHH1FxklsLgxDmAAwlA-rkIpgnCYQomaeJhnGRAYhGQI-GMQwQnqWJkH6TcuBQN4pDVKoABq9hmGGAkMAA8gAEm5VmQU0cDyN4yBBWIIWmQw+npqxkE8gFm4aRRcXUPYhZhWA6aETFhUMHu2JsNU9ljOlYAAGIADJVVpADi9nELwwjNce5lsQV3VsA5yA2TBHhlemABanXiV142CMgnhwFoM3OVBwEWaNS1VOkEQwKQHCrMehqUFAuzNTy+nZcpPL5e5DCRVA2TXXQNwAAwAEzGMYvDJaQYg0ZCG5lZFDSLZBABSQzeDcqieFU7RlZlMMMMesAnfkhnYs1hG7SNL3MZd0rutdVwDWV-5ZXtpM8nA2TIO6vB1cgXWptUaPbf+eUM7FEXnMmkjNXTmNgO6pBSOd5NU81+nhZLooAI43Ds9Ho-TJNC2AES+NAgiDt4zUBTrlnVWAgEUgO2SyFC4vE5BQ0PWAzTPXrgFDA6eS80pYAY4LVtzXUzWuYLAC+RYYOgtYFsgM4FjgUA87WfAAB6LMusXJ94ADMTH6RIUjoQomjaHwq0IscDI2AKLLEp7hXXHW-hMZO2WTkQJ1CFODAwDcei8D82W+NJcr92A+cAGzfegGfNxRycdrcFC1lQGcUB3vm5BA8FgJby+8O2dxr-HvBMVa-GWVu0buEIljkmwdVPK3FBEKvdwTHE0h1C8iB3IAAEcxCDYFgTeFB3KPwKKQPe1RXiANioVdAgJFiJ2iH2bO78HjrmkK8JQBhgDPjvoVQqVQvhsHqAwA2cC4IoBAgAagDkQBgWBtj8CeBEHc+5DwnjPMAaQz4eCpmiNWRwaCBBvFEQwYKZcIZ32AaA4QWACzQLgJYa+iD3IoMkRg8k28cGTgIaI4hpCyFfl-OmRuMhd45ENiof0NI8jxDwe8CRsIBCfwMPYD6dpAiWEhBAbs6JkEUQ5PbDB94wkWOTnIaorgKBsCeHE1OiSBBPCtOxZAqSEkQIyW7dhOwIBPGyL4KoLxKk6IsSIgwVoiBlOEN2eo+EiIRCwH7GA+DzE1IorwQJpBpSoM8YQjxQJkAADJogbVKeUuAPSyHPmqV+ChNwqE5JPvExJJglzLLIbkxJvghwpM2WkiBySDkQO8ExIU+UNkQLOSEJiEQ8GbkqftXp9ytkQOMKQAQuAngACoInSCPp8jI9lpDSFrFPJEyQ4VwBtFybI3QoB3FIKxPZijoyxwwZmdATxY4Xx-i-YQd9CCoAoLgdACAUBgEgWASORBwCPlpagKo6tjgOmoBUCBW8KVgDIJQHltAwAJlbBgdwAqqU0tFQyyOz4gA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/park-finder)
+
+``` python
+"""Park finder: click states on a map to filter a table of national parks.
+
+The map is the US states sample map that comes with shinymap; its region IDs are
+two-letter postal codes, so data keyed by state joins to it directly.
+input.states() is the tuple of clicked states; with none clicked, the table lists
+every park. Parks are a selection of the US national parks, from the National Park
+Service list (https://www.nps.gov/aboutus/national-park-system.htm).
+
+Run: shiny run app.py
+"""
+
+from shiny import App, render, ui
+
+from shinymap import input_map
+from shinymap.outline import load_sample
+
+states = load_sample("us_states")
+STATE_NAMES = states.metadata["names"]["en"]  # "WY" -> "Wyoming"
+
+# Park -> the states it lies in
+PARKS = {
+    "Acadia": ("ME",),
+    "Arches": ("UT",),
+    "Big Bend": ("TX",),
+    "Bryce Canyon": ("UT",),
+    "Canyonlands": ("UT",),
+    "Cuyahoga Valley": ("OH",),
+    "Death Valley": ("CA", "NV"),
+    "Denali": ("AK",),
+    "Everglades": ("FL",),
+    "Glacier": ("MT",),
+    "Grand Canyon": ("AZ",),
+    "Grand Teton": ("WY",),
+    "Great Smoky Mountains": ("NC", "TN"),
+    "Hawaiʻi Volcanoes": ("HI",),
+    "Joshua Tree": ("CA",),
+    "Mammoth Cave": ("KY",),
+    "Mount Rainier": ("WA",),
+    "New River Gorge": ("WV",),
+    "Olympic": ("WA",),
+    "Rocky Mountain": ("CO",),
+    "Sequoia": ("CA",),
+    "Shenandoah": ("VA",),
+    "Yellowstone": ("WY", "MT", "ID"),
+    "Yosemite": ("CA",),
+    "Zion": ("UT",),
+}
+
+app_ui = ui.page_fixed(
+    ui.h3("Click states to find their national parks"),
+    input_map("states", states, mode="multiple", height="360px"),
+    ui.output_text("showing"),
+    ui.output_ui("parks"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def showing():
+        picked = sorted(input.states() or [])
+        return "Showing: " + (", ".join(STATE_NAMES[s] for s in picked) or "all states")
+
+    @render.ui
+    def parks():
+        picked = set(input.states() or [])
+        # A park shows when any of its states is picked, or always if none is
+        rows = [
+            ui.tags.tr(ui.tags.td(park), ui.tags.td(", ".join(where)))
+            for park, where in PARKS.items()
+            if not picked or picked & set(where)
+        ]
+        return ui.tags.table(
+            ui.tags.thead(ui.tags.tr(ui.tags.th("Park"), ui.tags.th("States"))),
+            ui.tags.tbody(*rows),
+            class_="table table-sm w-auto",
+        )
+
+
+app = App(app_ui, server)
+```
+
+## Prefecture population
+
+A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
+
+![Prefecture population](images/generated/gallery-prefecture-population.svg)
+
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/prefecture-population)
+
+``` python
+"""Prefecture population: a map of Japan colored by population.
+
+The map is the Japan sample map that comes with shinymap; its region IDs are the
+two-digit prefecture codes "01" to "47", so data keyed by code joins to it
+directly. scale_continuous turns the numbers into colors, darker for more people,
+on a log scale. Display(clickable=True) makes the prefectures clickable:
+input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
+Japan, basic complete tabulation, Statistics Bureau of Japan
+(https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
+is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf.
+Rounded to thousands.
+
+Run: shiny run app.py
+"""
+
+import math
+
+from shiny import App, reactive, render, ui
+
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+from shinymap.mode import Display
+from shinymap.outline import load_sample
+
+japan = load_sample("japan")
+NAMES_EN = japan.metadata["names"]["en"]  # "13" -> "Tokyo"
+NAMES_JA = japan.metadata["names"]["ja"]  # "13" -> "東京都"
+
+# Prefecture code -> population, 2020 Census
+POPULATION = {
+    "01": 5_225_000, "02": 1_238_000, "03": 1_211_000, "04": 2_302_000,
+    "05": 960_000, "06": 1_068_000, "07": 1_833_000, "08": 2_867_000,
+    "09": 1_933_000, "10": 1_939_000, "11": 7_345_000, "12": 6_284_000,
+    "13": 14_048_000, "14": 9_237_000, "15": 2_201_000, "16": 1_035_000,
+    "17": 1_133_000, "18": 767_000, "19": 810_000, "20": 2_048_000,
+    "21": 1_979_000, "22": 3_633_000, "23": 7_542_000, "24": 1_770_000,
+    "25": 1_414_000, "26": 2_578_000, "27": 8_838_000, "28": 5_465_000,
+    "29": 1_324_000, "30": 923_000, "31": 553_000, "32": 671_000,
+    "33": 1_888_000, "34": 2_800_000, "35": 1_342_000, "36": 720_000,
+    "37": 950_000, "38": 1_335_000, "39": 692_000, "40": 5_135_000,
+    "41": 811_000, "42": 1_312_000, "43": 1_738_000, "44": 1_124_000,
+    "45": 1_070_000, "46": 1_588_000, "47": 1_467_000,
+}  # fmt: skip
+
+# Prefecture code -> fill color; the colors never change, so compute them once.
+# Color by log10 of the population: Tokyo has 25 times as many people as Tottori,
+# so on a linear scale every prefecture but a few would be the same pale blue.
+colors = scale_continuous(
+    {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
+)
+
+app_ui = ui.page_fixed(
+    ui.h3("Population of Japan's prefectures, 2020"),
+    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    ui.output_ui("about"),
+)
+
+
+def server(input, output, session):
+    @render_map
+    def pop_map():
+        return Map(fill_color=colors)
+
+    # input.pop_map_click() has no value until the first click, so keep the last one
+    clicked = reactive.value(None)
+
+    @reactive.effect
+    @reactive.event(input.pop_map_click)
+    def _():
+        clicked.set(input.pop_map_click())
+
+    @render.ui
+    def about():
+        code = clicked()
+        if code is None:
+            return ui.p("Click a prefecture to see its population.")
+        return ui.p(f"{NAMES_EN[code]} ({NAMES_JA[code]}): {POPULATION[code]:,}")
+
+
+app = App(app_ui, server)
+```
+
+<!-- python/index.llms.md -->
+# Python API Reference
+
+## Core Components
+
+Main UI components for creating interactive maps
+
+|  |  |
+|----|----|
+| [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
+| [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
+| [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
+| [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
+| [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
+| [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
+| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | The look every map gets unless you make your own `Wash`. |
+
+## Selection Modes
+
+Mode classes controlling selection behavior
+
+|  |  |
+|----|----|
+| [mode.Single](../python/mode.Single.llms.md#shinymap.mode.Single) | Single selection mode with customization options. |
+| [mode.Multiple](../python/mode.Multiple.llms.md#shinymap.mode.Multiple) | Multiple selection mode with customization options. |
+| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., traffic light survey). |
+| [mode.Count](../python/mode.Count.llms.md#shinymap.mode.Count) | Count mode - unbounded counting. |
+| [mode.Display](../python/mode.Display.llms.md#shinymap.mode.Display) | Display-only mode for output_map. |
+
+## Aesthetics
+
+Classes for styling map regions
+
+|  |  |
+|----|----|
+| [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
+| [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
+| [aes.Text](../python/aes.Text.llms.md#shinymap.aes.Text) | Create text aesthetic (fill for color, stroke for outline). |
+| [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
+| [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
+| [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |
+
+## Color Scales
+
+Functions for generating fill colors
+
+|  |  |
+|----|----|
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
+| [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
+| [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
+
+## Color Palettes
+
+Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)
+
+|  |  |
+|----|----|
+| [aes.color.QUALITATIVE](../python/aes.color.QUALITATIVE.llms.md#shinymap.aes.color.QUALITATIVE) | Seven hues for categories (Okabe–Ito without black). Default of `scale_qualitative`. |
+| [aes.color.SEQUENTIAL_BLUE](../python/aes.color.SEQUENTIAL_BLUE.llms.md#shinymap.aes.color.SEQUENTIAL_BLUE) | Seven blues, light to dark. Default of `scale_sequential` and `scale_continuous`. |
+| [aes.color.SEQUENTIAL_GREEN](../python/aes.color.SEQUENTIAL_GREEN.llms.md#shinymap.aes.color.SEQUENTIAL_GREEN) | Seven greens, light to dark. |
+| [aes.color.SEQUENTIAL_ORANGE](../python/aes.color.SEQUENTIAL_ORANGE.llms.md#shinymap.aes.color.SEQUENTIAL_ORANGE) | Seven oranges, light to dark. |
+| [aes.color.BINARY_TOGGLE](../python/aes.color.BINARY_TOGGLE.llms.md#shinymap.aes.color.BINARY_TOGGLE) | Off and on: light gray, then blue. |
+| [aes.color.BINARY_GREEN](../python/aes.color.BINARY_GREEN.llms.md#shinymap.aes.color.BINARY_GREEN) | Off and on: light gray, then green. |
+| [aes.color.BINARY_RED](../python/aes.color.BINARY_RED.llms.md#shinymap.aes.color.BINARY_RED) | Off and on: light gray, then red. |
+| [aes.color.HUE_CYCLE_4](../python/aes.color.HUE_CYCLE_4.llms.md#shinymap.aes.color.HUE_CYCLE_4) | Four states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue). |
+| [aes.color.SENTIMENT_3](../python/aes.color.SENTIMENT_3.llms.md#shinymap.aes.color.SENTIMENT_3) | Three states: negative (red), neutral (light gray), positive (blue). |
+| [aes.color.PRIORITY_5](../python/aes.color.PRIORITY_5.llms.md#shinymap.aes.color.PRIORITY_5) | Five states, darker with priority: none (gray), then light orange to dark red. |
+| [aes.color.LIKERT_5](../python/aes.color.LIKERT_5.llms.md#shinymap.aes.color.LIKERT_5) | Five agreement levels: red, pink, light gray, light blue, blue. |
+| [aes.color.NEUTRALS](../python/aes.color.NEUTRALS.llms.md#shinymap.aes.color.NEUTRALS) | Default stroke, active stroke and fill: dark slate and light slate gray. |
+
+## Relative Expressions
+
+PARENT proxy for relative aesthetic values
+
+|  |  |
+|----|----|
+| [PARENT](../python/PARENT.llms.md#shinymap.PARENT) |  |
+| [RelativeExpr](../python/RelativeExpr.llms.md#shinymap.RelativeExpr) | A deferred expression that references a parent property. |
+| [resolve_region](../python/resolve_region.llms.md#shinymap.resolve_region) | Resolve the final aesthetic for a region given its state. |
+| [preview_region](../python/preview_region.llms.md#shinymap.preview_region) | Preview the aesthetic resolution for a region with verbose output. |
+
+## Outline Utilities
+
+Tools for working with SVG outlines
+
+|  |  |
+|----|----|
+| [outline.Regions](../python/outline.Regions.llms.md#shinymap.outline.Regions) | Dictionary subclass with clean repr for region data. |
+| [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
+| [outline.load_sample](../python/outline.load_sample.llms.md#shinymap.outline.load_sample) | Load one of the sample maps bundled with shinymap. |
+
+## SVG Elements
+
+Element classes that make up an outline
+
+|  |  |
+|----|----|
+| [svg.Circle](../python/svg.Circle.llms.md#shinymap.svg.Circle) | Circle element with bounds calculation and JSON serialization. |
+| [svg.Ellipse](../python/svg.Ellipse.llms.md#shinymap.svg.Ellipse) | Ellipse element with bounds calculation and JSON serialization. |
+| [svg.Line](../python/svg.Line.llms.md#shinymap.svg.Line) | Line element with bounds calculation and JSON serialization. |
+| [svg.Path](../python/svg.Path.llms.md#shinymap.svg.Path) | Path element with bounds calculation and JSON serialization. |
+| [svg.Polygon](../python/svg.Polygon.llms.md#shinymap.svg.Polygon) | Polygon element with bounds calculation and JSON serialization. |
+| [svg.Rect](../python/svg.Rect.llms.md#shinymap.svg.Rect) | Rectangle element with bounds calculation and JSON serialization. |
+| [svg.Text](../python/svg.Text.llms.md#shinymap.svg.Text) | Text element with bounds calculation and JSON serialization. |
+| [svg.is_stroke_only_candidate](../python/svg.is_stroke_only_candidate.llms.md#shinymap.svg.is_stroke_only_candidate) | Detect if elements are likely intended as lines rather than filled shapes. |
+
+## Static Analysis and Export
+
+Inspect resolved aesthetics and export static SVG without a Shiny session
+
+|  |  |
+|----|----|
+| [StillLife](../python/StillLife.llms.md#shinymap.StillLife) | Static snapshot of a map for aesthetic analysis and SVG export. |
+| [swatches](../python/swatches.llms.md#shinymap.swatches) | Check the look of a map before you use it. |
+
+## Kit: Preparing SVG Files
+
+Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)
+
+|  |  |
+|----|----|
+| [kit.convert](../python/kit.convert.llms.md#shinymap.kit.convert) | Convert SVG or JSON file to shinymap JSON format. |
+| [kit.apply_mapping](../python/kit.apply_mapping.llms.md#shinymap.kit.apply_mapping) | Apply a mapping dict to convert an outline. |
+| [kit.generate_code](../python/kit.generate_code.llms.md#shinymap.kit.generate_code) | Generate Python code for the conversion. |
+| [kit.describe](../python/kit.describe.llms.md#shinymap.kit.describe) | Generate Text elements with region IDs at each region’s center. |
+| [kit.glaze](../python/kit.glaze.llms.md#shinymap.kit.glaze) | Add regions as overlay (default) or underlay to an existing outline. |
+
+<!-- python/input_map.llms.md -->
+# input_map
+
+``` python
+input_map(
+    id,
+    outline,
+    mode,
+    *,
+    tooltips=None,
+    aes=MISSING,
+    value=None,
+    view_box=None,
+    layers=None,
+    raw=False,
+    width='100%',
+    height='320px',
+    class_=None,
+    style=None,
+)
+```
+
+A map whose regions the user clicks to choose, as a Shiny input.
+
+`shinymap.input_map` exports this method, bound to `default_wash`; a `Wash` you make has the same method with its own look.
+
+`input.<id>()` depends on the mode:
+
+- `"single"` / `Single()`: the selected region ID (`str`), or `None` when nothing is selected, as before the first click.
+- `"multiple"` / `Multiple()`: a `tuple[str, ...]` of selected region IDs, `()` before the first click, like `ui.input_checkbox_group`. The order is not meaningful; sort it if it matters.
+- `Cycle()` / `Count()`: a `dict[str, int]` from region ID to its count.
+
+With `raw=True` every mode gives the `dict[str, int]`.
+
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box, so the height is enough to size it.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| id | str | Input ID for Shiny | *required* |
+| outline | Outline | Outline object | *required* |
+| mode | Literal\['single', 'multiple'\] \| ModeType | Interaction mode (“single”, “multiple”, or Mode class instance) | *required* |
+| tooltips | dict\[str, str\] \| None | Region tooltips as {region_id: tooltip_text} | `None` |
+| aes | AesParam | Aesthetic overrides (ByGroup, ByState, or BaseAesthetic). Merged with Wash defaults. | `MISSING` |
+| value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
+| width | str \| None | Container width (CSS) | `'100%'` |
+| height | str \| None | Container height (CSS) | `'320px'` |
+| class\_ | str \| None | Additional CSS classes | `None` |
+| style | MutableMapping\[str, str\] \| None | Additional inline styles | `None` |
+
+## Returns
+
+| Name | Type    | Description                    |
+|------|---------|--------------------------------|
+|      | TagList | TagList with the map component |
+
+## Examples
+
+``` pycon
+>>> from shinymap import Outline, input_map
+>>> outline = Outline.from_dict({
+...     "a": "M 0 0 L 10 0 L 10 10 Z",
+...     "b": "M 0 0 L 0 10 L 10 10 Z",
+... })
+>>> _ = input_map(
+...     "region",
+...     outline,
+...     mode="multiple",
+...     tooltips={"a": "Region A", "b": "Region B"},
+...     value={"a": 1},
+... )
+```
+
+In the server, `input.region()` is `("a",)` until the user clicks.
+
+<!-- python/output_map.llms.md -->
+# output_map
+
+``` python
+output_map(
+    id,
+    outline=None,
+    *,
+    mode=None,
+    aes=MISSING,
+    tooltips=None,
+    view_box=None,
+    layers=None,
+    width='100%',
+    height='320px',
+    class_=None,
+    style=None,
+)
+```
+
+The place in the UI where a `render_map` output is drawn.
+
+`shinymap.output_map` exports this method, bound to `default_wash`; a `Wash` you make has the same method with its own look. The `@render_map` function with the same name as `id` fills it with a `Map`. Give the outline here or in `Map(outline)`.
+
+The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) and keeps the outline’s aspect ratio, centered in the box.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| id | str | Output ID (must match @render_map function name) | *required* |
+| outline | Outline \| None | Outline object | `None` |
+| mode | Display \| None | Display mode with optional indexed aesthetics. Use Display(aes=aes.Indexed(…)) to prepopulate the value-to-color mapping in the UI declaration. | `None` |
+| aes | AesParam | Group-wise aesthetic overrides | `MISSING` |
+| tooltips | dict\[str, str\] \| None | Optional static tooltips | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Optional viewBox tuple | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| width | str \| None | Container width (CSS) | `'100%'` |
+| height | str \| None | Container height (CSS) | `'320px'` |
+| class\_ | str \| None | Additional CSS classes | `None` |
+| style | MutableMapping\[str, str\] \| None | Additional inline styles | `None` |
+
+## Returns
+
+| Name | Type    | Description                       |
+|------|---------|-----------------------------------|
+|      | TagList | TagList with the output container |
+
+## Examples
+
+``` pycon
+>>> from shinymap import output_map, aes, Outline
+>>> from shinymap.mode import Display
+>>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
+
+>>> # Prepopulate color scale in UI declaration
+>>> _ = output_map(
+...     "status_map",
+...     outline,
+...     mode=Display(aes=aes.Indexed(
+...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+...     ))
+... )
+```
+
+<!-- python/render_map.llms.md -->
+# render_map
+
+``` python
+render_map(fn=None)
+```
+
+Decorator for the server function that draws an `output_map`.
+
+`shinymap.render_map` exports this method, bound to `default_wash`. The decorated function’s name is the output ID, and it returns a `Map`. The look comes from the `output_map` with that ID (its wash and `aes`), with the `Map`’s own `aes` and `fill_color` layered on top.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| fn | Callable \| None | The function to decorate; returns a `Map` (or `MapBuilder`). | `None` |
+
+## Returns
+
+| Name | Type     | Description              |
+|------|----------|--------------------------|
+|      | Callable | A Shiny render function. |
+
+## Examples
+
+``` python
+from shiny import App, ui
+from shinymap import Map, Outline, output_map, render_map
+
+outline = Outline.from_dict({
+    "a": "M 0 0 L 10 0 L 10 10 Z",
+    "b": "M 0 0 L 0 10 L 10 10 Z",
+})
+
+app_ui = ui.page_fluid(output_map("counts", outline))
+
+def server(input, output, session):
+    @render_map
+    def counts():
+        return Map(fill_color={"a": "khaki", "b": "orange"})
+
+app = App(app_ui, server)
+```
+
+<!-- python/update_map.llms.md -->
+# update_map
+
+``` python
+update_map(id, *, aes=None, value=None, tooltips=None, session=None)
+```
+
+Change an input_map’s selection from the server.
+
+`update_map(id, value=...)` sets the selection of an `input_map`, for example to clear it with a button. To change the colors of a map as data changes, use `output_map` with `@render_map`.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| id | str | The map element ID. | *required* |
+| aes | AesType | Not usable yet: it does not update the look (#155). | `None` |
+| value | CountMap | Selection state of an `input_map`, as in `input_map(value=)`; `{}` clears it. | `None` |
+| tooltips | TooltipMap | Region tooltips. On an `input_map`, pass `value` with it, or the selection goes back to the initial one (#155). | `None` |
+| session | Session \| None | A Session instance. If not provided, it is inferred via get_current_session(). | `None` |
+
+## Examples
+
+``` python
+from shinymap import update_map
+
+@reactive.effect
+@reactive.event(input.clear)
+def _():
+    update_map("my_map", value={})  # clear the selection
+
+# Select two regions
+update_map("my_map", value={"region1": 1, "region2": 1})
+```
+
+<!-- python/Map.llms.md -->
+# Map
+
+``` python
+Map(
+    outline=None,
+    *,
+    view_box=None,
+    tooltips=None,
+    value=None,
+    aes=None,
+    fill_color=None,
+    layers=None,
+)
+```
+
+Create map from Outline object.
+
+When used with output_map() that provides static outline, you can call Map() without arguments. Otherwise, provide an Outline object.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline \| None | Outline object with regions, viewBox, metadata. Optional when used with output_map() | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple (for zoom/pan). If None, uses outline.viewbox() | `None` |
+| tooltips | dict\[str, str\] \| None | Region tooltips | `None` |
+| value | dict\[str, int\] \| None | Region values (counts, selection state). Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value \> 0: selected (select aesthetic applied) | `None` |
+| aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
+| fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
+| layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
+
+## Examples
+
+``` pycon
+# Standalone usage
+geo = Outline.from_dict(data)
+Map(geo, value={"a": 1, "b": 1, "c": 0})
+
+# With output_map() providing static outline
+output_map("my_map", OUTLINE, tooltips=TOOLTIPS)
+@render_map
+def my_map():
+    return Map().with_value(counts)
+
+# Coloring by value
+@render_map
+def my_map():
+    return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
+```
+
+Returns: MapBuilder instance for method chaining
+
+<!-- python/types.MapBuilder.llms.md -->
+# types.MapBuilder
+
+``` python
+types.MapBuilder(
+    regions=None,
+    *,
+    tooltips=None,
+    view_box=None,
+    _outline=None,
+    _resolved_aes=None,
+    _mode=None,
+)
+```
+
+Fluent builder for constructing map payloads with method chaining.
+
+Parameters can be provided here or via output_map(). When both are provided, builder parameters take precedence.
+
+Example (traditional): @render_map def my_map(): return ( Map(outline, tooltips=tooltips, view_box=viewbox) .with_value(my_counts) )
+
+Example (with static params in output_map()): \# UI layer output_map(“my_map”, outline, tooltips=TOOLTIPS, view_box=VIEWBOX)
+
+    # Server layer
+    @render_map
+    def my_map():
+        return Map().with_value(my_counts)
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [with_aes](#shinymap.types.MapBuilder.with_aes) | Set aesthetic configuration. |
+| [with_fill_color](#shinymap.types.MapBuilder.with_fill_color) | Color regions by ID, e.g. with the output of `aes.color.scale_sequential`. |
+| [with_layers](#shinymap.types.MapBuilder.with_layers) | Set layer configuration. |
+| [with_tooltips](#shinymap.types.MapBuilder.with_tooltips) | Set region tooltips. |
+| [with_value](#shinymap.types.MapBuilder.with_value) | Set region values (counts, selection state). |
+| [with_view_box](#shinymap.types.MapBuilder.with_view_box) | Set the SVG viewBox as tuple (x, y, width, height). |
+
+### with_aes
+
+``` python
+types.MapBuilder.with_aes(aes)
+```
+
+Set aesthetic configuration.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| aes | AesType | Aesthetic config (ByGroup, ByState, or BaseAesthetic) | *required* |
+
+### with_fill_color
+
+``` python
+types.MapBuilder.with_fill_color(fill_color)
+```
+
+Color regions by ID, e.g. with the output of `aes.color.scale_sequential`.
+
+Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept.
+
+#### Parameters
+
+| Name       | Type                | Description                    | Default    |
+|------------|---------------------|--------------------------------|------------|
+| fill_color | Mapping\[str, str\] | Mapping of region ID to color. | *required* |
+
+#### Examples
+
+``` pycon
+@render_map
+def my_map():
+    colors = scale_sequential(counts, region_ids, max_count=5)
+    return Map().with_value(counts).with_fill_color(colors)
+```
+
+### with_layers
+
+``` python
+types.MapBuilder.with_layers(layers)
+```
+
+Set layer configuration.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
+
+### with_tooltips
+
+``` python
+types.MapBuilder.with_tooltips(tooltips)
+```
+
+Set region tooltips.
+
+### with_value
+
+``` python
+types.MapBuilder.with_value(value)
+```
+
+Set region values (counts, selection state).
+
+Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value \> 0: selected (select aesthetic applied)
+
+Integer-like values (e.g. numpy ints from pandas) are converted to `int`.
+
+### with_view_box
+
+``` python
+types.MapBuilder.with_view_box(view_box)
+```
+
+Set the SVG viewBox as tuple (x, y, width, height).
+
+<!-- python/Outline.llms.md -->
+# Outline
+
+``` python
+Outline(regions, metadata=dict())
+```
+
+Canonical outline representation with polymorphic elements.
+
+This class encapsulates SVG outline with metadata. It supports both: - v0.x format: String-based paths (for backward compatibility) - v1.x format: Polymorphic element objects (Circle, Rect, Path, etc.)
+
+The class automatically converts between formats for seamless migration.
+
+## Attributes
+
+| Name | Type | Description |
+|----|----|----|
+| regions | Regions | Regions object (dict subclass) mapping region IDs to lists of elements (str for v0.x compatibility, Element objects for v1.x) |
+| metadata | dict\[str, Any\] | Optional metadata dict (viewBox, overlays, source, license, etc.) |
+
+## Note on aesthetics
+
+SVG elements preserve aesthetic attributes (fill, stroke, etc.) but these are NOT used by shinymap for rendering. Interactive appearance is controlled via Python API. Preserved values are for SVG export and reference only.
+
+## Examples
+
+``` pycon
+>>> # v0.x format (backward compatible)
+>>> data = {"region1": ["M 0 0 L 10 0"], "_metadata": {"viewBox": "0 0 100 100"}}
+>>> geo = Outline.from_dict(data)
+
+>>> # v1.x format (polymorphic elements)
+>>> from shinymap.svg import Circle
+>>> geo = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [annotation_ids](#shinymap.Outline.annotation_ids) | Get region IDs in the annotation layer. |
+| [from_dict](#shinymap.Outline.from_dict) | Load outline from dict (supports v0.x strings and v1.x element dicts). |
+| [from_json](#shinymap.Outline.from_json) | Load outline from JSON file. |
+| [from_svg](#shinymap.Outline.from_svg) | Extract outline from SVG file (all element types). |
+| [groups](#shinymap.Outline.groups) | Get group membership from metadata. |
+| [hidden_ids](#shinymap.Outline.hidden_ids) | Get region IDs in the hidden layer. |
+| [layers_dict](#shinymap.Outline.layers_dict) | Get layers configuration dict for JavaScript props. |
+| [main_regions](#shinymap.Outline.main_regions) | Get main regions (excluding overlay layer). |
+| [merge_layers](#shinymap.Outline.merge_layers) | Merge provided layers with outline’s metadata. |
+| [metadata_dict](#shinymap.Outline.metadata_dict) | Build outline metadata dict for JavaScript props. |
+| [move_group](#shinymap.Outline.move_group) | Rename a region or merge multiple regions into a group (returns new Outline). |
+| [move_layer](#shinymap.Outline.move_layer) | Move regions to the specified layer (returns new Outline object). |
+| [overlay_ids](#shinymap.Outline.overlay_ids) | Get region IDs in the overlay layer. |
+| [overlay_regions](#shinymap.Outline.overlay_regions) | Get overlay regions only. |
+| [path_as_line](#shinymap.Outline.path_as_line) | Mark regions as lines described in path notation. |
+| [region_types](#shinymap.Outline.region_types) | Get aesthetic element type for each region. |
+| [relabel](#shinymap.Outline.relabel) | Rename or merge regions (returns new Outline object). |
+| [set_overlays](#shinymap.Outline.set_overlays) | Set overlay region IDs in metadata (returns new Outline object). |
+| [to_dict](#shinymap.Outline.to_dict) | Export to dict in shinymap JSON format. |
+| [to_json](#shinymap.Outline.to_json) | Write outline to JSON file. |
+| [underlay_ids](#shinymap.Outline.underlay_ids) | Get region IDs in the underlay layer. |
+| [update_metadata](#shinymap.Outline.update_metadata) | Update metadata (returns new Outline object). |
+| [viewbox](#shinymap.Outline.viewbox) | Get viewBox from metadata, or compute from outline coordinates. |
+
+### annotation_ids
+
+``` python
+Outline.annotation_ids()
+```
+
+Get region IDs in the annotation layer.
+
+The annotation layer renders above hover/selection layers, ensuring text labels and other annotations are always visible.
+
+#### Returns
+
+| Name | Type        | Description                                |
+|------|-------------|--------------------------------------------|
+|      | list\[str\] | List of region IDs in the annotation layer |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_label": [{"type": "text", "x": 50, "y": 50, "text": "A"}],
+...     "_metadata": {"annotation": ["_label"]}
+... })
+>>> geo.annotation_ids()
+['_label']
+```
+
+### from_dict
+
+``` python
+Outline.from_dict(data)
+```
+
+Load outline from dict (supports v0.x strings and v1.x element dicts).
+
+Automatically detects format and converts: - v0.x: String paths → kept as strings (backward compatible) - v1.x: Element dicts → deserialized to Element objects
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| data | dict\[str, Any\] | Dictionary with regions and optional \_metadata key | *required* |
+
+#### Returns
+
+| Name | Type    | Description                                       |
+|------|---------|---------------------------------------------------|
+|      | Outline | Outline object with normalized list-based regions |
+
+#### Raises
+
+| Name | Type       | Description                            |
+|------|------------|----------------------------------------|
+|      | ValueError | If \_metadata exists but is not a dict |
+
+#### Examples
+
+``` pycon
+>>> # v0.x string format (backward compatible)
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 0"})
+>>> list(outline.regions.keys())
+['a']
+
+>>> # v0.x list format
+>>> outline = Outline.from_dict({"a": ["M 0 0", "L 10 0"]})
+>>> outline.regions["a"]
+['M 0 0', 'L 10 0']
+
+>>> # v1.x element format
+>>> data = {"a": [{"type": "circle", "cx": 100, "cy": 100, "r": 50}]}
+>>> outline = Outline.from_dict(data)
+>>> outline.regions["a"]
+[Circle(cx=100, cy=100, r=50)]
+```
+
+### from_json
+
+``` python
+Outline.from_json(json_path)
+```
+
+Load outline from JSON file.
+
+#### Parameters
+
+| Name      | Type            | Description                          | Default    |
+|-----------|-----------------|--------------------------------------|------------|
+| json_path | str \| PathType | Path to JSON file in shinymap format | *required* |
+
+#### Returns
+
+| Name | Type    | Description                                     |
+|------|---------|-------------------------------------------------|
+|      | Outline | Outline object with normalized list-based paths |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_json("my_map.json")  # doctest: +SKIP
+>>> geo.regions.keys()  # doctest: +SKIP
+dict_keys(['01', '02', ...])
+```
+
+### from_svg
+
+``` python
+Outline.from_svg(svg_path, extract_viewbox=True)
+```
+
+Extract outline from SVG file (all element types).
+
+Extracts all supported SVG shape elements (path, circle, rect, polygon, ellipse, line, text) and generates auto-IDs for elements without IDs. This is v1.0 behavior - returns polymorphic Element objects instead of path strings.
+
+Preserves SVG aesthetics (fill, stroke, etc.) but these are NOT used by shinymap for rendering. See class docstring for details.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| svg_path | str \| PathType | Path to input SVG file | *required* |
+| extract_viewbox | bool | If True, extract viewBox from SVG root element | `True` |
+
+#### Returns
+
+| Name | Type    | Description                                          |
+|------|---------|------------------------------------------------------|
+|      | Outline | Outline object with extracted elements (v1.x format) |
+
+#### Raises
+
+| Name | Type              | Description                                         |
+|------|-------------------|-----------------------------------------------------|
+|      | FileNotFoundError | If svg_path does not exist                          |
+|      | ValueError        | If SVG parsing fails, or two elements share an `id` |
+
+#### Examples
+
+``` pycon
+>>> # Basic extraction (all element types)
+>>> geo = Outline.from_svg("design.svg")  # doctest: +SKIP
+>>> geo.regions.keys()  # doctest: +SKIP
+dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
+
+>>> # With transformations
+>>> geo = Outline.from_svg("map.svg")  # doctest: +SKIP
+>>> geo.relabel({"hokkaido": ["circle_1", "circle_2"]})  # doctest: +SKIP
+>>> geo.set_overlays(["_border"])  # doctest: +SKIP
+>>> geo.to_json("output.json")  # doctest: +SKIP
+```
+
+### groups
+
+``` python
+Outline.groups()
+```
+
+Get group membership from metadata.
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, list\[str\]\] | Dict mapping group names to lists of region IDs |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region1": ["M 0 0"],
+...     "region2": ["M 10 0"],
+...     "_metadata": {"groups": {"coastal": ["region1", "region2"]}}
+... })
+>>> geo.groups()
+{'coastal': ['region1', 'region2']}
+```
+
+### hidden_ids
+
+``` python
+Outline.hidden_ids()
+```
+
+Get region IDs in the hidden layer.
+
+#### Returns
+
+| Name | Type        | Description                            |
+|------|-------------|----------------------------------------|
+|      | list\[str\] | List of region IDs in the hidden layer |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_temp": ["M 0 0 L 100 0"],
+...     "_metadata": {"hidden": ["_temp"]}
+... })
+>>> geo.hidden_ids()
+['_temp']
+```
+
+### layers_dict
+
+``` python
+Outline.layers_dict()
+```
+
+Get layers configuration dict for JavaScript props.
+
+Returns a dict with overlay, underlay, annotation, and hidden keys if any layer configuration is present in metadata. Returns None if no layer configuration exists.
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, list\[str\]\] \| None | Dict with layer configuration or None |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_metadata": {"overlay": ["_border"], "underlay": ["_bg"]}
+... })
+>>> geo.layers_dict()
+{'overlay': ['_border'], 'underlay': ['_bg']}
+```
+
+### main_regions
+
+``` python
+Outline.main_regions()
+```
+
+Get main regions (excluding overlay layer).
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | Regions | Regions object with main regions {regionId: \[element1, …\]} |
+|  | Regions | (elements can be strings for v0.x or Element objects for v1.x) |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_metadata": {"overlay": ["_border"]}
+... })
+>>> geo.main_regions()
+Regions({
+  'region': ['M 0 0'],
+})
+```
+
+### merge_layers
+
+``` python
+Outline.merge_layers(layers)
+```
+
+Merge provided layers with outline’s metadata.
+
+Returns a new Outline with updated metadata containing the merged layers configuration. Explicit layers take priority over existing metadata.
+
+This method follows the immutable pattern - the original Outline is unchanged and a new Outline is returned.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| layers | dict\[str, list\[str\]\] \| None | Optional explicit layer configuration with keys: underlay, overlay, annotation, hidden | *required* |
+
+#### Returns
+
+| Name | Type    | Description                                |
+|------|---------|--------------------------------------------|
+|      | Outline | New Outline with merged layers in metadata |
+
+#### Examples
+
+``` pycon
+>>> outline = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_metadata": {"overlay": ["_border"]}
+... })
+>>> merged = outline.merge_layers({"underlay": ["_bg"]})
+>>> merged.metadata
+{'overlay': ['_border'], 'underlay': ['_bg']}
+>>> merged = outline.merge_layers({"overlay": ["_custom"]})
+>>> merged.metadata
+{'overlay': ['_custom']}
+```
+
+### metadata_dict
+
+``` python
+Outline.metadata_dict(view_box=None)
+```
+
+Build outline metadata dict for JavaScript props.
+
+Creates the outlineMetadata object sent to React components, containing viewBox and groups information.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| view_box | tuple\[float, float, float, float\] \| None | Optional override viewBox tuple. If None, uses self.viewbox() | `None` |
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, Any\] \| None | Dict with viewBox and groups, or None if no metadata |
+
+#### Examples
+
+``` pycon
+>>> outline = Outline.from_dict({
+...     "region1": ["M 0 0 L 100 100"],
+...     "_metadata": {"groups": {"coastal": ["region1"]}}
+... })
+>>> outline.metadata_dict()
+{'viewBox': '-2.0 -2.0 104.0 104.0', 'groups': {'coastal': ['region1']}}
+```
+
+### move_group
+
+``` python
+Outline.move_group(group_id, *region_ids)
+```
+
+Rename a region or merge multiple regions into a group (returns new Outline).
+
+This is a fluent API for relabeling. It’s equivalent to calling `outline.relabel({group_id: list(region_ids)})`.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| group_id | str | New ID for the group | *required* |
+| \*region_ids | str \| list\[str\] | Region IDs to include. Can be: - Multiple string args: move_group(“new”, “id1”, “id2”) - Single list arg: move_group(“new”, \[“id1”, “id2”\]) | `()` |
+
+#### Returns
+
+| Name | Type    | Description                        |
+|------|---------|------------------------------------|
+|      | Outline | New Outline with the group applied |
+
+#### Raises
+
+| Name | Type       | Description                  |
+|------|------------|------------------------------|
+|      | ValueError | If a region ID doesn’t exist |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "path_1": ["M 0 0 L 10 0"],
+...     "path_2": ["M 20 0 L 30 0"],
+...     "path_3": ["M 40 0 L 50 0"]
+... })
+>>> # Merge multiple regions
+>>> geo2 = geo.move_group("combined", "path_1", "path_2")
+>>> sorted(geo2.regions)
+['combined', 'path_3']
+>>> # Rename single region
+>>> geo3 = geo.move_group("renamed", "path_3")
+>>> "renamed" in geo3.regions
+True
+>>> # Pass list of IDs
+>>> geo4 = geo.move_group("merged", ["path_1", "path_2", "path_3"])
+>>> list(geo4.regions)
+['merged']
+```
+
+### move_layer
+
+``` python
+Outline.move_layer(layer, *region_ids)
+```
+
+Move regions to the specified layer (returns new Outline object).
+
+This is a fluent API for assigning regions to layers. Each region can only be in one layer at a time - calling this method removes the region from any previous layer assignment.
+
+Use “main” to move regions back to the main (interactive) layer.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| layer | Literal\['main', 'underlay', 'overlay', 'annotation', 'hidden'\] | Target layer (“main”, “underlay”, “overlay”, “annotation”, or “hidden”). The “annotation” layer renders above hover/selection. | *required* |
+| \*region_ids | str \| list\[str\] | Region IDs to move. Can be: - Multiple string args: move_layer(“overlay”, “id1”, “id2”) - Single list arg: move_layer(“overlay”, \[“id1”, “id2”\]) | `()` |
+
+#### Returns
+
+| Name | Type    | Description                                |
+|------|---------|--------------------------------------------|
+|      | Outline | New Outline with updated layer assignments |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_grid": ["M 0 50 L 100 50"]
+... })
+>>> # Move to overlay and underlay
+>>> geo2 = (
+...     geo.move_layer("overlay", "_border")
+...        .move_layer("underlay", "_grid")
+... )
+>>> geo2.overlay_ids()
+['_border']
+>>> # Move back to main layer
+>>> geo3 = geo2.move_layer("main", "_border")
+>>> geo3.overlay_ids()
+[]
+>>> # Pass list of IDs
+>>> geo4 = geo.move_layer("overlay", ["_border", "_grid"])
+>>> sorted(geo4.overlay_ids())
+['_border', '_grid']
+```
+
+### overlay_ids
+
+``` python
+Outline.overlay_ids()
+```
+
+Get region IDs in the overlay layer.
+
+#### Returns
+
+| Name | Type        | Description                             |
+|------|-------------|-----------------------------------------|
+|      | list\[str\] | List of region IDs in the overlay layer |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_metadata": {"overlay": ["_border"]}
+... })
+>>> geo.overlay_ids()
+['_border']
+```
+
+### overlay_regions
+
+``` python
+Outline.overlay_regions()
+```
+
+Get overlay regions only.
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | Regions | Regions object with overlay regions {regionId: \[element1, …\]} |
+|  | Regions | (elements can be strings for v0.x or Element objects for v1.x) |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"],
+...     "_metadata": {"overlay": ["_border"]}
+... })
+>>> geo.overlay_regions()
+Regions({
+  '_border': ['M 0 0 L 100 0'],
+})
+```
+
+### path_as_line
+
+``` python
+Outline.path_as_line(*region_ids)
+```
+
+Mark regions as lines described in path notation.
+
+Some SVG paths represent lines (dividers, borders, grids) rather than filled shapes. This method stores the region IDs so that stroke-only aesthetics are automatically applied.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| \*region_ids | str | Region IDs containing line elements in path notation | `()` |
+
+#### Returns
+
+| Name | Type    | Description                                               |
+|------|---------|-----------------------------------------------------------|
+|      | Outline | New Outline object with line regions recorded in metadata |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0 L 100 100"],
+...     "_divider": ["M 50 0 L 50 100"]
+... })
+>>> geo2 = geo.path_as_line("_divider")
+>>> # Now _divider will use stroke-only rendering
+```
+
+### region_types
+
+``` python
+Outline.region_types()
+```
+
+Get aesthetic element type for each region.
+
+Returns a mapping of region_id -\> element_type where element_type is one of “shape”, “line”, or “text” for aesthetic resolution purposes.
+
+Priority: 1. metadata\[“lines_as_path”\] - explicit line override for path elements 2. Element’s element_name: - “line” → “line” - “text” → “text” - All others → “shape”
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | Dict mapping region IDs to their aesthetic element types |
+
+#### Examples
+
+``` pycon
+>>> # v1.x format with mixed elements
+>>> from shinymap.svg import Circle, Line, Text, Path
+>>> outline = Outline(regions={
+...     "region": [Circle(cx=50, cy=50, r=30)],
+...     "_divider": [Line(x1=0, y1=50, x2=100, y2=50)],
+...     "label": [Text(x=50, y=50, text="A")],
+... }, metadata={})
+>>> outline.region_types()
+{'region': 'shape', '_divider': 'line', 'label': 'text'}
+
+>>> # Path marked as line via path_as_line()
+>>> outline = Outline(regions={
+...     "_border": [Path(d="M 0 0 L 100 0")],
+... }, metadata={}).path_as_line("_border")
+>>> outline.region_types()
+{'_border': 'line'}
+```
+
+### relabel
+
+``` python
+Outline.relabel(mapping)
+```
+
+Rename or merge regions (returns new Outline object).
+
+This method applies relabeling transformations to create a new Outline object with renamed or merged regions. Original object is unchanged.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| mapping | dict\[str, str \| list\[str\]\] | Dict mapping new IDs to old ID(s) - String value: rename single region (e.g., {“tokyo”: “path_5”}) - List value: merge multiple regions (e.g., {“hokkaido”: \[“path_1”, “path_2”\]}) | *required* |
+
+#### Returns
+
+| Name | Type    | Description                               |
+|------|---------|-------------------------------------------|
+|      | Outline | New Outline object with relabeled regions |
+
+#### Raises
+
+| Name | Type       | Description                           |
+|------|------------|---------------------------------------|
+|      | ValueError | If an old ID in mapping doesn’t exist |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "path_1": ["M 0 0 L 10 0"],
+...     "path_2": ["M 20 0 L 30 0"],
+...     "path_3": ["M 40 0 L 50 0"]
+... })
+>>> # Rename and merge
+>>> geo2 = geo.relabel({
+...     "region_a": ["path_1", "path_2"],  # Merge
+...     "_border": "path_3"                 # Rename
+... })
+>>> geo2.regions.keys()
+dict_keys(['region_a', '_border'])
+```
+
+### set_overlays
+
+``` python
+Outline.set_overlays(overlay_ids)
+```
+
+Set overlay region IDs in metadata (returns new Outline object).
+
+#### Parameters
+
+| Name        | Type        | Description                            | Default    |
+|-------------|-------------|----------------------------------------|------------|
+| overlay_ids | list\[str\] | List of region IDs to mark as overlays | *required* |
+
+#### Returns
+
+| Name | Type    | Description                                      |
+|------|---------|--------------------------------------------------|
+|      | Outline | New Outline object with updated overlay metadata |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_border": ["M 0 0 L 100 0"]
+... })
+>>> geo2 = geo.set_overlays(["_border"])
+>>> geo2.overlay_ids()
+['_border']
+```
+
+### to_dict
+
+``` python
+Outline.to_dict()
+```
+
+Export to dict in shinymap JSON format.
+
+Automatically serializes elements: - v0.x format: Strings are kept as-is - v1.x format: Element objects are serialized to dicts via to_dict()
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, Any\] | Dict with \_metadata and region data (v0.x strings or v1.x element dicts) |
+
+#### Examples
+
+``` pycon
+>>> # v0.x format (strings) - empty metadata is omitted
+>>> outline = Outline.from_dict({"region": ["M 0 0"]})
+>>> outline.to_dict()
+{'region': ['M 0 0']}
+
+>>> # v1.x format (elements)
+>>> from shinymap.svg import Circle
+>>> outline = Outline(regions={"r1": [Circle(cx=100, cy=100, r=50)]}, metadata={})
+>>> outline.to_dict()
+{'r1': [{'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50}]}
+```
+
+### to_json
+
+``` python
+Outline.to_json(output_path)
+```
+
+Write outline to JSON file.
+
+#### Parameters
+
+| Name        | Type            | Description             | Default    |
+|-------------|-----------------|-------------------------|------------|
+| output_path | str \| PathType | Path to write JSON file | *required* |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_svg("map.svg")  # doctest: +SKIP
+>>> geo.to_json("output.json")  # doctest: +SKIP
+```
+
+### underlay_ids
+
+``` python
+Outline.underlay_ids()
+```
+
+Get region IDs in the underlay layer.
+
+#### Returns
+
+| Name | Type        | Description                              |
+|------|-------------|------------------------------------------|
+|      | list\[str\] | List of region IDs in the underlay layer |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({
+...     "region": ["M 0 0"],
+...     "_bg": ["M 0 0 L 100 0 L 100 100 L 0 100 Z"],
+...     "_metadata": {"underlay": ["_bg"]}
+... })
+>>> geo.underlay_ids()
+['_bg']
+```
+
+### update_metadata
+
+``` python
+Outline.update_metadata(metadata)
+```
+
+Update metadata (returns new Outline object).
+
+Merges provided metadata with existing metadata. Existing keys are overwritten by new values.
+
+#### Parameters
+
+| Name     | Type             | Description               | Default    |
+|----------|------------------|---------------------------|------------|
+| metadata | dict\[str, Any\] | Dict of metadata to merge | *required* |
+
+#### Returns
+
+| Name | Type    | Description                              |
+|------|---------|------------------------------------------|
+|      | Outline | New Outline object with updated metadata |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({"region": ["M 0 0"]})
+>>> geo2 = geo.update_metadata({
+...     "source": "Natural Earth",
+...     "license": "Public domain"
+... })
+>>> geo2.metadata["source"]
+'Natural Earth'
+```
+
+### viewbox
+
+``` python
+Outline.viewbox(padding=0.02)
+```
+
+Get viewBox from metadata, or compute from outline coordinates.
+
+Works with both v0.x (string paths) and v1.x (Element objects).
+
+#### Parameters
+
+| Name    | Type  | Description                                        | Default |
+|---------|-------|----------------------------------------------------|---------|
+| padding | float | Padding fraction for computed viewBox (default 2%) | `0.02`  |
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | tuple\[float, float, float, float\] | ViewBox tuple in format (x, y, width, height) |
+
+#### Examples
+
+``` pycon
+>>> geo = Outline.from_dict({"a": ["M 0 0 L 100 100"]})
+>>> geo.viewbox()  # Returns with 2% padding
+(-2.0, -2.0, 104.0, 104.0)
+```
+
+<!-- python/Wash.llms.md -->
+# Wash
+
+``` python
+Wash(shape=MISSING, line=MISSING, text=MISSING)
+```
+
+Create configured map functions with custom default aesthetics.
+
+Wash() is like preparing a watercolor canvas - it sets the foundational layer that all maps in your app will build upon.
+
+## Parameters
+
+shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
+
+## Returns
+
+WashResult An object with configured input_map, output_map, and render_map methods that use the wash’s default aesthetics.
+
+## Notes
+
+Wash() only understands element types (shape, line, text). Group-specific aesthetics (like “coastal”, “mountain”) should be specified in input_map/output_map using the aes parameter with ByGroup.
+
+## Examples
+
+> > > from shinymap import Wash, aes, Outline from shinymap.relative import PARENT
+> > >
+> > > # Full form with ByState for each element type
+> > >
+> > > wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“aliceblue”, stroke_color=“steelblue”), … select=aes.Shape(fill_color=“lightskyblue”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“steelblue”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“midnightblue”), \# base only shorthand … )
+> > >
+> > > # Dict shorthand for simple base-only configuration
+> > >
+> > > wc = Wash( … shape={“fill_color”: “aliceblue”, “stroke_color”: “steelblue”}, … line={“stroke_color”: “steelblue”}, … )
+> > >
+> > > # Use the configured functions
+> > >
+> > > outline = Outline.from_dict({“r1”: “M 0 0 L 10 10”}) \_ = wc.input_map(“region”, outline, mode=“single”)
+
+<!-- python/default_wash.llms.md -->
+# default_wash
+
+`default_wash`
+
+The look every map gets unless you make your own `Wash`.
+
+`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it where a function takes a wash, for example to draw a static picture with the default look:
+
+## Examples
+
+``` pycon
+>>> from shinymap import Outline, StillLife, default_wash
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+>>> svg = StillLife(default_wash.build(outline, value={"a": 1})).to_svg()
+>>> svg.startswith("<svg")
+True
+```
+
+<!-- python/mode.Single.llms.md -->
+# mode.Single
+
+``` python
+mode.Single(selected=None, allow_deselect=True, aes=None)
+```
+
+Single selection mode with customization options.
+
+Use when you need options beyond the simple mode=“single” string: - Initial selection - Disable deselection - Custom two-state aesthetics
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| selected | str \| None | Initially selected region ID. | `None` |
+| allow_deselect | bool | If True (default), clicking selected region deselects it. | `True` |
+| aes | IndexedAesthetic \| ByGroup \| None | Two-state aesthetic \[unselected, selected\]. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. | `None` |
+
+## Examples
+
+``` pycon
+>>> from shinymap.mode import Single
+>>> from shinymap import aes
+
+>>> # Pre-select a region
+>>> mode = Single(selected="region_a")
+
+>>> # Disable deselection (must always have one selected)
+>>> mode = Single(allow_deselect=False)
+
+>>> # Custom selection colors
+>>> mode = Single(
+...     aes=aes.Indexed(
+...         fill_color=["gainsboro", "royalblue"],  # gray -> blue
+...     )
+... )
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [to_dict](#shinymap.mode.Single.to_dict) | Serialize for JavaScript (snake_case, JS converts to camelCase). |
+
+### to_dict
+
+``` python
+mode.Single.to_dict()
+```
+
+Serialize for JavaScript (snake_case, JS converts to camelCase).
+
+<!-- python/mode.Multiple.llms.md -->
+# mode.Multiple
+
+``` python
+mode.Multiple(selected=None, max_selection=None, aes=None)
+```
+
+Multiple selection mode with customization options.
+
+Use when you need options beyond the simple mode=“multiple” string: - Initial selections - Selection limit (max_selection) - Custom two-state aesthetics
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| selected | list\[str\] \| None | Initially selected region IDs. | `None` |
+| max_selection | int \| None | Maximum number of selections allowed. None = unlimited. Once reached, clicks on unselected regions are ignored; clicking a selected region still deselects it. | `None` |
+| aes | IndexedAesthetic \| ByGroup \| None | Two-state aesthetic \[unselected, selected\]. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. | `None` |
+
+## Examples
+
+``` pycon
+>>> from shinymap.mode import Multiple
+>>> from shinymap import aes
+
+>>> # Limit to 3 selections
+>>> mode = Multiple(max_selection=3)
+
+>>> # Pre-select regions
+>>> mode = Multiple(selected=["region_a", "region_b"])
+
+>>> # Custom selection colors with limit
+>>> mode = Multiple(
+...     max_selection=5,
+...     aes=aes.Indexed(
+...         fill_color=["gainsboro", "mediumseagreen"],  # gray -> green
+...     )
+... )
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [to_dict](#shinymap.mode.Multiple.to_dict) | Serialize for JavaScript (snake_case, JS converts to camelCase). |
+
+### to_dict
+
+``` python
+mode.Multiple.to_dict()
+```
+
+Serialize for JavaScript (snake_case, JS converts to camelCase).
+
+<!-- python/mode.Cycle.llms.md -->
+# mode.Cycle
+
+``` python
+mode.Cycle(n, values=None, aes=None)
+```
+
+Cycle mode - finite state cycling (e.g., traffic light survey).
+
+Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use with aes.Indexed to define visual appearance for each state.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| n | int | Number of states (e.g., 4 for unrated-\>bad-\>okay-\>good-\>unrated). | *required* |
+| values | dict\[str, int\] \| None | Initial state per region {id: state_index}. Default: all 0. | `None` |
+| aes | IndexedAesthetic \| ByGroup \| None | Indexed aesthetic with styles for each state. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: count % n (wrapping). | `None` |
+
+## Examples
+
+``` pycon
+>>> from shinymap.mode import Cycle
+>>> from shinymap import aes
+>>> from shinymap.aes.color import HUE_CYCLE_4
+
+>>> # Rating survey: unrated, bad, okay, good (4 states)
+>>> mode = Cycle(
+...     n=4,
+...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),
+... )
+
+>>> # Per-group palettes (color coordination quiz)
+>>> mode = Cycle(
+...     n=2,
+...     aes=aes.ByGroup(
+...         question_1=aes.Indexed(fill_color=["lightblue", "royalblue"]),
+...         question_2=aes.Indexed(fill_color=["palegreen", "forestgreen"]),
+...     ),
+... )
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [to_dict](#shinymap.mode.Cycle.to_dict) | Serialize for JavaScript (snake_case, JS converts to camelCase). |
+
+### to_dict
+
+``` python
+mode.Cycle.to_dict()
+```
+
+Serialize for JavaScript (snake_case, JS converts to camelCase).
+
+<!-- python/mode.Count.llms.md -->
+# mode.Count
+
+``` python
+mode.Count(values=None, max_count=None, aes=None)
+```
+
+Count mode - unbounded counting.
+
+Each click increments the count. Use with aes.Indexed to define visual appearance based on count (with clamping for index lookup).
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| values | dict\[str, int\] \| None | Initial counts per region {id: count}. Default: all 0. | `None` |
+| max_count | int \| None | Optional cap for aesthetic indexing (clamping). If None, uses len(aes list) - 1 as the cap. | `None` |
+| aes | IndexedAesthetic \| ByGroup \| None | Indexed aesthetic for visual feedback. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: min(count, len(list) - 1) (clamping). | `None` |
+
+## Examples
+
+``` pycon
+>>> from shinymap.mode import Count
+>>> from shinymap import aes
+>>> from shinymap.utils import linspace
+
+>>> # Heat map with opacity gradient
+>>> mode = Count(
+...     aes=aes.Indexed(
+...         fill_color="darkorange",
+...         fill_opacity=linspace(0.0, 1.0, num=6),
+...     ),
+... )
+
+>>> # Per-group palettes
+>>> mode = Count(
+...     aes=aes.ByGroup(
+...         group_a=aes.Indexed(
+...             fill_color="crimson", fill_opacity=linspace(0.2, 1.0, num=5)
+...         ),
+...         group_b=aes.Indexed(
+...             fill_color="royalblue", fill_opacity=linspace(0.2, 1.0, num=5)
+...         ),
+...     ),
+... )
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [to_dict](#shinymap.mode.Count.to_dict) | Serialize for JavaScript (snake_case, JS converts to camelCase). |
+
+### to_dict
+
+``` python
+mode.Count.to_dict()
+```
+
+Serialize for JavaScript (snake_case, JS converts to camelCase).
+
+<!-- python/mode.Display.llms.md -->
+# mode.Display
+
+``` python
+mode.Display(aes=None, clickable=False, input_id=None)
+```
+
+Display-only mode for output_map.
+
+Regions respond to hover but not click by default. Value determines which indexed aesthetic to use, enabling declarative value-to-color mapping.
+
+This mode is specifically for output_map, allowing you to prepopulate the color scale in the UI declaration rather than computing it in the render function.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| aes | IndexedAesthetic \| ByGroup \| None | Indexed aesthetic mapping values to colors. Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed. Index is computed as: min(value, len(list) - 1) (clamping). | `None` |
+| clickable | bool | If True, clicking a region emits an input event with the region ID. Use with @reactive.event to trigger actions like showing modals. Default is False. | `False` |
+| input_id | str \| None | Custom input ID for click events. If None (default), uses “{output_map_id}\_click”. Only used when clickable=True. | `None` |
+
+Example:: from shinymap.mode import Display from shinymap import aes, output_map, render_map, Outline
+
+    outline = Outline.from_dict({
+        "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
+        "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
+    })
+
+    # Traffic light colors for status values
+    _ = output_map(
+        "status_map",
+        outline,
+        mode=Display(aes=aes.Indexed(
+            fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+        ))
+    )
+
+    @render_map
+    def status_map():
+        # value 0=unknown, 1=good, 2=warning, 3=error
+        return Map(outline, value=status_values)
+
+    # Clickable display map for triggering actions
+    _ = output_map(
+        "clickable_map",
+        outline,
+        mode=Display(clickable=True)
+    )
+
+    @reactive.effect
+    @reactive.event(input.clickable_map_click)
+    def show_region_modal():
+        region_id = input.clickable_map_click()
+        # Show modal with region details
+
+    # Custom input ID
+    _ = output_map(
+        "my_map",
+        outline,
+        mode=Display(clickable=True, input_id="region_clicked")
+    )
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [get_click_input_id](#shinymap.mode.Display.get_click_input_id) | Get the click input ID for this mode. |
+| [to_dict](#shinymap.mode.Display.to_dict) | Serialize for JavaScript (snake_case, JS converts to camelCase). |
+
+### get_click_input_id
+
+``` python
+mode.Display.get_click_input_id(output_id)
+```
+
+Get the click input ID for this mode.
+
+#### Parameters
+
+| Name      | Type | Description         | Default    |
+|-----------|------|---------------------|------------|
+| output_id | str  | The output map’s ID | *required* |
+
+#### Returns
+
+| Name | Type        | Description                                             |
+|------|-------------|---------------------------------------------------------|
+|      | str \| None | The input ID for click events, or None if not clickable |
+
+### to_dict
+
+``` python
+mode.Display.to_dict()
+```
+
+Serialize for JavaScript (snake_case, JS converts to camelCase).
+
+<!-- python/aes.Shape.llms.md -->
+# aes.Shape
+
+``` python
+aes.Shape(
+    fill_color=MISSING,
+    fill_opacity=MISSING,
+    stroke_color=MISSING,
+    stroke_width=MISSING,
+    stroke_dasharray=MISSING,
+    non_scaling_stroke=MISSING,
+)
+```
+
+Create shape aesthetic (fill and stroke).
+
+Use for filled shapes like circles, rectangles, paths, polygons.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| fill_color | str \| None \| MissingType | Fill color (e.g., “royalblue”). None means “none” (transparent). | `MISSING` |
+| fill_opacity | float \| RelativeExpr \| None \| MissingType | Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
+| stroke_color | str \| None \| MissingType | Stroke color (e.g., “black”). None means “none”. | `MISSING` |
+| stroke_width | float \| RelativeExpr \| None \| MissingType | Stroke width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5”). Use linestyle constants. | `MISSING` |
+| non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
+
+## Returns
+
+| Name | Type           | Description             |
+|------|----------------|-------------------------|
+|      | ShapeAesthetic | ShapeAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+>>> region_aes = aes.Shape(fill_color="royalblue", stroke_color="black", stroke_width=1)
+```
+
+<!-- python/aes.Line.llms.md -->
+# aes.Line
+
+``` python
+aes.Line(
+    stroke_color=MISSING,
+    stroke_width=MISSING,
+    stroke_dasharray=MISSING,
+    non_scaling_stroke=MISSING,
+)
+```
+
+Create line aesthetic (stroke only, no fill).
+
+Use for line elements where only stroke properties are relevant.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| stroke_color | str \| None \| MissingType | Stroke color (e.g., “gainsboro”). None means “none” in SVG. | `MISSING` |
+| stroke_width | float \| RelativeExpr \| None \| MissingType | Stroke width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5” for dashed). Use aes.line constants. | `MISSING` |
+| non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
+
+## Returns
+
+| Name | Type          | Description            |
+|------|---------------|------------------------|
+|      | LineAesthetic | LineAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+>>> grid_aes = aes.Line(stroke_color="gainsboro", stroke_dasharray=aes.line.dashed)
+```
+
+<!-- python/aes.Text.llms.md -->
+# aes.Text
+
+``` python
+aes.Text(
+    fill_color=MISSING,
+    fill_opacity=MISSING,
+    stroke_color=MISSING,
+    stroke_width=MISSING,
+    stroke_dasharray=MISSING,
+    non_scaling_stroke=MISSING,
+)
+```
+
+Create text aesthetic (fill for color, stroke for outline).
+
+Use for text labels where fill controls text color and stroke adds outline.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| fill_color | str \| None \| MissingType | Text color (e.g., “black”). None means “none” (transparent). | `MISSING` |
+| fill_opacity | float \| RelativeExpr \| None \| MissingType | Text opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
+| stroke_color | str \| None \| MissingType | Outline color (e.g., “white” for white outline). None means “none”. | `MISSING` |
+| stroke_width | float \| RelativeExpr \| None \| MissingType | Outline width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Outline dash pattern (rarely used for text) | `MISSING` |
+| non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
+
+## Returns
+
+| Name | Type          | Description            |
+|------|---------------|------------------------|
+|      | TextAesthetic | TextAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+>>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
+```
+
+<!-- python/aes.ByState.llms.md -->
+# aes.ByState
+
+``` python
+aes.ByState(base=MISSING, *, select=MISSING, hover=MISSING)
+```
+
+Container for element aesthetics across interaction states.
+
+Groups base, select, and hover aesthetics for a single element type. The type parameter T is constrained to BaseAesthetic subclasses (ShapeAesthetic, LineAesthetic, TextAesthetic).
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
+| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = inherit from base, None = no selection effect. | `MISSING` |
+| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = inherit library default hover, None = no hover effect. | `MISSING` |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, PARENT
+
+>>> # Full form with all states
+>>> shape_states = aes.ByState(
+...     aes.Shape(fill_color="aliceblue"),
+...     select=aes.Shape(fill_color="lightskyblue"),
+...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
+... )
+
+>>> # Base only (select/hover inherit defaults)
+>>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [from_dict](#shinymap.aes.ByState.from_dict) | Convert dict with base/select/hover keys to ByState. |
+| [resolve_for_region](#shinymap.aes.ByState.resolve_for_region) | Resolve the final aesthetic for a region given its state. |
+| [to_dict](#shinymap.aes.ByState.to_dict) | Convert to dict with type key, recursively converting nested aesthetics. |
+| [to_js_dict](#shinymap.aes.ByState.to_js_dict) | Convert to dict format for JavaScript consumption. |
+
+### from_dict
+
+``` python
+aes.ByState.from_dict(d)
+```
+
+Convert dict with base/select/hover keys to ByState.
+
+Recursively deserializes nested aesthetic dicts using \_leaf_from_dict().
+
+### resolve_for_region
+
+``` python
+aes.ByState.resolve_for_region(
+    wash_default,
+    is_selected=False,
+    is_hovered=False,
+)
+```
+
+Resolve the final aesthetic for a region given its state.
+
+Chain: wash_default → base → select (if selected) → hover (if hovered)
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| wash_default | BaseAesthetic | The wash config default aesthetic for this element type | *required* |
+| is_selected | bool | Whether the region is currently selected | `False` |
+| is_hovered | bool | Whether the region is currently hovered | `False` |
+
+#### Returns
+
+| Name | Type          | Description                |
+|------|---------------|----------------------------|
+|      | BaseAesthetic | A fully resolved aesthetic |
+
+#### Examples
+
+``` pycon
+>>> from shinymap import aes, PARENT
+>>> default = aes.Shape(fill_color="gainsboro", stroke_width=1.0)
+>>> states = aes.ByState(
+...     base=aes.Shape(fill_color="royalblue"),
+...     select=aes.Shape(fill_color="navy"),
+...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+... )
+>>> # Not selected, not hovered
+>>> resolved = states.resolve_for_region(default)
+>>> resolved.fill_color
+'royalblue'
+>>> resolved.stroke_width  # inherited from default
+1.0
+>>> # Selected and hovered
+>>> resolved = states.resolve_for_region(default, is_selected=True, is_hovered=True)
+>>> resolved.fill_color  # from select
+'navy'
+>>> resolved.stroke_width  # 1.0 + 1 from hover
+2.0
+```
+
+### to_dict
+
+``` python
+aes.ByState.to_dict()
+```
+
+Convert to dict with type key, recursively converting nested aesthetics.
+
+### to_js_dict
+
+``` python
+aes.ByState.to_js_dict()
+```
+
+Convert to dict format for JavaScript consumption.
+
+Unlike to_dict(), this produces a simplified format without type discriminators, suitable for direct use by React components.
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, Any\] | Dict with keys: base, select, hover |
+|  | dict\[str, Any\] | Each value is a dict of aesthetic properties (snake_case keys). |
+
+<!-- python/aes.ByGroup.llms.md -->
+# aes.ByGroup
+
+``` python
+aes.ByGroup(**groups)
+```
+
+Container for aesthetics by group/region name.
+
+Used by input_map() and output_map() for group-wise configuration. ByGroup wraps ByState (row-first composition).
+
+## Special group names
+
+\_\_all: Default for all regions regardless of type (lowest priority) \_\_shape: Default for shape elements (medium priority) \_\_line: Default for line elements (medium priority) \_\_text: Default for text elements (medium priority) : Named groups from geometry metadata (high priority) : Individual region IDs (highest priority)
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| \*\*groups | ByState \| BaseAesthetic \| None \| MissingType | Mapping of group names to aesthetics. Values can be ByState for full state config, or single aesthetic for base only. | `{}` |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, PARENT
+
+>>> _ = aes.ByGroup(
+...     __all=aes.ByState(
+...         base=aes.Shape(fill_color="gainsboro"),
+...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+...     ),
+...     coastal=aes.Shape(fill_color="royalblue"),  # base only shorthand
+...     mountain=aes.ByState(
+...         base=aes.Shape(fill_color="mediumseagreen"),
+...         select=aes.Shape(fill_color="mediumaquamarine"),
+...     ),
+... )
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [from_dict](#shinymap.aes.ByGroup.from_dict) | Convert dict to ByGroup. |
+| [to_dict](#shinymap.aes.ByGroup.to_dict) | Convert to dict with type key, recursively converting nested aesthetics. |
+
+### from_dict
+
+``` python
+aes.ByGroup.from_dict(d)
+```
+
+Convert dict to ByGroup.
+
+Values can be ByState dicts or leaf aesthetic dicts.
+
+### to_dict
+
+``` python
+aes.ByGroup.to_dict()
+```
+
+Convert to dict with type key, recursively converting nested aesthetics.
+
+<!-- python/aes.Indexed.llms.md -->
+# aes.Indexed
+
+``` python
+aes.Indexed(
+    fill_color=None,
+    fill_opacity=None,
+    stroke_color=None,
+    stroke_width=None,
+    stroke_dasharray=None,
+)
+```
+
+Create indexed aesthetic for multi-state modes (Cycle, Count).
+
+Each property can be a single value (applied to all states) or a list of values indexed by state: - For Single/Multiple: index 0 = off, index 1 = on - For Cycle mode: index = count % n (wrapping) - For Count mode: index = min(count, len(list) - 1) (clamping)
+
+IMPORTANT: Index 0 is used as the base aesthetic for ALL regions. This ensures never-touched regions and count=0 regions look the same.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| fill_color | str \| list\[str\] \| None | Single color or list of colors indexed by state. | `None` |
+| fill_opacity | float \| list\[float\] \| None | Single value or list of opacities (0.0-1.0). | `None` |
+| stroke_color | str \| list\[str\] \| None | Optional stroke color(s). | `None` |
+| stroke_width | float \| list\[float\] \| None | Optional stroke width(s). | `None` |
+| stroke_dasharray | str \| list\[str\] \| None | Optional dash pattern(s) for line styling. | `None` |
+
+## Returns
+
+| Name | Type             | Description               |
+|------|------------------|---------------------------|
+|      | IndexedAesthetic | IndexedAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+
+>>> # Two-state (off/on) with different colors
+>>> _ = aes.Indexed(fill_color=["gainsboro", "royalblue"])
+
+>>> # Heat map with opacity gradient
+>>> from shinymap.utils import linspace
+>>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
+
+>>> # Traffic light (4 states)
+>>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
+```
+
+<!-- python/aes.color.scale_sequential.llms.md -->
+# aes.color.scale_sequential
+
+``` python
+aes.color.scale_sequential(
+    counts,
+    region_ids,
+    palette=SEQUENTIAL_BLUE,
+    neutral_color=NEUTRALS['fill'],
+    max_count=None,
+)
+```
+
+Create a sequential color scale based on counts.
+
+Regions with count=0 get the neutral color. Regions with counts are colored from palette\[0\] (low) to palette\[-1\] (high).
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| counts | Mapping\[str, int\] | Mapping of region_id to count | *required* |
+| region_ids | list\[str\] | All region IDs to include | *required* |
+| palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`) | `SEQUENTIAL_BLUE` |
+| neutral_color | str | Color for regions with count=0 | `NEUTRALS['fill']` |
+| max_count | int \| None | Fixed maximum for scaling. If None, uses dynamic max from counts. For interactive visualizations, use a fixed value to prevent other regions from changing color when one region is clicked. | `None` |
+
+## Returns
+
+| Name | Type             | Description                       |
+|------|------------------|-----------------------------------|
+|      | dict\[str, str\] | Mapping of region_id to hex color |
+
+<!-- python/aes.color.scale_continuous.llms.md -->
+# aes.color.scale_continuous
+
+``` python
+aes.color.scale_continuous(
+    values,
+    region_ids,
+    palette=SEQUENTIAL_BLUE,
+    neutral_color=NEUTRALS['fill'],
+    vmin=None,
+    vmax=None,
+)
+```
+
+Color data values (populations, ratios, …) along a sequential palette.
+
+For data rather than click counts: values may be floats, the range is set by `vmin` / `vmax` (values outside are clamped), and regions without a value (missing, `None` or NaN) get `neutral_color`, so “no data” stays distinguishable from the lowest value. For counts from a Count input, use `scale_sequential`, which treats a missing region as zero.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| values | Mapping\[str, float \| None\] | Mapping of region_id to a number (int, float, numpy scalars). | *required* |
+| region_ids | list\[str\] | All region IDs to include. | *required* |
+| palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`). | `SEQUENTIAL_BLUE` |
+| neutral_color | str | Color for regions without a value. | `NEUTRALS['fill']` |
+| vmin | float \| None | Value mapped to `palette[0]`. Default: the minimum value. | `None` |
+| vmax | float \| None | Value mapped to `palette[-1]`. Default: the maximum value. | `None` |
+
+## Returns
+
+| Name | Type             | Description                        |
+|------|------------------|------------------------------------|
+|      | dict\[str, str\] | Mapping of region_id to hex color. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_continuous
+>>> fills = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b", "c"])
+>>> fills["a"], fills["b"], fills["c"]
+('#f9f9f9', '#00366c', '#e2e8f0')
+```
+
+<!-- python/aes.color.scale_diverging.llms.md -->
+# aes.color.scale_diverging
+
+``` python
+aes.color.scale_diverging(
+    values,
+    region_ids,
+    low_color='#ef4444',
+    mid_color='#f3f4f6',
+    high_color='#3b82f6',
+    midpoint=0.0,
+)
+```
+
+Create a diverging color scale (red-white-blue style).
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| values | Mapping\[str, float\] | Mapping of region_id to numeric value | *required* |
+| region_ids | list\[str\] | All region IDs to include | *required* |
+| low_color | str | Color for low values | `'#ef4444'` |
+| mid_color | str | Color for midpoint value | `'#f3f4f6'` |
+| high_color | str | Color for high values | `'#3b82f6'` |
+| midpoint | float | Value that maps to mid_color | `0.0` |
+
+## Returns
+
+| Name | Type             | Description                       |
+|------|------------------|-----------------------------------|
+|      | dict\[str, str\] | Mapping of region_id to hex color |
+
+<!-- python/aes.color.scale_qualitative.llms.md -->
+# aes.color.scale_qualitative
+
+``` python
+aes.color.scale_qualitative(
+    categories,
+    region_ids,
+    palette=QUALITATIVE,
+    neutral_color=NEUTRALS['fill'],
+)
+```
+
+Create a qualitative color scale for categorical data.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| categories | Mapping\[str, str \| None\] | Mapping of region_id to category name (or None) | *required* |
+| region_ids | list\[str\] | All region IDs to include | *required* |
+| palette | list\[str\] | Color palette to use (cycles if more categories than colors) | `QUALITATIVE` |
+| neutral_color | str | Color for regions with no category | `NEUTRALS['fill']` |
+
+## Returns
+
+| Name | Type             | Description                       |
+|------|------------------|-----------------------------------|
+|      | dict\[str, str\] | Mapping of region_id to hex color |
+
+<!-- python/aes.color.QUALITATIVE.llms.md -->
+# aes.color.QUALITATIVE
+
+`aes.color.QUALITATIVE`
+
+Seven hues for categories (Okabe–Ito without black). Default of `scale_qualitative`.
+
+<!-- python/aes.color.SEQUENTIAL_BLUE.llms.md -->
+# aes.color.SEQUENTIAL_BLUE
+
+`aes.color.SEQUENTIAL_BLUE`
+
+Seven blues, light to dark. Default of `scale_sequential` and `scale_continuous`.
+
+<!-- python/aes.color.SEQUENTIAL_GREEN.llms.md -->
+# aes.color.SEQUENTIAL_GREEN
+
+`aes.color.SEQUENTIAL_GREEN`
+
+Seven greens, light to dark.
+
+<!-- python/aes.color.SEQUENTIAL_ORANGE.llms.md -->
+# aes.color.SEQUENTIAL_ORANGE
+
+`aes.color.SEQUENTIAL_ORANGE`
+
+Seven oranges, light to dark.
+
+<!-- python/aes.color.BINARY_TOGGLE.llms.md -->
+# aes.color.BINARY_TOGGLE
+
+`aes.color.BINARY_TOGGLE`
+
+Off and on: light gray, then blue.
+
+<!-- python/aes.color.BINARY_GREEN.llms.md -->
+# aes.color.BINARY_GREEN
+
+`aes.color.BINARY_GREEN`
+
+Off and on: light gray, then green.
+
+<!-- python/aes.color.BINARY_RED.llms.md -->
+# aes.color.BINARY_RED
+
+`aes.color.BINARY_RED`
+
+Off and on: light gray, then red.
+
+<!-- python/aes.color.HUE_CYCLE_4.llms.md -->
+# aes.color.HUE_CYCLE_4
+
+`aes.color.HUE_CYCLE_4`
+
+Four states for a rating: unrated (gray), bad (vermillion), okay (yellow), good (blue).
+
+<!-- python/aes.color.SENTIMENT_3.llms.md -->
+# aes.color.SENTIMENT_3
+
+`aes.color.SENTIMENT_3`
+
+Three states: negative (red), neutral (light gray), positive (blue).
+
+<!-- python/aes.color.PRIORITY_5.llms.md -->
+# aes.color.PRIORITY_5
+
+`aes.color.PRIORITY_5`
+
+Five states, darker with priority: none (gray), then light orange to dark red.
+
+<!-- python/aes.color.LIKERT_5.llms.md -->
+# aes.color.LIKERT_5
+
+`aes.color.LIKERT_5`
+
+Five agreement levels: red, pink, light gray, light blue, blue.
+
+<!-- python/aes.color.NEUTRALS.llms.md -->
+# aes.color.NEUTRALS
+
+`aes.color.NEUTRALS`
+
+Default stroke, active stroke and fill: dark slate and light slate gray.
+
+<!-- python/PARENT.llms.md -->
+# PARENT
+
+`PARENT`
+
+<!-- python/RelativeExpr.llms.md -->
+# RelativeExpr
+
+``` python
+RelativeExpr(property, operator, operand)
+```
+
+A deferred expression that references a parent property.
+
+These expressions capture the intent to compute a value relative to a parent property. The library resolves them automatically during rendering when the parent context is available.
+
+## Attributes
+
+| Name | Type | Description |
+|----|----|----|
+| property | str | The parent property name (e.g., “stroke_width”) |
+| operator | Literal\['+', '-', '\*', '/'\] | The mathematical operator (+, -, \*, /) |
+| operand | float | The numeric value to apply with the operator |
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [resolve](#shinymap.RelativeExpr.resolve) | Resolve this expression given the parent’s actual value. |
+| [to_json](#shinymap.RelativeExpr.to_json) | Serialize for sending to JavaScript. |
+
+### resolve
+
+``` python
+RelativeExpr.resolve(parent_value)
+```
+
+Resolve this expression given the parent’s actual value.
+
+This method is called by the library’s resolution layer. You typically don’t need to call this directly.
+
+#### Parameters
+
+| Name         | Type  | Description                          | Default    |
+|--------------|-------|--------------------------------------|------------|
+| parent_value | float | The parent’s value for this property | *required* |
+
+#### Returns
+
+| Name | Type  | Description        |
+|------|-------|--------------------|
+|      | float | The computed value |
+
+#### Examples
+
+``` pycon
+>>> expr = PARENT.stroke_width + 2
+>>> expr.resolve(1.0)  # 1.0 + 2 = 3.0
+3.0
+```
+
+### to_json
+
+``` python
+RelativeExpr.to_json()
+```
+
+Serialize for sending to JavaScript.
+
+Returns a dict with a marker that JavaScript can detect and resolve at render time.
+
+<!-- python/resolve_region.llms.md -->
+# resolve_region
+
+``` python
+resolve_region(state, config)
+```
+
+Resolve the final aesthetic for a region given its state.
+
+## This function walks the aesthetic hierarchy recursively
+
+DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)
+
+Each layer merges onto the previous, with RelativeExpr values resolved against the parent layer’s values.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| state | RegionState | The region’s current state (selected, hovered) | *required* |
+| config | AestheticConfig | The aesthetic configuration (base, select, hover) | *required* |
+
+## Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | ShapeAesthetic | A fully resolved ShapeAesthetic with all properties set |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, PARENT, resolve_region, RegionState, AestheticConfig
+>>> state = RegionState("region_1", value=1, is_hovered=True)  # value=1 means selected
+>>> config = AestheticConfig(
+...     aes_base=aes.Shape(stroke_width=2),
+...     aes_select=aes.Shape(stroke_width=3, fill_color="khaki"),
+...     aes_hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+... )
+>>> resolved = resolve_region(state, config)
+>>> resolved.stroke_width  # 3 (from select) + 1 (from hover) = 4
+4.0
+```
+
+<!-- python/preview_region.llms.md -->
+# preview_region
+
+``` python
+preview_region(state, config)
+```
+
+Preview the aesthetic resolution for a region with verbose output.
+
+Shows how aesthetics are inherited and resolved at each layer, displaying ALL properties at each step.
+
+## Parameters
+
+| Name   | Type            | Description                 | Default    |
+|--------|-----------------|-----------------------------|------------|
+| state  | RegionState     | The region’s current state  | *required* |
+| config | AestheticConfig | The aesthetic configuration | *required* |
+
+## Returns
+
+| Name | Type | Description                                             |
+|------|------|---------------------------------------------------------|
+|      | str  | A formatted string showing the resolution at each layer |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, PARENT, preview_region, RegionState, AestheticConfig
+>>> state = RegionState("region_1", value=1, is_hovered=True)  # value=1 means selected
+>>> config = AestheticConfig(
+...     aes_base=aes.Shape(stroke_width=2),
+...     aes_select=aes.Shape(stroke_width=3),
+...     aes_hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+... )
+>>> print(preview_region(state, config))  # doctest: +SKIP
+```
+
+<!-- python/outline.Regions.llms.md -->
+# outline.Regions
+
+``` python
+outline.Regions()
+```
+
+Dictionary subclass with clean repr for region data.
+
+This class wraps the regions dictionary to provide a more readable repr output while maintaining full dictionary compatibility.
+
+## Examples
+
+``` pycon
+>>> from shinymap.svg import Circle
+>>> regions = Regions({"r1": [Circle(cx=100, cy=100, r=50)]})
+>>> regions
+Regions({
+  'r1': [Circle(cx=100, cy=100, r=50)],
+})
+```
+
+<!-- python/outline.export_svg.llms.md -->
+# outline.export_svg
+
+``` python
+outline.export_svg(
+    outline,
+    output_path,
+    viewbox=MISSING,
+    width=MISSING,
+    height=MISSING,
+    include_ids=True,
+)
+```
+
+Export shinymap outline to SVG file.
+
+This function preserves original SVG aesthetics (fill, stroke, etc.) from the outline. Useful for round-tripping outline or exporting modified outline after relabeling/merging operations.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline | Outline object to export | *required* |
+| output_path | str \| PathType | Path to write SVG file | *required* |
+| viewbox | str \| MissingType | ViewBox string (default: use outline.viewbox() method) | `MISSING` |
+| width | int \| str \| MissingType | SVG width attribute (default: extract from viewBox) | `MISSING` |
+| height | int \| str \| MissingType | SVG height attribute (default: extract from viewBox) | `MISSING` |
+| include_ids | bool | Add id attributes to elements (default: True) | `True` |
+
+## Examples
+
+``` pycon
+>>> from shinymap.outline import Outline, export_svg
+>>> outline = Outline.from_svg("input.svg")  # doctest: +SKIP
+
+>>> # Basic export preserving original aesthetics
+>>> export_svg(outline, "output.svg")  # doctest: +SKIP
+
+>>> # Export with custom viewBox
+>>> export_svg(outline, "custom.svg", viewbox="0 0 1000 1000")  # doctest: +SKIP
+
+>>> # Export without id attributes
+>>> export_svg(outline, "no_ids.svg", include_ids=False)  # doctest: +SKIP
+```
+
+## Note
+
+Exported SVG preserves aesthetic attributes (fill, stroke, etc.) from the original outline. These aesthetics are NOT used by shinymap for interactive rendering - they’re preserved for SVG export only.
+
+<!-- python/outline.load_sample.llms.md -->
+# outline.load_sample
+
+``` python
+outline.load_sample(name)
+```
+
+Load one of the sample maps bundled with shinymap.
+
+The maps are derived from Natural Earth (public domain) and work offline. They may be used in apps; the shapes are schematic and borders follow Natural Earth’s de facto conventions. Region IDs are ISO 3166-1 alpha-3 codes for `"world"` (except `CYN`, `SOL` and `XKX`, which have no ISO code; see `shinymap/outline/sample/NOTICE.md`), USPS codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`. `outline.metadata["names"]` maps each ID to its name, by language (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an `_inset_frames` overlay: the frames around Okinawa, Alaska and Hawaii.
+
+## Parameters
+
+| Name | Type       | Description                           | Default    |
+|------|------------|---------------------------------------|------------|
+| name | SampleName | `"world"`, `"us_states"` or `"japan"` | *required* |
+
+## Returns
+
+| Name | Type    | Description                                                 |
+|------|---------|-------------------------------------------------------------|
+|      | Outline | A new Outline on each call, so it can be transformed freely |
+
+## Raises
+
+| Name | Type       | Description                             |
+|------|------------|-----------------------------------------|
+|      | ValueError | If `name` is not one of the sample maps |
+
+## Examples
+
+``` pycon
+>>> from shinymap.outline import load_sample
+>>> outline = load_sample("japan")
+>>> len(outline.main_regions())
+47
+>>> outline.metadata["names"]["en"]["13"]
+'Tokyo'
+```
+
+<!-- python/svg.Circle.llms.md -->
+# svg.Circle
+
+``` python
+svg.Circle()
+```
+
+Circle element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Circle: cx: Center x coordinate cy: Center y coordinate r: Radius fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) stroke_width: Stroke width (preserved but not used by shinymap) … and all other svg.Circle attributes
+
+## Note
+
+Aesthetic attributes (fill, stroke, etc.) are preserved from SVG but NOT used by shinymap for rendering. Use Python API parameters (default_aesthetic, with_fill_color(), etc.) to control appearance.
+
+## Examples
+
+``` pycon
+>>> circle = Circle(cx=100, cy=100, r=50)
+>>> circle.bounds()
+(50.0, 50.0, 150.0, 150.0)
+```
+
+<!-- python/svg.Ellipse.llms.md -->
+# svg.Ellipse
+
+``` python
+svg.Ellipse()
+```
+
+Ellipse element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Ellipse: cx: Center x coordinate cy: Center y coordinate rx: Horizontal radius ry: Vertical radius fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Ellipse attributes
+
+## Examples
+
+``` pycon
+>>> ellipse = Ellipse(cx=100, cy=100, rx=50, ry=30)
+>>> ellipse.bounds()
+(50.0, 70.0, 150.0, 130.0)
+```
+
+<!-- python/svg.Line.llms.md -->
+# svg.Line
+
+``` python
+svg.Line()
+```
+
+Line element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Line: x1: Start x coordinate y1: Start y coordinate x2: End x coordinate y2: End y coordinate stroke: Stroke color (preserved but not used by shinymap) stroke_width: Stroke width (preserved but not used by shinymap) … and all other svg.Line attributes
+
+## Examples
+
+``` pycon
+>>> line = Line(x1=0, y1=0, x2=100, y2=100)
+>>> line.bounds()
+(0.0, 0.0, 100.0, 100.0)
+```
+
+<!-- python/svg.Path.llms.md -->
+# svg.Path
+
+``` python
+svg.Path()
+```
+
+Path element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Path: d: Path data (accepts string or list\[PathData\]) fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Path attributes
+
+## Note
+
+Path data can be specified as either: 1. String: “M 0 0 L 100 0 L 100 100 Z” 2. List of PathData objects: \[M(0, 0), L(100, 0), L(100, 100), Z()\]
+
+Internally, svg.py uses PathData objects. When serializing to JSON, these are converted to strings.
+
+## Examples
+
+``` pycon
+>>> path = Path(d="M 0 0 L 100 0 L 100 100 Z")
+>>> path.bounds()
+(0.0, 0.0, 100.0, 100.0)
+
+>>> from svg._path import M, L, Z
+>>> path = Path(d=[M(0, 0), L(100, 0), L(100, 100), Z()])
+>>> path.bounds()
+(0.0, 0.0, 100.0, 100.0)
+```
+
+<!-- python/svg.Polygon.llms.md -->
+# svg.Polygon
+
+``` python
+svg.Polygon()
+```
+
+Polygon element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Polygon: points: List of coordinates \[x1, y1, x2, y2, …\]. In a dict for `from_dict()` it may also be an SVG points string (“0,0 10,0 5,8”). fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Polygon attributes
+
+## Examples
+
+``` pycon
+>>> polygon = Polygon(points=[0, 0, 100, 0, 100, 100, 0, 100])
+>>> polygon.bounds()
+(0.0, 0.0, 100.0, 100.0)
+```
+
+<!-- python/svg.Rect.llms.md -->
+# svg.Rect
+
+``` python
+svg.Rect()
+```
+
+Rectangle element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Rect: x: Top-left x coordinate y: Top-left y coordinate width: Rectangle width height: Rectangle height rx: Horizontal corner radius (optional) ry: Vertical corner radius (optional) fill: Fill color (preserved but not used by shinymap) stroke: Stroke color (preserved but not used by shinymap) … and all other svg.Rect attributes
+
+## Examples
+
+``` pycon
+>>> rect = Rect(x=10, y=20, width=100, height=80)
+>>> rect.bounds()
+(10.0, 20.0, 110.0, 100.0)
+```
+
+<!-- python/svg.Text.llms.md -->
+# svg.Text
+
+``` python
+svg.Text()
+```
+
+Text element with bounds calculation and JSON serialization.
+
+Inherits all attributes from svg.Text. The map draws these: x: Text anchor x coordinate y: Text anchor y coordinate text: Text content (via Element.text field) font_size: Font size in viewBox units font_family, font_weight, font_style: As in SVG text_anchor: Horizontal alignment at x (“start”, “middle”, “end”) dominant_baseline: Vertical alignment at y (e.g. “middle”, “central”) transform: SVG transform, e.g. to rotate a label
+
+In `Outline.from_dict` the same names are keys, e.g. `{"type": "text", "x": 50, "y": 50, "text": "A", "text_anchor": "middle"}`. The text color comes from `aes.Text`; `fill` and `stroke` on the element are preserved but not used by shinymap.
+
+## Note
+
+Bounds calculation for text is approximate (position only). True text bounds require font metrics which are not available without a text layout engine. This is sufficient for annotation layers but not for precise interactive text regions.
+
+## Examples
+
+``` pycon
+>>> text = Text(x=100, y=100, text="Hello")
+>>> text.bounds()  # Approximate bounds
+(100.0, 100.0, 101.0, 101.0)
+```
+
+<!-- python/svg.is_stroke_only_candidate.llms.md -->
+# svg.is_stroke_only_candidate
+
+``` python
+svg.is_stroke_only_candidate(elements)
+```
+
+Detect if elements are likely intended as lines rather than filled shapes.
+
+Uses heuristics to suggest paths that might be lines: 1. Native Line elements (SVG ) 2. Elements with fill=“none” or fill=“transparent” 3. Open paths (path data not ending with ‘z’ or ‘Z’)
+
+## Parameters
+
+| Name     | Type | Description                       | Default    |
+|----------|------|-----------------------------------|------------|
+| elements | list | List of SVG elements for a region | *required* |
+
+## Returns
+
+| Name | Type | Description                                  |
+|------|------|----------------------------------------------|
+|      | bool | True if the region appears to be stroke-only |
+
+## Examples
+
+``` pycon
+>>> is_stroke_only_candidate([Line(x1=0, y1=0, x2=100, y2=100)])
+True
+>>> is_stroke_only_candidate([Path(d="M 0 0 L 100 100")])
+True
+>>> is_stroke_only_candidate([Path(d="M 0 0 L 100 0 L 100 100 Z")])
+False
+```
+
+<!-- python/StillLife.llms.md -->
+# StillLife
+
+``` python
+StillLife(builder, *, value=None, hovered=None, map_id=None, wash=None)
+```
+
+Static snapshot of a map for aesthetic analysis and SVG export.
+
+Like a still life painting, this class captures a map’s state at a specific moment, allowing you to:
+
+- Inspect resolved aesthetics for any region
+- Export a static SVG with specific hover/selection states
+
+StillLife requires a `MapBuilder` created via `WashResult.build()`, which populates the private `_outline` and `_resolved_aes` fields.
+
+## Examples
+
+``` python
+>>> from shinymap import Wash, StillLife, aes, Outline
+>>> wc = Wash(shape=aes.ByState(
+...     base=aes.Shape(fill_color="gainsboro"),
+...     select=aes.Shape(fill_color="royalblue"),
+... ))
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 10", "b": "M 20 0 L 30 10"})
+>>> builder = wc.build(outline, value={"a": 1, "b": 0})
+>>> pic = StillLife(builder)
+>>> pic.aes("a")["fill_color"]  # Selected (value=1)
+'royalblue'
+>>> pic.aes("b")["fill_color"]  # Not selected (value=0)
+'gainsboro'
+```
+
+## Methods
+
+| Name | Description |
+|----|----|
+| [aes](#shinymap.StillLife.aes) | Get resolved aesthetic for a region. |
+| [aes_table](#shinymap.StillLife.aes_table) | Get resolved aesthetics for multiple regions. |
+| [to_svg](#shinymap.StillLife.to_svg) | Generate static SVG with resolved aesthetics. |
+
+### aes
+
+``` python
+StillLife.aes(region, *, is_hovered=None)
+```
+
+Get resolved aesthetic for a region.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| region | str | Region ID to get aesthetic for | *required* |
+| is_hovered | bool \| None | Override hover state. If None, uses the hovered region set in StillLife constructor. | `None` |
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, Any\] | Dict of resolved aesthetic properties (fill_color, stroke_width, etc.) |
+
+#### Examples
+
+``` python
+>>> from shinymap import Wash, StillLife, aes, Outline
+>>> wc = Wash(shape=aes.ByState(
+...     base=aes.Shape(fill_color="gainsboro", stroke_width=1.0),
+...     select=aes.Shape(fill_color="royalblue"),
+... ))
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
+>>> builder = wc.build(outline, value={"a": 1})
+>>> pic = StillLife(builder)
+>>> resolved = pic.aes("a")
+>>> resolved["fill_color"]
+'royalblue'
+>>> resolved["stroke_width"]
+1.0
+```
+
+### aes_table
+
+``` python
+StillLife.aes_table(region_ids=None)
+```
+
+Get resolved aesthetics for multiple regions.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| region_ids | list\[str\] \| None | Specific region IDs to include. If None, includes all regions in the outline. | `None` |
+
+#### Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | list\[dict\[str, Any\]\] | List of dicts, each containing region_id and resolved aesthetics. |
+
+#### Examples
+
+``` python
+>>> from shinymap import Wash, StillLife, aes, Outline
+>>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
+>>> outline = Outline.from_dict({"a": "M 0 0", "b": "M 10 0"})
+>>> builder = wc.build(outline, value={"a": 1, "b": 0})
+>>> pic = StillLife(builder)
+>>> table = pic.aes_table()
+>>> len(table)
+2
+>>> table[0]["region_id"] in ["a", "b"]
+True
+```
+
+### to_svg
+
+``` python
+StillLife.to_svg(output=None, *, fit=False)
+```
+
+Generate static SVG with resolved aesthetics.
+
+Renders layers in order: underlay → base → overlay → selection → hover → annotation. Regions with an indexed aesthetic show their state in the base layer and get no selection copy, as in the JS components.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| output | str \| Path \| None | If provided, write SVG to file and return None. If None, return SVG as string. | `None` |
+| fit | bool | If True, the SVG fills its container (`width="100%"`, `height="100%"`) and keeps its aspect ratio, e.g. inside `ui.HTML()` or a page. If False, its size is the viewBox’s, in pixels. | `False` |
+
+#### Returns
+
+| Name | Type        | Description                                   |
+|------|-------------|-----------------------------------------------|
+|      | str \| None | SVG string if output is None, otherwise None. |
+
+<!-- python/swatches.llms.md -->
+# swatches
+
+``` python
+swatches(mode='multiple', *, aes=MISSING)
+```
+
+Check the look of a map before you use it.
+
+Takes the `mode=` and `aes=` you are about to give `input_map` / `output_map` and draws a sample of each kind of region (shape, line, text) in each state: the hovered look (samples with a mouse pointer) above the look without hover, in a column per value the mode can take (not selected / selected; each `Count` or `Cycle` value; each `Display` index). Each sample is drawn by `StillLife`, so the map looks the same. Once the swatches look right, pass the same `mode` and `aes` to the map.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| mode | ModeType \| Display | The map’s mode. `Count` shows 0 to its last `Indexed` entry (or `max_count`) and one more column, “≥ k”, showing that the look stops changing there. | `'multiple'` |
+| aes | AesParam | The map’s `aes`. | `MISSING` |
+
+## Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | 'Swatches' | `Swatches`: displays in Jupyter and Quarto; `to_svg()` gives the SVG. |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, input_map, swatches
+>>> from shinymap.mode import Cycle
+>>> from shinymap.aes.color import HUE_CYCLE_4
+>>> mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+>>> look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+>>> sw = swatches(mode, aes=look)  # check: displays in Jupyter and Quarto
+>>> sw.to_svg().startswith("<svg")
+True
+>>> # then use the same mode and look:
+>>> # input_map("rating", outline, mode=mode, aes=look)
+```
+
+<!-- python/kit.convert.llms.md -->
+# kit.convert
+
+``` python
+kit.convert(
+    input_path,
+    output_path=None,
+    relabel=None,
+    overlay_ids=None,
+    underlay_ids=None,
+    hidden_ids=None,
+    annotation_ids=None,
+    lines_as_path_ids=None,
+    metadata=None,
+    extract_viewbox=True,
+)
+```
+
+Convert SVG or JSON file to shinymap JSON format.
+
+One-shot conversion that loads an SVG/JSON file and applies transformations.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| input_path | Path \| str | Path to input SVG or JSON file | *required* |
+| output_path | Path \| str \| None | Optional path to write JSON output | `None` |
+| relabel | dict\[str, str \| list\[str\]\] \| None | Dict mapping new_id to old_id(s) for relabeling/merging | `None` |
+| overlay_ids | list\[str\] \| None | List of region IDs to mark as overlays | `None` |
+| underlay_ids | list\[str\] \| None | List of region IDs to mark as underlays | `None` |
+| hidden_ids | list\[str\] \| None | List of region IDs to mark as hidden | `None` |
+| annotation_ids | list\[str\] \| None | List of region IDs to mark as annotations | `None` |
+| lines_as_path_ids | list\[str\] \| None | List of region IDs to mark as lines (stroke-only) | `None` |
+| metadata | dict\[str, Any\] \| None | Dict of metadata to merge | `None` |
+| extract_viewbox | bool | If True, extract viewBox from SVG (ignored for JSON input) | `True` |
+
+## Returns
+
+| Name | Type             | Description                  |
+|------|------------------|------------------------------|
+|      | dict\[str, Any\] | Dict in shinymap JSON format |
+
+## Examples
+
+``` python
+from shinymap.kit import convert
+
+result = convert(
+    "map.svg",
+    "map.json",
+    relabel={"tokyo": "path_1", "hokkaido": ["path_2", "path_3"]},
+    overlay_ids=["_border"],
+    underlay_ids=["_background"],
+    hidden_ids=["_guides"],
+    lines_as_path_ids=["_divider"],
+    metadata={"source": "Custom SVG"},
+)
+```
+
+<!-- python/kit.apply_mapping.llms.md -->
+# kit.apply_mapping
+
+``` python
+kit.apply_mapping(outline, mapping)
+```
+
+Apply a mapping dict to convert an outline.
+
+One-shot conversion that applies groups, layers, lines_as_path, and metadata from a mapping dictionary. Useful for batch conversion from a mapping file generated by the sketch app.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline | Source outline to transform | *required* |
+| mapping | dict\[str, Any\] | Mapping dict with optional keys: - groups: Dict mapping new_id to old_id(s) for relabeling - layers: Dict with “overlay”, “underlay”, “hidden” lists - lines_as_path: List of region IDs to treat as lines - metadata: Dict of metadata to merge | *required* |
+
+## Returns
+
+| Name | Type    | Description                                  |
+|------|---------|----------------------------------------------|
+|      | Outline | New Outline with all transformations applied |
+
+## Examples
+
+``` python
+from shinymap import Outline
+from shinymap.kit import apply_mapping
+
+outline = Outline.from_svg("map.svg")
+mapping = {
+    "groups": {
+        "hokkaido": ["path_1", "path_2"],
+        "tokyo": "path_4",
+    },
+    "layers": {
+        "overlay": ["_border"],
+        "hidden": ["_guides"],
+    },
+    "lines_as_path": ["_divider"],
+    "metadata": {"source": "...", "license": "..."},
+}
+result = apply_mapping(outline, mapping)
+```
+
+<!-- python/kit.generate_code.llms.md -->
+# kit.generate_code
+
+``` python
+kit.generate_code(
+    input_filename,
+    output_filename,
+    relabel=None,
+    overlay_ids=None,
+    underlay_ids=None,
+    hidden_ids=None,
+    annotation_ids=None,
+    lines_as_path_ids=None,
+    metadata=None,
+)
+```
+
+Generate Python code for the conversion.
+
+Generates reproducible Python code using the fluent Outline API.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| input_filename | str | Name of the input SVG/JSON file | *required* |
+| output_filename | str | Name of the output JSON file | *required* |
+| relabel | dict\[str, str \| list\[str\]\] \| None | Dict mapping new_id to old_id(s) | `None` |
+| overlay_ids | list\[str\] \| None | List of region IDs to mark as overlays | `None` |
+| underlay_ids | list\[str\] \| None | List of region IDs to mark as underlays | `None` |
+| hidden_ids | list\[str\] \| None | List of region IDs to mark as hidden | `None` |
+| annotation_ids | list\[str\] \| None | List of region IDs to mark as annotations | `None` |
+| lines_as_path_ids | list\[str\] \| None | List of region IDs to mark as lines (stroke-only) | `None` |
+| metadata | dict\[str, str\] \| None | Dict of metadata to include | `None` |
+
+## Returns
+
+| Name | Type | Description             |
+|------|------|-------------------------|
+|      | str  | Python code as a string |
+
+## Examples
+
+``` python
+>>> code = generate_code(
+...     "map.svg",
+...     "map.json",
+...     relabel={"tokyo": "path_1"},
+...     overlay_ids=["_border"],
+...     underlay_ids=["_background"],
+...     lines_as_path_ids=["_divider"],
+... )
+>>> print(code)
+# Generated by shinymap kit
+from shinymap.kit import convert
+...
+```
+
+<!-- python/kit.describe.llms.md -->
+# kit.describe
+
+``` python
+kit.describe(outline, exclude=None, **kwargs)
+```
+
+Generate Text elements with region IDs at each region’s center.
+
+Creates a Regions dict containing Text elements positioned at the center of each region’s bounding box. These can be added to the outline using glaze() to create a reference SVG with ID labels.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline | Source outline to generate labels for | *required* |
+| exclude | list\[str\] \| None | Region IDs to skip (e.g., overlays, hidden regions) | `None` |
+| \*\*kwargs | Any | Additional attributes passed to Text elements. font_size can be absolute (e.g., “5”) or percentage of smaller viewBox dimension (e.g., “3%”). Default is “3%”. Other options: fill, text_anchor, etc. | `{}` |
+
+## Returns
+
+| Name | Type    | Description                                                   |
+|------|---------|---------------------------------------------------------------|
+|      | Regions | Regions dict with Text elements keyed as “*label*{region_id}” |
+
+## Examples
+
+``` python
+from shinymap import Outline
+from shinymap.kit import describe, glaze
+
+outline = Outline.from_svg("map.svg")
+labels = describe(outline, exclude=outline.overlay_ids())
+labeled = glaze(outline, labels)
+
+# Custom styling with absolute font size
+labels = describe(outline, font_size="5", fill="red")
+
+# Percentage-based font size (2% of smaller viewBox dimension)
+labels = describe(outline, font_size="2%")
+```
+
+<!-- python/kit.glaze.llms.md -->
+# kit.glaze
+
+``` python
+kit.glaze(outline, regions, as_underlay=False)
+```
+
+Add regions as overlay (default) or underlay to an existing outline.
+
+Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline | Base outline to add regions to | *required* |
+| regions | Regions \| Outline | Regions to add (Regions dict or Outline object) | *required* |
+| as_underlay | bool | If True, add as underlay; if False (default), add as overlay | `False` |
+
+## Returns
+
+| Name | Type    | Description                                        |
+|------|---------|----------------------------------------------------|
+|      | Outline | New Outline with regions merged and layer assigned |
+
+## Examples
+
+``` python
+from shinymap import Outline, Regions
+from shinymap.svg import Text
+from shinymap.kit import glaze
+
+# Add labels as overlay (default)
+outline = Outline.from_svg("map.svg")
+labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
+annotated = glaze(outline, labels)
+
+# Add background as underlay
+background = Regions({"_bg": [...]})
+with_bg = glaze(outline, background, as_underlay=True)
+```
