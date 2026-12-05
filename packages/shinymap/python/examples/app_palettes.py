@@ -3,14 +3,18 @@
 Every color of the chosen palette is on the map: sequential palettes run from
 count 0 in the north to the highest count in the south, the others repeat their
 states or categories from prefecture to prefecture. "CUD check" shows the same
-map as seen with protanopia, deuteranopia or tritanopia (simulation by Machado,
-Oliveira & Fernandes 2009), so you can see that the palettes follow Color
-Universal Design (CUD).
+map as seen with protanopia, deuteranopia or tritanopia, so you can see that the
+palettes follow Color Universal Design (CUD). The app names the model and
+library behind the simulation (CUD_NOTE below).
+
+Needs colour-science, which the `demo` extra installs (pip install "shinymap[demo]").
 
 Run:
     uv run shiny run packages/shinymap/python/examples/app_palettes.py
 """
 
+import colour
+import numpy as np
 from shiny import App, reactive, render, ui
 
 from shinymap import Map, output_map, render_map
@@ -50,38 +54,30 @@ CHOICES: dict[str, dict[str, str]] = {}
 for _name, (_family, _) in PALETTES.items():
     CHOICES.setdefault(_family.capitalize(), {})[_name] = _name
 
-# Machado, Oliveira & Fernandes (2009), full severity, applied to linear RGB
-SIMULATION = {
-    "protan": [
-        [0.152286, 1.052583, -0.204868],
-        [0.114503, 0.786281, 0.099216],
-        [-0.003882, -0.048116, 1.051998],
-    ],
-    "deutan": [
-        [0.367322, 0.860646, -0.227968],
-        [0.280085, 0.672501, 0.047413],
-        [-0.011820, 0.042940, 0.968881],
-    ],
-    "tritan": [
-        [1.255528, -0.076749, -0.178779],
-        [-0.078411, 0.930809, 0.147602],
-        [0.004733, 0.691367, 0.303900],
-    ],
-}
+# "CUD check" view -> deficiency name in colour-science (severity 1.0 = dichromacy)
+DEFICIENCY = {"protan": "Protanomaly", "deutan": "Deuteranomaly", "tritan": "Tritanomaly"}
 
 
 def simulate(hex_color: str, view: str) -> str:
     """The color as seen with the given color-vision type ("normal" returns it)."""
     if view == "normal":
         return hex_color
-    srgb = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb]
-    out = []
-    for row in SIMULATION[view]:
-        c = min(1.0, max(0.0, sum(m * v for m, v in zip(row, linear, strict=True))))
-        c = c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
-        out.append(round(c * 255))
-    return "#{:02x}{:02x}{:02x}".format(*out)
+    matrix = colour.blindness.matrix_cvd_Machado2009(DEFICIENCY[view], 1.0)
+    linear = colour.cctf_decoding(colour.notation.HEX_to_RGB(hex_color), function="sRGB")
+    srgb = colour.cctf_encoding(np.clip(matrix @ linear, 0, 1), function="sRGB")
+    return "#" + "".join(f"{round(float(c) * 255):02x}" for c in srgb)
+
+
+CUD_NOTE = f"""
+**CUD check.** The simulation follows Machado, Oliveira & Fernandes (2009),
+"A Physiologically-based Model for Simulation of Color Vision Deficiency", *IEEE
+Transactions on Visualization and Computer Graphics* 15(6), 1291–1298,
+[doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity
+(protanopia, deuteranopia, tritanopia), computed with
+[colour-science](https://www.colour-science.org/) 0.4.7 or later (this app runs
+{colour.__version__}). The tritanopia result is an approximation, as Machado et al. say
+themselves. It is a simulation for checking palettes, not what any one person sees.
+"""
 
 
 def color_index(i: int, family: str, n: int) -> int:
@@ -112,6 +108,7 @@ app_ui = ui.page_sidebar(
         output_map("palette_map", OUTLINE, height="560px"),
         ui.output_ui("usage"),
     ),
+    ui.card(ui.markdown(CUD_NOTE)),
     title="Bundled palettes",
 )
 

@@ -210,7 +210,13 @@ versus green, and the ordered palettes get darker at every step. `QUALITATIVE` a
 | `LIKERT_5` | ![](../images/generated/palette-likert-5.svg){fig-alt="Red, pink, light gray, light blue, blue" height="1.6em"} | strongly disagree … strongly agree |
 
 The example app `examples/app_palettes.py` shows each palette on a map of Japan, also
-as seen with protanopia, deuteranopia and tritanopia.
+as seen with protanopia, deuteranopia and tritanopia. The simulation follows Machado,
+Oliveira & Fernandes (2009), "A Physiologically-based Model for Simulation of Color Vision
+Deficiency", *IEEE Transactions on Visualization and Computer Graphics* 15(6), 1291–1298,
+[doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity,
+computed with [colour-science](https://www.colour-science.org/) 0.4.7 or later (installed
+with the `demo` extra). The tritanopia result is an approximation, as Machado et al. say
+themselves. It is a simulation for checking palettes, not what any one person sees.
 
 ## Selecting on a map colored by data
 
