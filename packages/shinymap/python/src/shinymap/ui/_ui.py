@@ -95,6 +95,7 @@ Examples:
 input_map = default_wash.input_map
 output_map = default_wash.output_map
 render_map = default_wash.render_map
+swatches = default_wash.swatches
 
 
 # =============================================================================

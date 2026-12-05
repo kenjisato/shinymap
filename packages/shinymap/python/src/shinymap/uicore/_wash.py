@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from htmltools import TagList
 
     from .._map import MapBuilder
+    from .._swatches import Swatches
     from ..outline import Outline
 
 # Type alias for Wash() aesthetic parameters
@@ -542,6 +543,45 @@ class WashResult:
             builder = builder.with_value(value)
 
         return builder
+
+    def swatches(
+        self,
+        mode: ModeType | Display = "multiple",
+        *,
+        aes: AesParam = MISSING,
+    ) -> "Swatches":  # noqa: UP037
+        """Samples of the look per kind of region and state, before you run the app.
+
+        Takes the ``mode=`` and ``aes=`` you give ``input_map`` / ``output_map``
+        and draws one sample per kind of region (shape, line, text) per state:
+        rows with the pointer on (hover) above the pointer off, columns for the
+        values the mode can take (not selected / selected; each ``Count`` or
+        ``Cycle`` value; each ``Display`` index). Each sample is drawn by
+        ``StillLife``, so it matches the browser.
+
+        Args:
+            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
+                (or ``max_count``) and one more column, "≥ k", showing that the
+                look stops changing there.
+            aes: The map's ``aes``.
+
+        Returns:
+            ``Swatches``: displays in Jupyter and Quarto; ``to_svg()`` gives the SVG.
+
+        Examples:
+            ```pycon
+            >>> from shinymap import aes, swatches
+            >>> from shinymap.mode import Cycle
+            >>> from shinymap.aes.color import HUE_CYCLE_4
+            >>> sw = swatches(Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)))
+            >>> sw.to_svg().startswith("<svg")
+            True
+
+            ```
+        """
+        from .._swatches import Swatches
+
+        return Swatches(self, mode, aes)
 
     def input_map(
         self,

@@ -136,6 +136,29 @@ aes.ByGroup(
 )
 ```
 
+## See the look before running: `swatches`
+
+`swatches()` takes the `mode=` and `aes=` you give `input_map` or `output_map` and
+draws one sample per kind of region and state: rows for shapes, lines and text, with
+the pointer on above the pointer off, and columns for the values the mode can take.
+Each sample is drawn the way the map draws it, so you can check the look before you run
+the app. For a custom wash, use `wash.swatches(...)`.
+
+```python
+from shinymap import aes, swatches
+from shinymap.aes.color import HUE_CYCLE_4
+from shinymap.mode import Cycle
+
+swatches(
+    Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),
+    aes=aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2)),
+)
+```
+
+![`swatches()` for `Cycle(n=4)`: the `Indexed` colors also fill text, and lines keep the wash's look](../images/generated/swatches-cycle.svg){fig-alt="A grid of samples: columns 0 to 3; rows of rectangles, lines and the letters Aa, with the pointer on and off. Rectangles and letters take gray, vermillion, yellow and blue; lines stay gray"}
+
+In Jupyter and Quarto it displays as a picture; `.to_svg()` gives the SVG.
+
 ## Coloring by value
 
 `shinymap.aes.color` turns data into one color per region. Pass the result to

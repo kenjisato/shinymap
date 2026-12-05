@@ -510,6 +510,16 @@ base → indexed value → hover; and no region gets the select look or a select
 
 **Note**: `StillLife.to_svg()` applies shinymap's resolved aesthetics (selection, hover states). For SVG round-tripping that preserves original aesthetics, use `export_svg()` from `shinymap.outline` instead.
 
+**Swatches** (#143): `Wash.swatches(mode="multiple", *, aes=...)`, and `shinymap.swatches`
+for `default_wash`, draw one sample per kind of region (shape, line, text) per state, from
+the same `mode=` and `aes=` a map takes. Rows: each kind with the pointer on above the
+pointer off. Columns: the values the mode can take (Single/Multiple: not selected,
+selected; Cycle(n): 0 … n−1; Count: 0 … the last `Indexed` entry or `max_count`, plus
+"≥ k" showing where the look stops, and 0, 1, "≥ 2" without `Indexed`; Display: each
+`Indexed` index). Each cell is a `StillLife` of a one-region outline, so it matches the
+browser. Returns `Swatches` (`to_svg()`, `_repr_svg_`). Not in it: where each value comes
+from, and rows for groups or regions with their own rules.
+
 ### Partial Update API
 
 **`update_map(id, tooltips=, fills=, counts=, active_ids=, session=)`** provides selective property updates following Shiny's `update_*()` pattern (like `ui.update_slider`, `ui.update_select`).
