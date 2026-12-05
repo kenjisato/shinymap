@@ -173,12 +173,11 @@ def modes() -> None:
 
 
 def aesthetics() -> None:
-    # Swatches: the look per kind and state, for the guide's Cycle example
-    sw = swatches(
-        Cycle(n=4, aes=aes.Indexed(fill_color=CYCLE_COLORS)),
-        aes=aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2)),
-    )
-    (OUT / "swatches-cycle.svg").write_text(sw.to_svg())
+    # Swatches: check a look (default hover), fix it, check again
+    mode = Cycle(n=4, aes=aes.Indexed(fill_color=CYCLE_COLORS))
+    (OUT / "swatches-cycle-default.svg").write_text(swatches(mode).to_svg())
+    look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+    (OUT / "swatches-cycle.svg").write_text(swatches(mode, aes=look).to_svg())
 
     # ByState: the same region in each state
     save("state-base")
