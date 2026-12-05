@@ -31,8 +31,13 @@ OUT = Path(__file__).parent / "images" / "generated"
 # ---------------------------------------------------------------------------
 
 
-def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 1):
-    """Pointy-top hexagon tiling: any SVG paths work, not just maps."""
+def hex_paths(
+    cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 1, gap: float = 0
+):
+    """Pointy-top hexagon tiling: any SVG paths work, not just maps.
+
+    ``gap`` shrinks each hexagon (as a share of r), so neighbours do not share an edge.
+    """
     w = math.sqrt(3) * r
     regions: dict[str, list[str]] = {}
     for row in range(rows):
@@ -41,8 +46,8 @@ def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 
             cy = y0 + 1.5 * r * row + r
             pts = [
                 (
-                    cx + r * math.cos(math.radians(30 + 60 * k)),
-                    cy + r * math.sin(math.radians(30 + 60 * k)),
+                    cx + r * (1 - gap) * math.cos(math.radians(30 + 60 * k)),
+                    cy + r * (1 - gap) * math.sin(math.radians(30 + 60 * k)),
                 )
                 for k in range(6)
             ]
@@ -54,8 +59,8 @@ def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 
     return regions, width, height
 
 
-def hex_grid(cols: int = 5, rows: int = 4, **metadata) -> Outline:
-    regions, w, h = hex_paths(cols, rows)
+def hex_grid(cols: int = 5, rows: int = 4, gap: float = 0, **metadata) -> Outline:
+    regions, w, h = hex_paths(cols, rows, gap=gap)
     return Outline.from_dict(
         {**regions, "_metadata": {"viewBox": f"0 0 {w:.1f} {h:.1f}", **metadata}}
     )
@@ -67,9 +72,10 @@ IDS = list(HEX.regions)
 # Two groups (top two rows / bottom two rows) for the ByGroup figures
 HEX_GROUPS = hex_grid(groups={"north": IDS[:10], "south": IDS[10:]})
 
-# Overlapping groups: the top two rows and the right two columns
+# Overlapping groups: the top two rows and the right two columns. With a gap, so
+# east's thick outline is not half covered by a neighbour drawn after it
 EAST = [rid for i, rid in enumerate(IDS) if i % 5 >= 3]
-HEX_OVERLAP = hex_grid(groups={"north": IDS[:10], "east": EAST})
+HEX_OVERLAP = hex_grid(gap=0.2, groups={"north": IDS[:10], "east": EAST})
 
 # Hex grid with an underlay background and an open path ("river") on top
 _regions, _w, _h = hex_paths(5, 4, x0=6, y0=6)

@@ -45,6 +45,11 @@ Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be
 relative to the base look: `hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)`
 (`from shinymap import PARENT`).
 
+`select` and `hover` are drawn above every region, so their outline is always whole.
+A thick outline in `base` is not: neighbouring regions share an edge, and a neighbour
+drawn later covers the outer half of it. To make some regions stand out, use `select`,
+or leave a gap between the shapes, as in the group figures below.
+
 ## Groups and regions: `aes.ByGroup`
 
 `aes.ByGroup` assigns looks by key. A key can be a **region ID** or a **group name**.
