@@ -195,6 +195,8 @@ All of them follow Color Universal Design (CUD): no two colors differ only by re
 | `PRIORITY_5` | ![Light gray, then light orange to dark red](../images/generated/palette-priority-5.svg) | none / low / medium / high / critical |
 | `LIKERT_5` | ![Red, pink, light gray, light blue, blue](../images/generated/palette-likert-5.svg) | strongly disagree … strongly agree |
 
+The example app `examples/app_palettes.py` shows each palette on a map of Japan. To check that a palette reads well for everyone, the app can also recolor the map with simulated protanopia, deuteranopia and tritanopia. The simulation follows Machado, Oliveira & Fernandes (2009), “A Physiologically-based Model for Simulation of Color Vision Deficiency”, *IEEE Transactions on Visualization and Computer Graphics* 15(6), 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), at full severity, computed with [colour-science](https://www.colour-science.org/) 0.4.7 or later (installed with the `demo` extra). The tritanopia result is an approximation, as Machado et al. say themselves. It is a simulation for checking palettes, not what any one person sees.
+
 ## Selecting on a map colored by data
 
 A region that is selected takes the `select` look, and the default one has its own fill: the data color of a selected region is hidden. A `select` that leaves out `fill_color` takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a `select` look with its own color. `ByState` per region does this, and the selection then shows as an outline:
