@@ -84,7 +84,7 @@ app = App(app_ui, server)
 
 - [Vignettes](vignettes/index.llms.md) - Tutorials and use cases
 - [Python API](python/index.llms.md) - API reference
-- [TypeScript API](typescript/index.llms.md) - React component API
+- [TypeScript API](typescript/index.md) - React component API
 
 <!-- vignettes/index.llms.md -->
 # Vignettes
