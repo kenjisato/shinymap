@@ -8,7 +8,7 @@
 
 > **OutputMapProps** = `object`
 
-Defined in: [types.ts:749](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L749)
+Defined in: [types.ts:685](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L685)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [types.ts:749](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **aes**: [`AesConfig`](../../typescript/type-aliases/AesConfig.llms.md)
 
-Defined in: [types.ts:766](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L766)
+Defined in: [types.ts:702](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L702)
 
 Nested aesthetic configuration.
 
@@ -26,7 +26,7 @@ Nested aesthetic configuration.
 
 > `optional` **className**: `string`
 
-Defined in: [types.ts:755](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L755)
+Defined in: [types.ts:691](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L691)
 
 ------------------------------------------------------------------------
 
@@ -34,7 +34,7 @@ Defined in: [types.ts:755](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **containerStyle**: `React.CSSProperties`
 
-Defined in: [types.ts:756](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L756)
+Defined in: [types.ts:692](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L692)
 
 ------------------------------------------------------------------------
 
@@ -42,7 +42,7 @@ Defined in: [types.ts:756](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **fillColor**: `string` \| `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `string`\>
 
-Defined in: [types.ts:775](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L775)
+Defined in: [types.ts:711](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L711)
 
 ------------------------------------------------------------------------
 
@@ -50,7 +50,7 @@ Defined in: [types.ts:775](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **fillOpacity**: `number` \| `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `number`\>
 
-Defined in: [types.ts:778](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L778)
+Defined in: [types.ts:714](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L714)
 
 ------------------------------------------------------------------------
 
@@ -58,7 +58,7 @@ Defined in: [types.ts:778](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **layers**: [`LayersConfig`](../../typescript/type-aliases/LayersConfig.llms.md)
 
-Defined in: [types.ts:770](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L770)
+Defined in: [types.ts:706](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L706)
 
 Nested layer configuration.
 
@@ -68,7 +68,7 @@ Nested layer configuration.
 
 > `optional` **mode**: [`MapModeType`](../../typescript/type-aliases/MapModeType.llms.md) \| [`ModeConfig`](../../typescript/type-aliases/ModeConfig.llms.md)
 
-Defined in: [types.ts:762](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L762)
+Defined in: [types.ts:698](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L698)
 
 Mode configuration. For output maps, typically “display” mode. Display mode enables hover but disables click, and uses indexed aesthetics to map values to visual styles.
 
@@ -78,7 +78,7 @@ Mode configuration. For output maps, typically “display” mode. Display mode 
 
 > `optional` **onRegionClick**: (`id`) =\> `void`
 
-Defined in: [types.ts:784](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L784)
+Defined in: [types.ts:720](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L720)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ Defined in: [types.ts:784](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **outlineMetadata**: `OutlineMetadata`
 
-Defined in: [types.ts:774](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L774)
+Defined in: [types.ts:710](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L710)
 
 Outline metadata containing group definitions.
 
@@ -106,7 +106,7 @@ Outline metadata containing group definitions.
 
 > `optional` **regionOrder**: [`RegionId`](../../typescript/type-aliases/RegionId.llms.md)\[\]
 
-Defined in: [types.ts:752](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L752)
+Defined in: [types.ts:688](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L688)
 
 Region IDs in drawing order; JS objects put integer-like IDs first otherwise.
 
@@ -116,7 +116,7 @@ Region IDs in drawing order; JS objects put integer-like IDs first otherwise.
 
 > `optional` **regionProps**: (`args`) =\> `React.SVGProps`\<`SVGPathElement`\>
 
-Defined in: [types.ts:786](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L786)
+Defined in: [types.ts:722](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L722)
 
 #### Parameters
 
@@ -134,7 +134,7 @@ Defined in: [types.ts:786](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > **regions**: [`RegionsMap`](../../typescript/type-aliases/RegionsMap.llms.md)
 
-Defined in: [types.ts:750](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L750)
+Defined in: [types.ts:686](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L686)
 
 ------------------------------------------------------------------------
 
@@ -142,7 +142,7 @@ Defined in: [types.ts:750](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **resolveAesthetic**: (`args`) =\> `AestheticStyle` \| `undefined`
 
-Defined in: [types.ts:785](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L785)
+Defined in: [types.ts:721](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L721)
 
 #### Parameters
 
@@ -160,7 +160,7 @@ Defined in: [types.ts:785](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **strokeColor**: `string` \| `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `string`\>
 
-Defined in: [types.ts:777](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L777)
+Defined in: [types.ts:713](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L713)
 
 ------------------------------------------------------------------------
 
@@ -168,7 +168,7 @@ Defined in: [types.ts:777](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **strokeWidth**: `number` \| `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `number`\>
 
-Defined in: [types.ts:776](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L776)
+Defined in: [types.ts:712](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L712)
 
 ------------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ Defined in: [types.ts:776](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **tooltips**: [`TooltipMap`](../../typescript/type-aliases/TooltipMap.llms.md)
 
-Defined in: [types.ts:753](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L753)
+Defined in: [types.ts:689](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L689)
 
 ------------------------------------------------------------------------
 
@@ -184,7 +184,7 @@ Defined in: [types.ts:753](https://github.com/kenjisato/shinymap/blob/d2176c54f3
 
 > `optional` **value**: `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `number`\>
 
-Defined in: [types.ts:783](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L783)
+Defined in: [types.ts:719](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L719)
 
 Region values (counts). Selection is derived from value \> 0. For display mode, values index into the aesIndexed arrays.
 
@@ -194,4 +194,4 @@ Region values (counts). Selection is derived from value \> 0. For display mode, 
 
 > `optional` **viewBox**: `string`
 
-Defined in: [types.ts:754](https://github.com/kenjisato/shinymap/blob/d2176c54f33692aad808210143ecb0483226655e/packages/shinymap/js/src/types.ts#L754)
+Defined in: [types.ts:690](https://github.com/kenjisato/shinymap/blob/d17f5e58cd04f937657e0870ca6fd93229f2feff/packages/shinymap/js/src/types.ts#L690)

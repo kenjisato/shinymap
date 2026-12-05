@@ -8,7 +8,7 @@ Resolve the final aesthetic for a region given its state.
 
 ## This function walks the aesthetic hierarchy recursively
 
-DEFAULT → BASE → GROUP → SELECT (if selected) → HOVER (if hovered)
+DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)
 
 Each layer merges onto the previous, with RelativeExpr values resolved against the parent layer’s values.
 
@@ -16,8 +16,8 @@ Each layer merges onto the previous, with RelativeExpr values resolved against t
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| state | RegionState | The region’s current state (selected, hovered, group) | *required* |
-| config | AestheticConfig | The aesthetic configuration (base, select, hover, group aesthetics) | *required* |
+| state | RegionState | The region’s current state (selected, hovered) | *required* |
+| config | AestheticConfig | The aesthetic configuration (base, select, hover) | *required* |
 
 ## Returns
 

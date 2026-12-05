@@ -194,17 +194,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Resolve the final aesthetic for a region given its state.</p>
 <section id="this-function-walks-the-aesthetic-hierarchy-recursively" class="level2 doc-section doc-section-this-function-walks-the-aesthetic-hierarchy-recursively">
 <h2 class="doc-section doc-section-this-function-walks-the-aesthetic-hierarchy-recursively anchored" data-anchor-id="this-function-walks-the-aesthetic-hierarchy-recursively">This function walks the aesthetic hierarchy recursively</h2>
-<p>DEFAULT → BASE → GROUP → SELECT (if selected) → HOVER (if hovered)</p>
+<p>DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)</p>
 <p>Each layer merges onto the previous, with RelativeExpr values resolved against the parent layer’s values.</p>
 </section>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 7%">
-<col style="width: 16%">
-<col style="width: 65%">
-<col style="width: 11%">
+<col style="width: 9%">
+<col style="width: 19%">
+<col style="width: 57%">
+<col style="width: 13%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -218,13 +218,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>state</td>
 <td>RegionState</td>
-<td>The region’s current state (selected, hovered, group)</td>
+<td>The region’s current state (selected, hovered)</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
 <td>config</td>
 <td>AestheticConfig</td>
-<td>The aesthetic configuration (base, select, hover, group aesthetics)</td>
+<td>The aesthetic configuration (base, select, hover)</td>
 <td><em>required</em></td>
 </tr>
 </tbody>

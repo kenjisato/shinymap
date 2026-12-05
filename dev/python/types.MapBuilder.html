@@ -176,11 +176,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
   <ul class="collapse">
-  <li><a href="#shinymap.types.MapBuilder.as_json" id="toc-shinymap.types.MapBuilder.as_json" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.as_json">as_json</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_aes" id="toc-shinymap.types.MapBuilder.with_aes" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_aes">with_aes</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_fill_color" id="toc-shinymap.types.MapBuilder.with_fill_color" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_fill_color">with_fill_color</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_layers" id="toc-shinymap.types.MapBuilder.with_layers" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_layers">with_layers</a></li>
-  <li><a href="#shinymap.types.MapBuilder.with_outline_metadata" id="toc-shinymap.types.MapBuilder.with_outline_metadata" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_outline_metadata">with_outline_metadata</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_tooltips" id="toc-shinymap.types.MapBuilder.with_tooltips" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_tooltips">with_tooltips</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_value" id="toc-shinymap.types.MapBuilder.with_value" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_value">with_value</a></li>
   <li><a href="#shinymap.types.MapBuilder.with_view_box" id="toc-shinymap.types.MapBuilder.with_view_box" class="nav-link" data-scroll-target="#shinymap.types.MapBuilder.with_view_box">with_view_box</a></li>
@@ -225,24 +223,16 @@ def my_map():
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="#shinymap.types.MapBuilder.as_json">as_json</a></td>
-<td>Convert to JSON dict for JavaScript consumption.</td>
-</tr>
-<tr class="even">
 <td><a href="#shinymap.types.MapBuilder.with_aes">with_aes</a></td>
 <td>Set aesthetic configuration.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.types.MapBuilder.with_fill_color">with_fill_color</a></td>
 <td>Color regions by ID, e.g.&nbsp;with the output of <code>aes.color.scale_sequential</code>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.types.MapBuilder.with_layers">with_layers</a></td>
 <td>Set layer configuration.</td>
-</tr>
-<tr class="odd">
-<td><a href="#shinymap.types.MapBuilder.with_outline_metadata">with_outline_metadata</a></td>
-<td>Set outline metadata (viewBox, groups).</td>
 </tr>
 <tr class="even">
 <td><a href="#shinymap.types.MapBuilder.with_tooltips">with_tooltips</a></td>
@@ -258,15 +248,9 @@ def my_map():
 </tr>
 </tbody>
 </table>
-<section id="shinymap.types.MapBuilder.as_json" class="level3">
-<h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.as_json">as_json</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.as_json()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Convert to JSON dict for JavaScript consumption.</p>
-<p>Returns snake_case keys. JavaScript (shinymap-shiny.js) handles conversion to camelCase.</p>
-</section>
 <section id="shinymap.types.MapBuilder.with_aes" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_aes">with_aes</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_aes(aes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_aes(aes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set aesthetic configuration.</p>
 <section id="parameters" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h4>
@@ -298,7 +282,7 @@ def my_map():
 </section>
 <section id="shinymap.types.MapBuilder.with_fill_color" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_fill_color">with_fill_color</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_fill_color(fill_color)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_fill_color(fill_color)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Color regions by ID, e.g.&nbsp;with the output of <code>aes.color.scale_sequential</code>.</p>
 <p>Each entry becomes <code>aes.Shape(fill_color=...)</code> for that region, layered over any aes already set: other properties of the region are kept.</p>
 <section id="parameters-1" class="level4 doc-section doc-section-parameters">
@@ -339,7 +323,7 @@ def my_map():
 </section>
 <section id="shinymap.types.MapBuilder.with_layers" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_layers">with_layers</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_layers(layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_layers(layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set layer configuration.</p>
 <section id="parameters-2" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-2">Parameters</h4>
@@ -369,26 +353,21 @@ def my_map():
 </table>
 </section>
 </section>
-<section id="shinymap.types.MapBuilder.with_outline_metadata" class="level3">
-<h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_outline_metadata">with_outline_metadata</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_outline_metadata(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Set outline metadata (viewBox, groups).</p>
-</section>
 <section id="shinymap.types.MapBuilder.with_tooltips" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_tooltips">with_tooltips</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_tooltips(tooltips)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_tooltips(tooltips)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set region tooltips.</p>
 </section>
 <section id="shinymap.types.MapBuilder.with_value" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_value">with_value</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_value(value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_value(value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set region values (counts, selection state).</p>
 <p>Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value &gt; 0: selected (select aesthetic applied)</p>
 <p>Integer-like values (e.g.&nbsp;numpy ints from pandas) are converted to <code>int</code>.</p>
 </section>
 <section id="shinymap.types.MapBuilder.with_view_box" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.types.MapBuilder.with_view_box">with_view_box</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_view_box(view_box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>types.MapBuilder.with_view_box(view_box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set the SVG viewBox as tuple (x, y, width, height).</p>
 
 

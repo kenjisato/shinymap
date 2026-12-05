@@ -29,24 +29,12 @@ Example (with static params in output_map()): \# UI layer output_map(“my_map�
 
 | Name | Description |
 |----|----|
-| [as_json](#shinymap.types.MapBuilder.as_json) | Convert to JSON dict for JavaScript consumption. |
 | [with_aes](#shinymap.types.MapBuilder.with_aes) | Set aesthetic configuration. |
 | [with_fill_color](#shinymap.types.MapBuilder.with_fill_color) | Color regions by ID, e.g. with the output of `aes.color.scale_sequential`. |
 | [with_layers](#shinymap.types.MapBuilder.with_layers) | Set layer configuration. |
-| [with_outline_metadata](#shinymap.types.MapBuilder.with_outline_metadata) | Set outline metadata (viewBox, groups). |
 | [with_tooltips](#shinymap.types.MapBuilder.with_tooltips) | Set region tooltips. |
 | [with_value](#shinymap.types.MapBuilder.with_value) | Set region values (counts, selection state). |
 | [with_view_box](#shinymap.types.MapBuilder.with_view_box) | Set the SVG viewBox as tuple (x, y, width, height). |
-
-### as_json
-
-``` python
-types.MapBuilder.as_json()
-```
-
-Convert to JSON dict for JavaScript consumption.
-
-Returns snake_case keys. JavaScript (shinymap-shiny.js) handles conversion to camelCase.
 
 ### with_aes
 
@@ -100,14 +88,6 @@ Set layer configuration.
 | Name | Type | Description | Default |
 |----|----|----|----|
 | layers | Mapping\[str, list\[str\] \| None\] | Nested dict with keys ‘underlay’, ‘overlay’, ‘hidden’ | *required* |
-
-### with_outline_metadata
-
-``` python
-types.MapBuilder.with_outline_metadata(metadata)
-```
-
-Set outline metadata (viewBox, groups).
 
 ### with_tooltips
 
