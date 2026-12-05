@@ -33,7 +33,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | aes | AesParam | Group-wise aesthetic overrides | `MISSING` |
 | tooltips | dict\[str, str\] \| None | Optional static tooltips | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Optional viewBox tuple | `None` |
-| layers | dict\[str, list\[str\]\] \| None | Layer configuration {underlays: \[…\], overlays: \[…\], hidden: \[…\]} | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
 | class\_ | str \| None | Additional CSS classes | `None` |

@@ -44,7 +44,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | aes | AesParam | Aesthetic overrides (ByGroup, ByState, or BaseAesthetic). Merged with Wash defaults. | `MISSING` |
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
-| layers | dict\[str, list\[str\]\] \| None | Layer configuration {underlays: \[…\], overlays: \[…\], hidden: \[…\]} | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
 | raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |

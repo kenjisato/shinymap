@@ -9,7 +9,7 @@ Main UI components for creating interactive maps
 | [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
-| [update_map](../python/update_map.llms.md#shinymap.update_map) | Update an input_map or output_map without full re-render. |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
@@ -114,7 +114,7 @@ Inspect resolved aesthetics and export static SVG without a Shiny session
 |  |  |
 |----|----|
 | [StillLife](../python/StillLife.llms.md#shinymap.StillLife) | Static snapshot of a map for aesthetic analysis and SVG export. |
-| [swatches](../python/swatches.llms.md#shinymap.swatches) |  |
+| [swatches](../python/swatches.llms.md#shinymap.swatches) | Check the look of a map before you use it. |
 
 ## Kit: Preparing SVG Files
 

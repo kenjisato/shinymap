@@ -539,7 +539,7 @@ def chosen():
 |----|----|----|
 | Selection | `input.<id>()`; the mode toggles, caps (`max_selection`) and steps it | a `reactive.value` you update on each click |
 | A click is drawn | at once, in the browser | after the server renders the map again |
-| Colors change later | with `update_map(id, aes=...)` | each time `@render_map` runs, e.g. from a slider |
+| Colors change later | no: they are set when the page is built | each time `@render_map` runs, e.g. from a slider |
 
 Choose `input_map` when the colors are fixed and choosing is the point; choose `output_map` when the colors follow other inputs or the selection follows your own rule. `examples/app_colored_selection.py` shows both side by side.
 
@@ -818,17 +818,17 @@ shinymap works with any shapes, not only maps: seats, a color wheel, a floor pla
 
 ## Seat picker
 
-Click seats to choose up to four. Each seat is a region drawn from a plain SVG path; no map is involved. input.seats() is the list of chosen seat IDs, like a checkbox group.
+Click seats to choose up to four. Each seat is a region drawn from a plain SVG path; no map is involved. input.seats() is the tuple of chosen seat IDs, like a checkbox group.
 
 ![Seat picker](images/generated/gallery-seat-picker.svg)
 
-[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGBlOKC5dAS2IGs4ATimIAbHr2QBnNhUnIKpZMQAWpUtOQBXdPMUAzUpoFY6EUwFEoKqTORc5UZALgBzLuWQATAVADuEZD0BUhhkR3QRKC4A5gA1AHFOdmUAbmQIRRgMOzlogDdSETy4TxMIaPRNCixpdkkACgBKHPllOGQxSQ5SPSVVaQDajgBJABFJIjF+ML64PgAjUgAPZBdg7TLTACVNCBRJZWjcJ12wzBxcUyZGRjMIIJCpQ4hjrhh0UgEOAEFMImcIJ5BERNFwrvdgqEDkcsjo3h8vsgAPJVMQQOBECpVAD6sNMDyhz1wsKwMFIQLs70+HAAspoRBQuBE4OCAMTIABihgETlIvjkPWQcC4LmUHCGkhQDG+AEYGMgsIrkAxRgAOBhENjWRwygAMyBWeqkAEdNFBnKYJcgALzI1HROBYAnYzw8Cj1UzIL3IECe73+vQMEDBXwAXxAEFDDBQgbANJAMoATMgAFTpUM+pOpuwZgASCeTaYCAGpkHqM7EC9muMhS+XkPms0WMwAtJgBf3egw8rj-Pl2ALUTTwHxUD1gb4AIQAwqMGI0-Z3Ap90gOnFAIC44PUZUQAJwLjteqMQQ+mDDobGgm1aLg4KBb7F6LhLEoeo+3rDKADM4+nqnUdptF0ZcjBsOp5wIRcB0qChcQwccJQ1cDZCIMkgWtOkGSZERtyyJZsWkXDiEZchrQAFkaIg2hFMVrQYRNyN1dAlkg6DQSwQwKFg7EqCWd0GBUQCzDAKjTDPO4gV6aQBGKAR6ixCgiC42CiGkSRJHcU9EGggABAEgWMPiKGgqS+mEpodI-f1nAoIwAhYOBiKoTwpTAWtkHHIgGCwAArUhonqSRqTfRSahkBpGii5AVwYDJ0XncFz0wG9fnQeoLyvXsbFkwRD0IVAKFwdAEBQMBjLAUMiHAaB4FoMBnFNLhnHgShJCwCh+IKsAyEoagKHq6EXjxCBuqKkr6oq0MAF0gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/seat-picker)
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGBlOKC5dAS2IGs4ATimIAbHr2QBnNhUnIKpZMQAWpUtOQBXdPMUAzUpoFY6EUwFEoKqTORc5UZALgBzLuWQATAVADuEZD0BUhhkR3QRKC4A5gA1AHFOdmUAbmQIRRgMOzlogDdSETy4TxMIaPRNCixpdkkACgBKHPllOHltEXbSPSVVaQDajgBJABFJIjF+ML64PgAjUgAPZBdg7TLTACVNCBRJZWjcJ12wzBxcUyZGRjMIIJCpQ4hjrhh0UgEOAEFMImcIJ5BERNFwrvdgqEDkcsjo3h8vsgAPJVMQQOBECpVAD6sNMDyhz1wsKwMFIQLs70+HAAspoRBQuBE4OCAMTIABihgETlIvjkPWQcC4LmUHCGkhQDG+AEYGMgsIrkAxRgAOBhENjWRwygAMyBWeqkAEdNFBnKYJcgALzI1HROBYAnYzw8Cj1UzIL3IECe73+vQMEDBXwAXxAEFDDBQgbANJAMoATMgAFTpUM+pOpuwZgASCeTaYCAGpkHqM7EC9muMhS+XkPms0WMwAtJgBf3egw8rj-Pl2ALUTTwHxUD1gb4AIQAwqMGI0-Z3Ap90gOnFAIC44PUZUQAJwLjteqMQQ+mDDobGgm1aLg4KBb7F6LhLEoeo+3rDKADM4+nqnUdptF0ZcjBsOp5wIRcB0qChcQwccJQ1cDZCIMkgWtOkGSZLp6iyJZsWkLpiEZchrQAFkaIg2hFMVrQYRNyN1dAlkg6DQSwQwKFg7EqCWd0GBUQCzDAKjTDPO4gV6aQBGKAR6ixCgiC42CiGkSRJHcU9EGggABAEgWMPiKGgqS+mEpodI-f1nAoIwAhYOBiKoTwpTAWtkHHIgGCwAArUhonqSRqTfRSahkBpGii5AVwYDJ0XncFz0wG9fnQeoLyvXsbFkwRD0IVAKFwdAEBQMBjLAUMiHAaB4FoMBnFNLhnHgShJCwCh+IKsAyEoagKHq6EXjxCBuqKkr6oq0MAF0gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/seat-picker)
 
 ``` python
 """Seat picker: click seats to choose up to four.
 
 Each seat is a region drawn from a plain SVG path; no map is involved.
-input.seats() is the list of chosen seat IDs, like a checkbox group.
+input.seats() is the tuple of chosen seat IDs, like a checkbox group.
 
 Run: shiny run app.py
 """
@@ -1177,18 +1177,18 @@ app = App(app_ui, server)
 
 ## Park finder
 
-Click states on a map to filter a table of national parks. The map is the US states sample map that comes with shinymap; its region IDs are two-letter postal codes, so data keyed by state joins to it directly. input.states() is the list of clicked states; with none clicked, the table lists every park. Parks are a selection of the US national parks, from the National Park Service list (https://www.nps.gov/aboutus/national-park-system.htm).
+Click states on a map to filter a table of national parks. The map is the US states sample map that comes with shinymap; its region IDs are two-letter postal codes, so data keyed by state joins to it directly. input.states() is the tuple of clicked states; with none clicked, the table lists every park. Parks are a selection of the US national parks, from the National Park Service list (https://www.nps.gov/aboutus/national-park-system.htm).
 
 ![Park finder](images/generated/gallery-park-finder.svg)
 
-[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFKAJwGtkAzASwgAmcNimIAbXsS4BnClCrTk5ZFGQwMyCqR68xVNis1QARmLhLuyaBV7koY5OnYdpWOhHcAVABbn16ZF5FCl9kAFUAZWRZeThFaVh0MzUNEPlkMnhFAHdeEOjvflx-AG5AikU2OABzWwhkAEkAEUV2OHcKbNIAWjMKfUdSGIcyIWkiaW0BeVUOOFw4AWRjXGi5KmQAK1J+YO085AFeKuIKMVw3CH50AFcKLBiFAAoASkDg0IlZCwyJKUW1rFpGVcvkIORzOJJHMBEQQuY5KZzF8Ku44AA3YSrJycLDIVicVpVQzSOBmU51H7w8JRax1eyOZzjHhsUgwTShABy8npDgJHHcEWE6MkyKCFGQT28-XQ0kQAHp5dllVgILKsNVSOj5SZSHcbtJ5XS7GJujiON1pLhZHAYFhpTAXpd3AAlG4QFDSQoQVZsd0qTA4XDuJiMRgeCDcVnsr1FQIwdCkNgSgCCmCIVUEwiIN14Icj0YKRX88cTycCaruAH1-O4o2yiz7-Fg9Wd+OZeAmkxKxKQoAIqwkE2Z8484sgALzIXv9weJMxPBgGwfrOIMF6CzwpzwAUSrnJTAFkd1Ep2PXPA5NM5MAGNAsgwALq3sDUJ-IZAAYmQDAA6gBNBhkG6AA+H8wF-XA2X4aomAjb9+WAsDqXPcpp14cd+HcZgUxdABpU9kBAdwPw-BgU2IfteCgBgUEXMBjwYAgXgIEjSPIthiF8aRaMlBgwk8JiWLYsiwAAIV4apkDE6gBF4+jPAADSE1j6nY8S2FwYhzAAYSgH1yHk-jBMIYS1NEvSDIgMR9IEHjaHogSVJE8CdJuXAoG8UhqlUAA1ewzGDByGAAeQACWc8zwKaOB5G8ZB-LEQKjLAHSUyY8DOV89dVNI6LqHsPNgrAFM8MivKGB3TE2GqGyxhSgAxAAZcr1IAcRs4gMLYFLDxM5jcvathbOQSyoI8YqUwALVa0S2uGwRkE8OAtAmui-0A0zBrmqp0giGBSA4VZDz1SgoF2FLOR0jKGE8TkcpchgwqgbJzroG4AAYACZjGMXgEtIMRKPBNdirChpZvAgApIZvBuVRPCqdpirSyGGEPWADvyPTMRSvDNoGx6GNOiUXXOq5hBS390q2onOTgbJkBdXhquQNqk2qZH1og7Laai0LzgTSQqZpwn+bAF1SCkY6SfJlKdJCtGwCFABHG4dholHRbMirld8aBBD7bwUt87XtvA-8yV7bJZAhKmCfAvqbrAZoHvF-8hltPIub41KzaJqa6hSpy+YAX3zDB0CrXNJ2QXMcCgTmqz4AAPRZFyi+PvAAZnonS-hkVc9h0Rb4WOKweRNRlCTdvLrmrfx6PPDLzyIA6hAnBgYBuPReCSZGiF8STpU7sBs4ANg+9AU9r0j49bW4KCrKgU4oJuvNyCBYLAHW594Fs7kX6PeHo817LMjcI3cIRLFJNhqqeeuKCIBe7gmOJpDqF5EBcgABTMhBsCwCvCgLkb4FFIJvaorwf5RTyugaEAIzzdnTk-B4RdXhKAMMAR8l88p5SqBQG4bB6gMAiBvGCKAgIAGpfZEAYFgbY-AngRC3LufcR4TzAGkI+HgSZogVkcIggQbx+EMACoCBQ658x5X-rJYQWBcxgLgJYM+MCXLwOEbHUka80HnkwfwnBeD8Efm-CmauMgN45H1ioH0Pw8jxCLu8IR-xYRYJUGIV61pAiWHBBADsPE4GkVZDbWOt4gkmPjnIaorgKBsCeFExOsSBBPHNCxOO+9onJPovQsAjCdgQCeNkXwVQXhlI0SYvhBhzREGKcIDs9QcL4QiFgb2MBpCvAqSY3gvjSASgQa49xAyYTIAAGTRBWkUkpcBjEmMfF05AhDiH1ESTE4BJgFwLLyqs2Jvh+wJMyUk4B8SdnAO8PRfkOUMnrLWSEeiEQi7rjKebSp1ysnAOMKQAQuAngACoQnSF3q8j84goDSGkFWUeiJkjQrgJadk2RuhQDuKQJiCzL4R0wLHNM6AniR2Pu-e+whL6EFQBQXA6AEAoDACAsAociDgHvFS1AVQ1bHFtNQCowDV6krAGQSgnLaBgFjE2DA7heXkspUK2lodHxAA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/park-finder)
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFKAJwGtkAzASwgAmcNimIAbXsS4BnClCrTk5ZFGQwMyCqR68xVNis1QARmLhLuyaBV7koY5OnYdpWOhHcAVABbn16ZF5FCl9kAFUAZWRZeThFaVh0MzUNEPlkMnhFAHdeEOjvflx-AG5AikU2OABzWwhkAEkAEUV2OHcKbNIAWjMKfUdSGIcyIWkiaW0BeVUOOFw4AWRjXGi5KmQAK1J+YO085AFeKuIKMVw3CH50AFcKLBiFAAoASkDg0IobpPNSS3FJHMlo84mVcvkIORzACpIsiCFzHJTOYJLJpO44AA3YSrJycLDIVicVpVQzSOBmU51CyaUKRKzyOr2RzOcY8NikGC08wAOUZdgcRI47giwkxkhRQQoyCe3n66GkiAA9ErsmqsBAFVhqqRMUqTKQ7jdpErrEyxN08RxutJcLI4DAsHKYC9Lu4AEo3CAoaSFCCrNhelSYHC4dxMRiMDwQbgcrm+oqBGDoUhsaUAQUwRCqgmERBuvHDMbjBSK-iTKbTgU1dwA+v53LHOaX-f4sIazvxzLxk6npWJSFABLWEsmzEWQYoALzIAdDkeJMxPBjGkfrOIMF4izzpzwAUVrPPTAFk91EZ5OsPA5NM5MAGNAsgwALr3sDUF-IZAAYmQDAA6gAmgwyDdAAfH+YD-rgnL8NUTDRr+QqgRBCJrLEigHBIcTVu4zDpu6ADS57ICA7hfl+DDpsQQ68FADAoMuYCngwBAvAQ5EUVRbDEL46K0ExYSeKx7GcZRYAAEK8NUyASdQAgMTKDCeAAGiJHH1FxklsLgxDmAAwlA-rkIpgnCYQomaeJhnGRAYhGQI-GMQwQnqWJkH6TcuBQN4pDVKoABq9hmGGAkMAA8gAEm5VmQU0cDyN4yBBWIIWmQw+npqxkE8gFm4aRRcXUPYhZhWA6aETFhUMHu2JsNU9ljOlYAAGIADJVVpADi9nELwwjNce5lsQV3VsA5yA2TBHhlemABanXiV142CMgnhwFoM3OVBwEWaNS1VOkEQwKQHCrMehqUFAuzNTy+nZcpPL5e5DCRVA2TXXQNwAAwAEzGMYvDJaQYg0ZCG5lZFDSLZBABSQzeDcqieFU7RlZlMMMMesAnfkhnYs1hG7SNL3MZd0rutdVwDWV-5ZXtpM8nA2TIO6vB1cgXWptUaPbf+eUM7FEXnMmkjNXTmNgO6pBSOd5NU81+nhZLooAI43Ds9Ho-TJNC2AES+NAgiDt4zUBTrlnVWAgEUgO2SyFC4vE5BQ0PWAzTPXrgFDA6eS80pYAY4LVtzXUzWuYLAC+RYYOgtYFsgM4FjgUA87WfAAB6LMusXJ94ADMTH6RIUjoQomjaHwq0IscDI2AKLLEp7hXXHW-hMZO2WTkQJ1CFODAwDcei8D82W+NJcr92A+cAGzfegGfNxRycdrcFC1lQGcUB3vm5BA8FgJby+8O2dxr-HvBMVa-GWVu0buEIljkmwdVPK3FBEKvdwTHE0h1C8iB3IAAEcxCDYFgTeFB3KPwKKQPe1RXiANioVdAgJFiJ2iH2bO78HjrmkK8JQBhgDPjvoVQqVQvhsHqAwA2cC4IoBAgAagDkQBgWBtj8CeBEHc+5DwnjPMAaQz4eCpmiNWRwaCBBvFEQwYKZcIZ32AaA4QWACzQLgJYa+iD3IoMkRg8k28cGTgIaI4hpCyFfl-OmRuMhd45ENiof0NI8jxDwe8CRsIBCfwMPYD6dpAiWEhBAbs6JkEUQ5PbDB94wkWOTnIaorgKBsCeHE1OiSBBPCtOxZAqSEkQIyW7dhOwIBPGyL4KoLxKk6IsSIgwVoiBlOEN2eo+EiIRCwH7GA+DzE1IorwQJpBpSoM8YQjxQJkAADJogbVKeUuAPSyHPmqV+ChNwqE5JPvExJJglzLLIbkxJvghwpM2WkiBySDkQO8ExIU+UNkQLOSEJiEQ8GbkqftXp9ytkQOMKQAQuAngACoInSCPp8jI9lpDSFrFPJEyQ4VwBtFybI3QoB3FIKxPZijoyxwwZmdATxY4Xx-i-YQd9CCoAoLgdACAUBgEgWASORBwCPlpagKo6tjgOmoBUCBW8KVgDIJQHltAwAJlbBgdwAqqU0tFQyyOz4gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/park-finder)
 
 ``` python
 """Park finder: click states on a map to filter a table of national parks.
 
 The map is the US states sample map that comes with shinymap; its region IDs are
 two-letter postal codes, so data keyed by state joins to it directly.
-input.states() is the list of clicked states; with none clicked, the table lists
+input.states() is the tuple of clicked states; with none clicked, the table lists
 every park. Parks are a selection of the US national parks, from the National Park
 Service list (https://www.nps.gov/aboutus/national-park-system.htm).
 
@@ -1368,7 +1368,7 @@ Main UI components for creating interactive maps
 | [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
-| [update_map](../python/update_map.llms.md#shinymap.update_map) | Update an input_map or output_map without full re-render. |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
@@ -1473,7 +1473,7 @@ Inspect resolved aesthetics and export static SVG without a Shiny session
 |  |  |
 |----|----|
 | [StillLife](../python/StillLife.llms.md#shinymap.StillLife) | Static snapshot of a map for aesthetic analysis and SVG export. |
-| [swatches](../python/swatches.llms.md#shinymap.swatches) |  |
+| [swatches](../python/swatches.llms.md#shinymap.swatches) | Check the look of a map before you use it. |
 
 ## Kit: Preparing SVG Files
 
@@ -1534,7 +1534,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | aes | AesParam | Aesthetic overrides (ByGroup, ByState, or BaseAesthetic). Merged with Wash defaults. | `MISSING` |
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
-| layers | dict\[str, list\[str\]\] \| None | Layer configuration {underlays: \[…\], overlays: \[…\], hidden: \[…\]} | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
 | raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
@@ -1602,7 +1602,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | aes | AesParam | Group-wise aesthetic overrides | `MISSING` |
 | tooltips | dict\[str, str\] \| None | Optional static tooltips | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Optional viewBox tuple | `None` |
-| layers | dict\[str, list\[str\]\] \| None | Layer configuration {underlays: \[…\], overlays: \[…\], hidden: \[…\]} | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
 | class\_ | str \| None | Additional CSS classes | `None` |
@@ -1682,46 +1682,33 @@ app = App(app_ui, server)
 update_map(id, *, aes=None, value=None, tooltips=None, session=None)
 ```
 
-Update an input_map or output_map without full re-render.
+Change an input_map’s selection from the server.
 
-For input_map: Updates aesthetics and selection state. For output_map: Updates aesthetics only (use @render_map for data changes).
+`update_map(id, value=...)` sets the selection of an `input_map`, for example to clear it with a button. To change the colors of a map as data changes, use `output_map` with `@render_map`.
 
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| id | str | The map element ID | *required* |
-| aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic) | `None` |
-| value | CountMap | (input_map only) Selection state; pass {} to clear all selections | `None` |
-| tooltips | TooltipMap | Region tooltips | `None` |
-| session | Session \| None | A Session instance. If not provided, it is inferred via get_current_session() | `None` |
+| id | str | The map element ID. | *required* |
+| aes | AesType | Not usable yet: it does not update the look (#155). | `None` |
+| value | CountMap | Selection state of an `input_map`, as in `input_map(value=)`; `{}` clears it. | `None` |
+| tooltips | TooltipMap | Region tooltips. On an `input_map`, pass `value` with it, or the selection goes back to the initial one (#155). | `None` |
+| session | Session \| None | A Session instance. If not provided, it is inferred via get_current_session(). | `None` |
 
 ## Examples
 
-``` pycon
-from shinymap import aes
-from shinymap.ui import update_map
+``` python
+from shinymap import update_map
 
-# Update aesthetics with ByGroup (per-region colors)
-update_map("my_map", aes=aes.ByGroup(
-    region1=aes.Shape(fill_color="red"),
-    region2=aes.Shape(fill_color="lime"),
-))
+@reactive.effect
+@reactive.event(input.clear)
+def _():
+    update_map("my_map", value={})  # clear the selection
 
-# Update with ByState (base/select/hover)
-update_map("my_map", aes=aes.ByState(
-    base=aes.Shape(fill_color="gainsboro"),
-    select=aes.Shape(fill_color="lightblue"),
-))
-
-# Clear all selections (input_map only)
-update_map("my_map", value={})
-
-# Set specific selections (input_map only)
+# Select two regions
 update_map("my_map", value={"region1": 1, "region2": 1})
 ```
-
-Note: - Uses shallow merge semantics: new properties override existing ones - Properties not specified are left unchanged - For output_map data updates, use @render_map re-execution instead
 
 <!-- python/Map.llms.md -->
 # Map
@@ -1753,7 +1740,7 @@ When used with output_map() that provides static outline, you can call Map() wit
 | value | dict\[str, int\] \| None | Region values (counts, selection state). Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value \> 0: selected (select aesthetic applied) | `None` |
 | aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
 | fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
-| layers | Mapping\[str, list\[str\] \| None\] \| None | Layer configuration (nested dict: underlay, overlay, hidden) | `None` |
+| layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
 
 ## Examples
 
@@ -1866,7 +1853,7 @@ Set layer configuration.
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| layers | Mapping\[str, list\[str\] \| None\] | Nested dict with keys ‘underlay’, ‘overlay’, ‘hidden’ | *required* |
+| layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
 
 ### with_tooltips
 
@@ -4301,7 +4288,41 @@ Renders layers in order: underlay → base → overlay → selection → hover �
 <!-- python/swatches.llms.md -->
 # swatches
 
-`swatches`
+``` python
+swatches(mode='multiple', *, aes=MISSING)
+```
+
+Check the look of a map before you use it.
+
+Takes the `mode=` and `aes=` you are about to give `input_map` / `output_map` and draws a sample of each kind of region (shape, line, text) in each state: the hovered look (samples with a mouse pointer) above the look without hover, in a column per value the mode can take (not selected / selected; each `Count` or `Cycle` value; each `Display` index). Each sample is drawn by `StillLife`, so the map looks the same. Once the swatches look right, pass the same `mode` and `aes` to the map.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| mode | ModeType \| Display | The map’s mode. `Count` shows 0 to its last `Indexed` entry (or `max_count`) and one more column, “≥ k”, showing that the look stops changing there. | `'multiple'` |
+| aes | AesParam | The map’s `aes`. | `MISSING` |
+
+## Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | 'Swatches' | `Swatches`: displays in Jupyter and Quarto; `to_svg()` gives the SVG. |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes, input_map, swatches
+>>> from shinymap.mode import Cycle
+>>> from shinymap.aes.color import HUE_CYCLE_4
+>>> mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+>>> look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+>>> sw = swatches(mode, aes=look)  # check: displays in Jupyter and Quarto
+>>> sw.to_svg().startswith("<svg")
+True
+>>> # then use the same mode and look:
+>>> # input_map("rating", outline, mode=mode, aes=look)
+```
 
 <!-- python/kit.convert.llms.md -->
 # kit.convert

@@ -280,7 +280,7 @@ def chosen():
 |----|----|----|
 | Selection | `input.<id>()`; the mode toggles, caps (`max_selection`) and steps it | a `reactive.value` you update on each click |
 | A click is drawn | at once, in the browser | after the server renders the map again |
-| Colors change later | with `update_map(id, aes=...)` | each time `@render_map` runs, e.g. from a slider |
+| Colors change later | no: they are set when the page is built | each time `@render_map` runs, e.g. from a slider |
 
 Choose `input_map` when the colors are fixed and choosing is the point; choose `output_map` when the colors follow other inputs or the selection follows your own rule. `examples/app_colored_selection.py` shows both side by side.
 

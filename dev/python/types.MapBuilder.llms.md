@@ -87,7 +87,7 @@ Set layer configuration.
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| layers | Mapping\[str, list\[str\] \| None\] | Nested dict with keys ‘underlay’, ‘overlay’, ‘hidden’ | *required* |
+| layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
 
 ### with_tooltips
 

@@ -27,7 +27,7 @@ When used with output_map() that provides static outline, you can call Map() wit
 | value | dict\[str, int\] \| None | Region values (counts, selection state). Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value \> 0: selected (select aesthetic applied) | `None` |
 | aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
 | fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
-| layers | Mapping\[str, list\[str\] \| None\] \| None | Layer configuration (nested dict: underlay, overlay, hidden) | `None` |
+| layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
 
 ## Examples
 
