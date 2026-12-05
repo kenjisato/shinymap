@@ -111,6 +111,10 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
   Indexed look or in `layers=`. Before, the browser renamed them (`newYork`) and the
   look was silently dropped; `StillLife` was not affected (#148).
 
+- `aes=aes.ByState(select=None)` and `hover=None` switch the state off for every
+  region, as documented. Before, shapes and lines kept the wash's select and hover
+  looks. `StillLife` no longer draws a hover layer when hover is off (#149).
+
 - `StillLife` draws `fill_color=None` and `stroke_color=None` as "none", as the browser
   does. Before, it left the `fill` attribute out, so a region with no fill came out
   black (#144).

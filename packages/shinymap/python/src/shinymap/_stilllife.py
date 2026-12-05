@@ -535,8 +535,12 @@ class StillLife:
             ):
                 render(region_id, overlay=True)
 
-        # Hover overlay
-        if self._hovered and self._hovered not in hidden:
+        # Hover overlay, unless hover is switched off (None), as in the JS components
+        if (
+            self._hovered
+            and self._hovered not in hidden
+            and self._lookup_by_state(self._hovered).hover is not None
+        ):
             render(self._hovered, is_hovered=True, overlay=True)
 
         # Annotation: always on top, even above hover

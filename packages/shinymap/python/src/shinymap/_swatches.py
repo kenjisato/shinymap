@@ -142,9 +142,7 @@ class Swatches:
             lambda m: f"<svg {m.group(1)}",
             self._cell(kind, value, hovered),
         )
-        return cell.replace(
-            "<svg ", f'<svg x="{x}" y="{y}" width="{CELL_W}" height="{CELL_H}" ', 1
-        )
+        return cell.replace("<svg ", f'<svg x="{x}" y="{y}" width="{CELL_W}" height="{CELL_H}" ', 1)
 
     def _repr_svg_(self) -> str:
         return self.to_svg()
