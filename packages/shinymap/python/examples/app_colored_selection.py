@@ -25,7 +25,7 @@ keep_color = aes.ByGroup(
     **{
         rid: aes.ByState(
             base=aes.Shape(fill_color=c),
-            select=aes.Shape(fill_color=c, stroke_color="#0f172a", stroke_width=3),
+            select=aes.Shape(fill_color=c, stroke_color="black", stroke_width=3),
         )
         for rid, c in colors.items()
     }

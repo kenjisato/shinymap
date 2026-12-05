@@ -14,6 +14,8 @@ from shinymap import Map, Outline, StillLife, Wash, aes
 from shinymap.mode import Count, Cycle
 from shinymap.aes import color
 from shinymap.aes.color import (
+    HUE_CYCLE_4,
+    SEQUENTIAL_BLUE,
     scale_continuous,
     scale_diverging,
     scale_qualitative,
@@ -29,8 +31,13 @@ OUT = Path(__file__).parent / "images" / "generated"
 # ---------------------------------------------------------------------------
 
 
-def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 1):
-    """Pointy-top hexagon tiling: any SVG paths work, not just maps."""
+def hex_paths(
+    cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 1, gap: float = 0
+):
+    """Pointy-top hexagon tiling: any SVG paths work, not just maps.
+
+    ``gap`` shrinks each hexagon (as a share of r), so neighbours do not share an edge.
+    """
     w = math.sqrt(3) * r
     regions: dict[str, list[str]] = {}
     for row in range(rows):
@@ -39,8 +46,8 @@ def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 
             cy = y0 + 1.5 * r * row + r
             pts = [
                 (
-                    cx + r * math.cos(math.radians(30 + 60 * k)),
-                    cy + r * math.sin(math.radians(30 + 60 * k)),
+                    cx + r * (1 - gap) * math.cos(math.radians(30 + 60 * k)),
+                    cy + r * (1 - gap) * math.sin(math.radians(30 + 60 * k)),
                 )
                 for k in range(6)
             ]
@@ -52,8 +59,8 @@ def hex_paths(cols: int, rows: int, r: float = 10.0, x0: float = 1, y0: float = 
     return regions, width, height
 
 
-def hex_grid(cols: int = 5, rows: int = 4, **metadata) -> Outline:
-    regions, w, h = hex_paths(cols, rows)
+def hex_grid(cols: int = 5, rows: int = 4, gap: float = 0, **metadata) -> Outline:
+    regions, w, h = hex_paths(cols, rows, gap=gap)
     return Outline.from_dict(
         {**regions, "_metadata": {"viewBox": f"0 0 {w:.1f} {h:.1f}", **metadata}}
     )
@@ -65,9 +72,10 @@ IDS = list(HEX.regions)
 # Two groups (top two rows / bottom two rows) for the ByGroup figures
 HEX_GROUPS = hex_grid(groups={"north": IDS[:10], "south": IDS[10:]})
 
-# Overlapping groups: the top two rows and the right two columns
+# Overlapping groups: the top two rows and the right two columns. With a gap, so
+# east's thick outline is not half covered by a neighbour drawn after it
 EAST = [rid for i, rid in enumerate(IDS) if i % 5 >= 3]
-HEX_OVERLAP = hex_grid(groups={"north": IDS[:10], "east": EAST})
+HEX_OVERLAP = hex_grid(gap=0.2, groups={"north": IDS[:10], "east": EAST})
 
 # Hex grid with an underlay background and an open path ("river") on top
 _regions, _w, _h = hex_paths(5, 4, x0=6, y0=6)
@@ -89,17 +97,17 @@ LAYERED = Outline.from_dict(
 
 WASH = Wash(
     shape=aes.ByState(
-        base=aes.Shape(fill_color="#e2e8f0", stroke_color="#ffffff", stroke_width=1.5),
+        base=aes.Shape(fill_color="gainsboro", stroke_color="white", stroke_width=1.5),
         select=aes.Shape(
-            fill_color="#3b82f6", stroke_color="#1e40af", stroke_width=1.5
+            fill_color="royalblue", stroke_color="navy", stroke_width=1.5
         ),
-        hover=aes.Shape(stroke_color="#0f172a", stroke_width=2.5),
+        hover=aes.Shape(stroke_color="black", stroke_width=2.5),
     ),
-    line=aes.Line(stroke_color="#0284c7", stroke_width=2.5),
+    line=aes.Line(stroke_color="dodgerblue", stroke_width=2.5),
 )
 
-CYCLE_COLORS = ["#e2e8f0", "#86efac", "#fde047", "#f87171"]  # Cycle(n=4)
-COUNT_COLORS = ["#e2e8f0", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#1d4ed8"]
+CYCLE_COLORS = HUE_CYCLE_4  # Cycle(n=4)
+COUNT_COLORS = SEQUENTIAL_BLUE
 
 
 def save(
@@ -157,7 +165,10 @@ def modes() -> None:
     )
     count = {"r2": 1, "r6": 3, "r7": 5, "r8": 2, "r12": 4, "r13": 1}
     save(
-        "mode-count", mode=Count(aes=aes.Indexed(fill_color=COUNT_COLORS)), value=count
+        "mode-count",
+        mode=Count(aes=aes.Indexed(fill_color=COUNT_COLORS)),
+        aes=aes.Shape(stroke_color="silver", stroke_width=0.75),  # count 0 is near white
+        value=count,
     )
 
 
@@ -172,34 +183,34 @@ def aesthetics() -> None:
         "bygroup",
         HEX_GROUPS,
         aes=aes.ByGroup(
-            north=aes.Shape(fill_color="#fde68a"),
-            south=aes.Shape(fill_color="#a7f3d0"),
+            north=aes.Shape(fill_color="khaki"),
+            south=aes.Shape(fill_color="lightblue"),
         ),
     )
 
     # A region in two groups: properties merge; on conflict the later-written wins
-    north = aes.Shape(fill_color="#fde68a")
-    east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+    north = aes.Shape(fill_color="khaki")
+    east = aes.Shape(fill_color="lightblue", stroke_color="black", stroke_width=2.5)
     save("groups-east-last", HEX_OVERLAP, aes=aes.ByGroup(north=north, east=east))
     save("groups-north-last", HEX_OVERLAP, aes=aes.ByGroup(east=east, north=north))
 
     # Precedence: each step adds a more specific entry on top of the last
     steps = [
         ("prec-1-wash", aes.ByGroup()),
-        ("prec-2-all", aes.ByGroup(__all=aes.Shape(fill_color="#c7d2fe"))),
+        ("prec-2-all", aes.ByGroup(__all=aes.Shape(fill_color="lightsteelblue"))),
         (
             "prec-3-group",
             aes.ByGroup(
-                __all=aes.Shape(fill_color="#c7d2fe"),
-                north=aes.Shape(fill_color="#fde68a"),
+                __all=aes.Shape(fill_color="lightsteelblue"),
+                north=aes.Shape(fill_color="khaki"),
             ),
         ),
         (
             "prec-4-region",
             aes.ByGroup(
-                __all=aes.Shape(fill_color="#c7d2fe"),
-                north=aes.Shape(fill_color="#fde68a"),
-                r7=aes.Shape(fill_color="#f87171"),
+                __all=aes.Shape(fill_color="lightsteelblue"),
+                north=aes.Shape(fill_color="khaki"),
+                r7=aes.Shape(fill_color="lightcoral"),
             ),
         ),
     ]
@@ -218,7 +229,7 @@ def aesthetics() -> None:
 
     # Static pictures: the same Map(...) as @render_map, following the output_map()
     WASH.output_map(
-        "result", HEX_GROUPS, aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a"))
+        "result", HEX_GROUPS, aes=aes.ByGroup(north=aes.Shape(stroke_color="black"))
     )
     rates = {rid: 10.0 + (i * 37) % 90 for i, rid in enumerate(IDS) if i % 9 != 4}
     colors = scale_continuous(rates, IDS, vmin=0, vmax=100)
@@ -266,7 +277,7 @@ def palettes() -> None:
 
 def layers() -> None:
     bg = aes.ByGroup(
-        _background=aes.Shape(fill_color="#e0f2fe", stroke_color="#e0f2fe")
+        _background=aes.Shape(fill_color="lightcyan", stroke_color="lightcyan")
     )
     lined = LAYERED.path_as_line("_river").move_layer("overlay", "_river")
     base_only = Outline.from_dict(
@@ -295,9 +306,9 @@ def layers() -> None:
         "layer-6-annotation",
         pinned,
         aes=aes.ByGroup(
-            _background=aes.Shape(fill_color="#e0f2fe", stroke_color="#e0f2fe"),
+            _background=aes.Shape(fill_color="lightcyan", stroke_color="lightcyan"),
             _pin=aes.Shape(
-                fill_color="#f97316", stroke_color="#ffffff", stroke_width=1
+                fill_color="darkorange", stroke_color="white", stroke_width=1
             ),
         ),
         value={"r7": 1, "r8": 1},

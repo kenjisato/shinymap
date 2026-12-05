@@ -271,13 +271,13 @@ class WashConfig:
             ```pycon
             >>> from shinymap import Wash, aes, PARENT, Outline
             >>> wc = Wash(shape=aes.ByState(
-            ...     base=aes.Shape(fill_color="#e5e7eb", stroke_width=1.0),
+            ...     base=aes.Shape(fill_color="gainsboro", stroke_width=1.0),
             ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
             ... ))
             >>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
-            >>> resolved = wc.config.apply(aes.Shape(fill_color="#3b82f6"), outline)
+            >>> resolved = wc.config.apply(aes.Shape(fill_color="royalblue"), outline)
             >>> resolved["__all"].base.fill_color
-            '#3b82f6'
+            'royalblue'
             >>> resolved["__all"].base.stroke_width  # inherited from wash
             1.0
             >>> # hover.stroke_width is still RelativeExpr (not resolved)
@@ -502,12 +502,12 @@ class WashResult:
 
         Examples:
             >>> from shinymap import Wash, StillLife, aes, Outline
-            >>> wc = Wash(shape=aes.Shape(fill_color="#e2e8f0"))
+            >>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
             >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
             >>> builder = wc.build(outline, value={"a": 1})
             >>> pic = StillLife(builder)  # doctest: +SKIP
             >>> pic.aes("a")  # doctest: +SKIP
-            {'fill_color': '#e2e8f0', ...}
+            {'fill_color': 'gainsboro', ...}
         """
         from .._map import MapBuilder
 
@@ -689,7 +689,7 @@ class WashResult:
             ...     "status_map",
             ...     outline,
             ...     mode=Display(aes=aes.Indexed(
-            ...         fill_color=["#f3f4f6", "#22c55e", "#f59e0b", "#ef4444"]
+            ...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
             ...     ))
             ... )
 
@@ -753,7 +753,7 @@ class WashResult:
             def server(input, output, session):
                 @render_map
                 def counts():
-                    return Map(fill_color={"a": "#fde68a", "b": "#f59e0b"})
+                    return Map(fill_color={"a": "khaki", "b": "orange"})
 
             app = App(app_ui, server)
             ```
@@ -781,7 +781,7 @@ def Wash(
         Can be:
         - ByState: Full state configuration (base, select, hover)
         - ShapeAesthetic: Base state only (via aes.Shape())
-        - dict: Shorthand for base state (e.g., {"fill_color": "#f0f9ff"})
+        - dict: Shorthand for base state (e.g., {"fill_color": "aliceblue"})
         - None: Shapes invisible/disabled
         - MISSING: Inherit library defaults
     line
@@ -809,21 +809,21 @@ def Wash(
     >>> # Full form with ByState for each element type
     >>> wc = Wash(
     ...     shape=aes.ByState(
-    ...         base=aes.Shape(fill_color="#f0f9ff", stroke_color="#0369a1"),
-    ...         select=aes.Shape(fill_color="#7dd3fc"),
+    ...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+    ...         select=aes.Shape(fill_color="lightskyblue"),
     ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
     ...     ),
     ...     line=aes.ByState(
-    ...         base=aes.Line(stroke_color="#0369a1"),
+    ...         base=aes.Line(stroke_color="steelblue"),
     ...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
     ...     ),
-    ...     text=aes.Text(fill_color="#0c4a6e"),  # base only shorthand
+    ...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
     ... )
     >>>
     >>> # Dict shorthand for simple base-only configuration
     >>> wc = Wash(
-    ...     shape={"fill_color": "#f0f9ff", "stroke_color": "#0369a1"},
-    ...     line={"stroke_color": "#0369a1"},
+    ...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
+    ...     line={"stroke_color": "steelblue"},
     ... )
     >>>
     >>> # Use the configured functions

@@ -8,16 +8,16 @@ Usage:
     >>> from shinymap import aes
     >>>
     >>> # Create shape aesthetic (for filled regions)
-    >>> region_aes = aes.Shape(fill_color="#3b82f6", stroke_width=1)
+    >>> region_aes = aes.Shape(fill_color="royalblue", stroke_width=1)
     >>>
     >>> # Create line aesthetic (stroke only, no fill)
-    >>> grid_aes = aes.Line(stroke_color="#ddd", stroke_dasharray=aes.line.dashed)
+    >>> grid_aes = aes.Line(stroke_color="gainsboro", stroke_dasharray=aes.line.dashed)
     >>>
     >>> # Create path aesthetic (for paths used as lines or with explicit control)
-    >>> divider_aes = aes.Path(kind="line", stroke_color="#000")  # applies line defaults
+    >>> divider_aes = aes.Path(kind="line", stroke_color="black")  # applies line defaults
     >>>
     >>> # Create text aesthetic with outline
-    >>> label_aes = aes.Text(fill_color="#000", stroke_color="#fff", stroke_width=0.5)
+    >>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
     >>>
     >>> # Partial updates (returns new instance)
     >>> hover_aes = region_aes.update(stroke_width=2)
@@ -66,7 +66,7 @@ def Line(
     Use for line elements where only stroke properties are relevant.
 
     Args:
-        stroke_color: Stroke color (e.g., "#ddd"). None means "none" in SVG.
+        stroke_color: Stroke color (e.g., "gainsboro"). None means "none" in SVG.
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative values
         stroke_dasharray: Dash pattern (e.g., "5,5" for dashed). Use aes.line constants.
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -77,7 +77,7 @@ def Line(
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> grid_aes = aes.Line(stroke_color="#ddd", stroke_dasharray=aes.line.dashed)
+        >>> grid_aes = aes.Line(stroke_color="gainsboro", stroke_dasharray=aes.line.dashed)
 
         ```
     """
@@ -102,9 +102,9 @@ def Shape(
     Use for filled shapes like circles, rectangles, paths, polygons.
 
     Args:
-        fill_color: Fill color (e.g., "#3b82f6"). None means "none" (transparent).
+        fill_color: Fill color (e.g., "royalblue"). None means "none" (transparent).
         fill_opacity: Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative
-        stroke_color: Stroke color (e.g., "#000"). None means "none".
+        stroke_color: Stroke color (e.g., "black"). None means "none".
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative values
         stroke_dasharray: Dash pattern (e.g., "5,5"). Use linestyle constants.
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -115,7 +115,7 @@ def Shape(
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> region_aes = aes.Shape(fill_color="#3b82f6", stroke_color="#000", stroke_width=1)
+        >>> region_aes = aes.Shape(fill_color="royalblue", stroke_color="black", stroke_width=1)
 
         ```
     """
@@ -142,9 +142,9 @@ def Text(
     Use for text labels where fill controls text color and stroke adds outline.
 
     Args:
-        fill_color: Text color (e.g., "#000"). None means "none" (transparent).
+        fill_color: Text color (e.g., "black"). None means "none" (transparent).
         fill_opacity: Text opacity (0.0 to 1.0), or RelativeExpr for parent-relative
-        stroke_color: Outline color (e.g., "#fff" for white outline). None means "none".
+        stroke_color: Outline color (e.g., "white" for white outline). None means "none".
         stroke_width: Outline width in viewBox units, or RelativeExpr for parent-relative values
         stroke_dasharray: Outline dash pattern (rarely used for text)
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -155,7 +155,7 @@ def Text(
     Examples:
         ```pycon
         >>> from shinymap import aes
-        >>> label_aes = aes.Text(fill_color="#000", stroke_color="#fff", stroke_width=0.5)
+        >>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
 
         ```
     """
@@ -195,7 +195,7 @@ def Path(
               Use "line" for paths that are semantically lines (grid, dividers).
         fill_color: Fill color. None means "none" (stroke-only, no fill).
         fill_opacity: Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative
-        stroke_color: Stroke color (e.g., "#000"). None means "none" (no stroke).
+        stroke_color: Stroke color (e.g., "black"). None means "none" (no stroke).
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative
         stroke_dasharray: Dash pattern (e.g., "5,5" for dashed). Use linestyle constants.
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
@@ -207,11 +207,11 @@ def Path(
         ```pycon
         >>> from shinymap import aes
         >>> # Path used as a line (apply line defaults from wash)
-        >>> divider_aes = aes.Path(kind="line", stroke_color="#000")
+        >>> divider_aes = aes.Path(kind="line", stroke_color="black")
         >>> # Path with explicit no-fill (stroke only)
-        >>> border_aes = aes.Path(fill_color=None, stroke_color="#000", stroke_width=1)
+        >>> border_aes = aes.Path(fill_color=None, stroke_color="black", stroke_width=1)
         >>> # Path used as a shape (filled)
-        >>> region_aes = aes.Path(fill_color="#3b82f6", stroke_color="#fff")
+        >>> region_aes = aes.Path(fill_color="royalblue", stroke_color="white")
 
         ```
     """
@@ -259,14 +259,14 @@ def Indexed(
         >>> from shinymap import aes
 
         >>> # Two-state (off/on) with different colors
-        >>> _ = aes.Indexed(fill_color=["#e5e7eb", "#3b82f6"])
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "royalblue"])
 
         >>> # Heat map with opacity gradient
         >>> from shinymap.utils import linspace
-        >>> _ = aes.Indexed(fill_color="#f97316", fill_opacity=linspace(0.0, 1.0, num=6))
+        >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
         >>> # Traffic light (4 states)
-        >>> _ = aes.Indexed(fill_color=["#e2e8f0", "#ef4444", "#eab308", "#22c55e"])
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
 
         ```
     """

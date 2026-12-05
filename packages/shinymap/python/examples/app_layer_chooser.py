@@ -112,7 +112,7 @@ def _create_aes() -> aes.ByGroup:
         )
         # Text label styling - dark for visibility
         group_aes[f"_label_{button_id}"] = aes.Text(
-            fill_color="#1e293b",  # slate-800
+            fill_color="black",
         )
     return aes.ByGroup(**group_aes)
 

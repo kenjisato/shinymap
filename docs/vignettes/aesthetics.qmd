@@ -14,7 +14,7 @@ lines and `aes.Text` for text.
 ```python
 from shinymap import aes, input_map
 
-input_map("region", outline, mode="single", aes=aes.Shape(fill_color="#c7d2fe"))
+input_map("region", outline, mode="single", aes=aes.Shape(fill_color="lightsteelblue"))
 ```
 
 Anything you leave out keeps the library default, including the hover and selection
@@ -27,9 +27,9 @@ base look, so they only need the properties that change.
 
 ```python
 aes.ByState(
-    base=aes.Shape(fill_color="#e2e8f0", stroke_color="#ffffff", stroke_width=1.5),
-    hover=aes.Shape(stroke_color="#0f172a", stroke_width=2.5),
-    select=aes.Shape(fill_color="#3b82f6", stroke_color="#1e40af"),
+    base=aes.Shape(fill_color="gainsboro", stroke_color="white", stroke_width=1.5),
+    hover=aes.Shape(stroke_color="black", stroke_width=2.5),
+    select=aes.Shape(fill_color="royalblue", stroke_color="navy"),
 )
 ```
 
@@ -45,6 +45,11 @@ Set a state to `None` to switch it off, e.g. `hover=None`. Values can also be
 relative to the base look: `hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)`
 (`from shinymap import PARENT`).
 
+`select` and `hover` are drawn above every region, so their outline is always whole.
+A thick outline in `base` is not: neighbouring regions share an edge, and a neighbour
+drawn later covers the outer half of it. To make some regions stand out, use `select`,
+or leave a gap between the shapes, as in the group figures below.
+
 ## Groups and regions: `aes.ByGroup`
 
 `aes.ByGroup` assigns looks by key. A key can be a **region ID** or a **group name**.
@@ -57,12 +62,12 @@ outline = Outline.from_dict({
 })
 
 aes.ByGroup(
-    north=aes.Shape(fill_color="#fde68a"),
-    south=aes.Shape(fill_color="#a7f3d0"),
+    north=aes.Shape(fill_color="khaki"),
+    south=aes.Shape(fill_color="lightblue"),
 )
 ```
 
-![](../images/generated/bygroup.svg){fig-alt="Top half of the grid yellow, bottom half green" width="50%"}
+![](../images/generated/bygroup.svg){fig-alt="Top half of the grid yellow, bottom half light blue" width="50%"}
 
 Each value can itself be an `aes.ByState`, so a group can have its own hover and
 selection look.
@@ -81,8 +86,8 @@ own entry and its thick dark outline from the group `north`:
 
 ```python
 aes.ByGroup(
-    north=aes.Shape(stroke_color="#0f172a", stroke_width=3),
-    r7=aes.Shape(fill_color="#f87171"),
+    north=aes.Shape(stroke_color="black", stroke_width=3),
+    r7=aes.Shape(fill_color="lightcoral"),
 )
 ```
 
@@ -92,15 +97,15 @@ two rows are `north` and the right two columns are `east`; the four hexagons in 
 `east`'s outline either way, and their fill from whichever group is written last:
 
 ```python
-north = aes.Shape(fill_color="#fde68a")
-east = aes.Shape(fill_color="#a7f3d0", stroke_color="#0f172a", stroke_width=2.5)
+north = aes.Shape(fill_color="khaki")
+east = aes.Shape(fill_color="lightblue", stroke_color="black", stroke_width=2.5)
 
 aes.ByGroup(north=north, east=east)  # left: east written last
 aes.ByGroup(east=east, north=north)  # right: north written last
 ```
 
 ::: {layout-ncol=2}
-![`east` written last: green](../images/generated/groups-east-last.svg){fig-alt="Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines" width="100%"}
+![`east` written last: light blue](../images/generated/groups-east-last.svg){fig-alt="Top two rows yellow, right two columns light blue with dark outlines; the four hexagons in both are light blue with dark outlines" width="100%"}
 
 ![`north` written last: yellow](../images/generated/groups-north-last.svg){fig-alt="Same grid; the four hexagons in both groups are yellow with dark outlines" width="100%"}
 :::
@@ -113,16 +118,16 @@ written for. Each picture below adds one more specific entry:
 
 ![`__all`](../images/generated/prec-2-all.svg){fig-alt="All hexagons lavender" width="100%"}
 
-![+ group `north`](../images/generated/prec-3-group.svg){fig-alt="Top half yellow, bottom half lavender" width="100%"}
+![+ group `north`](../images/generated/prec-3-group.svg){fig-alt="Top half yellow, bottom half light steel blue" width="100%"}
 
 ![+ region `r7`](../images/generated/prec-4-region.svg){fig-alt="As before, with one hexagon red" width="100%"}
 :::
 
 ```python
 aes.ByGroup(
-    __all=aes.Shape(fill_color="#c7d2fe"),
-    north=aes.Shape(fill_color="#fde68a"),
-    r7=aes.Shape(fill_color="#f87171"),
+    __all=aes.Shape(fill_color="lightsteelblue"),
+    north=aes.Shape(fill_color="khaki"),
+    r7=aes.Shape(fill_color="lightcoral"),
 )
 ```
 
@@ -217,7 +222,7 @@ from shinymap import aes
 keep_color = aes.ByGroup(**{
     rid: aes.ByState(
         base=aes.Shape(fill_color=c),
-        select=aes.Shape(fill_color=c, stroke_color="#0f172a", stroke_width=3),
+        select=aes.Shape(fill_color=c, stroke_color="black", stroke_width=3),
     )
     for rid, c in colors.items()  # colors from a scale, as above
 })
@@ -289,7 +294,7 @@ def snapshot():  # the same map, as a static SVG
     return ui.HTML(StillLife(Map(fill_color=colors), map_id="result").to_svg(fit=True))
 ```
 
-![`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines" width="50%"}
+![`StillLife(Map(fill_color=colors), map_id="result")` with `output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="black")))`: the colors come from `Map()`, the dark outlines of the `north` group from `output_map()`](../images/generated/still-from-map.svg){fig-alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines" width="50%"}
 
 The example app `examples/app_stilllife.py` shows the live map and its `StillLife`
 side by side, with a download button.

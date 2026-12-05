@@ -18,7 +18,7 @@ app_ui = ui.page_fixed(
         mode="multiple",
         aes=aes.ByState(
             base=aes.Shape(
-                fill_color="#e2e8f0",
+                fill_color="gainsboro",
                 stroke_width=1,
             )
         ),
@@ -36,7 +36,7 @@ def server(input, output, session):
         print("[DEBUG] Button clicked, calling update_map")
         update_map(
             "test_map",
-            fill_color={"circle": "#ef4444", "square": "#3b82f6", "triangle": "#10b981"},
+            fill_color={"circle": "crimson", "square": "royalblue", "triangle": "mediumseagreen"},
         )
         print("[DEBUG] update_map called")
 

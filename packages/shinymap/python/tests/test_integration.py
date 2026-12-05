@@ -173,7 +173,7 @@ def test_colored_selection_keeps_data_color(shiny_app: Page):
         # The selected square keeps its data color; the dark outline is drawn once,
         # by the selection overlay, over the base look (#126)
         expect(
-            svg.locator(f"path[d^='M10 10'][stroke='#0f172a'][fill='{data_color}']")
+            svg.locator(f"path[d^='M10 10'][stroke='black'][fill='{data_color}']")
         ).to_have_count(1)
         # No region takes the default selection fill
         expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)
@@ -188,7 +188,7 @@ def test_output_map_indexed_value_is_not_covered_by_selection(shiny_app_output: 
     svg = page.locator("#opacity_output svg[role='img']")
     square = svg.locator("path[d^='M10 10']")
     expect(square).to_have_count(1)  # base layer only
-    expect(square).to_have_attribute("fill", "#ef4444")
+    expect(square).to_have_attribute("fill", "crimson")
     expect(square).to_have_attribute("fill-opacity", "0.5")
     expect(svg.locator("path[fill='#bfdbfe']")).to_have_count(0)
     # Hover keeps the value's look as its parent

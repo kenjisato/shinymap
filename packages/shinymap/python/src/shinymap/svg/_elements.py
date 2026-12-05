@@ -16,13 +16,13 @@ Important note on aesthetics:
 
 Example:
     >>> from shinymap.svg import Circle
-    >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+    >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
     >>> circle.bounds()
     (50.0, 50.0, 150.0, 150.0)
     >>> circle.to_dict()
-    {'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50, 'fill': '#ff0000'}
+    {'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50, 'fill': 'red'}
     >>> str(circle)  # SVG rendering from svg.py
-    '<circle cx="100" cy="100" r="50" fill="#ff0000"/>'
+    '<circle cx="100" cy="100" r="50" fill="red"/>'
 """
 
 from __future__ import annotations

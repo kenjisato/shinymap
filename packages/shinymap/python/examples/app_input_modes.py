@@ -8,7 +8,7 @@ from shinymap.mode import Count, Cycle, Multiple
 from shared import DEMO_OUTLINE, TOOLTIPS, code_sample
 
 # Traffic light colors for 4-state cycle
-CYCLE_COLORS = ["#e2e8f0", "#fecaca", "#fef08a", "#bbf7d0"]  # gray, red, yellow, green
+CYCLE_COLORS = ["gainsboro", "crimson", "gold", "mediumseagreen"]  # gray, red, yellow, green
 
 
 github_url = "https://github.com/kenjisato/shinymap/blob/main/packages/shinymap/python/examples/app_input_modes.py"

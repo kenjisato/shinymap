@@ -52,8 +52,8 @@ app_ui = ui.page_fixed(
                 LABELED_OUTLINE,
                 mode="multiple",
                 aes=aes.ByState(
-                    base=aes.Shape(fill_color="#e0f2fe", stroke_color="#0284c7"),
-                    select=aes.Shape(fill_color="#7dd3fc", stroke_color="#0369a1"),
+                    base=aes.Shape(fill_color="lightcyan", stroke_color="dodgerblue"),
+                    select=aes.Shape(fill_color="lightskyblue", stroke_color="steelblue"),
                     hover=aes.Shape(fill_opacity=0.8, stroke_width=2),
                 ),
             ),
@@ -66,8 +66,8 @@ app_ui = ui.page_fixed(
                 OVERLAY_OUTLINE,
                 mode="multiple",
                 aes=aes.ByState(
-                    base=aes.Shape(fill_color="#e0f2fe", stroke_color="#0284c7"),
-                    select=aes.Shape(fill_color="#7dd3fc", stroke_color="#0369a1"),
+                    base=aes.Shape(fill_color="lightcyan", stroke_color="dodgerblue"),
+                    select=aes.Shape(fill_color="lightskyblue", stroke_color="steelblue"),
                     hover=aes.Shape(fill_opacity=0.8, stroke_width=2),
                 ),
             ),

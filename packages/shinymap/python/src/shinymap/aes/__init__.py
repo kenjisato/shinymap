@@ -9,7 +9,7 @@ Usage:
     from shinymap import aes
 
     # Create aesthetics
-    shape_aes = aes.Shape(fill_color="#3b82f6")
+    shape_aes = aes.Shape(fill_color="royalblue")
     line_aes = aes.Line(stroke_dasharray=aes.line.dashed)
 
     # Use defaults

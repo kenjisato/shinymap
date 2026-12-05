@@ -32,10 +32,10 @@ DATASETS = {
 
 wc = Wash(
     shape=aes.ByState(
-        base=aes.Shape(fill_color="#e2e8f0", stroke_color="#ffffff", stroke_width=1.5),
-        hover=aes.Shape(stroke_color="#0f172a", stroke_width=3),
+        base=aes.Shape(fill_color="gainsboro", stroke_color="white", stroke_width=1.5),
+        hover=aes.Shape(stroke_color="black", stroke_width=3),
     ),
-    line=aes.Line(stroke_color="#64748b", stroke_width=2),
+    line=aes.Line(stroke_color="slategray", stroke_width=2),
 )
 
 
