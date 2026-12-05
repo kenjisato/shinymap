@@ -25,6 +25,7 @@ from .ui import (
     input_radio_buttons,
     output_map,
     render_map,
+    swatches,
     update_map,
 )
 from .uicore import Wash
@@ -35,6 +36,7 @@ __all__ = [
     "Map",
     "StillLife",
     "render_map",
+    "swatches",
     "input_map",
     "input_radio_buttons",
     "input_checkbox_group",

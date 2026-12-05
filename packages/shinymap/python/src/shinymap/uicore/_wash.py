@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from htmltools import TagList
 
     from .._map import MapBuilder
+    from .._swatches import Swatches
     from ..outline import Outline
 
 # Type alias for Wash() aesthetic parameters
@@ -542,6 +543,51 @@ class WashResult:
             builder = builder.with_value(value)
 
         return builder
+
+    def swatches(
+        self,
+        mode: ModeType | Display = "multiple",
+        *,
+        aes: AesParam = MISSING,
+    ) -> "Swatches":  # noqa: UP037
+        """Check the look of a map before you use it.
+
+        Takes the ``mode=`` and ``aes=`` you are about to give ``input_map`` /
+        ``output_map`` and draws a sample of each kind of region (shape, line,
+        text) in each state: the hovered look (samples with a mouse pointer)
+        above the look without hover, in a column per value the mode can take
+        (not selected / selected; each ``Count`` or ``Cycle`` value; each
+        ``Display`` index). Each sample is drawn by ``StillLife``, so the map
+        looks the same. Once the swatches look right, pass the same ``mode`` and
+        ``aes`` to the map.
+
+        Args:
+            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
+                (or ``max_count``) and one more column, "≥ k", showing that the
+                look stops changing there.
+            aes: The map's ``aes``.
+
+        Returns:
+            ``Swatches``: displays in Jupyter and Quarto; ``to_svg()`` gives the SVG.
+
+        Examples:
+            ```pycon
+            >>> from shinymap import aes, input_map, swatches
+            >>> from shinymap.mode import Cycle
+            >>> from shinymap.aes.color import HUE_CYCLE_4
+            >>> mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+            >>> look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+            >>> sw = swatches(mode, aes=look)  # check: displays in Jupyter and Quarto
+            >>> sw.to_svg().startswith("<svg")
+            True
+            >>> # then use the same mode and look:
+            >>> # input_map("rating", outline, mode=mode, aes=look)
+
+            ```
+        """
+        from .._swatches import Swatches
+
+        return Swatches(self, mode, aes)
 
     def input_map(
         self,

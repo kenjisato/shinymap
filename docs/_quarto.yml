@@ -138,6 +138,7 @@ quartodoc:
       desc: "Inspect resolved aesthetics and export static SVG without a Shiny session"
       contents:
         - StillLife
+        - swatches
 
     - title: "Kit: Preparing SVG Files"
       desc: "Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)"

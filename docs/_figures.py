@@ -10,7 +10,7 @@ always match the library's rendering. Output goes to `images/generated/`
 import math
 from pathlib import Path
 
-from shinymap import Map, Outline, StillLife, Wash, aes
+from shinymap import Map, Outline, StillLife, Wash, aes, swatches
 from shinymap.mode import Count, Cycle
 from shinymap.aes import color
 from shinymap.aes.color import (
@@ -173,6 +173,12 @@ def modes() -> None:
 
 
 def aesthetics() -> None:
+    # Swatches: check a look (default hover), fix it, check again
+    mode = Cycle(n=4, aes=aes.Indexed(fill_color=CYCLE_COLORS))
+    (OUT / "swatches-cycle-default.svg").write_text(swatches(mode).to_svg())
+    look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+    (OUT / "swatches-cycle.svg").write_text(swatches(mode, aes=look).to_svg())
+
     # ByState: the same region in each state
     save("state-base")
     save("state-hover", hovered="r7")

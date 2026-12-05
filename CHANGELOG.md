@@ -25,6 +25,12 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Added
 
+- `shinymap.swatches(mode=..., aes=...)` and `Wash(...).swatches(...)` draw one sample
+  per kind of region (shape, line, text) and state (hovered or not, each value the mode
+  can take), from the same `mode=` and `aes=` a map takes, so you can check the look
+  before you run the app. Each sample is drawn by `StillLife`; it displays in Jupyter
+  and Quarto (#143).
+
 - `shinymap.outline.load_sample("world" | "us_states" | "japan")` loads sample maps
   bundled with the package (Natural Earth, public domain; works offline). Each has
   English names in `outline.metadata["names"]`, `japan` also Japanese ones.
