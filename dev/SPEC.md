@@ -136,7 +136,12 @@ looks up one entry per region. `__all` passes properties only to the element
 type it is written for (a `Line` reaches line regions, not shapes); a region's own entry
 always applies. Exception: if the wash has no default for a type (e.g. a custom
 `Wash(shape=...)` without `line=`), regions of that type have no type entry and fall back
-to `__all`, whatever it is written for (#81). Per state the layering rules of `Map()` over `output_map()` apply
+to `__all`, whatever it is written for (#81). Text is the exception to that exception:
+the payload always has `__text`, and its base is completed from the library's text
+defaults (`aes/_defaults.py`: a fill, no stroke), because JS has no text defaults and
+would fill the gaps from its shape defaults. So text has no stroke unless one is set,
+and a wash that sets part of the text look keeps the default text color for the rest
+(#131). Per state the layering rules of `Map()` over `output_map()` apply
 (`select`/`hover`, like `base`, inherit field by field). This is
 done in Python (`WashConfig.apply`); the payload carries complete entries and JS picks
 the most specific one: the region's own entry, else the first group holding the region

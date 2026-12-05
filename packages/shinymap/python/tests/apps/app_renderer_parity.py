@@ -6,7 +6,7 @@ hover and each hover target, the StillLife SVG of the output ("sl-<s>-<hovered o
 
 from shiny import App, ui
 
-from shinymap import PARENT, Map, StillLife, aes, input_map, output_map, render_map
+from shinymap import PARENT, Map, StillLife, Wash, aes, input_map, output_map, render_map
 from shinymap.mode import Count, Display
 from shinymap.outline import Outline
 
@@ -81,6 +81,19 @@ NUMERIC = Outline.from_dict(
 )
 NUMERIC_SELECTED = {"2": 1, "10": 1, "09": 1}
 
+# Text: an interactive text region and an annotation label, which get no stroke
+# unless one is set (#131); with the default wash, and with a wash that sets only
+# part of the text look
+TEXT = Outline.from_dict(
+    {
+        "a": "M0 0 L40 0 L40 40 L0 40 Z",
+        "t": [{"type": "text", "x": 70, "y": 20, "text": "t"}],
+        "_labels": [{"type": "text", "x": 20, "y": 48, "text": "a"}],
+        "_metadata": {"viewBox": "0 0 150 50", "annotation": ["_labels"]},
+    }
+)
+TEXT_WASH = Wash(text=aes.Text(stroke_width=0))
+
 SCENARIOS = {
     # name: (outline, input_map kwargs, output_map kwargs, Map kwargs, hover targets)
     "sel": (
@@ -118,12 +131,15 @@ SCENARIOS = {
         {"value": NUMERIC_SELECTED},
         ["09", "10", "2"],
     ),
+    "txt": (TEXT, {"mode": "multiple"}, {}, {}, ["a"]),
+    "txw": (TEXT, {"mode": "multiple"}, {}, {}, ["a"], TEXT_WASH),
 }
 
 
 def scenario_ui(name: str) -> ui.Tag:
-    outline, in_kw, out_kw, map_kw, hover = SCENARIOS[name]
-    out = output_map(f"out_{name}", outline, **out_kw)
+    outline, in_kw, out_kw, map_kw, hover, *wash = SCENARIOS[name]
+    in_map, out_map = (wash[0].input_map, wash[0].output_map) if wash else (input_map, output_map)
+    out = out_map(f"out_{name}", outline, **out_kw)
     stills = [
         ui.div(
             ui.HTML(StillLife(Map(**map_kw), hovered=h, map_id=f"out_{name}").to_svg()),
@@ -132,7 +148,7 @@ def scenario_ui(name: str) -> ui.Tag:
         for h in [None, *hover]
     ]
     return ui.div(
-        ui.div(input_map(f"in_{name}", outline, **in_kw), style="width:300px"),
+        ui.div(in_map(f"in_{name}", outline, **in_kw), style="width:300px"),
         ui.div(out, style="width:300px"),
         *stills,
     )
@@ -161,6 +177,14 @@ def server(input, output, session):
     @render_map
     def out_num():
         return Map(**SCENARIOS["num"][3])
+
+    @render_map
+    def out_txt():
+        return Map(**SCENARIOS["txt"][3])
+
+    @render_map
+    def out_txw():
+        return Map(**SCENARIOS["txw"][3])
 
 
 app = App(app_ui, server)
