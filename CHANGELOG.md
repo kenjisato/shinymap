@@ -55,6 +55,15 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Changed
 
+- The bundled palettes in `shinymap.aes.color` follow Color Universal Design (CUD)
+  (#132). `QUALITATIVE` is now the Okabe–Ito palette without black (seven colors, was
+  six), as in R's `palette.colors()`; `HUE_CYCLE_4` is gray, vermillion, yellow and
+  blue (was gray, red, yellow, green). The sequential palettes, `SENTIMENT_3`,
+  `LIKERT_5` and `PRIORITY_5` take their values from R's `hcl.colors()` ("Blues 3",
+  "Greens 3", "Oranges", "Blue-Red 2", "OrRd"): darker sequential ends, and red–blue
+  diverging palettes around a light gray. The binary palettes are unchanged. The
+  TypeScript `palette.qualitative` and `palette.sequential` follow. The palettes are
+  listed in the API reference and shown in the Aesthetics guide.
 - **An aes entry inherits the properties it does not set** from the user's less
   specific entries (region → group → type → `__all`), then from the wash. Before, each
   entry was resolved against the wash alone, so a region entry dropped the group's,

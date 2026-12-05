@@ -122,7 +122,7 @@ def scale_continuous(
         >>> from shinymap.aes.color import scale_continuous
         >>> fills = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b", "c"])
         >>> fills["a"], fills["b"], fills["c"]
-        ('#eff6ff', '#1d4ed8', '#e2e8f0')
+        ('#f9f9f9', '#00366c', '#e2e8f0')
 
         ```
     """

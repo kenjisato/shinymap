@@ -409,7 +409,7 @@ Provide built-in color scaling functions for common statistical visualization pa
 
 Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
 
-All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (SEQUENTIAL_BLUE, SEQUENTIAL_GREEN, SEQUENTIAL_ORANGE, QUALITATIVE) are provided but customizable.
+All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (QUALITATIVE, SEQUENTIAL_*, BINARY_*, HUE_CYCLE_4, SENTIMENT_3, PRIORITY_5, LIKERT_5) are provided but customizable. Every bundled palette follows Color Universal Design (CUD): it stays distinguishable under protanopia, deuteranopia and tritanopia, no two colors differ only by red versus green, and ordered palettes get darker at every step. Values come from established sources: Okabe–Ito for qualitative and R's `hcl.colors()` for sequential and diverging palettes (design rules: Zeileis & Murrell 2023, "Coloring in R's Blind Spot", The R Journal). A palette is used from index 0 and its index → color mapping must read naturally; which state a region starts in belongs to each study's design (`value=`), not to the palette.
 
 ### Wash API (v0.2.0)
 

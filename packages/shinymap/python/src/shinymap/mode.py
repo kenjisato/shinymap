@@ -174,7 +174,7 @@ class Cycle:
     Use with aes.Indexed to define visual appearance for each state.
 
     Args:
-        n: Number of states (e.g., 4 for gray->red->yellow->green->gray).
+        n: Number of states (e.g., 4 for unrated->bad->okay->good->unrated).
         values: Initial state per region {id: state_index}. Default: all 0.
         aes: Indexed aesthetic with styles for each state.
              Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed.
@@ -186,7 +186,7 @@ class Cycle:
         >>> from shinymap import aes
         >>> from shinymap.aes.color import HUE_CYCLE_4
 
-        >>> # Traffic light survey (4 states)
+        >>> # Rating survey: unrated, bad, okay, good (4 states)
         >>> mode = Cycle(
         ...     n=4,
         ...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),
