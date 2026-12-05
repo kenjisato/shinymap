@@ -418,8 +418,9 @@ class WashConfig:
             elem_type = type_key[2:]  # Remove "__" prefix
 
             # A user-level __all (e.g. aes=aes.Shape(...)) must beat the wash's
-            # type default, which JS looks up before __all.
-            if element_kind(user_all) == elem_type:
+            # type default, which JS looks up before __all. One written for no
+            # kind (aes.ByState(select=None)) applies to every kind (#149).
+            if not isinstance(user_all, MissingType) and applies_to(user_all, elem_type):
                 user_type = cascade(user_type, user_all, kind=elem_type)
 
             # Add entry if:

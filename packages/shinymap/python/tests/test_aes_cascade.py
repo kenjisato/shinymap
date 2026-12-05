@@ -275,6 +275,16 @@ def test_region_select_none_still_turns_select_off():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("region", ["a", "line"])
+def test_top_level_bystate_none_turns_state_off_for_every_kind(region):
+    """aes=aes.ByState(select=None, hover=None) beats the wash's type looks (#149)."""
+    off = aes.ByState(select=None, hover=None)
+    base = look(off, region)
+    assert look(off, region, value={region: 1}) == base
+    assert look(off, region, hovered=region) == base
+
+
+@pytest.mark.unit
 def test_map_select_layers_over_output_map_select():
     """Map(aes=...) over output_map(aes=...): a select field it leaves out is kept."""
     output_map(

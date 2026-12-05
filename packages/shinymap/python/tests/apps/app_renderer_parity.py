@@ -127,6 +127,9 @@ SNAKE_INDEXED = aes.ByGroup(big_states=INDEXED)
 SNAKE_LAYERS = {"underlay": ["grid_set"]}
 SNAKE_COUNTS = {"new_york": 2, "rhode_island": 1}
 
+# A top-level ByState with no aesthetic switches select and hover off (#149)
+OFF_AES = aes.ByState(select=None, hover=None)
+
 SCENARIOS = {
     # name: (outline, input_map kwargs, output_map kwargs, Map kwargs, hover targets)
     "sel": (
@@ -192,6 +195,13 @@ SCENARIOS = {
         {"value": SNAKE_COUNTS},
         ["new_york", "rhode_island"],
     ),
+    "off": (
+        OUTLINE,
+        {"mode": "multiple", "aes": OFF_AES, "value": SELECTED},
+        {"aes": OFF_AES},
+        {"value": SELECTED},
+        REGIONS,
+    ),
 }
 
 
@@ -256,6 +266,10 @@ def server(input, output, session):
     @render_map
     def out_snk():
         return Map(**SCENARIOS["snk"][3])
+
+    @render_map
+    def out_off():
+        return Map(**SCENARIOS["off"][3])
 
 
 app = App(app_ui, server)
