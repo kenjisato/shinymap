@@ -36,14 +36,15 @@ class MissingType:
         >>> # When None IS a valid value, use `is MISSING`:
         >>> def set_color(color=MISSING):
         ...     if color is MISSING:
-        ...         color = "#000"  # default black
+        ...         color = "black"  # default black
         ...     print(f"color = {color}")
         >>> set_color()
-        color = #000
-        >>> set_color("#fff")
-        color = #fff
+        color = black
+        >>> set_color("white")
+        color = white
         >>> set_color(None)  # None means "transparent"
         color = None
+
         ```
     """
 
@@ -68,8 +69,6 @@ MISSING = MissingType()
 OutlineMap = Mapping[str, str | list[Any] | dict[str, Any]]
 
 TooltipMap = Mapping[str, str] | None
-
-FillMap = str | Mapping[str, str] | None
 
 CountMap = Mapping[str, int] | None
 
@@ -110,6 +109,5 @@ __all__ = [
     "WashResult",
     "OutlineMap",
     "TooltipMap",
-    "FillMap",
     "CountMap",
 ]

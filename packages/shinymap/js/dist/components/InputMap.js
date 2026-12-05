@@ -24,8 +24,8 @@ function normalizeFillColor(fillColor, regions) {
     return fillColor;
 }
 export function InputMap(props) {
-    var _a, _b, _c, _d, _e, _f;
-    const { regions, tooltips, fillColor, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, value, onChange, resolveAesthetic, regionProps, } = props;
+    var _a, _b, _c, _d, _e, _f, _g;
+    const { regions, regionOrder, tooltips, fillColor, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, value, onChange, resolveAesthetic, regionProps, } = props;
     // Detect v0.3 payload format (has __all or _metadata at top level)
     const isV03Format = isAesPayload(aes);
     const aesPayload = isV03Format ? aes : undefined;
@@ -52,11 +52,16 @@ export function InputMap(props) {
     const modeType = (_f = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.type) !== null && _f !== void 0 ? _f : "multiple";
     const cycle = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.n;
     const maxSelection = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.maxSelection;
+    // Single(allow_deselect=False): clicking the selected region keeps it selected
+    const allowDeselect = (_g = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.allowDeselect) !== null && _g !== void 0 ? _g : true;
     const aesIndexed = normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.aesIndexed;
+    // Count(max_count=k): counts above k use the same indexed aesthetic as k
+    const maxCount = modeType === "count" ? normalizedMode === null || normalizedMode === void 0 ? void 0 : normalizedMode.maxCount : undefined;
+    const indexCount = (count) => maxCount !== undefined ? Math.min(count, maxCount) : count;
     // Normalize regions to Element[] format (handles both v0.x strings and v1.x polymorphic elements)
     const normalizedRegions = useMemo(() => normalizeRegions(regions), [regions]);
     // New layer system: assign regions to layers
-    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata]);
+    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder]);
     const normalizedFillColor = useMemo(() => normalizeFillColor(fillColor, normalizedRegions), [fillColor, normalizedRegions]);
     const [hovered, setHovered] = useState(null);
     // Use internal state for counts, initialized from value prop
@@ -86,6 +91,9 @@ export function InputMap(props) {
     const handleClick = (id) => {
         var _a;
         const current = (_a = counts[id]) !== null && _a !== void 0 ? _a : 0;
+        if (modeType === "single" && !allowDeselect && current > 0) {
+            return;
+        }
         const nextCount = effectiveCycle && Number.isFinite(effectiveCycle) && effectiveCycle > 0
             ? (current + 1) % effectiveCycle
             : current + 1;
@@ -157,6 +165,21 @@ export function InputMap(props) {
             }));
         });
     };
+    // Per-region base/select/hover looks. v0.3 payloads resolve region → group →
+    // type (__shape/__line/__text) → __all, the same lookup as the base layer;
+    // legacy configs use the global looks plus group overrides.
+    const stateAesFor = (id) => {
+        if (isV03Format && aesPayload) {
+            const byState = getAesForRegion(id, getElementType(id), aesPayload);
+            return {
+                base: byState === null || byState === void 0 ? void 0 : byState.base,
+                select: byState === null || byState === void 0 ? void 0 : byState.select,
+                hover: byState && "hover" in byState ? byState.hover : aesHover,
+            };
+        }
+        const groupAes = resolveGroupAesthetic(id, aesGroup, outlineMetadata);
+        return { base: { ...aesBase, ...(groupAes !== null && groupAes !== void 0 ? groupAes : {}) }, select: aesSelect, hover: aesHover };
+    };
     return (_jsxs("svg", { role: "img", className: className, style: { width: "100%", height: "100%", ...containerStyle }, viewBox: viewBox, children: [_jsx("g", { children: renderNonInteractiveLayer(layerAssignment.underlay, "underlay") }), _jsx("g", { children: Array.from(layerAssignment.base).flatMap((id) => {
                     var _a;
                     const elements = normalizedRegions[id];
@@ -186,7 +209,7 @@ export function InputMap(props) {
                     // Apply indexed aesthetic if available (for Cycle/Count modes)
                     const indexedData = getIndexedDataForRegion(aesIndexed, id, outlineMetadata);
                     if (indexedData) {
-                        const indexedAes = resolveIndexedAesthetic(indexedData, count, cycle);
+                        const indexedAes = resolveIndexedAesthetic(indexedData, indexCount(count), cycle);
                         // Merge indexed aesthetic - only override properties that are defined
                         baseAes = {
                             ...baseAes,
@@ -256,22 +279,19 @@ export function InputMap(props) {
                         extraProps: extraProps,
                     }));
                 }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: !aesIndexed &&
-                    aesSelect &&
-                    Array.from(selected).flatMap((id) => {
+                    Array.from(layerAssignment.base)
+                        .filter((id) => selected.has(id))
+                        .flatMap((id) => {
                         var _a;
-                        // Only render selection overlay for regions in base layer
-                        if (!layerAssignment.base.has(id))
-                            return [];
                         const elements = normalizedRegions[id];
                         if (!elements)
                             return [];
                         const count = (_a = counts[id]) !== null && _a !== void 0 ? _a : 0;
+                        const regionAes = stateAesFor(id);
+                        if (!regionAes.select)
+                            return [];
                         // Build base aesthetic
-                        let baseAes = { ...DEFAULT_AESTHETIC_VALUES, ...aesBase };
-                        const groupAes = resolveGroupAesthetic(id, aesGroup, outlineMetadata);
-                        if (groupAes) {
-                            baseAes = { ...baseAes, ...groupAes };
-                        }
+                        let baseAes = { ...DEFAULT_AESTHETIC_VALUES, ...regionAes.base };
                         if (normalizedFillColor && normalizedFillColor[id]) {
                             baseAes.fillColor = normalizedFillColor[id];
                         }
@@ -292,7 +312,7 @@ export function InputMap(props) {
                         // Create base RenderedRegion
                         const baseRegion = createRenderedRegion(id, baseAes);
                         // Build selection aesthetic on top of base
-                        const selectAes = { ...aesSelect };
+                        const selectAes = { ...regionAes.select };
                         // Create selection RenderedRegion with base as parent
                         const selectRegion = createRenderedRegion(id, selectAes, baseRegion);
                         return elements.map((element, index) => renderElement({
@@ -307,24 +327,22 @@ export function InputMap(props) {
                             pointerEvents: "none",
                         }));
                     }) }), _jsx("g", { children: hovered &&
-                    aesHover !== null &&
                     layerAssignment.base.has(hovered) &&
                     (() => {
-                        var _a, _b;
+                        var _a, _b, _c;
+                        const regionAes = stateAesFor(hovered);
+                        if (regionAes.hover === null)
+                            return null;
                         // Determine effective hover aesthetic
-                        const effectiveHover = aesHover !== null && aesHover !== void 0 ? aesHover : DEFAULT_HOVER_AESTHETIC;
+                        const effectiveHover = (_a = regionAes.hover) !== null && _a !== void 0 ? _a : DEFAULT_HOVER_AESTHETIC;
                         // Build the parent chain for the hovered region
                         // Step 1: Create base RenderedRegion
-                        let baseAes = { ...DEFAULT_AESTHETIC_VALUES, ...aesBase };
-                        const groupAes = resolveGroupAesthetic(hovered, aesGroup, outlineMetadata);
-                        if (groupAes) {
-                            baseAes = { ...baseAes, ...groupAes };
-                        }
+                        let baseAes = { ...DEFAULT_AESTHETIC_VALUES, ...regionAes.base };
                         // Apply indexed aesthetic if available (for Cycle/Count modes)
-                        const count = (_a = counts[hovered]) !== null && _a !== void 0 ? _a : 0;
+                        const count = (_b = counts[hovered]) !== null && _b !== void 0 ? _b : 0;
                         const indexedData = getIndexedDataForRegion(aesIndexed, hovered, outlineMetadata);
                         if (indexedData) {
-                            const indexedAes = resolveIndexedAesthetic(indexedData, count, cycle);
+                            const indexedAes = resolveIndexedAesthetic(indexedData, indexCount(count), cycle);
                             baseAes = {
                                 ...baseAes,
                                 ...(indexedAes.fillColor !== undefined ? { fillColor: indexedAes.fillColor } : {}),
@@ -362,13 +380,13 @@ export function InputMap(props) {
                         const baseRegion = createRenderedRegion(hovered, baseAes);
                         // Step 2: If selected and not using indexed aesthetics, create selection RenderedRegion
                         let parentRegion = baseRegion;
-                        if (!aesIndexed && selected.has(hovered) && aesSelect) {
-                            parentRegion = createRenderedRegion(hovered, aesSelect, baseRegion);
+                        if (!aesIndexed && selected.has(hovered) && regionAes.select) {
+                            parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
                         }
                         // Step 3: Create hover RenderedRegion with parent chain
                         const hoverRegion = createRenderedRegion(hovered, effectiveHover, parentRegion);
                         // Render using resolved aesthetics
-                        return (_b = normalizedRegions[hovered]) === null || _b === void 0 ? void 0 : _b.map((element, index) => {
+                        return (_c = normalizedRegions[hovered]) === null || _c === void 0 ? void 0 : _c.map((element, index) => {
                             var _a, _b;
                             return renderElement({
                                 element,

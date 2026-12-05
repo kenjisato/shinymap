@@ -1,14 +1,15 @@
 [build-system]
-requires = ["hatchling>=1.18"]
+requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
 name = "shinymap"
-version = "0.3.0"
+version = "0.4.0"
 description = "Interactive SVG map components for Shiny for Python"
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]  # a copy of the repository's LICENSE, inside the package root
 requires-python = ">=3.12"
 dependencies = [
   "shiny>=1.4.0",
@@ -18,7 +19,6 @@ keywords = ["shiny", "visualization", "interactive", "maps", "svg"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Visualization",
@@ -29,6 +29,7 @@ Homepage = "https://github.com/kenjisato/shinymap"
 
 [project.optional-dependencies]
 demo = [
+    "colour-science>=0.4.7",
     "shiny-querynav>=0.1.0",
 ]
 
@@ -36,10 +37,11 @@ demo = [
 packages = ["src/shinymap"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "README.md"]
+include = ["/src", "/README.md"]  # anchored: "README.md" also matched nested READMEs
 
 [dependency-groups]
 dev = [
+    "colour-science>=0.4.7",
     "mypy>=1.19.0",
     "pytest>=9.0.1",
     "pytest-asyncio>=1.3.0",

@@ -5,6 +5,215 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-05
+
+The breaking changes below follow from fixes, not redesigns.
+
+### Breaking changes
+
+- **Plural layer keys raise `ValueError`** (`overlays`, `underlays`, `annotations`) in an
+  outline's `_metadata`, `Outline.merge_layers()` and `Map(layers=)`; the message names
+  the singular key. In 0.3.0 they were silently ignored, which turned overlay regions
+  into clickable main regions (#52).
+- `Map().with_value()` validates its values like `Map(value=)` and `input_map(value=)`:
+  floats, strings and negative values raise (#58).
+- `import shinymap.geometry` raises the migration `ImportError` on import, not only on
+  attribute access (#58).
+- Removed public names nothing used (#151): `aes.ByType` (no API accepted it; `Wash`
+  takes `shape=`, `line=`, `text=`), `shinymap.types.FillMap`, `Map.as_json()`,
+  `Map.with_outline_metadata()`, and `AestheticConfig.aes_group`, `.fill_color` and
+  `RegionState.group`. `resolve_region` and `preview_region` now resolve base, select
+  and hover only; their group and fill-color layers ran in a different order from the
+  maps (`Map(fill_color=)` is layered over `aes`).
+- `Outline.from_svg()` raises `ValueError` naming the `id` and the file when two shape
+  elements share an `id`, across element types too. Before, the later element silently
+  replaced the earlier one. Auto-generated ids skip ids the SVG sets explicitly.
+
+### Added
+
+- A Gallery page on the docs site: small apps to copy, each one directory with `app.py`
+  and `requirements.txt`, a picture drawn by shinymap and a "Try it in your browser"
+  link (shinylive.io). Four use plain shapes (seat picker, color wheel, floor plan,
+  flowchart); two use the sample maps (park finder, prefecture population) (#74, #119).
+- A Maps vignette: the bundled sample maps and their limits, and how to make an outline
+  from your own boundary data with mapshaper (#75).
+- The README starts with what shinymap is and a seat-picker example (#87).
+
+- `shinymap.swatches(mode=..., aes=...)` and `Wash(...).swatches(...)` draw one sample
+  per kind of region (shape, line, text) and state (hovered or not, each value the mode
+  can take), from the same `mode=` and `aes=` a map takes, so you can check the look
+  before you run the app. Each sample is drawn by `StillLife`; it displays in Jupyter
+  and Quarto (#143).
+
+- `shinymap.outline.load_sample("world" | "us_states" | "japan")` loads sample maps
+  bundled with the package (Natural Earth, public domain; works offline). Each has
+  English names in `outline.metadata["names"]`, `japan` also Japanese ones.
+- `aes.color.scale_continuous(values, region_ids, vmin=..., vmax=...)` colors data
+  values such as populations or ratios: it takes floats, clamps to `vmin`/`vmax`, and
+  gives regions without a value a neutral gray. `scale_sequential` stays the scale for
+  counts (#63).
+- `Map(fill_color={region_id: color})` and `MapBuilder.with_fill_color()` color regions
+  by value, e.g. with a color scale's output, layered over `aes=` (#64).
+- `StillLife(Map(...), map_id="result")` draws the map `@render_map` shows, with
+  that `output_map()`'s outline, mode, wash and `aes`, so a static SVG matches the
+  browser. Outside an app, `StillLife(Map(outline, ...))` uses `default_wash` or
+  `wash=` (#70).
+- `StillLife.to_svg(fit=True)` makes the SVG fill its container (`width`/`height`
+  100%), for `ui.HTML()` or a page (#70).
+- `shinymap.default_wash`: the library's default look as a `Wash`; `input_map`,
+  `output_map` and `render_map` are its methods (#62).
+- `Wash.build(..., mode=...)` and `StillLife` render indexed aesthetics (`Cycle` / `Count` /
+  `Display` with `aes.Indexed`, also per group via `aes.ByGroup`) the same way the
+  browser does: Cycle wraps, other modes clamp to the last entry, and indexed modes draw
+  no selection layer (#50).
+- `StillLife.to_svg()` draws the annotation layer on top of hover (#50).
+- Documentation: Modes, Aesthetics and Layers pages; the figures on the site are drawn
+  by shinymap when the site is built (#47, #48).
+- The docs site publishes `llms.txt` (guide first, then the Python API by section) and
+  `llms-full.txt` (every page in one file), and a Markdown copy of each page, for AI
+  assistants.
+
+### Changed
+
+- The bundled palettes in `shinymap.aes.color` follow Color Universal Design (CUD)
+  (#132). `QUALITATIVE` is now the Okabe–Ito palette without black (seven colors, was
+  six), as in R's `palette.colors()`; `HUE_CYCLE_4` is gray, vermillion, yellow and
+  blue (was gray, red, yellow, green). The sequential palettes, `SENTIMENT_3`,
+  `LIKERT_5` and `PRIORITY_5` take their values from R's `hcl.colors()` ("Blues 3",
+  "Greens 3", "Oranges", "Blue-Red 2", "OrRd"): darker sequential ends, and red–blue
+  diverging palettes around a light gray. The binary palettes are unchanged. The
+  TypeScript `palette.qualitative` and `palette.sequential` follow. The palettes are
+  listed in the API reference and shown in the Aesthetics guide.
+- **An aes entry inherits the properties it does not set** from the user's less
+  specific entries (region → group → type → `__all`), then from the wash. Before, each
+  entry was resolved against the wash alone, so a region entry dropped the group's,
+  type's and `__all` looks; in particular `Map(fill_color=...)` erased the outlines set
+  with `output_map(aes=...)` on the colored regions (#73).
+- **A region in several groups takes properties from all of them**; on a conflict the
+  group written later in `aes.ByGroup` wins. Before, only the first group in the
+  outline's `_metadata.groups` applied (#79).
+
+- The JavaScript bundle is React's production build, minified: `shinymap.global.js`
+  goes from 1.17 MB to 211 KB (#59).
+- The examples' CC BY-SA Japan map (`examples/data/`, `japan_prefectures.py`) is removed;
+  `app_japan.py` and `app_stilllife.py` use `load_sample("japan")`, with English names
+  in tooltips instead of romaji.
+
+### Removed
+
+- `shinymap-geo` is dropped from the plan. GIS features (projection, `geopandas`/`sf`
+  integration, tiles, simplification, reading GeoJSON) are a non-goal: mapping libraries
+  cover them, and shinymap's value is shapes as inputs. Build your own maps with
+  mapshaper (see the maps vignette); `shinymapjp` covers Japan variants and
+  municipalities.
+
+### Fixed
+
+- The wheel and sdist include the MIT `LICENSE` file; the package metadata gives the
+  license as the SPDX expression `MIT` (#152).
+
+- Docs promise only what `update_map` does: it sets an `input_map`'s selection with
+  `value=`. Its `aes=` does not update the look yet, and on an `input_map` a
+  `tooltips=` update without `value=` resets the selection (#155). The examples
+  `app_update_map.py` and `app_update_simple.py`, which called keywords that do not
+  exist, are removed. The `layers=` docstrings show the singular keys, and the
+  `swatches` reference page shows its signature and example (#150).
+
+- An `input_map` with an initial selection (`value=`, `Single(selected=)`,
+  `Multiple(selected=)`, `Count(values=)`) sends it to the server before any click.
+  Before, when the map mounted before Shiny was ready, `input.<id>()` could stay unset
+  until the first click (#147).
+
+- Region and group IDs with an underscore, such as `new_york`, keep their look in
+  `input_map` and `output_map`: a per-region aes, `Map(fill_color=)`, a group in an
+  Indexed look or in `layers=`. Before, the browser renamed them (`newYork`) and the
+  look was silently dropped; `StillLife` was not affected (#148).
+
+- `aes=aes.ByState(select=None)` and `hover=None` switch the state off for every
+  region, as documented. Before, shapes and lines kept the wash's select and hover
+  looks. `StillLife` no longer draws a hover layer when hover is off (#149).
+
+- `StillLife` draws `fill_color=None` and `stroke_color=None` as "none", as the browser
+  does. Before, it left the `fill` attribute out, so a region with no fill came out
+  black (#144).
+
+- `non_scaling_stroke` defaults to `False` everywhere, as the API docs say: stroke
+  widths are in the outline's units and scale with the map. Before, a custom `Wash()`
+  that left out a type (e.g. `Wash(text=...)` without `shape=`) drew that type with
+  screen-pixel strokes in the browser. `StillLife` now honors `non_scaling_stroke=True`
+  (`vector-effect="non-scaling-stroke"`), as the browser does; before, it ignored it, so
+  its outlines could be thicker or thinner than the browser's (#141).
+
+- Text regions (labels and interactive text) get no stroke unless one is set. Before,
+  `input_map`/`output_map` drew a thin light outline around the letters and `StillLife`
+  a thicker dark one. A `Wash(text=...)` that sets only part of the text look (e.g. the
+  stroke) keeps the default text color, instead of taking the shape fill (#131).
+
+- The browser draws regions in the outline's order, as `StillLife` does. Before, region
+  IDs that look like integers (`"10"`–`"47"` on the `japan` sample map) were drawn
+  before the others, because JavaScript objects put such keys first; where regions
+  touch, the wrong neighbor could cover a border (#115).
+- A `select` or `hover` look set for a region, group or type keeps the properties it
+  leaves out from the less specific entries, as `base` does and as the Aesthetics guide
+  says. Before, it replaced theirs, and the missing properties came from the wash: with
+  `__all`'s select filled blue, a region's select that set only the stroke color was
+  filled with the wash's light blue. The same holds for `Map(aes=...)` over
+  `output_map(aes=...)`. A map whose more specific `select` or `hover` relied on the
+  old rule may look different.
+- `output_map` and `StillLife` draw a selected region like `input_map`: the base layer
+  keeps the region's base look and the `select` look is drawn once, by the selection
+  overlay, on top. Before, they applied `select` to the base layer as well, so a
+  translucent `select` fill was laid over itself and hid the base color (#126).
+- `output_map` with `Display(aes=aes.Indexed(...))` shows each region's value: no
+  selection overlay is drawn over it, and the hover overlay builds on the value's look,
+  as on `input_map` and in `StillLife`. Before, every region with a value above 0 was
+  covered by the wash's select look, hiding the indexed colors (#126).
+- `StillLife` draws no selection overlay for a selected region without a `select` look
+  (such as a line with the default wash), as the browser does. Before, it drew the
+  region's look a second time, darker where it is translucent (#128).
+- A polygon's `points` given as an SVG string (`"0,0 10,0 5,8"`) in `Outline.from_dict()`
+  is read as numbers. Before, it reached the browser split into characters and the
+  polygon was not drawn; a polygon read back from JSON had the same problem (#100).
+- `PARENT` in a `select` or `hover` look is relative to the region's base (for hover,
+  to its selected look when selected), in the browser and in `StillLife`, as documented.
+  Before, it was evaluated against the wash's `select` / `hover` when the wash set the
+  property: base `stroke_width=10` with `select` `PARENT.stroke_width + 1` gave 2, not 11
+  (#82).
+- `Single(allow_deselect=False)` is honored: clicking the selected region keeps it
+  selected (#27, #61).
+- `Count(max_count=...)` caps the indexed aesthetic, in the browser and in `StillLife`;
+  before, it had no effect (#53).
+- The selection and hover overlays use each region's own `select` / `hover` looks, and a
+  region's `hover=None` turns its hover off; before, they used the `__all` looks (#57).
+- `output_map(..., mode=Display(clickable=True))` without an outline keeps its mode and
+  click input when `@render_map` supplies the outline (#56).
+- `@render_map` returning `Map(outline)` draws the outline's overlay, underlay and
+  annotation regions; before, only main regions were sent, so they disappeared.
+  `output_map(layers=...)` and `Map(layers=...)` now both merge key by key into the
+  outline, and an outline given to `Map()` takes precedence over `output_map()`'s (#70).
+- `StillLife` takes a region's group look from the first group that has an entry, as
+  the browser does; before, a group without an entry hid a later one (#79).
+- A region entry for a region whose ID starts with `_` (e.g. `_border`) now applies in
+  the browser; JS skipped it, while `StillLife` used it (#83).
+- `Outline.viewbox()` and `Path.bounds()` give the exact bounds of SVG paths. Relative
+  commands (`h`, `v`, `l`, ...), `H`/`V`, implicit repeats and arcs were misread, and
+  curves were bounded by their end points only, so a computed viewBox could cut regions
+  off (#86).
+- `StillLife.to_svg()` draws line regions (`path_as_line`) without fill, as the browser
+  does (#70).
+- A wash's `output_map()` without an outline applies its look when `Map(outline)` sets
+  no `aes`; before, the map fell back to the browser's built-in look (#70).
+- Values accept numpy integers and bools (converted to `int`), so values built from a
+  pandas DataFrame work (#58).
+- A click on an `input_map()` right after the page loads is no longer reset to the
+  initial value by the bridge's retry that waits for Shiny (#51).
+- The API reference pages (and `llms-full.txt`) for `input_map`, `output_map` and
+  `render_map` show their signature, parameters and an example; before, they showed only
+  the name. They also say what `input.<id>()` gives in each mode and how the map fits its
+  box (#99).
+- `StillLife.to_svg()` no longer draws annotation regions in the base layer, and draws
+  selection copies only for base-layer regions (#50).
+
 ## [0.3.0] - 2026-11-22
 
 ### Breaking changes

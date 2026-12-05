@@ -1,6 +1,12 @@
 project:
   type: website
   output-dir: _site
+  # Draw the home-page figures with shinymap (writes images/generated/)
+  pre-render:
+    - _figures.py
+    - _gallery.py  # writes gallery.qmd and its pictures
+  # Order llms.txt in sections and write llms-full.txt (see _llms.py)
+  post-render: _llms.py
   render:
     - "*.qmd"
     - "vignettes/*.qmd"
@@ -9,11 +15,14 @@ project:
 
 website:
   title: "shinymap"
-  description: "Interactive SVG map components for Shiny"
+  description: "Clickable shapes as Shiny for Python inputs"
+  llms-txt: true
   navbar:
     left:
       - text: "Get Started"
         href: index.qmd
+      - text: "Gallery"
+        href: gallery.qmd
       - text: "Vignettes"
         href: vignettes/index.qmd
       - text: "Python API"
@@ -42,13 +51,18 @@ quartodoc:
     - title: "Core Components"
       desc: "Main UI components for creating interactive maps"
       contents:
-        - input_map
-        - output_map
-        - render_map
+        - name: input_map
+          dynamic: shinymap.uicore._wash:WashResult.input_map
+        - name: output_map
+          dynamic: shinymap.uicore._wash:WashResult.output_map
+        - name: render_map
+          dynamic: shinymap.uicore._wash:WashResult.render_map
         - update_map
         - Map
+        - types.MapBuilder
         - Outline
         - Wash
+        - default_wash
 
     - title: "Selection Modes"
       desc: "Mode classes controlling selection behavior"
@@ -64,6 +78,7 @@ quartodoc:
       contents:
         - aes.Shape
         - aes.Line
+        - aes.Text
         - aes.ByState
         - aes.ByGroup
         - aes.Indexed
@@ -72,8 +87,25 @@ quartodoc:
       desc: "Functions for generating fill colors"
       contents:
         - aes.color.scale_sequential
+        - aes.color.scale_continuous
         - aes.color.scale_diverging
         - aes.color.scale_qualitative
+
+    - title: "Color Palettes"
+      desc: "Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)"
+      contents:
+        - aes.color.QUALITATIVE
+        - aes.color.SEQUENTIAL_BLUE
+        - aes.color.SEQUENTIAL_GREEN
+        - aes.color.SEQUENTIAL_ORANGE
+        - aes.color.BINARY_TOGGLE
+        - aes.color.BINARY_GREEN
+        - aes.color.BINARY_RED
+        - aes.color.HUE_CYCLE_4
+        - aes.color.SENTIMENT_3
+        - aes.color.PRIORITY_5
+        - aes.color.LIKERT_5
+        - aes.color.NEUTRALS
 
     - title: "Relative Expressions"
       desc: "PARENT proxy for relative aesthetic values"
@@ -88,6 +120,7 @@ quartodoc:
       contents:
         - outline.Regions
         - outline.export_svg
+        - outline.load_sample
 
     - title: "SVG Elements"
       desc: "Element classes that make up an outline"
@@ -105,6 +138,8 @@ quartodoc:
       desc: "Inspect resolved aesthetics and export static SVG without a Shiny session"
       contents:
         - StillLife
+        - name: swatches
+          dynamic: shinymap.uicore._wash:WashResult.swatches
 
     - title: "Kit: Preparing SVG Files"
       desc: "Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)"

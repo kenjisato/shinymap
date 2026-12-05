@@ -28,7 +28,7 @@ Usage:
     ...     mode=Cycle(
     ...         n=4,
     ...         aes=aes.Indexed(
-    ...             fill_color=["#e2e8f0", "#ef4444", "#eab308", "#22c55e"],
+    ...             fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"],
     ...         ),
     ...     ),
     ... )
@@ -40,8 +40,8 @@ Usage:
     ...     mode=Cycle(
     ...         n=2,
     ...         aes=aes.ByGroup(
-    ...             question_1=aes.Indexed(fill_color=["#bfdbfe", "#2563eb"]),
-    ...             question_2=aes.Indexed(fill_color=["#bbf7d0", "#16a34a"]),
+    ...             question_1=aes.Indexed(fill_color=["lightblue", "royalblue"]),
+    ...             question_2=aes.Indexed(fill_color=["palegreen", "forestgreen"]),
     ...         ),
     ...     ),
     ... )
@@ -85,9 +85,10 @@ class Single:
         >>> # Custom selection colors
         >>> mode = Single(
         ...     aes=aes.Indexed(
-        ...         fill_color=["#e5e7eb", "#3b82f6"],  # gray -> blue
+        ...         fill_color=["gainsboro", "royalblue"],  # gray -> blue
         ...     )
         ... )
+
         ```
     """
 
@@ -120,6 +121,8 @@ class Multiple:
     Args:
         selected: Initially selected region IDs.
         max_selection: Maximum number of selections allowed. None = unlimited.
+            Once reached, clicks on unselected regions are ignored; clicking a
+            selected region still deselects it.
         aes: Two-state aesthetic [unselected, selected].
              Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed.
 
@@ -138,9 +141,10 @@ class Multiple:
         >>> mode = Multiple(
         ...     max_selection=5,
         ...     aes=aes.Indexed(
-        ...         fill_color=["#e5e7eb", "#10b981"],  # gray -> green
+        ...         fill_color=["gainsboro", "mediumseagreen"],  # gray -> green
         ...     )
         ... )
+
         ```
     """
 
@@ -170,7 +174,7 @@ class Cycle:
     Use with aes.Indexed to define visual appearance for each state.
 
     Args:
-        n: Number of states (e.g., 4 for gray->red->yellow->green->gray).
+        n: Number of states (e.g., 4 for unrated->bad->okay->good->unrated).
         values: Initial state per region {id: state_index}. Default: all 0.
         aes: Indexed aesthetic with styles for each state.
              Can be aes.Indexed (global) or aes.ByGroup wrapping aes.Indexed.
@@ -182,7 +186,7 @@ class Cycle:
         >>> from shinymap import aes
         >>> from shinymap.aes.color import HUE_CYCLE_4
 
-        >>> # Traffic light survey (4 states)
+        >>> # Rating survey: unrated, bad, okay, good (4 states)
         >>> mode = Cycle(
         ...     n=4,
         ...     aes=aes.Indexed(fill_color=HUE_CYCLE_4),
@@ -192,10 +196,11 @@ class Cycle:
         >>> mode = Cycle(
         ...     n=2,
         ...     aes=aes.ByGroup(
-        ...         question_1=aes.Indexed(fill_color=["#bfdbfe", "#2563eb"]),
-        ...         question_2=aes.Indexed(fill_color=["#bbf7d0", "#16a34a"]),
+        ...         question_1=aes.Indexed(fill_color=["lightblue", "royalblue"]),
+        ...         question_2=aes.Indexed(fill_color=["palegreen", "forestgreen"]),
         ...     ),
         ... )
+
         ```
     """
 
@@ -244,7 +249,7 @@ class Count:
         >>> # Heat map with opacity gradient
         >>> mode = Count(
         ...     aes=aes.Indexed(
-        ...         fill_color="#f97316",
+        ...         fill_color="darkorange",
         ...         fill_opacity=linspace(0.0, 1.0, num=6),
         ...     ),
         ... )
@@ -253,13 +258,14 @@ class Count:
         >>> mode = Count(
         ...     aes=aes.ByGroup(
         ...         group_a=aes.Indexed(
-        ...             fill_color="#ef4444", fill_opacity=linspace(0.2, 1.0, num=5)
+        ...             fill_color="crimson", fill_opacity=linspace(0.2, 1.0, num=5)
         ...         ),
         ...         group_b=aes.Indexed(
-        ...             fill_color="#3b82f6", fill_opacity=linspace(0.2, 1.0, num=5)
+        ...             fill_color="royalblue", fill_opacity=linspace(0.2, 1.0, num=5)
         ...         ),
         ...     ),
         ... )
+
         ```
     """
 
@@ -316,7 +322,7 @@ class Display:
             "status_map",
             outline,
             mode=Display(aes=aes.Indexed(
-                fill_color=["#f3f4f6", "#22c55e", "#f59e0b", "#ef4444"]
+                fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
             ))
         )
 
@@ -440,6 +446,7 @@ def normalize_mode(mode: ModeType) -> Single | Multiple | Cycle | Count:
         Single(selected=None, allow_deselect=True, aes=None)
         >>> normalize_mode(Multiple(max_selection=3))
         Multiple(selected=None, max_selection=3, aes=None)
+
         ```
     """
     if mode == "single":
@@ -476,6 +483,7 @@ def initial_value_from_mode(
         {'a': 1, 'b': 1}
         >>> initial_value_from_mode(Count(values={"r1": 3}))
         {'r1': 3}
+
         ```
     """
     if isinstance(mode, Single) and mode.selected is not None:

@@ -4,7 +4,6 @@ This module provides the update_map function for updating
 map components without full re-render.
 """
 
-from collections.abc import Mapping
 from typing import Any
 
 from shiny.module import resolve_id
@@ -14,7 +13,7 @@ from ..aes._core import BaseAesthetic, ByGroup, ByState
 from ..types import CountMap, TooltipMap
 
 # Type alias for aes parameter
-AesType = ByGroup | ByState | BaseAesthetic | Mapping[str, Mapping[str, Any] | None] | None
+AesType = ByGroup | ByState | BaseAesthetic | None
 
 
 def update_map(
@@ -25,45 +24,34 @@ def update_map(
     tooltips: TooltipMap = None,
     session: Session | None = None,
 ) -> None:
-    """Update an input_map or output_map without full re-render.
+    """Change an input_map's selection from the server.
 
-    For input_map: Updates aesthetics and selection state.
-    For output_map: Updates aesthetics only (use @render_map for data changes).
+    ``update_map(id, value=...)`` sets the selection of an ``input_map``, for example
+    to clear it with a button. To change the colors of a map as data changes, use
+    ``output_map`` with ``@render_map``.
 
     Args:
-        id: The map element ID
-        aes: Aesthetic configuration (ByGroup, ByState, or BaseAesthetic)
-        value: (input_map only) Selection state; pass {} to clear all selections
-        tooltips: Region tooltips
-        session: A Session instance. If not provided, it is inferred via get_current_session()
+        id: The map element ID.
+        aes: Not usable yet: it does not update the look (#155).
+        value: Selection state of an ``input_map``, as in ``input_map(value=)``;
+            ``{}`` clears it.
+        tooltips: Region tooltips. On an ``input_map``, pass ``value`` with it, or the
+            selection goes back to the initial one (#155).
+        session: A Session instance. If not provided, it is inferred via
+            get_current_session().
 
     Examples:
-        ```pycon
-        from shinymap import aes
-        from shinymap.ui import update_map
+        ```python
+        from shinymap import update_map
 
-        # Update aesthetics with ByGroup (per-region colors)
-        update_map("my_map", aes=aes.ByGroup(
-            region1=aes.Shape(fill_color="#ff0000"),
-            region2=aes.Shape(fill_color="#00ff00"),
-        ))
+        @reactive.effect
+        @reactive.event(input.clear)
+        def _():
+            update_map("my_map", value={})  # clear the selection
 
-        # Update with ByState (base/select/hover)
-        update_map("my_map", aes=aes.ByState(
-            base=aes.Shape(fill_color="#e2e8f0"),
-            select=aes.Shape(fill_color="#bfdbfe"),
-        ))
-
-        # Clear all selections (input_map only)
-        update_map("my_map", value={})
-
-        # Set specific selections (input_map only)
+        # Select two regions
         update_map("my_map", value={"region1": 1, "region2": 1})
         ```
-    Note:
-        - Uses shallow merge semantics: new properties override existing ones
-        - Properties not specified are left unchanged
-        - For output_map data updates, use @render_map re-execution instead
     """
     session = require_active_session(session)
 

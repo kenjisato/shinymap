@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from .aes._core import BaseAesthetic, ByGroup, ByState
 from .types import CountMap, TooltipMap
-from .uicore._util import _normalize_outline, _strip_none, _validate_value
+from .uicore._util import _validate_value
 
 if TYPE_CHECKING:
     from .outline import Outline
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 ResolvedAesType = ByGroup | None
 
 # Type aliases
-AesType = ByGroup | ByState | BaseAesthetic | Mapping[str, Mapping[str, Any] | None] | None
+AesType = ByGroup | ByState | BaseAesthetic | None
 
 
 def _viewbox_to_str(view_box: tuple[float, float, float, float] | str | None) -> str | None:
@@ -64,6 +64,7 @@ class MapBuilder:
         view_box: tuple[float, float, float, float] | None = None,
         _outline: Outline | None = None,
         _resolved_aes: ResolvedAesType = None,
+        _mode: Any = None,
     ):
         """Internal constructor - use Map() function instead.
 
@@ -73,6 +74,7 @@ class MapBuilder:
             view_box: ViewBox as tuple (x, y, width, height)
             _outline: (Private) Full Outline object for StillLife analysis
             _resolved_aes: (Private) Pre-resolved ByGroup aesthetics from Wash
+            _mode: (Private) Mode object, so StillLife can render indexed aesthetics
         """
         self._regions: Mapping[str, Any] | None = regions
         self._tooltips = tooltips
@@ -83,6 +85,7 @@ class MapBuilder:
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
+        self._mode: Any = _mode
 
     def with_tooltips(self, tooltips: TooltipMap) -> MapBuilder:
         """Set region tooltips."""
@@ -95,8 +98,10 @@ class MapBuilder:
         Values determine both visual state and selection:
         - value = 0: not selected (base aesthetic)
         - value > 0: selected (select aesthetic applied)
+
+        Integer-like values (e.g. numpy ints from pandas) are converted to ``int``.
         """
-        self._value = value
+        self._value = _validate_value(value, "value")
         return self
 
     def with_view_box(self, view_box: tuple[float, float, float, float]) -> MapBuilder:
@@ -113,50 +118,43 @@ class MapBuilder:
         self._aes = aes
         return self
 
+    def with_fill_color(self, fill_color: Mapping[str, str]) -> MapBuilder:
+        """Color regions by ID, e.g. with the output of ``aes.color.scale_sequential``.
+
+        Each entry becomes ``aes.Shape(fill_color=...)`` for that region, layered
+        over any aes already set: other properties of the region are kept.
+
+        Args:
+            fill_color: Mapping of region ID to color.
+
+        Examples:
+            ```pycon
+            @render_map
+            def my_map():
+                colors = scale_sequential(counts, region_ids, max_count=5)
+                return Map().with_value(counts).with_fill_color(colors)
+
+            ```
+        """
+        from .aes._core import ByGroup, ShapeAesthetic
+        from .uicore._wash import layer_user_aes
+
+        fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
+        self._aes = layer_user_aes(self._aes, fills)
+        return self
+
     def with_layers(self, layers: Mapping[str, list[str] | None]) -> MapBuilder:
         """Set layer configuration.
 
         Args:
-            layers: Nested dict with keys 'underlay', 'overlay', 'hidden'
+            layers: Region or group IDs per layer, with keys 'underlay', 'overlay',
+                'annotation', 'hidden'
         """
+        from .outline._outline import reject_plural_layer_keys
+
+        reject_plural_layer_keys(layers, "layers=")
         self._layers = layers
         return self
-
-    def with_outline_metadata(self, metadata: Mapping[str, Any]) -> MapBuilder:
-        """Set outline metadata (viewBox, groups)."""
-        self._outline_metadata = metadata
-        return self
-
-    def as_json(self) -> Mapping[str, Any]:
-        """Convert to JSON dict for JavaScript consumption.
-
-        Returns snake_case keys. JavaScript (shinymap-shiny.js) handles
-        conversion to camelCase.
-        """
-        data: dict[str, Any] = {}
-
-        if self._regions is not None:
-            data["regions"] = _normalize_outline(self._regions)
-        if self._tooltips is not None:
-            data["tooltips"] = self._tooltips
-        if self._value is not None:
-            data["value"] = self._value
-        if self._view_box is not None:
-            data["view_box"] = _viewbox_to_str(self._view_box)
-        if self._aes is not None:
-            # Use to_js_dict() for aes objects, pass through dicts
-            if hasattr(self._aes, "to_js_dict"):
-                data["aes"] = self._aes.to_js_dict()
-            elif hasattr(self._aes, "to_dict"):
-                data["aes"] = self._aes.to_dict()
-            else:
-                data["aes"] = self._aes
-        if self._layers is not None:
-            data["layers"] = self._layers
-        if hasattr(self, "_outline_metadata") and self._outline_metadata is not None:
-            data["outline_metadata"] = self._outline_metadata
-
-        return _strip_none(data)
 
 
 def Map(
@@ -166,6 +164,7 @@ def Map(
     tooltips: dict[str, str] | None = None,
     value: dict[str, int] | None = None,
     aes: AesType = None,
+    fill_color: Mapping[str, str] | None = None,
     layers: Mapping[str, list[str] | None] | None = None,
 ) -> MapBuilder:
     """Create map from Outline object.
@@ -185,7 +184,10 @@ def Map(
             - value > 0: selected (select aesthetic applied)
         aes: Aesthetic configuration (ByGroup, ByState, or BaseAesthetic).
             ByState and single aesthetics apply to every region.
-        layers: Layer configuration (nested dict: underlay, overlay, hidden)
+        fill_color: Mapping of region ID to fill color, e.g. from
+            ``aes.color.scale_sequential``. Layered over ``aes``.
+        layers: Region or group IDs per layer (keys: underlay, overlay, annotation,
+            hidden)
 
     Examples:
         ```pycon
@@ -198,12 +200,18 @@ def Map(
         @render_map
         def my_map():
             return Map().with_value(counts)
+
+        # Coloring by value
+        @render_map
+        def my_map():
+            return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
+
         ```
     Returns:
         MapBuilder instance for method chaining
     """
     # Validate value (must be non-negative integers)
-    _validate_value(value, "value")
+    value = _validate_value(value, "value")
 
     if outline is None:
         # No outline provided - will be merged from output_map() static params
@@ -230,6 +238,8 @@ def Map(
         builder = builder.with_value(value)
     if aes is not None:
         builder = builder.with_aes(aes)
+    if fill_color is not None:
+        builder = builder.with_fill_color(fill_color)
     if layers is not None:
         builder = builder.with_layers(layers)
 

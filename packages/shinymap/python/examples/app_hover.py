@@ -59,7 +59,7 @@ _ui_stroke_and_fill = ui.card(
         "stroke_and_fill",
         DEMO_OUTLINE,
         mode="multiple",
-        aes=aes.ByState(hover=aes.Shape(stroke_width=2, fill_color="#bfdbfe")),
+        aes=aes.ByState(hover=aes.Shape(stroke_width=2, fill_color="lightblue")),
     ),
 )
 
@@ -73,7 +73,7 @@ _ui_subtle = ui.card(
             "subtle",
             DEMO_OUTLINE,
             mode="multiple",
-            aes=aes.ByState(hover=aes.Shape(stroke_color="#60a5fa", stroke_width=1)),
+            aes=aes.ByState(hover=aes.Shape(stroke_color="cornflowerblue", stroke_width=1)),
         ),
     ),
 )
@@ -88,7 +88,7 @@ _ui_stroke_color = ui.card(
         DEMO_OUTLINE,
         tooltips=TOOLTIPS,
         mode="multiple",
-        aes=aes.ByState(hover=aes.Shape(stroke_color="#ef4444", stroke_width=2)),
+        aes=aes.ByState(hover=aes.Shape(stroke_color="crimson", stroke_width=2)),
     ),
 )
 
@@ -101,7 +101,7 @@ _ui_fill_color = ui.card(
         "fill_color",
         DEMO_OUTLINE,
         mode="multiple",
-        aes=aes.ByState(hover=aes.Shape(fill_color="#fef08a")),
+        aes=aes.ByState(hover=aes.Shape(fill_color="khaki")),
     ),
 )
 
@@ -117,8 +117,8 @@ _ui_combined = ui.card(
         aes=aes.ByState(
             hover=aes.Shape(
                 stroke_width=3,
-                fill_color="#fef08a",
-                stroke_color="#3b82f6",
+                fill_color="khaki",
+                stroke_color="royalblue",
             )
         ),
     ),

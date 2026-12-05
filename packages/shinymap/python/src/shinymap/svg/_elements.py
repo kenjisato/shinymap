@@ -16,13 +16,13 @@ Important note on aesthetics:
 
 Example:
     >>> from shinymap.svg import Circle
-    >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+    >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
     >>> circle.bounds()
     (50.0, 50.0, 150.0, 150.0)
     >>> circle.to_dict()
-    {'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50, 'fill': '#ff0000'}
+    {'type': 'circle', 'cx': 100, 'cy': 100, 'r': 50, 'fill': 'red'}
     >>> str(circle)  # SVG rendering from svg.py
-    '<circle cx="100" cy="100" r="50" fill="#ff0000"/>'
+    '<circle cx="100" cy="100" r="50" fill="red"/>'
 """
 
 from __future__ import annotations
@@ -61,6 +61,7 @@ class Circle(svg.Circle, ShinymapElementMixin):
         >>> circle = Circle(cx=100, cy=100, r=50)
         >>> circle.bounds()
         (50.0, 50.0, 150.0, 150.0)
+
         ```
     """
 
@@ -89,6 +90,7 @@ class Rect(svg.Rect, ShinymapElementMixin):
         >>> rect = Rect(x=10, y=20, width=100, height=80)
         >>> rect.bounds()
         (10.0, 20.0, 110.0, 100.0)
+
         ```
     """
 
@@ -125,6 +127,7 @@ class Path(svg.Path, ShinymapElementMixin):
         >>> path = Path(d=[M(0, 0), L(100, 0), L(100, 100), Z()])
         >>> path.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -138,7 +141,8 @@ class Polygon(svg.Polygon, ShinymapElementMixin):
     """Polygon element with bounds calculation and JSON serialization.
 
     Inherits all attributes from svg.Polygon:
-        points: List of coordinates [x1, y1, x2, y2, ...]
+        points: List of coordinates [x1, y1, x2, y2, ...]. In a dict for
+            ``from_dict()`` it may also be an SVG points string ("0,0 10,0 5,8").
         fill: Fill color (preserved but not used by shinymap)
         stroke: Stroke color (preserved but not used by shinymap)
         ... and all other svg.Polygon attributes
@@ -148,6 +152,7 @@ class Polygon(svg.Polygon, ShinymapElementMixin):
         >>> polygon = Polygon(points=[0, 0, 100, 0, 100, 100, 0, 100])
         >>> polygon.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -174,6 +179,7 @@ class Ellipse(svg.Ellipse, ShinymapElementMixin):
         >>> ellipse = Ellipse(cx=100, cy=100, rx=50, ry=30)
         >>> ellipse.bounds()
         (50.0, 70.0, 150.0, 130.0)
+
         ```
     """
 
@@ -200,6 +206,7 @@ class Line(svg.Line, ShinymapElementMixin):
         >>> line = Line(x1=0, y1=0, x2=100, y2=100)
         >>> line.bounds()
         (0.0, 0.0, 100.0, 100.0)
+
         ```
     """
 
@@ -212,14 +219,20 @@ class Line(svg.Line, ShinymapElementMixin):
 class Text(svg.Text, ShinymapElementMixin):
     """Text element with bounds calculation and JSON serialization.
 
-    Inherits all attributes from svg.Text:
+    Inherits all attributes from svg.Text. The map draws these:
         x: Text anchor x coordinate
         y: Text anchor y coordinate
         text: Text content (via Element.text field)
-        font_size: Font size (preserved but not used by shinymap)
-        font_family: Font family (preserved but not used by shinymap)
-        fill: Text color (preserved but not used by shinymap)
-        ... and all other svg.Text attributes
+        font_size: Font size in viewBox units
+        font_family, font_weight, font_style: As in SVG
+        text_anchor: Horizontal alignment at x ("start", "middle", "end")
+        dominant_baseline: Vertical alignment at y (e.g. "middle", "central")
+        transform: SVG transform, e.g. to rotate a label
+
+    In ``Outline.from_dict`` the same names are keys, e.g.
+    ``{"type": "text", "x": 50, "y": 50, "text": "A", "text_anchor": "middle"}``.
+    The text color comes from ``aes.Text``; ``fill`` and ``stroke`` on the element
+    are preserved but not used by shinymap.
 
     Note:
         Bounds calculation for text is approximate (position only).
@@ -232,6 +245,7 @@ class Text(svg.Text, ShinymapElementMixin):
         >>> text = Text(x=100, y=100, text="Hello")
         >>> text.bounds()  # Approximate bounds
         (100.0, 100.0, 101.0, 101.0)
+
         ```
     """
 
@@ -277,6 +291,7 @@ def is_stroke_only_candidate(elements: list) -> bool:
         True
         >>> is_stroke_only_candidate([Path(d="M 0 0 L 100 0 L 100 100 Z")])
         False
+
         ```
     """
     if not elements:

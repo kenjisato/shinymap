@@ -53,27 +53,8 @@ def test_map_builder_with_view_box():
     view_box_tuple = (0.0, 0.0, 100.0, 100.0)
 
     builder = Map(geo).with_view_box(view_box_tuple)
-    json_output = builder.as_json()
 
-    # as_json() returns snake_case; JS handles camelCase conversion
-    assert json_output["view_box"] == "0.0 0.0 100.0 100.0"
-
-
-@pytest.mark.unit
-def test_map_builder_with_aes():
-    """Test Map builder with aesthetic configuration."""
-    geo = Outline.from_dict({"a": ["M0 0 L10 0 L10 10 L0 10 Z"]})
-
-    aes_config = {
-        "base": {"fillColor": "#e2e8f0"},
-        "hover": {"strokeWidth": 2},
-    }
-
-    builder = Map(geo).with_aes(aes_config)
-    json_output = builder.as_json()
-
-    assert json_output["aes"]["base"]["fillColor"] == "#e2e8f0"
-    assert json_output["aes"]["hover"]["strokeWidth"] == 2
+    assert builder._view_box == view_box_tuple
 
 
 @pytest.mark.unit
@@ -87,25 +68,8 @@ def test_map_builder_with_layers():
     }
 
     builder = Map(geo).with_layers(layers_config)
-    json_output = builder.as_json()
 
-    assert json_output["layers"]["overlay"] == ["overlay"]
-    assert json_output["layers"]["hidden"] == ["b"]
-
-
-@pytest.mark.unit
-def test_map_as_json():
-    """Test Map builder as_json() output."""
-    geo = Outline.from_dict({"a": ["M0 0"], "b": ["M10 10"]})
-
-    # Selection is now derived from value > 0 (no separate active param)
-    builder = Map(geo, value={"a": 1, "b": 0})
-    json_output = builder.as_json()
-
-    # Check that regions is normalized
-    assert "regions" in json_output
-    # Check that value is included (value > 0 means selected)
-    assert json_output["value"] == {"a": 1, "b": 0}
+    assert builder._layers == layers_config
 
 
 @pytest.mark.unit
@@ -207,3 +171,41 @@ class TestValueValidation:
         # Should not raise
         builder = Map(geo, value=None)
         assert builder._value is None
+
+
+class TestValueCoercion:
+    """Integer-like values (e.g. numpy ints from pandas) are accepted as plain ints."""
+
+    @pytest.mark.unit
+    def test_numpy_ints_are_coerced(self):
+        import json
+
+        np = pytest.importorskip("numpy")
+
+        geo = Outline.from_dict({"a": ["M0 0"], "b": ["M10 10"]})
+        builder = Map(geo, value={"a": np.int64(3), "b": np.int32(0)})
+
+        assert builder._value == {"a": 3, "b": 0}
+        assert all(type(v) is int for v in builder._value.values())
+        json.dumps(builder._value)  # serializable for the payload
+
+    @pytest.mark.unit
+    def test_with_value_is_validated(self):
+        with pytest.raises(ValueError, match=r"value\['a'\] must be non-negative"):
+            Map().with_value({"a": -1})
+
+    @pytest.mark.unit
+    def test_with_value_coerces(self):
+        np = pytest.importorskip("numpy")
+
+        assert Map().with_value({"a": np.int64(2)})._value == {"a": 2}
+
+    @pytest.mark.unit
+    def test_bools_become_0_and_1(self):
+        assert Map().with_value({"a": True, "b": False})._value == {"a": 1, "b": 0}
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("bad", [0.5, "1", None])
+    def test_non_integers_rejected(self, bad):
+        with pytest.raises(ValueError, match="must be an integer"):
+            Map().with_value({"a": bad})

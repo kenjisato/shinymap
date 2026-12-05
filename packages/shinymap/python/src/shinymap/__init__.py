@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from . import aes, outline, svg, types, ui, utils
 from ._map import Map
@@ -19,11 +19,13 @@ from .relative import (
 
 # Re-export from ui for convenience
 from .ui import (
+    default_wash,
     input_checkbox_group,
     input_map,
     input_radio_buttons,
     output_map,
     render_map,
+    swatches,
     update_map,
 )
 from .uicore import Wash
@@ -34,6 +36,7 @@ __all__ = [
     "Map",
     "StillLife",
     "render_map",
+    "swatches",
     "input_map",
     "input_radio_buttons",
     "input_checkbox_group",
@@ -41,6 +44,7 @@ __all__ = [
     "update_map",
     # Wash factory (watercolor-inspired aesthetic configuration)
     "Wash",
+    "default_wash",  # the Wash behind input_map/output_map/render_map
     # Aesthetic module (aes.Shape(), aes.Line(), aes.color, aes.line, aes.default)
     "aes",
     # PARENT proxy and relative expressions

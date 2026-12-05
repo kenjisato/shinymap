@@ -16,8 +16,8 @@ _ui_single = ui.card(
                 # Create Wash with default aesthetics
                 wc = Wash(
                     shape=aes.ByState(
-                        base=aes.Shape(fill_color="#f0f9ff", stroke_color="#0369a1"),
-                        select=aes.Shape(fill_color="#7dd3fc"),
+                        base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+                        select=aes.Shape(fill_color="lightskyblue"),
                     ),
                 )
 

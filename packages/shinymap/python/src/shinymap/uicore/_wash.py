@@ -7,7 +7,7 @@ layer that all maps in your app will build upon.
 from __future__ import annotations
 
 from collections.abc import Callable, MutableMapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..aes._core import (
@@ -19,13 +19,14 @@ from ..aes._core import (
     ShapeAesthetic,
     TextAesthetic,
 )
-from ..mode import Display, ModeType
+from ..mode import Display, ModeType, normalize_mode
 from ..types import MISSING, MissingType
 
 if TYPE_CHECKING:
     from htmltools import TagList
 
     from .._map import MapBuilder
+    from .._swatches import Swatches
     from ..outline import Outline
 
 # Type alias for Wash() aesthetic parameters
@@ -99,11 +100,30 @@ def as_user_bygroup(aes: Any) -> ByGroup:
     raise TypeError(f"Unsupported aes type: {type(aes).__name__}")
 
 
+def _fill_unset(state: BaseAesthetic, wash_state: BaseAesthetic | None) -> BaseAesthetic:
+    """Fill the properties a user's select/hover leaves unset from the wash's.
+
+    Unlike ``resolve``, this keeps PARENT expressions: they refer to the region's
+    base (or, for hover, its select), which the render chain supplies (#82).
+    Without a wash look, unset properties also come from that chain.
+    """
+    if wash_state is None:
+        return state
+    return replace(
+        state,
+        **{
+            f.name: getattr(wash_state, f.name)
+            for f in fields(state)
+            if isinstance(getattr(state, f.name), MissingType) and hasattr(wash_state, f.name)
+        },
+    )
+
+
 def _layer_by_state(lower: Any, upper: Any) -> Any:
     """Layer one user entry over another, state by state (both unresolved).
 
-    ``base`` inherits field by field; ``select`` / ``hover`` given in ``upper``
-    replace ``lower``'s (their PARENT refers to base, so they are not merged).
+    ``base``, ``select`` and ``hover`` each inherit field by field (PARENT
+    expressions are kept, to be resolved against the region's base when drawn).
     MISSING in ``upper`` keeps ``lower``; None in ``upper`` disables.
     """
     if isinstance(upper, MissingType):
@@ -119,9 +139,18 @@ def _layer_by_state(lower: Any, upper: Any) -> Any:
         base = up.base.resolve(lo.base)
     else:
         base = up.base
-    select = lo.select if isinstance(up.select, MissingType) else up.select
-    hover = lo.hover if isinstance(up.hover, MissingType) else up.hover
-    return ByState(base=base, select=select, hover=hover)
+    return ByState(
+        base=base, select=_layer_state(lo.select, up.select), hover=_layer_state(lo.hover, up.hover)
+    )
+
+
+def _layer_state(lower: Any, upper: Any) -> Any:
+    """Layer a select or hover look field by field, keeping PARENT expressions."""
+    if isinstance(upper, MissingType):
+        return lower
+    if isinstance(upper, BaseAesthetic) and isinstance(lower, BaseAesthetic):
+        return _fill_unset(upper, lower)
+    return upper
 
 
 def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
@@ -131,7 +160,9 @@ def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
     """
     lo = as_user_bygroup(lower)
     up = as_user_bygroup(upper)
-    keys = list(dict.fromkeys([*lo.keys(), *up.keys()]))
+    # Keys the upper layer sets come last: among overlapping groups the later-written
+    # one wins, and the upper layer (e.g. Map()) must win over the lower one.
+    keys = [k for k in lo.keys() if k not in up] + list(up.keys())
     return ByGroup(**{k: _layer_by_state(lo.get(k, MISSING), up.get(k, MISSING)) for k in keys})
 
 
@@ -189,6 +220,11 @@ class WashConfig:
 
         if isinstance(wash_state, ByState):
             base = wash_state.base if isinstance(wash_state.base, BaseAesthetic) else lib_base
+            if kind == "text":
+                # The browser has no text defaults of its own: it would fill what
+                # the text base leaves unset from its shape defaults, giving text
+                # a stroke (#131). Send the text base complete.
+                base = _fill_unset(base, lib_base)
             select = wash_state.select if isinstance(wash_state.select, BaseAesthetic) else None
             # hover: use wash if set, else library default
             if isinstance(wash_state.hover, BaseAesthetic):
@@ -241,16 +277,17 @@ class WashConfig:
             ```pycon
             >>> from shinymap import Wash, aes, PARENT, Outline
             >>> wc = Wash(shape=aes.ByState(
-            ...     base=aes.Shape(fill_color="#e5e7eb", stroke_width=1.0),
+            ...     base=aes.Shape(fill_color="gainsboro", stroke_width=1.0),
             ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
             ... ))
             >>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
-            >>> resolved = wc.config.apply(aes.Shape(fill_color="#3b82f6"), outline)
+            >>> resolved = wc.config.apply(aes.Shape(fill_color="royalblue"), outline)
             >>> resolved["__all"].base.fill_color
-            '#3b82f6'
+            'royalblue'
             >>> resolved["__all"].base.stroke_width  # inherited from wash
             1.0
             >>> # hover.stroke_width is still RelativeExpr (not resolved)
+
             ```
         """
         # Get region types and groups from outline
@@ -296,8 +333,7 @@ class WashConfig:
                         resolved_select = None
                     elif isinstance(user_by_state.select, BaseAesthetic):
                         user_select = resolve_path_kind(user_by_state.select)
-                        parent = resolved_select if resolved_select else resolved_base
-                        resolved_select = user_select.resolve(parent)
+                        resolved_select = _fill_unset(user_select, resolved_select)
 
                 # Apply user hover
                 if not isinstance(user_by_state.hover, MissingType):
@@ -305,8 +341,7 @@ class WashConfig:
                         resolved_hover = None
                     elif isinstance(user_by_state.hover, BaseAesthetic):
                         user_hover = resolve_path_kind(user_by_state.hover)
-                        parent = resolved_hover if resolved_hover else resolved_base
-                        resolved_hover = user_hover.resolve(parent)
+                        resolved_hover = _fill_unset(user_hover, resolved_hover)
 
             elif isinstance(user_by_state, BaseAesthetic):
                 # Single aesthetic applies as base only
@@ -330,6 +365,40 @@ class WashConfig:
         else:
             user_by_group = ByGroup()
 
+        def applies_to(entry: Any, kind: str) -> bool:
+            """Whether a less specific entry may pass its properties to ``kind``."""
+            entry_kind = element_kind(entry)
+            return entry_kind is None or entry_kind == kind
+
+        def cascade(*entries: Any, kind: str) -> Any:
+            """Layer the user's entries, most specific first, before the wash.
+
+            A more specific entry overrides only the properties it sets; the rest
+            come from the user's less specific entries (group, type, __all) and
+            only then from the wash (see _layer_by_state for the per-state rules).
+            """
+            result: Any = MISSING
+            for i, entry in reversed(list(enumerate(entries))):
+                # The entry itself always applies; inherited ones only to their kind
+                if isinstance(entry, MissingType) or (i > 0 and not applies_to(entry, kind)):
+                    continue
+                result = (
+                    entry if isinstance(result, MissingType) else _layer_by_state(result, entry)
+                )
+            return result
+
+        def group_entries(region_id: str) -> list[Any]:
+            """User entries of the groups holding the region, in ByGroup order.
+
+            The order is the user's: a group written later in ByGroup wins a
+            conflict, whatever the order of the outline's _metadata.groups.
+            """
+            return [
+                entry
+                for name, entry in user_by_group.items()
+                if region_id in geo_groups.get(name, ())
+            ]
+
         # Build result ByGroup
         result_entries: dict[str, ByState | BaseAesthetic | None | MissingType] = {}
 
@@ -349,18 +418,21 @@ class WashConfig:
             elem_type = type_key[2:]  # Remove "__" prefix
 
             # A user-level __all (e.g. aes=aes.Shape(...)) must beat the wash's
-            # type default, which JS looks up before __all.
-            if (
-                isinstance(user_type, MissingType)
-                and not isinstance(user_all, MissingType)
-                and element_kind(user_all) == elem_type
-            ):
-                user_type = user_all
+            # type default, which JS looks up before __all. One written for no
+            # kind (aes.ByState(select=None)) applies to every kind (#149).
+            if not isinstance(user_all, MissingType) and applies_to(user_all, elem_type):
+                user_type = cascade(user_type, user_all, kind=elem_type)
 
             # Add entry if:
             # - user explicitly provided it, OR
             # - wash config has a non-MISSING value for this type
-            if not isinstance(user_type, MissingType) or not isinstance(wash_attr, MissingType):
+            # __text is always sent, for the same reason as in get_by_state_for_kind:
+            # without it the browser draws text with the __all (shape) look.
+            if (
+                type_key == "__text"
+                or not isinstance(user_type, MissingType)
+                or not isinstance(wash_attr, MissingType)
+            ):
                 result_entries[type_key] = resolve_by_state(user_type, elem_type)
 
         # 3. Add group entries
@@ -368,14 +440,33 @@ class WashConfig:
             user_group = user_by_group.get(group_name, MISSING)
             if not isinstance(user_group, MissingType):
                 # Groups default to shape type
-                result_entries[group_name] = resolve_by_state(user_group, "shape")
+                chain = cascade(
+                    user_group, user_by_group.get("__shape", MISSING), user_all, kind="shape"
+                )
+                result_entries[group_name] = resolve_by_state(chain, "shape")
 
         # 4. Add individual region entries
         for region_id in outline.regions:
             user_region = user_by_group.get(region_id, MISSING)
-            if not isinstance(user_region, MissingType):
-                elem_type = region_types.get(region_id, "shape")
-                result_entries[region_id] = resolve_by_state(user_region, elem_type)
+            in_groups = group_entries(region_id)
+            elem_type = region_types.get(region_id, "shape")
+            # A region gets its own merged entry when the group entry cannot stand
+            # in for it: it is in several groups with entries (JS looks up one entry
+            # per region, so the merge has to be here), or it is not a shape (group
+            # entries are resolved as shapes, with __shape, not its own type).
+            if (
+                not isinstance(user_region, MissingType)
+                or len(in_groups) > 1
+                or (in_groups and elem_type != "shape")
+            ):
+                chain = cascade(
+                    user_region,
+                    *reversed(in_groups),  # most specific first: the last written
+                    user_by_group.get(f"__{elem_type}", MISSING),
+                    user_all,
+                    kind=elem_type,
+                )
+                result_entries[region_id] = resolve_by_state(chain, elem_type)
 
         return ByGroup(**result_entries)
 
@@ -394,6 +485,7 @@ class WashResult:
         self,
         outline: Outline,
         *,
+        mode: ModeType | Display | None = None,
         aes: AesParam = MISSING,
         value: dict[str, int] | None = None,
         tooltips: dict[str, str] | None = None,
@@ -409,8 +501,11 @@ class WashResult:
 
         Args:
             outline: Outline object with regions and metadata
+            mode: Mode the picture represents (e.g. ``Cycle(n=4, aes=aes.Indexed(...))``).
+                Needed for indexed aesthetics; selection-only pictures can omit it.
             aes: Aesthetic overrides (merged with wash defaults)
-            value: Region values (determines selection state)
+            value: Region values (determines selection state, or the index for
+                indexed aesthetics)
             tooltips: Region tooltips
             view_box: Override viewBox tuple
             layers: Layer configuration
@@ -420,12 +515,12 @@ class WashResult:
 
         Examples:
             >>> from shinymap import Wash, StillLife, aes, Outline
-            >>> wc = Wash(shape=aes.Shape(fill_color="#e2e8f0"))
+            >>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
             >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
             >>> builder = wc.build(outline, value={"a": 1})
             >>> pic = StillLife(builder)  # doctest: +SKIP
             >>> pic.aes("a")  # doctest: +SKIP
-            {'fill_color': '#e2e8f0', ...}
+            {'fill_color': 'gainsboro', ...}
         """
         from .._map import MapBuilder
 
@@ -442,12 +537,58 @@ class WashResult:
             view_box=view_box or outline.viewbox(),
             _outline=merged_outline,
             _resolved_aes=resolved_aes,
+            _mode=normalize_mode(mode) if isinstance(mode, str) else mode,
         )
 
         if value is not None:
             builder = builder.with_value(value)
 
         return builder
+
+    def swatches(
+        self,
+        mode: ModeType | Display = "multiple",
+        *,
+        aes: AesParam = MISSING,
+    ) -> "Swatches":  # noqa: UP037
+        """Check the look of a map before you use it.
+
+        Takes the ``mode=`` and ``aes=`` you are about to give ``input_map`` /
+        ``output_map`` and draws a sample of each kind of region (shape, line,
+        text) in each state: the hovered look (samples with a mouse pointer)
+        above the look without hover, in a column per value the mode can take
+        (not selected / selected; each ``Count`` or ``Cycle`` value; each
+        ``Display`` index). Each sample is drawn by ``StillLife``, so the map
+        looks the same. Once the swatches look right, pass the same ``mode`` and
+        ``aes`` to the map.
+
+        Args:
+            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
+                (or ``max_count``) and one more column, "≥ k", showing that the
+                look stops changing there.
+            aes: The map's ``aes``.
+
+        Returns:
+            ``Swatches``: displays in Jupyter and Quarto; ``to_svg()`` gives the SVG.
+
+        Examples:
+            ```pycon
+            >>> from shinymap import aes, input_map, swatches
+            >>> from shinymap.mode import Cycle
+            >>> from shinymap.aes.color import HUE_CYCLE_4
+            >>> mode = Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4))
+            >>> look = aes.ByState(hover=aes.Shape(stroke_color="black", stroke_width=2))
+            >>> sw = swatches(mode, aes=look)  # check: displays in Jupyter and Quarto
+            >>> sw.to_svg().startswith("<svg")
+            True
+            >>> # then use the same mode and look:
+            >>> # input_map("rating", outline, mode=mode, aes=look)
+
+            ```
+        """
+        from .._swatches import Swatches
+
+        return Swatches(self, mode, aes)
 
     def input_map(
         self,
@@ -466,7 +607,27 @@ class WashResult:
         class_: str | None = None,
         style: MutableMapping[str, str] | None = None,
     ) -> TagList:
-        """Create interactive map with Wash aesthetics applied.
+        """A map whose regions the user clicks to choose, as a Shiny input.
+
+        ``shinymap.input_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look.
+
+        ``input.<id>()`` depends on the mode:
+
+        - ``"single"`` / ``Single()``: the selected region ID (``str``), or
+          ``None`` when nothing is selected, as before the first click.
+        - ``"multiple"`` / ``Multiple()``: a ``tuple[str, ...]`` of selected
+          region IDs, ``()`` before the first click, like
+          ``ui.input_checkbox_group``. The order is not meaningful; sort it if it
+          matters.
+        - ``Cycle()`` / ``Count()``: a ``dict[str, int]`` from region ID to its
+          count.
+
+        With ``raw=True`` every mode gives the ``dict[str, int]``.
+
+        The map fills a box of ``width`` by ``height`` (``"100%"`` by
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centered in
+        the box, so the height is enough to size it.
 
         Args:
             id: Input ID for Shiny
@@ -475,11 +636,13 @@ class WashResult:
             tooltips: Region tooltips as {region_id: tooltip_text}
             aes: Aesthetic overrides (ByGroup, ByState, or BaseAesthetic).
                 Merged with Wash defaults.
-            value: Initial selection state
+            value: Initial selection state as {region_id: count}, e.g.
+                ``{"r1": 1}`` to start with ``r1`` selected
             view_box: Override viewBox tuple
-            layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
+            layers: Region or group IDs per layer, e.g.
+                ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
             raw: If True, return raw dict[str, int] value instead of transformed
-                types (str for single, list for multiple). Useful when you need
+                types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
             width: Container width (CSS)
             height: Container height (CSS)
@@ -488,6 +651,26 @@ class WashResult:
 
         Returns:
             TagList with the map component
+
+        Examples:
+            ```pycon
+            >>> from shinymap import Outline, input_map
+            >>> outline = Outline.from_dict({
+            ...     "a": "M 0 0 L 10 0 L 10 10 Z",
+            ...     "b": "M 0 0 L 0 10 L 10 10 Z",
+            ... })
+            >>> _ = input_map(
+            ...     "region",
+            ...     outline,
+            ...     mode="multiple",
+            ...     tooltips={"a": "Region A", "b": "Region B"},
+            ...     value={"a": 1},
+            ... )
+
+            ```
+
+            In the server, ``input.region()`` is ``("a",)`` until the user
+            clicks.
         """
         from ._input_map import _input_map
 
@@ -525,7 +708,16 @@ class WashResult:
         class_: str | None = None,
         style: MutableMapping[str, str] | None = None,
     ) -> TagList:
-        """UI placeholder for a @render_map output with Wash aesthetics.
+        """The place in the UI where a `render_map` output is drawn.
+
+        ``shinymap.output_map`` exports this method, bound to `default_wash`;
+        a `Wash` you make has the same method with its own look. The
+        ``@render_map`` function with the same name as ``id`` fills it with a
+        `Map`. Give the outline here or in ``Map(outline)``.
+
+        The map fills a box of ``width`` by ``height`` (``"100%"`` by
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centered in
+        the box.
 
         Args:
             id: Output ID (must match @render_map function name)
@@ -536,7 +728,8 @@ class WashResult:
             aes: Group-wise aesthetic overrides
             tooltips: Optional static tooltips
             view_box: Optional viewBox tuple
-            layers: Layer configuration {underlays: [...], overlays: [...], hidden: [...]}
+            layers: Region or group IDs per layer, e.g.
+                ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes
@@ -556,9 +749,10 @@ class WashResult:
             ...     "status_map",
             ...     outline,
             ...     mode=Display(aes=aes.Indexed(
-            ...         fill_color=["#f3f4f6", "#22c55e", "#f59e0b", "#ef4444"]
+            ...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
             ...     ))
             ... )
+
             ```
         """
         from ._output_map import _output_map
@@ -591,10 +785,38 @@ class WashResult:
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:
-        """Shiny render decorator with Wash aesthetics.
+        """Decorator for the server function that draws an `output_map`.
 
-        Works exactly like the base render_map decorator.
-        Wash aesthetics are applied via output_map().
+        ``shinymap.render_map`` exports this method, bound to `default_wash`.
+        The decorated function's name is the output ID, and it returns a `Map`. The look
+        comes from the `output_map` with that ID (its wash and ``aes``), with
+        the `Map`'s own ``aes`` and ``fill_color`` layered on top.
+
+        Args:
+            fn: The function to decorate; returns a `Map` (or `MapBuilder`).
+
+        Returns:
+            A Shiny render function.
+
+        Examples:
+            ```python
+            from shiny import App, ui
+            from shinymap import Map, Outline, output_map, render_map
+
+            outline = Outline.from_dict({
+                "a": "M 0 0 L 10 0 L 10 10 Z",
+                "b": "M 0 0 L 0 10 L 10 10 Z",
+            })
+
+            app_ui = ui.page_fluid(output_map("counts", outline))
+
+            def server(input, output, session):
+                @render_map
+                def counts():
+                    return Map(fill_color={"a": "khaki", "b": "orange"})
+
+            app = App(app_ui, server)
+            ```
         """
         from ._render_map import _render_map
 
@@ -619,7 +841,7 @@ def Wash(
         Can be:
         - ByState: Full state configuration (base, select, hover)
         - ShapeAesthetic: Base state only (via aes.Shape())
-        - dict: Shorthand for base state (e.g., {"fill_color": "#f0f9ff"})
+        - dict: Shorthand for base state (e.g., {"fill_color": "aliceblue"})
         - None: Shapes invisible/disabled
         - MISSING: Inherit library defaults
     line
@@ -647,21 +869,21 @@ def Wash(
     >>> # Full form with ByState for each element type
     >>> wc = Wash(
     ...     shape=aes.ByState(
-    ...         base=aes.Shape(fill_color="#f0f9ff", stroke_color="#0369a1"),
-    ...         select=aes.Shape(fill_color="#7dd3fc"),
+    ...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+    ...         select=aes.Shape(fill_color="lightskyblue"),
     ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
     ...     ),
     ...     line=aes.ByState(
-    ...         base=aes.Line(stroke_color="#0369a1"),
+    ...         base=aes.Line(stroke_color="steelblue"),
     ...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
     ...     ),
-    ...     text=aes.Text(fill_color="#0c4a6e"),  # base only shorthand
+    ...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
     ... )
     >>>
     >>> # Dict shorthand for simple base-only configuration
     >>> wc = Wash(
-    ...     shape={"fill_color": "#f0f9ff", "stroke_color": "#0369a1"},
-    ...     line={"stroke_color": "#0369a1"},
+    ...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
+    ...     line={"stroke_color": "steelblue"},
     ... )
     >>>
     >>> # Use the configured functions

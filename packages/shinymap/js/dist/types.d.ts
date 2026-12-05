@@ -169,6 +169,8 @@ export type ModeConfig = {
     maxSelection?: number;
     /** Number of states for cycle mode. Counts advance modulo n. */
     n?: number;
+    /** Count mode: highest count used to pick an indexed aesthetic (counts above share it) */
+    maxCount?: number;
     /** Indexed aesthetic for multi-state visual feedback (Cycle, Count modes) */
     aesIndexed?: AesIndexedConfig;
     /** Enable click events in display mode. Default is false. */
@@ -196,10 +198,6 @@ export declare function isRelativeExpr(value: unknown): value is RelativeExpr;
  * Resolve a RelativeExpr against a parent value.
  */
 export declare function resolveRelativeExpr(expr: RelativeExpr, parentValue: number): number;
-/**
- * Resolve a value that may be a RelativeExpr or a concrete value.
- */
-export declare function resolveValue(value: number | RelativeExpr | undefined, parentValue: number | undefined, fallback: number): number;
 export type AestheticStyle = {
     /** Fill color. Use null or "none" to disable fill. */
     fillColor?: string | null;
@@ -243,32 +241,8 @@ export type RenderedRegion = {
  * These are intentionally subtle/neutral - they serve as fallback values
  * when no aesthetics are explicitly provided. For Python Shiny apps,
  * the library defaults are provided via wash() in Python.
- *
- * React developers should use LIBRARY_AESTHETIC_DEFAULTS for a complete
- * out-of-box experience, or define their own aesthetics.
  */
 export declare const DEFAULT_AESTHETIC_VALUES: Required<ResolvedAesthetic>;
-/**
- * Library defaults for React developers.
- *
- * Use these for a polished out-of-box experience. Equivalent to Python's
- * library-supplied input_map/output_map defaults.
- *
- * Usage:
- *   <InputMap
- *     aesBase={LIBRARY_AESTHETIC_DEFAULTS.base}
- *     aesSelect={LIBRARY_AESTHETIC_DEFAULTS.select}
- *     aesHover={LIBRARY_AESTHETIC_DEFAULTS.hover}
- *     ...
- *   />
- */
-export declare const LIBRARY_AESTHETIC_DEFAULTS: {
-    base: AestheticStyle;
-    select: AestheticStyle;
-    hover: AestheticStyle;
-    line: AestheticStyle;
-    text: AestheticStyle;
-};
 /**
  * Default hover aesthetic - applied when aesHover is not provided.
  *
@@ -382,6 +356,8 @@ export type ResolveAestheticArgs = {
 };
 export type InputMapProps = {
     regions: RegionsMap;
+    /** Region IDs in drawing order; JS objects put integer-like IDs first otherwise. */
+    regionOrder?: RegionId[];
     tooltips?: TooltipMap;
     fillColor?: FillMap;
     viewBox?: string;
@@ -424,6 +400,8 @@ export type ResolveOutputAestheticArgs = {
 };
 export type OutputMapProps = {
     regions: RegionsMap;
+    /** Region IDs in drawing order; JS objects put integer-like IDs first otherwise. */
+    regionOrder?: RegionId[];
     tooltips?: TooltipMap;
     viewBox?: string;
     className?: string;

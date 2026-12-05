@@ -59,11 +59,13 @@ from ._core import Outline
 from ._export import export_svg
 from ._regions import Regions
 from ._repr_config import ReprConfig, get_repr_config, set_repr_options
+from ._sample import load_sample
 
 __all__ = [
     "Outline",
     "Regions",
     "export_svg",
+    "load_sample",
     "ReprConfig",
     "get_repr_config",
     "set_repr_options",

@@ -94,26 +94,11 @@ export function resolveRelativeExpr(expr, parentValue) {
     }
 }
 /**
- * Resolve a value that may be a RelativeExpr or a concrete value.
- */
-export function resolveValue(value, parentValue, fallback) {
-    if (value === undefined) {
-        return fallback;
-    }
-    if (isRelativeExpr(value)) {
-        return resolveRelativeExpr(value, parentValue !== null && parentValue !== void 0 ? parentValue : fallback);
-    }
-    return value;
-}
-/**
  * Reserved aesthetic values used as the root of the chain.
  *
  * These are intentionally subtle/neutral - they serve as fallback values
  * when no aesthetics are explicitly provided. For Python Shiny apps,
  * the library defaults are provided via wash() in Python.
- *
- * React developers should use LIBRARY_AESTHETIC_DEFAULTS for a complete
- * out-of-box experience, or define their own aesthetics.
  */
 export const DEFAULT_AESTHETIC_VALUES = {
     fillColor: "#f1f5f9", // slate-100: subtle, reserved default
@@ -122,49 +107,6 @@ export const DEFAULT_AESTHETIC_VALUES = {
     strokeWidth: 0.5,
     strokeDasharray: "",
     nonScalingStroke: false,
-};
-/**
- * Library defaults for React developers.
- *
- * Use these for a polished out-of-box experience. Equivalent to Python's
- * library-supplied input_map/output_map defaults.
- *
- * Usage:
- *   <InputMap
- *     aesBase={LIBRARY_AESTHETIC_DEFAULTS.base}
- *     aesSelect={LIBRARY_AESTHETIC_DEFAULTS.select}
- *     aesHover={LIBRARY_AESTHETIC_DEFAULTS.hover}
- *     ...
- *   />
- */
-export const LIBRARY_AESTHETIC_DEFAULTS = {
-    base: {
-        fillColor: "#e2e8f0", // slate-200: neutral base
-        strokeColor: "#94a3b8", // slate-400: subtle border
-        strokeWidth: 0.5,
-    },
-    select: {
-        fillColor: "#bfdbfe", // blue-200: selected highlight
-        strokeColor: "#1e40af", // blue-800: strong border
-        strokeWidth: 1,
-    },
-    hover: {
-        strokeColor: "#475569", // slate-600: darker border on hover
-        strokeWidth: {
-            __relative__: true,
-            property: "strokeWidth",
-            operator: "+",
-            operand: 0.5,
-        },
-    },
-    line: {
-        fillColor: "none",
-        strokeColor: "#94a3b8", // slate-400
-        strokeWidth: 0.5,
-    },
-    text: {
-        fillColor: "#1e293b", // slate-800
-    },
 };
 /**
  * Default hover aesthetic - applied when aesHover is not provided.
@@ -242,8 +184,9 @@ export function createRenderedRegion(id, aes, parent) {
 export function getAesForRegion(regionId, elementType, aes) {
     if (!aes)
         return undefined;
-    // 1. Check explicit region entry
-    if (aes[regionId] && !regionId.startsWith("_")) {
+    // 1. Check explicit region entry (skip the payload's reserved keys only:
+    // region IDs such as "_border" are valid and may have their own entry)
+    if (aes[regionId] && regionId !== "_metadata" && !regionId.startsWith("__")) {
         return aes[regionId];
     }
     // 2. Check named groups (from _metadata)

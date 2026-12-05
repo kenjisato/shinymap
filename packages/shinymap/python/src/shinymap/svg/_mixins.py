@@ -26,8 +26,7 @@ class BoundsMixin:
     This mixin provides bounding box calculation for all supported SVG element types.
     Bounds are calculated in the element's local coordinate system (transforms are ignored).
 
-    For accurate curve bounds in Path elements, install svgpathtools as an optional dependency.
-    Without it, curve bounds are approximated using coordinate endpoints only.
+    Path bounds are exact, curves and arcs included; see ``shinymap.utils.path_bb``.
     """
 
     def bounds(self) -> tuple[float, float, float, float]:
@@ -190,13 +189,14 @@ class JSONSerializableMixin:
         Examples:
             ```pycon
             >>> from shinymap.svg import Circle
-            >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+            >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
             >>> for key, val in circle.attrs():
             ...     print(f"{key}={val}")
             cx=100
             cy=100
             r=50
-            fill=#ff0000
+            fill=red
+
             ```
         """
         for key, val in vars(self).items():
@@ -213,8 +213,8 @@ class JSONSerializableMixin:
                 "cx": 100,
                 "cy": 100,
                 "r": 50,
-                "fill": "#ff0000",  # Preserved but not used by shinymap
-                "stroke": "#000000",
+                "fill": "red",  # Preserved but not used by shinymap
+                "stroke": "black",
                 ...
             }
 
@@ -288,6 +288,9 @@ class JSONSerializableMixin:
         if "class" in attrs:
             # class → class_ (Python reserved word)
             attrs["class_"] = attrs.pop("class").split()
+        if isinstance(attrs.get("points"), str):
+            # SVG points string ("0,0 10,0 5,8") → list of numbers, as from_svg() does
+            attrs["points"] = [float(p) for p in attrs["points"].replace(",", " ").split()]
 
         # For path elements, svg.py can accept string for d parameter
         # It will be handled by svg.py's constructor
@@ -328,11 +331,12 @@ class ShinymapElementMixin(BoundsMixin, JSONSerializableMixin):
         Examples:
             ```pycon
             >>> from shinymap.svg import Circle
-            >>> circle = Circle(cx=100, cy=100, r=50, fill="#ff0000")
+            >>> circle = Circle(cx=100, cy=100, r=50, fill="red")
             >>> repr(circle)
-            "Circle(cx=100, cy=100, r=50, fill='#ff0000')"
+            "Circle(cx=100, cy=100, r=50, fill='red')"
             >>> str(circle)  # SVG markup from svg.py
-            '<circle cx="100" cy="100" r="50" fill="#ff0000"/>'
+            '<circle cx="100" cy="100" r="50" fill="red"/>'
+
             ```
         """
         import reprlib

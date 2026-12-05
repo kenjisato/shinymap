@@ -1,12 +1,12 @@
 # shinymap (JS)
 
-Core React/TypeScript package for rendering interactive region maps. This package ships only lightweight demo geometry (simple shapes) and exposes primitives that language adapters or applications can build upon.
+Core React/TypeScript package for rendering interactive region maps. It ships no geometry; it exposes primitives that language adapters or applications can build upon.
 
 ## Exports
 
 - `InputMap` – interactive SVG map supporting single selection, multi-selection, cycle, and count modes.
 - `OutputMap` – display map with optional click events via Display mode.
-- `demoRegions` / `getDemoRegions()` – simple shape geometry useful for testing and demos.
+- `palette`, `neutrals`, `qualitative`, `sequential` – the bundled color palettes.
 - `renderInputMap` / `renderOutputMap` – helpers to imperatively mount the components into non-React hosts (e.g., Shiny bindings).
 - Type aliases for regions, tooltips, aesthetics, and props.
 
@@ -22,7 +22,12 @@ Core React/TypeScript package for rendering interactive region maps. This packag
 ## Usage
 
 ```tsx
-import { InputMap, demoRegions } from "shinymap";
+import { InputMap, type RegionsMap } from "shinymap";
+
+const regions: RegionsMap = {
+  a: "M0 0 L40 0 L40 40 L0 40 Z",
+  b: "M50 0 L90 0 L90 40 L50 40 Z",
+};
 
 function Example() {
   const [value, setValue] = useState<Record<string, number>>({});
@@ -30,7 +35,7 @@ function Example() {
   return (
     <div style={{ width: 240, height: 240 }}>
       <InputMap
-        regions={demoRegions}
+        regions={regions}
         value={value}
         onChange={setValue}
         mode={{ type: "single" }}
@@ -40,4 +45,4 @@ function Example() {
 }
 ```
 
-A minimal demo lives under `demo/` for local experimentation.
+A minimal demo lives under `demo/` (its regions are in `demo/regions.json`).

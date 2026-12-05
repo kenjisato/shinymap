@@ -1,4 +1,4 @@
-.PHONY: help build build-js build-bundle build-shiny clean test lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
+.PHONY: help sample-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
 
 # Default target
 help:
@@ -11,6 +11,7 @@ help:
 	@echo "  make clean        - Remove build artifacts"
 	@echo "  make test         - Run tests"
 	@echo "  make install      - Install dependencies"
+	@echo "  make sample-maps    - Rebuild the bundled sample maps (maintainers; needs network and npx)"
 	@echo ""
 	@echo "Code Quality Commands"
 	@echo ""
@@ -59,9 +60,16 @@ clean:
 	@echo "✓ Clean complete"
 
 # Run tests
+# Docstring examples. The EOL stub modules raise ImportError on import by design.
+test-doctest:
+	uv run pytest --doctest-modules packages/shinymap/python/src/shinymap \
+		--ignore=packages/shinymap/python/src/shinymap/geometry \
+		--ignore=packages/shinymap/python/src/shinymap/outline/converter
+
 test:
 	@echo "Running Python tests..."
 	uv run pytest packages/shinymap/python/tests/ -v
+	$(MAKE) test-doctest
 	@echo "✓ Tests complete"
 
 # Lint
@@ -80,6 +88,7 @@ format:
 lint-python:
 	@echo "Linting Python..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ Python linting complete"
 
@@ -87,15 +96,24 @@ lint-python:
 format-python:
 	@echo "Formatting Python..."
 	uv run ruff format packages/shinymap/python
+	uv run ruff format --config packages/shinymap/python/pyproject.toml scripts
 	@echo "✓ Python formatting complete"
 
 # Full Python check (lint + format check + type check)
 check-python:
 	@echo "Running full Python checks..."
 	uv run ruff check packages/shinymap/python
+	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run ruff format --check packages/shinymap/python
+	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
 	@echo "✓ All Python checks passed"
+
+# Rebuild the bundled sample maps from Natural Earth (maintainer only)
+sample-maps:
+	@echo "Building sample maps..."
+	scripts/sample_maps/build.sh
+	@echo "✓ Sample maps built"
 
 # Install dependencies
 install:

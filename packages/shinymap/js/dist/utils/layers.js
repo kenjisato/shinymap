@@ -1,3 +1,4 @@
+import { orderedRegionIds } from "./regions";
 /**
  * Resolves group names to region IDs using outline metadata.
  *
@@ -49,9 +50,10 @@ export function resolveGroups(groupNames, regions, metadata) {
  * @param annotation - Group names for annotation layer (renders above hover)
  * @param hidden - Group names to hide
  * @param metadata - Optional outline metadata
+ * @param regionOrder - Region IDs in drawing order (each layer keeps it)
  * @returns Layer assignment for each region
  */
-export function assignLayers(regions, underlay, overlay, annotation, hidden, metadata) {
+export function assignLayers(regions, underlay, overlay, annotation, hidden, metadata, regionOrder) {
     // Resolve group names to region IDs
     const underlayRegions = resolveGroups(underlay, regions, metadata);
     const overlayRegions = resolveGroups(overlay, regions, metadata);
@@ -64,8 +66,10 @@ export function assignLayers(regions, underlay, overlay, annotation, hidden, met
         annotation: new Set(),
         hidden: new Set(),
     };
-    // Assign each region to exactly one layer based on priority
-    for (const id of Object.keys(regions)) {
+    // Assign each region to exactly one layer based on priority. Each layer's Set keeps
+    // the drawing order (the outline's, #115): code that draws regions iterates a layer,
+    // never a value or selection object, whose keys JS may reorder.
+    for (const id of orderedRegionIds(regions, regionOrder)) {
         if (hiddenRegions.has(id)) {
             result.hidden.add(id);
         }

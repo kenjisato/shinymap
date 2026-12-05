@@ -4,6 +4,7 @@ import pytest
 from shiny.pytest import create_app_fixture
 
 from shinymap import output_map
+from shinymap.outline import Outline
 from shinymap.uicore._registry import _static_map_params
 
 # Create fixture for the bug reproduction app
@@ -40,26 +41,32 @@ class TestRenderMapModeDefault:
         result = output_map("test_map")
         assert result is not None
 
-    def test_output_map_without_outline_does_not_register_mode(self):
-        """Test that output_map without outline doesn't register mode.
+    @pytest.mark.unit
+    def test_output_map_without_outline_registers_mode(self):
+        """output_map(id, mode=...) without outline keeps the mode and click input (#44)."""
+        from shinymap.mode import Display
 
-        This verifies the precondition that causes the bug:
-        when output_map() is called without outline, mode is not in static_params.
-        """
-        test_id = "_test_no_outline_no_mode"
+        test_id = "_test_no_outline_mode"
+        output_map(test_id, mode=Display(clickable=True))
+        params = _static_map_params.pop(test_id, {})
 
-        # Call output_map without outline
-        output_map(test_id)
+        assert params["mode"].clickable is True
+        assert params["click_input_id"] == f"{test_id}_click"
 
-        # Check what was registered
-        params = _static_map_params.get(test_id, {})
+    @pytest.mark.unit
+    def test_render_without_outline_in_output_map_is_clickable(self):
+        from shinymap import Map
+        from shinymap.mode import Display
+        from shinymap.uicore._render_map import _build_payload
 
-        # mode should NOT be in params (this is the root cause of the bug)
-        assert "mode" not in params
+        outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
+        test_id = "_test_no_outline_payload"
+        output_map(test_id, mode=Display(clickable=True))
+        static = _static_map_params.pop(test_id)
+        payload = _build_payload(Map(outline), static)
 
-        # Cleanup
-        if test_id in _static_map_params:
-            del _static_map_params[test_id]
+        assert "regions" in payload
+        assert static["mode"].to_dict()["clickable"] is True
 
 
 class TestMapAesForms:
@@ -133,25 +140,23 @@ class TestWashApplyAllOverridesTypeDefault:
 
     @pytest.mark.unit
     def test_shape_aes_reaches_shape_type_entry(self):
-        from shinymap import aes
+        from shinymap import aes, default_wash
         from shinymap.outline import Outline
-        from shinymap.ui._ui import _default_wash
 
         outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
-        resolved = _default_wash.config.apply(aes.Shape(fill_color="#ff0000"), outline)
+        resolved = default_wash.config.apply(aes.Shape(fill_color="#ff0000"), outline)
 
         assert resolved["__shape"].base.fill_color == "#ff0000"
         assert resolved["__all"].base.fill_color == "#ff0000"
 
     @pytest.mark.unit
     def test_line_aes_does_not_touch_shape_entry(self):
-        from shinymap import aes
+        from shinymap import aes, default_wash
         from shinymap.outline import Outline
-        from shinymap.ui._ui import _default_wash
 
         outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
-        default_fill = _default_wash.config.apply(None, outline)["__shape"].base.fill_color
-        resolved = _default_wash.config.apply(aes.Line(stroke_color="#ff0000"), outline)
+        default_fill = default_wash.config.apply(None, outline)["__shape"].base.fill_color
+        resolved = default_wash.config.apply(aes.Line(stroke_color="#ff0000"), outline)
 
         assert resolved["__shape"].base.fill_color == default_fill
         assert resolved["__line"].base.stroke_color == "#ff0000"
@@ -224,11 +229,10 @@ class TestMapAesLayering:
 
     @pytest.mark.unit
     def test_select_only_bystate_keeps_base_default(self):
-        from shinymap import aes
-        from shinymap.ui._ui import _default_wash
+        from shinymap import aes, default_wash
 
         payload = self._payload(output_map, aes.ByState(select=aes.Shape(fill_color="#ff0000")))
-        default_fill = _default_wash.config.shape.base.fill_color
+        default_fill = default_wash.config.shape.base.fill_color
 
         assert payload["__shape"]["select"]["fill_color"] == "#ff0000"
         assert payload["__shape"]["base"]["fill_color"] == default_fill
@@ -249,11 +253,235 @@ class TestElementKind:
 
     @pytest.mark.unit
     def test_text_aes_reaches_text_entry(self):
-        from shinymap import aes
+        from shinymap import aes, default_wash
         from shinymap.outline import Outline
-        from shinymap.ui._ui import _default_wash
 
         outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
-        resolved = _default_wash.config.apply(aes.Text(fill_color="#ff0000"), outline)
+        resolved = default_wash.config.apply(aes.Text(fill_color="#ff0000"), outline)
 
         assert resolved["__text"].base.fill_color == "#ff0000"
+
+
+app_click_with_render_ui = create_app_fixture("apps/app_click_with_render_ui.py")
+
+
+class TestInitialValueRace:
+    @pytest.mark.integration
+    def test_click_right_after_load_is_kept(self, page, app_click_with_render_ui):
+        """A pending initial-value retry must not overwrite the user's first click.
+
+        The bridge retries setInputValue(id, initial) every 50 ms until Shiny is
+        ready. To open that window deterministically, hide Shiny.setInputValue
+        from the bridge until the test says so, then click right away.
+        """
+        page.add_init_script(
+            """
+            let real;
+            Object.defineProperty(window, "Shiny", {
+              configurable: true,
+              get() { return real; },
+              set(v) {
+                real = new Proxy(v, {
+                  get(t, k) {
+                    if (k === "setInputValue" && !window.__shinyReady) return undefined;
+                    return Reflect.get(t, k);
+                  },
+                });
+              },
+            });
+            """
+        )
+        page.goto(app_click_with_render_ui.url)
+        page.wait_for_selector("#pick svg path", state="attached", timeout=10000)
+        page.evaluate(
+            "() => { window.__shinyReady = true;"
+            " document.querySelectorAll('#pick svg > g')[1].querySelectorAll('path')[1]"
+            ".dispatchEvent(new MouseEvent('click', {bubbles: true})); }"
+        )
+        page.wait_for_timeout(1500)
+        assert page.locator("#picked").inner_text() == "picked: b"
+
+
+app_region_states = create_app_fixture("apps/app_region_states.py")
+
+
+class TestRegionStateLooks:
+    """Selection and hover overlays use the region's own ByState, not only __all."""
+
+    @staticmethod
+    def _layer(page, map_id, index):
+        return page.evaluate(
+            f"() => [...document.querySelectorAll('#{map_id} svg > g')[{index}]"
+            ".querySelectorAll('path')].map(p => [p.getAttribute('fill'),"
+            " p.getAttribute('stroke'), p.getAttribute('stroke-width')])"
+        )
+
+    @pytest.mark.integration
+    @pytest.mark.parametrize("map_id", ["i", "o"])
+    def test_region_select_and_hover(self, page, app_region_states, map_id):
+        page.set_viewport_size({"width": 1000, "height": 800})
+        page.goto(app_region_states.url)
+        page.wait_for_selector(f"#{map_id} svg path", state="attached", timeout=10000)
+        page.wait_for_timeout(1000)
+
+        # Selection overlay (layer 3) uses region a's select fill
+        assert self._layer(page, map_id, 3)[0][0] == "#ff0000"
+
+        base = page.locator(f"#{map_id} svg > g").nth(1).locator("path")
+        for idx, expected in ((0, [["#ff0000", "#00aa00", "5"]]), (1, [])):
+            box = base.nth(idx).bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.wait_for_timeout(300)
+            # Hover overlay (layer 4): region a's hover; none for b (hover=None)
+            assert self._layer(page, map_id, 4) == expected
+
+    @pytest.mark.integration
+    @pytest.mark.parametrize("map_id", ["i", "o"])
+    def test_region_id_starting_with_underscore(self, page, app_region_states, map_id):
+        """A region entry applies for an ID such as "_c" (JS used to skip "_" IDs)."""
+        page.goto(app_region_states.url)
+        page.wait_for_selector(f"#{map_id} svg path", state="attached", timeout=10000)
+        page.wait_for_timeout(1000)
+        fills = [p[0] for p in self._layer(page, map_id, 1)]
+        assert "#ff8800" in fills
+
+
+class TestDefaultWash:
+    @pytest.mark.unit
+    def test_default_wash_is_public_and_backs_top_level_functions(self):
+        import shinymap
+        from shinymap import default_wash
+        from shinymap.types import WashResult
+
+        assert isinstance(default_wash, WashResult)
+        assert shinymap.input_map == default_wash.input_map
+        assert shinymap.output_map == default_wash.output_map
+
+    @pytest.mark.unit
+    def test_default_wash_builds_for_stilllife(self):
+        from shinymap import StillLife, default_wash
+
+        outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
+        pic = StillLife(default_wash.build(outline, value={"a": 1}))
+        assert pic.aes("a")["fill_color"] == default_wash.config.shape.select.fill_color
+
+
+class TestMapFillColor:
+    """Map(fill_color={region: color}) colors regions without building aes by hand."""
+
+    OUTLINE_DICT = {"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z"}
+
+    def _aes_payload(self, builder, with_output_map=False, **om_kwargs):
+        from shinymap.uicore._render_map import _build_payload
+
+        static: dict = {}
+        if with_output_map:
+            test_id = "_test_map_fill_color"
+            output_map(test_id, Outline.from_dict(self.OUTLINE_DICT), **om_kwargs)
+            static = _static_map_params.pop(test_id)
+        return _build_payload(builder, static)["aes"]
+
+    @pytest.mark.unit
+    def test_fill_color_per_region(self):
+        from shinymap import Map
+
+        outline = Outline.from_dict(self.OUTLINE_DICT)
+        payload = self._aes_payload(Map(outline, fill_color={"a": "#ff0000"}))
+
+        assert payload["a"]["base"]["fill_color"] == "#ff0000"
+        assert "b" not in payload
+
+    @pytest.mark.unit
+    def test_fill_color_layers_over_aes_and_output_map(self):
+        from shinymap import Map, aes
+
+        builder = Map(
+            aes=aes.ByGroup(a=aes.Shape(fill_color="#00ff00", stroke_width=3)),
+            fill_color={"a": "#ff0000", "b": "#0000ff"},
+        )
+        payload = self._aes_payload(builder, with_output_map=True)
+
+        assert payload["a"]["base"]["fill_color"] == "#ff0000"
+        assert payload["a"]["base"]["stroke_width"] == 3  # kept from aes
+        assert payload["b"]["base"]["fill_color"] == "#0000ff"
+
+    @pytest.mark.unit
+    def test_with_fill_color_chains(self):
+        from shinymap import Map
+
+        outline = Outline.from_dict(self.OUTLINE_DICT)
+        builder = Map(outline).with_value({"a": 1}).with_fill_color({"b": "#123456"})
+        assert self._aes_payload(builder)["b"]["base"]["fill_color"] == "#123456"
+
+
+class TestRenderMapWashWithoutOutline:
+    @pytest.mark.unit
+    def test_wash_applies_when_map_has_no_aes(self):
+        """wc.output_map(id) without outline + Map(outline) uses the wash (it was dropped)."""
+        from shinymap import Map, Wash, aes
+        from shinymap.uicore._render_map import _build_payload
+
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        wc.output_map("_test_wash_no_outline")
+        static = _static_map_params.pop("_test_wash_no_outline")
+        outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
+        payload = _build_payload(Map(outline), static)
+        assert payload["aes"]["__shape"]["base"]["fill_color"] == "#123456"
+
+
+class TestRenderMapGeometry:
+    """Regions, layers and viewBox @render_map sends (shared with StillLife)."""
+
+    OUTLINE = Outline.from_dict(
+        {
+            "a": "M0 0 L10 0 L10 10 Z",
+            "b": "M20 0 L30 0 L30 10 Z",
+            "border": "M0 0 L30 0",
+            "_metadata": {"overlay": ["border"]},
+        }
+    )
+
+    def _payload(self, builder, **om_kwargs):
+        from shinymap.uicore._render_map import _build_payload
+
+        output_map("_test_geometry", **om_kwargs)
+        return _build_payload(builder, _static_map_params.pop("_test_geometry"))
+
+    @pytest.mark.unit
+    def test_map_outline_keeps_overlay_regions(self):
+        from shinymap import Map
+
+        payload = self._payload(Map(self.OUTLINE))
+        assert "border" in payload["regions"]  # was dropped: only main regions were sent
+        assert payload["layers"]["overlay"] == ["border"]
+
+    @pytest.mark.unit
+    def test_output_map_layers_apply_to_map_outline(self):
+        from shinymap import Map
+
+        payload = self._payload(Map(self.OUTLINE), outline=self.OUTLINE, layers={"hidden": ["b"]})
+        assert payload["layers"]["hidden"] == ["b"]
+        assert payload["layers"]["overlay"] == ["border"]
+
+    @pytest.mark.unit
+    def test_map_layers_merge_key_by_key(self):
+        from shinymap import Map
+
+        payload = self._payload(Map(self.OUTLINE, layers={"hidden": ["b"]}), outline=self.OUTLINE)
+        assert payload["layers"]["hidden"] == ["b"]
+        assert payload["layers"]["overlay"] == ["border"]  # kept, not replaced
+
+    @pytest.mark.unit
+    def test_map_outline_takes_precedence(self):
+        from shinymap import Map
+
+        other = Outline.from_dict({"z": "M0 0 L5 0 L5 5 Z"})
+        payload = self._payload(Map(other), outline=self.OUTLINE)
+        assert sorted(payload["regions"]) == ["z"]
+
+    @pytest.mark.unit
+    def test_output_map_view_box(self):
+        from shinymap import Map
+
+        payload = self._payload(Map(), outline=self.OUTLINE, view_box=(2, 3, 4, 5))
+        assert payload["view_box"] == "2 3 4 5"

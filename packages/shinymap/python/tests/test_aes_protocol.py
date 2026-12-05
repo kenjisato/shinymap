@@ -13,7 +13,6 @@ from shinymap import aes
 from shinymap.aes._core import (
     ByGroup,
     ByState,
-    ByType,
     IndexedAesthetic,
     LineAesthetic,
     PathAesthetic,
@@ -165,10 +164,6 @@ class TestTypeKeyPresence:
         aes = ByState(base=ShapeAesthetic(fill_color="#fff"))
         assert aes.to_dict()["type"] == "bystate"
 
-    def test_bytype_has_type_key(self):
-        aes = ByType(shape=ShapeAesthetic(fill_color="#fff"))
-        assert aes.to_dict()["type"] == "bytype"
-
     def test_bygroup_has_type_key(self):
         aes = ByGroup(region_a=ShapeAesthetic(fill_color="#fff"))
         assert aes.to_dict()["type"] == "bygroup"
@@ -222,41 +217,6 @@ class TestContainerRoundTrip:
         assert isinstance(restored.base, LineAesthetic)
         assert isinstance(restored.select, type(MISSING))
         assert isinstance(restored.hover, type(MISSING))
-
-    @pytest.mark.filterwarnings("ignore:Unknown keys.*for Line.*fill_color")
-    def test_bytype_round_trip(self):
-        """ByType should round-trip through dict."""
-        original = ByType(
-            shape=ShapeAesthetic(fill_color="#f0f9ff"),
-            line=LineAesthetic(stroke_color="#0369a1"),
-            text=TextAesthetic(fill_color="#0c4a6e"),
-        )
-        d = original.to_dict()
-        restored = from_dict(d)
-
-        assert isinstance(restored, ByType)
-        assert isinstance(restored.shape, ShapeAesthetic)
-        assert restored.shape.fill_color == "#f0f9ff"
-        assert isinstance(restored.line, LineAesthetic)
-        assert restored.line.stroke_color == "#0369a1"
-        assert isinstance(restored.text, TextAesthetic)
-        assert restored.text.fill_color == "#0c4a6e"
-
-    def test_bytype_with_bystate(self):
-        """ByType with ByState values should round-trip."""
-        original = ByType(
-            shape=ByState(
-                base=ShapeAesthetic(fill_color="#f0f9ff"),
-                hover=ShapeAesthetic(stroke_width=2.0),
-            ),
-        )
-        d = original.to_dict()
-        restored = from_dict(d)
-
-        assert isinstance(restored, ByType)
-        assert isinstance(restored.shape, ByState)
-        assert isinstance(restored.shape.base, ShapeAesthetic)
-        assert restored.shape.base.fill_color == "#f0f9ff"
 
     def test_bygroup_round_trip(self):
         """ByGroup should round-trip through dict."""

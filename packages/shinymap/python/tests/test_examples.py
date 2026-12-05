@@ -63,6 +63,14 @@ def test_import_app_output():
 
 
 @pytest.mark.unit
+def test_import_app_stilllife():
+    """Test that app_stilllife.py can be imported."""
+    import app_stilllife
+
+    assert hasattr(app_stilllife, "app")
+
+
+@pytest.mark.unit
 def test_import_app_patterns():
     """Test that app_patterns.py can be imported."""
     import app_patterns
@@ -95,27 +103,11 @@ def test_import_app_relative():
 
 
 @pytest.mark.unit
-def test_import_app_update_simple():
-    """Test that app_update_simple.py can be imported."""
-    import app_update_simple
+def test_import_app_colored_selection():
+    """Test that app_colored_selection.py can be imported."""
+    import app_colored_selection
 
-    assert hasattr(app_update_simple, "app")
-
-
-@pytest.mark.unit
-def test_import_app_update_map():
-    """Test that app_update_map.py can be imported."""
-    import app_update_map
-
-    assert hasattr(app_update_map, "app")
-
-
-@pytest.mark.unit
-def test_import_japan_prefectures():
-    """Test that japan_prefectures.py can be imported."""
-    import japan_prefectures
-
-    assert japan_prefectures is not None
+    assert hasattr(app_colored_selection, "app")
 
 
 @pytest.mark.unit
@@ -127,8 +119,37 @@ def test_import_app_japan():
 
 
 @pytest.mark.unit
+def test_import_app_palettes():
+    """Test that app_palettes.py can be imported."""
+    import app_palettes
+
+    assert hasattr(app_palettes, "app")
+
+
+@pytest.mark.unit
 def test_import_main_app():
     """Test that the main app.py can be imported."""
     import app
 
     assert hasattr(app, "app")
+
+
+GALLERY_APPS = sorted((EXAMPLES_DIR / "gallery").glob("*/app.py"))
+
+
+@pytest.mark.unit
+def test_gallery_has_apps():
+    """The glob below finds the gallery apps (a wrong glob would test nothing)."""
+    assert GALLERY_APPS
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("path", GALLERY_APPS, ids=lambda p: p.parent.name)
+def test_gallery_app_loads(path, monkeypatch):
+    """Each gallery app is a directory that runs on its own: app.py + requirements.txt."""
+    import runpy
+
+    monkeypatch.chdir(path.parent)
+    assert "app" in runpy.run_path(str(path))
+    requirements = (path.parent / "requirements.txt").read_text().split()
+    assert "shinymap" in requirements

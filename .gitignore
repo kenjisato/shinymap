@@ -29,6 +29,11 @@ docs/_site/
 docs/.quarto/
 docs/python/
 docs/typescript/
+docs/images/generated/
+docs/gallery.qmd
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+# Natural Earth downloads for `make sample-maps`
+scripts/sample_maps/.cache/

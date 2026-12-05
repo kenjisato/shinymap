@@ -23,6 +23,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python-version: ['3.12', '3.13']
+    env:
+      # Make every uv command use the matrix Python, not the newest available
+      UV_PYTHON: ${{ matrix.python-version }}
 
     steps:
       - uses: actions/checkout@v4
@@ -46,14 +49,17 @@ jobs:
       - name: Run unit tests
         run: uv run pytest packages/shinymap/python/tests -v -m unit
 
+      - name: Run doctests
+        run: make test-doctest
+
       - name: Run integration tests
         run: uv run pytest packages/shinymap/python/tests -v -m integration
 
       - name: Run linter
-        run: uv run ruff check packages/shinymap/python
+        run: uv run ruff check packages/shinymap/python && uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Check formatting
-        run: uv run ruff format --check packages/shinymap/python
+        run: uv run ruff format --check packages/shinymap/python && uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Run type checker
         run: uv run mypy packages/shinymap/python/src/shinymap

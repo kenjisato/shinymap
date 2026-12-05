@@ -11,17 +11,6 @@ class TestStillLifeInit:
     """Test StillLife initialization and validation."""
 
     @pytest.mark.unit
-    def test_requires_builder_from_wash_build(self):
-        """StillLife requires a MapBuilder created via WashResult.build()."""
-        outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
-
-        # Map() creates a MapBuilder without _resolved_aes (required by StillLife)
-        builder = Map(outline)
-
-        with pytest.raises(ValueError, match="lacks _resolved_aes"):
-            StillLife(builder)
-
-    @pytest.mark.unit
     def test_accepts_builder_from_wash_build(self):
         """StillLife accepts a MapBuilder created via WashResult.build()."""
         outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
@@ -283,6 +272,51 @@ class TestStillLifeAes:
 
         # Chain: base(1.0) → select(2.0) → hover(PARENT * 1.5 = 3.0)
         assert resolved["stroke_width"] == 3.0
+
+    @pytest.mark.unit
+    def test_user_select_parent_is_relative_to_base(self):
+        """PARENT in a user select refers to the region's base, not the wash's select (#82)."""
+        from shinymap import default_wash
+
+        outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+        user_aes = aes.ByGroup(
+            a=aes.ByState(
+                base=aes.Shape(stroke_width=10),
+                select=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+            )
+        )
+
+        builder = default_wash.build(outline, aes=user_aes, value={"a": 1})
+        resolved = StillLife(builder).aes("a")
+
+        assert resolved["stroke_width"] == 11
+        # Properties the user's select leaves unset still come from the wash's select
+        default_select = default_wash.config.get_by_state_for_kind("shape").select
+        assert resolved["fill_color"] == default_select.fill_color
+
+    @pytest.mark.unit
+    def test_user_hover_parent_is_relative_to_chain_not_wash_hover(self):
+        """PARENT in a user hover refers to base (or select), not a numeric wash hover (#82)."""
+        outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+        wc = Wash(
+            shape=aes.ByState(
+                base=aes.Shape(stroke_width=1.0),
+                select=aes.Shape(stroke_width=4.0),
+                hover=aes.Shape(stroke_width=3.0, stroke_color="#111111"),
+            )
+        )
+        user_aes = aes.ByState(
+            base=aes.Shape(stroke_width=10),
+            hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
+        )
+
+        hovered = StillLife(wc.build(outline, aes=user_aes), hovered="a").aes("a")
+        assert hovered["stroke_width"] == 11  # base 10 + 1
+        assert hovered["stroke_color"] == "#111111"  # unset in user hover: from wash hover
+
+        builder = wc.build(outline, aes=user_aes, value={"a": 1})
+        selected_hovered = StillLife(builder, hovered="a").aes("a")
+        assert selected_hovered["stroke_width"] == 5  # wash select 4 + 1
 
     # TODO: resolve_region() always returns ShapeAesthetic for all element types.
     #       Line elements get fill_color/fill_opacity which don't make sense.
@@ -693,3 +727,398 @@ class TestWashResultBuild:
         line_entry = builder._resolved_aes.get("__line")
         assert line_entry is not None
         assert line_entry.base.stroke_color == "#94a3b8"
+
+
+class TestStillLifeIndexed:
+    """Cycle/Count/Display with aes.Indexed, mirroring the JS components."""
+
+    PALETTE = ["#000000", "#111111", "#222222"]
+
+    def _outline(self, groups=None):
+        meta = {"viewBox": "0 0 100 100"}
+        if groups:
+            meta["groups"] = groups
+        return Outline.from_dict(
+            {"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z", "_metadata": meta}
+        )
+
+    @pytest.mark.unit
+    def test_cycle_wraps_index(self):
+        from shinymap.mode import Cycle
+
+        wc = Wash(shape=aes.Shape(fill_color="#ffffff"))
+        mode = Cycle(n=3, aes=aes.Indexed(fill_color=self.PALETTE))
+        pic = StillLife(wc.build(self._outline(), mode=mode, value={"a": 4}))
+
+        assert pic.aes("a")["fill_color"] == self.PALETTE[4 % 3]
+        assert pic.aes("b")["fill_color"] == self.PALETTE[0]
+
+    @pytest.mark.unit
+    def test_count_clamps_to_last_color(self):
+        from shinymap.mode import Count
+
+        wc = Wash(shape=aes.Shape(fill_color="#ffffff"))
+        mode = Count(aes=aes.Indexed(fill_color=self.PALETTE))
+        pic = StillLife(wc.build(self._outline(), mode=mode, value={"a": 10, "b": 1}))
+
+        assert pic.aes("a")["fill_color"] == self.PALETTE[-1]
+        assert pic.aes("b")["fill_color"] == self.PALETTE[1]
+
+    @pytest.mark.unit
+    def test_indexed_by_group_applies_to_members_only(self):
+        from shinymap.mode import Count
+
+        wc = Wash(shape=aes.Shape(fill_color="#ffffff"))
+        mode = Count(aes=aes.ByGroup(g=aes.Indexed(fill_color=self.PALETTE)))
+        outline = self._outline(groups={"g": ["a"]})
+        pic = StillLife(wc.build(outline, mode=mode, value={"a": 2, "b": 2}))
+
+        assert pic.aes("a")["fill_color"] == self.PALETTE[2]
+        # Like the JS components: an indexed mode never shows the select look
+        assert pic.aes("b")["fill_color"] == "#ffffff"
+
+    @pytest.mark.unit
+    def test_indexed_by_group_non_members_get_no_select_look(self):
+        from shinymap.mode import Count
+
+        wc = Wash(
+            shape=aes.ByState(
+                base=aes.Shape(fill_color="#ffffff"), select=aes.Shape(fill_color="#ff0000")
+            )
+        )
+        mode = Count(aes=aes.ByGroup(g=aes.Indexed(fill_color=self.PALETTE)))
+        outline = self._outline(groups={"g": ["a"]})
+        pic = StillLife(wc.build(outline, mode=mode, value={"a": 1, "b": 1}))
+
+        assert pic.aes("b")["fill_color"] == "#ffffff"
+        assert "#ff0000" not in pic.to_svg()
+
+    @pytest.mark.unit
+    def test_indexed_skips_selection_overlay(self):
+        from shinymap.mode import Count
+
+        wc = Wash(
+            shape=aes.ByState(
+                base=aes.Shape(fill_color="#ffffff"), select=aes.Shape(fill_color="#ff0000")
+            )
+        )
+        mode = Count(aes=aes.Indexed(fill_color=self.PALETTE))
+        svg_str = StillLife(wc.build(self._outline(), mode=mode, value={"a": 1})).to_svg()
+
+        assert svg_str.count("<path") == 2  # base layer only, no selection copy
+        assert "#ff0000" not in svg_str
+
+    @pytest.mark.unit
+    def test_hover_keeps_indexed_fill(self):
+        from shinymap.mode import Cycle
+
+        wc = Wash(
+            shape=aes.ByState(
+                base=aes.Shape(fill_color="#ffffff", stroke_width=1),
+                hover=aes.Shape(stroke_width=3),
+            )
+        )
+        mode = Cycle(n=3, aes=aes.Indexed(fill_color=self.PALETTE))
+        pic = StillLife(wc.build(self._outline(), mode=mode, value={"a": 2}), hovered="a")
+
+        hovered = pic.aes("a")
+        assert hovered["fill_color"] == self.PALETTE[2]
+        assert hovered["stroke_width"] == 3
+
+    @pytest.mark.unit
+    def test_string_mode_is_accepted(self):
+        wc = Wash(shape=aes.Shape(fill_color="#ffffff"))
+        pic = StillLife(wc.build(self._outline(), mode="single", value={"a": 1}))
+
+        assert pic.aes("b")["fill_color"] == "#ffffff"
+
+
+class TestStillLifeAnnotation:
+    @pytest.mark.unit
+    def test_annotation_drawn_last_and_not_in_base(self):
+        outline = Outline(
+            regions={
+                "region": [Circle(cx=50, cy=50, r=30)],
+                "label": [Circle(cx=50, cy=50, r=5)],
+            },
+            metadata={"viewBox": "0 0 100 100", "annotation": ["label"]},
+        )
+        wc = Wash(shape=aes.Shape(fill_color="#e2e8f0"))
+        svg_str = StillLife(wc.build(outline), hovered="region").to_svg()
+
+        assert svg_str.count('r="5"') == 1
+        # The annotation comes after the hover copy of "region"
+        assert svg_str.rindex('r="30"') < svg_str.index('r="5"')
+
+
+class TestStillLifeCountMaxCount:
+    @pytest.mark.unit
+    def test_max_count_caps_the_index(self):
+        from shinymap.mode import Count
+
+        palette = ["#000000", "#111111", "#222222", "#333333"]
+        outline = Outline.from_dict(
+            {"a": "M0 0 L10 0 L10 10 Z", "_metadata": {"viewBox": "0 0 10 10"}}
+        )
+        wc = Wash(shape=aes.Shape(fill_color="#ffffff"))
+        mode = Count(max_count=1, aes=aes.Indexed(fill_color=palette))
+        pic = StillLife(wc.build(outline, mode=mode, value={"a": 5}))
+
+        assert pic.aes("a")["fill_color"] == palette[1]
+
+
+class TestStillLifeFromMap:
+    """StillLife(Map(...)) draws what @render_map would show."""
+
+    OUTLINE = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z"})
+
+    @pytest.fixture(autouse=True)
+    def _clean_registry(self):
+        from shinymap.uicore._registry import _static_map_params
+
+        yield
+        for key in [k for k in _static_map_params if k.startswith("_still_")]:
+            del _static_map_params[key]
+
+    @pytest.mark.unit
+    def test_map_defaults_to_default_wash(self):
+        from shinymap import default_wash
+
+        pic = StillLife(Map(self.OUTLINE, value={"a": 1}))
+        expected = StillLife(default_wash.build(self.OUTLINE, value={"a": 1}))
+        assert pic.aes("a") == expected.aes("a")
+        assert pic.aes("b") == expected.aes("b")
+
+    @pytest.mark.unit
+    def test_map_fill_color(self):
+        pic = StillLife(Map(self.OUTLINE, fill_color={"a": "#ff0000"}))
+        assert pic.aes("a")["fill_color"] == "#ff0000"
+        assert pic.aes("b")["fill_color"] != "#ff0000"
+
+    @pytest.mark.unit
+    def test_wash(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        pic = StillLife(Map(self.OUTLINE), wash=wc)
+        assert pic.aes("a")["fill_color"] == "#123456"
+
+    @pytest.mark.unit
+    def test_map_id_layers_map_over_output_map(self):
+        from shinymap import output_map
+
+        output_map("_still_a", self.OUTLINE, aes=aes.ByGroup(a=aes.Shape(stroke_width=3)))
+        pic = StillLife(Map(fill_color={"a": "#ff0000"}), map_id="_still_a")
+        assert pic.aes("a")["fill_color"] == "#ff0000"
+        assert pic.aes("a")["stroke_width"] == 3  # kept from output_map's aes
+
+    @pytest.mark.unit
+    def test_map_id_matches_render_map_payload(self):
+        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore._render_map import _build_payload
+
+        wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="#eeeeee", stroke_width=1)))
+        wc.output_map("_still_b", self.OUTLINE, aes=aes.ByGroup(b=aes.Shape(stroke_width=4)))
+        builder = Map(fill_color={"a": "#ff0000"})
+        payload = _build_payload(builder, _static_map_params["_still_b"])["aes"]
+        pic = StillLife(builder, map_id="_still_b")
+        for rid in ("a", "b"):
+            base = payload.get(rid, payload["__shape"])["base"]
+            for key, val in base.items():
+                assert pic.aes(rid)[key] == val, (rid, key)
+
+    @pytest.mark.unit
+    def test_map_id_takes_wash_without_outline(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        wc.output_map("_still_c")
+        pic = StillLife(Map(self.OUTLINE), map_id="_still_c")
+        assert pic.aes("a")["fill_color"] == "#123456"
+
+    @pytest.mark.unit
+    def test_map_id_takes_mode(self):
+        from shinymap import output_map
+        from shinymap.mode import Display
+
+        mode = Display(aes=aes.Indexed(fill_color=["#000000", "#111111", "#222222"]))
+        output_map("_still_d", self.OUTLINE, mode=mode)
+        pic = StillLife(Map(value={"a": 2}), map_id="_still_d")
+        assert pic.aes("a")["fill_color"] == "#222222"
+
+    @pytest.mark.unit
+    def test_errors(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        with pytest.raises(ValueError, match="either"):
+            StillLife(Map(self.OUTLINE), wash=wc, map_id="x")
+        with pytest.raises(ValueError, match="_still_missing"):
+            StillLife(Map(self.OUTLINE), map_id="_still_missing")
+        with pytest.raises(ValueError, match="outline"):
+            StillLife(Map())
+        with pytest.raises(ValueError, match="build"):
+            StillLife(wc.build(self.OUTLINE), wash=wc)
+
+
+class TestStillLifeGeometryMatchesRenderMap:
+    """StillLife(Map(...), map_id=) uses the regions, layers and viewBox @render_map sends."""
+
+    OUTLINE = Outline.from_dict(
+        {
+            "a": "M0 0 L10 0 L10 10 Z",
+            "b": "M20 0 L30 0 L30 10 Z",
+            "border": "M0 0 L30 0",
+            "_metadata": {"overlay": ["border"]},
+        }
+    )
+
+    @pytest.fixture(autouse=True)
+    def _clean_registry(self):
+        from shinymap.uicore._registry import _static_map_params
+
+        yield
+        for key in [k for k in _static_map_params if k.startswith("_geom_")]:
+            del _static_map_params[key]
+
+    def _both(self, builder, map_id, **om_kwargs):
+        from shinymap import output_map
+        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore._render_map import _build_payload
+
+        output_map(map_id, **om_kwargs)
+        payload = _build_payload(builder, _static_map_params[map_id])
+        return payload, StillLife(builder, map_id=map_id)
+
+    @staticmethod
+    def _svg_viewbox(pic):
+        import re
+
+        return re.search(r'viewBox="([^"]+)"', pic.to_svg()).group(1)
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "make_builder, om_kwargs",
+        [
+            (lambda o: Map(), {"outline": "O", "view_box": (2, 3, 4, 5)}),
+            (lambda o: Map(o), {}),
+            (lambda o: Map(o), {"outline": "O", "layers": {"hidden": ["b"]}}),
+            (lambda o: Map(o, layers={"hidden": ["b"]}), {"outline": "O"}),
+            (lambda o: Map(o, view_box=(0, 0, 5, 5)), {"outline": "O", "view_box": (2, 3, 4, 5)}),
+        ],
+        ids=["om_view_box", "map_outline", "om_layers", "map_layers", "map_view_box"],
+    )
+    def test_same_regions_layers_viewbox(self, make_builder, om_kwargs, request):
+        kwargs = {k: (self.OUTLINE if v == "O" else v) for k, v in om_kwargs.items()}
+        map_id = "_geom_" + request.node.callspec.id
+        payload, pic = self._both(make_builder(self.OUTLINE), map_id, **kwargs)
+
+        assert sorted(pic._outline.regions) == sorted(payload["regions"])
+        assert pic._outline.layers_dict() == payload["layers"]
+        assert self._svg_viewbox(pic) == payload["view_box"]
+
+
+class TestStillLifeLineRegionFill:
+    @pytest.mark.unit
+    def test_line_region_has_no_fill_in_svg(self):
+        """path_as_line regions are drawn without fill, as in the browser (see #3)."""
+        import re
+
+        from shinymap import default_wash
+
+        outline = Outline.from_dict(
+            {"a": "M0 0 L10 0 L10 10 Z", "b": "M0 20 L30 20", "_metadata": {"overlay": ["b"]}}
+        ).path_as_line("b")
+        svg_str = StillLife(default_wash.build(outline)).to_svg()
+        line = re.search(r'<path[^>]*d="M0 20 L30 20"[^>]*>', svg_str).group(0)
+        assert 'fill="none"' in line
+
+
+class TestStillLifeToSvgFit:
+    OUTLINE = Outline.from_dict({"a": "M0 0 L40 0 L40 20 Z"})
+
+    @pytest.mark.unit
+    def test_default_size_is_viewbox_units(self):
+        svg_str = StillLife(Map(self.OUTLINE)).to_svg()
+        assert 'width="' in svg_str and 'width="100%"' not in svg_str
+
+    @pytest.mark.unit
+    def test_fit_fills_the_container(self):
+        svg_str = StillLife(Map(self.OUTLINE)).to_svg(fit=True)
+        head = svg_str[: svg_str.index(">")]
+        assert 'width="100%"' in head
+        assert 'height="100%"' in head
+        assert "viewBox=" in head  # aspect ratio comes from the viewBox
+
+
+@pytest.mark.unit
+def test_user_select_parent_reaches_js_unresolved():
+    """The resolved aes keeps a user select's PARENT for JS to evaluate against base (#82)."""
+    from shinymap import default_wash
+    from shinymap.relative import RelativeExpr
+
+    outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+    user_aes = aes.ByState(select=aes.Shape(stroke_width=PARENT.stroke_width + 1))
+
+    resolved = default_wash.config.apply(user_aes, outline)
+
+    assert isinstance(resolved["__all"].select.stroke_width, RelativeExpr)
+
+
+@pytest.mark.unit
+def test_user_hover_without_wash_hover_builds_on_select():
+    """With the wash's hover off, a user hover still builds on the selected look (#82)."""
+    outline = Outline(regions={"a": [Circle(cx=50, cy=50, r=30)]}, metadata={})
+    wc = Wash(
+        shape=aes.ByState(
+            base=aes.Shape(stroke_width=1.0, fill_color="#eeeeee"),
+            select=aes.Shape(stroke_width=4.0, fill_color="#ff0000"),
+            hover=None,
+        )
+    )
+    user_aes = aes.ByState(hover=aes.Shape(stroke_width=PARENT.stroke_width + 1))
+
+    builder = wc.build(outline, aes=user_aes, value={"a": 1})
+    resolved = StillLife(builder, hovered="a").aes("a")
+
+    assert resolved["stroke_width"] == 5
+    assert resolved["fill_color"] == "#ff0000"
+
+
+def test_selected_region_base_layer_keeps_base_look():
+    """The base layer draws a selected region's base look; select is only the overlay (#126)."""
+    import re
+
+    outline = Outline.from_dict({"a": "M10 10 H40 V40 H10 Z"})
+    look = aes.ByState(
+        base=aes.Shape(fill_color="#2563eb", stroke_width=1),
+        select=aes.Shape(
+            fill_color="#ef4444", fill_opacity=0.5, stroke_width=PARENT.stroke_width + 2
+        ),
+    )
+    for pic in (
+        StillLife(Wash().build(outline, aes=look, value={"a": 1})),
+        StillLife(Map(outline, aes=look, value={"a": 1})),
+    ):
+        paths = re.findall(r"<path[^>]*>", pic.to_svg())
+        assert len(paths) == 2  # base layer, then the selection overlay
+        assert 'fill="#2563eb"' in paths[0]
+        assert 'fill="#ef4444"' in paths[1] and 'stroke-width="3.0"' in paths[1]
+
+
+class TestStillLifeNonScalingStroke:
+    """Stroke widths are in map units unless non_scaling_stroke=True (#141)."""
+
+    OUTLINE = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+
+    def test_custom_wash_scales_with_the_map_by_default(self):
+        wash = Wash(shape=aes.Shape(fill_color="red"))
+        svg_text = StillLife(Map(self.OUTLINE), wash=wash).to_svg()
+        assert "vector-effect" not in svg_text
+
+    def test_non_scaling_stroke_true_keeps_screen_pixels(self):
+        wash = Wash(shape=aes.Shape(non_scaling_stroke=True))
+        svg_text = StillLife(Map(self.OUTLINE), wash=wash).to_svg()
+        assert 'vector-effect="non-scaling-stroke"' in svg_text
+
+
+def test_none_fill_and_stroke_draw_none():
+    """None means "none", as in the browser; a missing fill would be black (#144)."""
+    outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+    look = aes.Shape(fill_color=None, stroke_color=None)
+    svg_text = StillLife(Map(outline, aes=look)).to_svg()
+    assert 'fill="none"' in svg_text and 'stroke="none"' in svg_text

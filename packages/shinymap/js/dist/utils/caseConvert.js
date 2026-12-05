@@ -29,6 +29,9 @@ const REGION_ID_CONTAINERS = new Set([
     "strokeWidth",
     "fill_opacity",
     "fillOpacity",
+    // Keyed by region or group ID: aes entries, outline and Indexed groups (#148)
+    "aes",
+    "groups",
 ]);
 /**
  * Keys that should NOT be converted (preserve exactly).

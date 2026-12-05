@@ -17,24 +17,28 @@ Usage:
         return Map().with_value(counts)
 
     # Update existing map
-    update_map("my_map", aes=aes.ByGroup(region1=aes.Shape(fill_color="#ff0000")))
+    update_map("region", value={})  # clear the selection
 """
 
 from __future__ import annotations
 
 from ._ui import (
+    default_wash,
     input_checkbox_group,
     input_map,
     input_radio_buttons,
     output_map,
     render_map,
+    swatches,
     update_map,
 )
 
 __all__ = [
+    "default_wash",
     "input_map",
     "output_map",
     "render_map",
+    "swatches",
     "update_map",
     "input_radio_buttons",
     "input_checkbox_group",

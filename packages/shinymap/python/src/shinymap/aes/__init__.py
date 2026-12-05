@@ -2,14 +2,14 @@
 
 This module provides:
 - Factory functions for creating aesthetics: Shape(), Line(), Text(), Path(), Indexed()
-- Grouping classes: ByState, ByGroup, ByType
+- Grouping classes: ByState, ByGroup
 - Submodules: color, line, default
 
 Usage:
     from shinymap import aes
 
     # Create aesthetics
-    shape_aes = aes.Shape(fill_color="#3b82f6")
+    shape_aes = aes.Shape(fill_color="royalblue")
     line_aes = aes.Line(stroke_dasharray=aes.line.dashed)
 
     # Use defaults
@@ -30,7 +30,6 @@ from . import color, line
 from ._factory import (
     ByGroup,
     ByState,
-    ByType,
     Indexed,
     Line,
     Path,
@@ -47,7 +46,6 @@ __all__ = [
     "Indexed",
     # Grouping classes
     "ByState",
-    "ByType",
     "ByGroup",
     # Submodules
     "color",

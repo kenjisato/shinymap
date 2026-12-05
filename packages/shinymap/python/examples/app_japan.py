@@ -5,7 +5,6 @@ Shows various interaction modes and data visualization patterns.
 """
 
 import random
-from pathlib import Path
 from pprint import pformat
 
 from shiny import App, render, ui, reactive
@@ -17,44 +16,39 @@ from shinymap import (
     Wash,
 )
 from shinymap.mode import Count
-from shinymap.outline import Outline
+from shinymap.outline import load_sample
 from shinymap.aes.color import SEQUENTIAL_ORANGE
 
-from japan_prefectures import PREF_NAMES_JA, PREF_NAMES_ROMAJI
 from shared import code_sample
 
-# Load outline using the Outline class
-OUTLINE_PATH = Path(__file__).parent / "data" / "japan_prefectures.json"
-OUTLINE = (
-    Outline
-    .from_json(OUTLINE_PATH)
-    .path_as_line("_divider_lines")
-    .set_overlays(["_divider_lines"])
-)
+# Bundled sample map; Okinawa's inset frame is already set as an overlay
+OUTLINE = load_sample("japan")
+PREF_NAMES_JA = OUTLINE.metadata["names"]["ja"]
+PREF_NAMES_EN = OUTLINE.metadata["names"]["en"]
 
-TOOLTIPS = {code: f"{name} ({PREF_NAMES_ROMAJI[code]})" for code, name in PREF_NAMES_JA.items()}
+TOOLTIPS = {code: f"{name} ({PREF_NAMES_EN[code]})" for code, name in PREF_NAMES_JA.items()}
 
 # Create Wash with theme aesthetics
-# Note: stroke_width is in viewBox units (viewBox is ~1400x1450)
+# Note: stroke_width is in viewBox units (viewBox is 800x1012)
 wc = Wash(
     shape=aes.ByState(
         base=aes.Shape(
-            fill_color="#ddd",
-            stroke_color="#fff",
+            fill_color="gainsboro",
+            stroke_color="white",
             stroke_width=0.3,
         ),
         select=aes.Shape(
             fill_color="darkseagreen",
         ),
         hover=aes.Shape(
-            fill_color="#ffff66",
-            stroke_color="#d1d5db",
+            fill_color="khaki",
+            stroke_color="lightgray",
             stroke_width=0.6,
         ),
     ),
     # Line defaults: applied to aes.Path(kind="line", ...) elements
     line=aes.Line(
-        stroke_color="#999",
+        stroke_color="darkgray",
         stroke_width=1.5,
     ),
 )
@@ -118,7 +112,7 @@ def _server_single(input, output, session):
     def selected_pref_display():
         code = input.selected_pref()
         if code:
-            return f"{PREF_NAMES_JA[code]} ({PREF_NAMES_ROMAJI[code]})"
+            return f"{PREF_NAMES_JA[code]} ({PREF_NAMES_EN[code]})"
         return "None"
 
 
@@ -268,7 +262,7 @@ _ui_regions = ui.card(
                 @render_map
                 def categorical_map():
                     # pref_categories() => { '01': 'green', '02': 'red', ... }
-                    # COLORS => { 'green': "#84cc16", 'red': "#ef4444", ... }
+                    # COLORS => { 'green': "yellowgreen", 'red': "crimson", ... }
                     region_aes = {
                         region: aes.Shape(fill_color=COLORS[group])
                         for region, group in pref_categories().items()
@@ -299,11 +293,11 @@ _ui_regions = ui.card(
 def _server_regions(input, output, session):
 
     COLORS = {
-        "red": "#ef4444",
-        "orange": "#f59e0b",
-        "green": "#84cc16",
-        "blue": "#3b82f6",
-        "purple": "#8b5cf6",
+        "red": "crimson",
+        "orange": "orange",
+        "green": "yellowgreen",
+        "blue": "royalblue",
+        "purple": "mediumpurple",
     }
 
     pref_categories = reactive.value()
@@ -313,7 +307,7 @@ def _server_regions(input, output, session):
     def _reset_values():
         _colors = list(COLORS.keys())
         pref_categories.set(
-            {k: v for k, v in zip(OUTLINE.regions.keys(), random.choices(_colors, k=47))}
+            {k: v for k, v in zip(PREF_NAMES_JA, random.choices(_colors, k=len(PREF_NAMES_JA)))}
         )
 
     @render.text

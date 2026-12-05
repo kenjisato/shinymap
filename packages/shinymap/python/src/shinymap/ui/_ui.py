@@ -17,7 +17,7 @@ Usage:
         return Map().with_value(counts)
 
     # Update existing map
-    update_map("my_map", aes=aes.ByGroup(region1=aes.Shape(fill_color="#ff0000")))
+    update_map("region", value={})  # clear the selection
 """
 
 from __future__ import annotations
@@ -38,17 +38,10 @@ if TYPE_CHECKING:
 # Default wash with sensible library defaults
 # =============================================================================
 
-# Create default Wash instance with library defaults for base, select, hover.
-# These defaults are applied when using the library-supplied input_map/output_map.
-# Users who create their own Wash() must define all aesthetics themselves.
-#
-# Design notes:
-# - TypeScript has two sets of defaults:
-#   1. DEFAULT_AESTHETIC_VALUES: reserved/subtle for user-defined wash layers
-#   2. LIBRARY_AESTHETIC_DEFAULTS: complete defaults for React developers
-# - Library defaults here provide a complete, polished out-of-box experience
-# - No hardcoded fallbacks in shinymap-shiny.js - everything flows from Python
-_default_wash = Wash(
+# The library's default look for input_map/output_map; the browser has no defaults of
+# its own beyond a neutral fallback (DEFAULT_AESTHETIC_VALUES in types.ts). A custom
+# Wash() falls back to these for hover, not for select.
+default_wash = Wash(
     shape=aes.ByState(
         base=aes.Shape(
             fill_color="#e2e8f0",  # slate-200: neutral base
@@ -74,10 +67,28 @@ _default_wash = Wash(
     ),
 )
 
+"""The look every map gets unless you make your own `Wash`.
+
+`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it
+where a function takes a wash, for example to draw a static picture with the
+default look:
+
+Examples:
+    ```pycon
+    >>> from shinymap import Outline, StillLife, default_wash
+    >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+    >>> svg = StillLife(default_wash.build(outline, value={"a": 1})).to_svg()
+    >>> svg.startswith("<svg")
+    True
+
+    ```
+"""
+
 # Public API functions use the default wash
-input_map = _default_wash.input_map
-output_map = _default_wash.output_map
-render_map = _default_wash.render_map
+input_map = default_wash.input_map
+output_map = default_wash.output_map
+render_map = default_wash.render_map
+swatches = default_wash.swatches
 
 
 # =============================================================================
@@ -125,6 +136,7 @@ def input_radio_buttons(
 
         >>> geo = Outline.from_dict({"r1": "M 0 0 L 10 10"})
         >>> _ = input_radio_buttons("region", geo)
+
         ```
     """
     value = {selected: 1} if selected else None
@@ -157,7 +169,7 @@ def input_checkbox_group(
     """Visual checkbox group using map regions.
 
     Multiple-selection mode: clicking toggles selection state.
-    Returns `list[str]` (list of selected region IDs).
+    Returns `tuple[str, ...]` (the selected region IDs).
 
     This is a sugar function for `input_map(..., mode="multiple")`.
 
@@ -182,6 +194,7 @@ def input_checkbox_group(
 
         >>> geo = Outline.from_dict({"a": "M 0 0 L 10 10", "b": "M 10 10 L 20 20"})
         >>> _ = input_checkbox_group("regions", geo, selected=["a", "b"])
+
         ```
     """
     value = {rid: 1 for rid in selected} if selected else None

@@ -125,11 +125,11 @@ def _server_combined(input, output, session):
         fill_colors = {}
         for rid in DEMO_OUTLINE.regions.keys():
             if rid == selected:
-                fill_colors[rid] = "#3b82f6"  # Selected: blue
+                fill_colors[rid] = "royalblue"  # Selected: blue
             elif rid in neighbors:
-                fill_colors[rid] = "#93c5fd"  # Neighbors: light blue
+                fill_colors[rid] = "lightskyblue"  # Neighbors: light blue
             else:
-                fill_colors[rid] = "#e2e8f0"  # Base: gray
+                fill_colors[rid] = "gainsboro"  # Base: gray
 
         # Use value to mark the selected region as "highlighted"
         value = {selected: 1} if selected else {}

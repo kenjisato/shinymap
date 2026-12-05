@@ -30,17 +30,12 @@ interface ShinyMapElement extends HTMLElement {
   dataset: DOMStringMap & {
     shinymapMounted?: string;
     shinymapInputId?: string;
-    shinymap_input_id?: string;
     shinymapInputMode?: string;
-    shinymap_input_mode?: string;
     shinymapProps?: string;
-    shinymap_props?: string;
     shinymapPayload?: string;
-    shinymap_payload?: string;
     shinymapInput?: string;
     shinymapOutput?: string;
     shinymapClickInputId?: string;
-    shinymap_click_input_id?: string;
   };
 }
 
@@ -120,18 +115,15 @@ function bootstrap(start = performance.now()): void {
     }
 
     // Parse props and convert snake_case to camelCase
-    const rawProps = parseJson(el, "shinymapProps") || parseJson(el, "shinymap_props") || {};
+    const rawProps = parseJson(el, "shinymapProps") || {};
     const props = snakeToCamelDeep(rawProps) as InputMapProps;
 
-    const inputId = el.dataset.shinymapInputId || el.dataset.shinymap_input_id || el.id;
+    const inputId = el.dataset.shinymapInputId || el.id;
 
     // Extract mode type from nested mode config
     const modeConfig = (props.mode || {}) as { type?: MapModeType };
     const modeType: MapModeType =
-      modeConfig.type ||
-      (el.dataset.shinymapInputMode as MapModeType) ||
-      (el.dataset.shinymap_input_mode as MapModeType) ||
-      "multiple";
+      modeConfig.type || (el.dataset.shinymapInputMode as MapModeType) || "multiple";
 
     // Check if raw mode is enabled (skip value transformation)
     const rawMode = (props as { raw?: boolean }).raw === true;
@@ -157,8 +149,14 @@ function bootstrap(start = performance.now()): void {
       return selected;
     };
 
+    // Once a value has reached Shiny, a pending initial-value retry must not
+    // overwrite it with the initial value. A change made before Shiny is ready
+    // is not sent, so the retry still has to run (#147).
+    let sent = false;
+
     const onChange = (value: Record<RegionId, number>): void => {
       if (window.Shiny && typeof window.Shiny.setInputValue === "function" && inputId) {
+        sent = true;
         const transformed = transformValue(value);
         window.Shiny.setInputValue(inputId, transformed, { priority: "event" });
       }
@@ -174,6 +172,9 @@ function bootstrap(start = performance.now()): void {
       const maxAttempts = 50;
       const trySetValue = (): boolean => {
         attempts++;
+        if (sent) {
+          return true;
+        }
         if (window.Shiny && typeof window.Shiny.setInputValue === "function") {
           window.Shiny.setInputValue(inputId, initialValue);
           log("[shinymap] Set initial value for", inputId, initialValue, `(attempt ${attempts})`);
@@ -202,10 +203,10 @@ function bootstrap(start = performance.now()): void {
     log("[shinymap] mountOutput", el);
 
     // Parse payload and convert snake_case to camelCase
-    const rawPayload = parseJson(el, "shinymapPayload") || parseJson(el, "shinymap_payload") || {};
+    const rawPayload = parseJson(el, "shinymapPayload") || {};
     const payload = snakeToCamelDeep(rawPayload) as OutputMapProps;
 
-    const clickInputId = el.dataset.shinymapClickInputId || el.dataset.shinymap_click_input_id;
+    const clickInputId = el.dataset.shinymapClickInputId;
     const onRegionClick =
       clickInputId && window.Shiny && typeof window.Shiny.setInputValue === "function"
         ? (id: RegionId): void =>
@@ -217,8 +218,8 @@ function bootstrap(start = performance.now()): void {
   }
 
   function scan(root: HTMLElement | Document = document): void {
-    const inputSelector = "[data-shinymap-input],[data_shinymap_input],.shinymap-input";
-    const outputSelector = "[data-shinymap-output],[data_shinymap_output],.shinymap-output";
+    const inputSelector = "[data-shinymap-input],.shinymap-input";
+    const outputSelector = "[data-shinymap-output],.shinymap-output";
 
     const inputs = Array.from(root.querySelectorAll<ShinyMapElement>(inputSelector));
     const outputs = Array.from(root.querySelectorAll<ShinyMapElement>(outputSelector));
@@ -243,8 +244,7 @@ function bootstrap(start = performance.now()): void {
       if (
         mutation.type === "attributes" &&
         mutation.target instanceof HTMLElement &&
-        (mutation.attributeName === "data-shinymap-payload" ||
-          mutation.attributeName === "data_shinymap_payload")
+        mutation.attributeName === "data-shinymap-payload"
       ) {
         log("[shinymap] Payload attribute changed on", mutation.target);
         mountOutput(mutation.target as ShinyMapElement);
@@ -256,7 +256,7 @@ function bootstrap(start = performance.now()): void {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-shinymap-payload", "data_shinymap_payload"],
+    attributeFilter: ["data-shinymap-payload"],
   });
 
   const rescan = (root?: HTMLElement | Document): void => {
@@ -340,14 +340,11 @@ function bootstrap(start = performance.now()): void {
 
           // Re-render
           if (el.__shinymapRoot && window.shinymap?.renderInputMap) {
-            const inputId = el.dataset.shinymapInputId || el.dataset.shinymap_input_id || el.id;
+            const inputId = el.dataset.shinymapInputId || el.id;
 
             const modeConfig = (newProps.mode || {}) as { type?: MapModeType };
             const modeType: MapModeType =
-              modeConfig.type ||
-              (el.dataset.shinymapInputMode as MapModeType) ||
-              (el.dataset.shinymap_input_mode as MapModeType) ||
-              "multiple";
+              modeConfig.type || (el.dataset.shinymapInputMode as MapModeType) || "multiple";
 
             // Check if raw mode is enabled (skip value transformation)
             const rawMode = (newProps as { raw?: boolean }).raw === true;
