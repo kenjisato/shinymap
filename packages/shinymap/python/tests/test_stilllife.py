@@ -1098,3 +1098,19 @@ def test_selected_region_base_layer_keeps_base_look():
         assert len(paths) == 2  # base layer, then the selection overlay
         assert 'fill="#2563eb"' in paths[0]
         assert 'fill="#ef4444"' in paths[1] and 'stroke-width="3.0"' in paths[1]
+
+
+class TestStillLifeNonScalingStroke:
+    """Stroke widths are in map units unless non_scaling_stroke=True (#141)."""
+
+    OUTLINE = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+
+    def test_custom_wash_scales_with_the_map_by_default(self):
+        wash = Wash(shape=aes.Shape(fill_color="red"))
+        svg_text = StillLife(Map(self.OUTLINE), wash=wash).to_svg()
+        assert "vector-effect" not in svg_text
+
+    def test_non_scaling_stroke_true_keeps_screen_pixels(self):
+        wash = Wash(shape=aes.Shape(non_scaling_stroke=True))
+        svg_text = StillLife(Map(self.OUTLINE), wash=wash).to_svg()
+        assert 'vector-effect="non-scaling-stroke"' in svg_text

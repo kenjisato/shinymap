@@ -121,6 +121,11 @@ style = aes.Indexed(
 - `aes.Indexed()`: Array-indexed aesthetics for count/cycle modes
 - `linestyle.SOLID`, `linestyle.DASHED`, `linestyle.DOTTED`, `linestyle.DASH_DOT`: Line style constants
 
+**Stroke widths** are in the outline's (viewBox) units by default; `non_scaling_stroke=True`
+keeps them in screen pixels (`vector-effect="non-scaling-stroke"`), in the browser and in
+`StillLife` alike. The library defaults (`aes/_defaults.py`), the default wash and the JS
+default all leave it `False` (#141).
+
 **Precedence**: for each region and each state (base, select, hover), the most
 specific entry wins: region ID › group › type (`__shape`, `__line`, `__text`) › `__all`.
 It wins **property by property**: a property an entry does not set comes from the

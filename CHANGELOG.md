@@ -89,6 +89,13 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- `non_scaling_stroke` defaults to `False` everywhere, as the API docs say: stroke
+  widths are in the outline's units and scale with the map. Before, a custom `Wash()`
+  that left out a type (e.g. `Wash(text=...)` without `shape=`) drew that type with
+  screen-pixel strokes in the browser. `StillLife` now honours `non_scaling_stroke=True`
+  (`vector-effect="non-scaling-stroke"`), as the browser does; before, it ignored it, so
+  its outlines could be thicker or thinner than the browser's (#141).
+
 - Text regions (labels and interactive text) get no stroke unless one is set. Before,
   `input_map`/`output_map` drew a thin light outline around the letters and `StillLife`
   a thicker dark one. A `Wash(text=...)` that sets only part of the text look (e.g. the

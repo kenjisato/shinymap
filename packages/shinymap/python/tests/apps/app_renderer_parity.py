@@ -94,6 +94,13 @@ TEXT = Outline.from_dict(
 )
 TEXT_WASH = Wash(text=aes.Text(stroke_width=0))
 
+# Stroke widths in screen pixels (#141), in the base, select and hover looks
+NSS_AES = aes.ByState(
+    base=aes.Shape(stroke_color="#94a3b8", stroke_width=1, non_scaling_stroke=True),
+    select=aes.Shape(fill_color="#3b82f6", stroke_width=PARENT.stroke_width + 1),
+    hover=aes.Shape(stroke_color="#0f172a", stroke_width=PARENT.stroke_width + 2),
+)
+
 SCENARIOS = {
     # name: (outline, input_map kwargs, output_map kwargs, Map kwargs, hover targets)
     "sel": (
@@ -133,6 +140,13 @@ SCENARIOS = {
     ),
     "txt": (TEXT, {"mode": "multiple"}, {}, {}, ["a"]),
     "txw": (TEXT, {"mode": "multiple"}, {}, {}, ["a"], TEXT_WASH),
+    "nss": (
+        OUTLINE,
+        {"mode": "multiple", "aes": NSS_AES, "value": SELECTED},
+        {"aes": NSS_AES},
+        {"value": SELECTED},
+        REGIONS,
+    ),
 }
 
 
@@ -185,6 +199,10 @@ def server(input, output, session):
     @render_map
     def out_txw():
         return Map(**SCENARIOS["txw"][3])
+
+    @render_map
+    def out_nss():
+        return Map(**SCENARIOS["nss"][3])
 
 
 app = App(app_ui, server)
