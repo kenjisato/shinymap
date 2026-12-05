@@ -106,3 +106,17 @@ class TestAllowDeselect:
 
         click("keep", 1)  # switching to another region still works
         assert page.locator("#values").inner_text() == "keep=b free=None"
+
+
+app_initial_value = create_app_fixture("apps/app_initial_value.py")
+
+
+@pytest.mark.integration
+def test_initial_selection_reaches_server_without_a_click(page, app_initial_value):
+    """The initial value is sent even when the map mounts before Shiny is ready (#147)."""
+    page.goto(app_initial_value.url)
+    expected = "multi=('a',) single=b count={'a': 2} value=('b',)"
+    page.wait_for_function(
+        f"() => document.querySelector('#values')?.innerText === {expected!r}",
+        timeout=6000,
+    )

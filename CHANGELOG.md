@@ -95,6 +95,16 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- An `input_map` with an initial selection (`value=`, `Single(selected=)`,
+  `Multiple(selected=)`, `Count(values=)`) sends it to the server before any click.
+  Before, when the map mounted before Shiny was ready, `input.<id>()` could stay unset
+  until the first click (#147).
+
+- Region and group IDs with an underscore, such as `new_york`, keep their look in
+  `input_map` and `output_map`: a per-region aes, `Map(fill_color=)`, a group in an
+  Indexed look or in `layers=`. Before, the browser renamed them (`newYork`) and the
+  look was silently dropped; `StillLife` was not affected (#148).
+
 - `StillLife` draws `fill_color=None` and `stroke_color=None` as "none", as the browser
   does. Before, it left the `fill` attribute out, so a region with no fill came out
   black (#144).
