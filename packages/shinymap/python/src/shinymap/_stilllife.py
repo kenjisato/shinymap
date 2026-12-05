@@ -489,6 +489,9 @@ class StillLife:
                 kwargs["stroke_width"] = aes_dict["stroke_width"]
             if "stroke_dasharray" in aes_dict:
                 kwargs["stroke_dasharray"] = aes_dict["stroke_dasharray"]
+            if aes_dict.get("non_scaling_stroke") is True:
+                # Stroke width in screen pixels, as the browser draws it (#141)
+                kwargs["vector_effect"] = "non-scaling-stroke"
 
             return dataclasses.replace(elem, **kwargs)  # type: ignore[type-var]
 

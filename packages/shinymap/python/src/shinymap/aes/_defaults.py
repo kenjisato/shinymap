@@ -16,14 +16,14 @@ shape = ShapeAesthetic(
     stroke_color="#334155",
     stroke_width=1.0,
     stroke_dasharray="",
-    non_scaling_stroke=True,
+    non_scaling_stroke=False,
 )
 
 line = LineAesthetic(
     stroke_color="#334155",
     stroke_width=1.0,
     stroke_dasharray="",
-    non_scaling_stroke=True,
+    non_scaling_stroke=False,
 )
 
 text = TextAesthetic(
@@ -32,7 +32,7 @@ text = TextAesthetic(
     stroke_color=None,
     stroke_width=None,
     stroke_dasharray=None,
-    non_scaling_stroke=True,
+    non_scaling_stroke=False,
 )
 
 # Default hover aesthetic (PARENT.stroke_width + 1)
