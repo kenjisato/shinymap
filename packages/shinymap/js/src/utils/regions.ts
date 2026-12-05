@@ -58,3 +58,24 @@ export function normalizeRegions(regions: RegionsMap): Record<RegionId, Element[
   }
   return result;
 }
+
+/**
+ * Region IDs in drawing order.
+ *
+ * JavaScript objects list integer-like keys ("2", "10") before the others, so the
+ * order of a regions object is not the outline's. `regionOrder` (sent by Python)
+ * gives that order; IDs it does not list follow in object order.
+ *
+ * @param regions - Regions map
+ * @param regionOrder - Region IDs in the outline's order
+ * @returns Region IDs in drawing order
+ */
+export function orderedRegionIds(
+  regions: Record<RegionId, unknown>,
+  regionOrder?: RegionId[]
+): RegionId[] {
+  if (!regionOrder) return Object.keys(regions);
+  const listed = regionOrder.filter((id) => id in regions);
+  const seen = new Set(listed);
+  return [...listed, ...Object.keys(regions).filter((id) => !seen.has(id))];
+}

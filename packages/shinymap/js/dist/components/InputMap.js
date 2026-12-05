@@ -25,7 +25,7 @@ function normalizeFillColor(fillColor, regions) {
 }
 export function InputMap(props) {
     var _a, _b, _c, _d, _e, _f, _g;
-    const { regions, tooltips, fillColor, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, value, onChange, resolveAesthetic, regionProps, } = props;
+    const { regions, regionOrder, tooltips, fillColor, className, containerStyle, viewBox = DEFAULT_VIEWBOX, mode: modeConfig, aes, layers, outlineMetadata, value, onChange, resolveAesthetic, regionProps, } = props;
     // Detect v0.3 payload format (has __all or _metadata at top level)
     const isV03Format = isAesPayload(aes);
     const aesPayload = isV03Format ? aes : undefined;
@@ -61,7 +61,7 @@ export function InputMap(props) {
     // Normalize regions to Element[] format (handles both v0.x strings and v1.x polymorphic elements)
     const normalizedRegions = useMemo(() => normalizeRegions(regions), [regions]);
     // New layer system: assign regions to layers
-    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata]);
+    const layerAssignment = useMemo(() => assignLayers(normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder), [normalizedRegions, underlays, overlays, annotations, hidden, outlineMetadata, regionOrder]);
     const normalizedFillColor = useMemo(() => normalizeFillColor(fillColor, normalizedRegions), [fillColor, normalizedRegions]);
     const [hovered, setHovered] = useState(null);
     // Use internal state for counts, initialized from value prop
@@ -279,11 +279,10 @@ export function InputMap(props) {
                         extraProps: extraProps,
                     }));
                 }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: !aesIndexed &&
-                    Array.from(selected).flatMap((id) => {
+                    Array.from(layerAssignment.base)
+                        .filter((id) => selected.has(id))
+                        .flatMap((id) => {
                         var _a;
-                        // Only render selection overlay for regions in base layer
-                        if (!layerAssignment.base.has(id))
-                            return [];
                         const elements = normalizedRegions[id];
                         if (!elements)
                             return [];

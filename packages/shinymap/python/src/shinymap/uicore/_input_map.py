@@ -84,6 +84,8 @@ def _input_map(
     props = _strip_none(
         {
             "regions": _normalize_outline(outline.regions),
+            # JS objects put integer-like keys first; the list keeps the outline's order
+            "region_order": list(outline.regions),
             "tooltips": tooltips,
             "view_box": vb_str,
             "outline_metadata": outline.metadata_dict(vb_tuple),

@@ -127,6 +127,8 @@ def _build_payload(
 
     if regions is not None:
         payload["regions"] = _normalize_outline(regions)
+        # JS objects put integer-like keys first; the list keeps the outline's order
+        payload["region_order"] = list(regions)
     if builder._tooltips is not None:
         payload["tooltips"] = builder._tooltips
     elif static_params.get("tooltips") is not None:

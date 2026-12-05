@@ -70,6 +70,17 @@ LAYERED = Outline.from_dict(
 )
 LAYERED_SELECTED = {"a": 1, "road": 1}
 
+# Region IDs that look like integers, which JS objects reorder (#115): drawn as listed
+NUMERIC = Outline.from_dict(
+    {
+        "09": "M0 0 L40 0 L40 40 L0 40 Z",
+        "10": "M50 0 L90 0 L90 40 L50 40 Z",
+        "2": "M100 0 L140 0 L140 40 L100 40 Z",
+        "_metadata": {"viewBox": "0 0 150 50"},
+    }
+)
+NUMERIC_SELECTED = {"2": 1, "10": 1, "09": 1}
+
 SCENARIOS = {
     # name: (outline, input_map kwargs, output_map kwargs, Map kwargs, hover targets)
     "sel": (
@@ -99,6 +110,13 @@ SCENARIOS = {
         {},
         {"value": LAYERED_SELECTED},
         ["a", "b", "road"],
+    ),
+    "num": (
+        NUMERIC,
+        {"mode": "multiple", "value": NUMERIC_SELECTED},
+        {},
+        {"value": NUMERIC_SELECTED},
+        ["09", "10", "2"],
     ),
 }
 
@@ -139,6 +157,10 @@ def server(input, output, session):
     @render_map
     def out_lay():
         return Map(**SCENARIOS["lay"][3])
+
+    @render_map
+    def out_num():
+        return Map(**SCENARIOS["num"][3])
 
 
 app = App(app_ui, server)

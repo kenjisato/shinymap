@@ -1,4 +1,5 @@
 import type { AestheticStyle, Element, OutlineMetadata, RegionId } from "../types";
+import { orderedRegionIds } from "./regions";
 
 /**
  * Resolves group names to region IDs using outline metadata.
@@ -68,6 +69,7 @@ export type LayerAssignment = {
  * @param annotation - Group names for annotation layer (renders above hover)
  * @param hidden - Group names to hide
  * @param metadata - Optional outline metadata
+ * @param regionOrder - Region IDs in drawing order (each layer keeps it)
  * @returns Layer assignment for each region
  */
 export function assignLayers(
@@ -76,7 +78,8 @@ export function assignLayers(
   overlay?: string[],
   annotation?: string[],
   hidden?: string[],
-  metadata?: OutlineMetadata
+  metadata?: OutlineMetadata,
+  regionOrder?: RegionId[]
 ): LayerAssignment {
   // Resolve group names to region IDs
   const underlayRegions = resolveGroups(underlay, regions, metadata);
@@ -92,8 +95,10 @@ export function assignLayers(
     hidden: new Set(),
   };
 
-  // Assign each region to exactly one layer based on priority
-  for (const id of Object.keys(regions)) {
+  // Assign each region to exactly one layer based on priority. Each layer's Set keeps
+  // the drawing order (the outline's, #115): code that draws regions iterates a layer,
+  // never a value or selection object, whose keys JS may reorder.
+  for (const id of orderedRegionIds(regions, regionOrder)) {
     if (hiddenRegions.has(id)) {
       result.hidden.add(id);
     } else if (annotationRegions.has(id)) {

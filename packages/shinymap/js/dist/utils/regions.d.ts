@@ -22,3 +22,15 @@ export declare function normalizeRegion(value: string | string[] | Element | Ele
  * @returns Normalized regions map with Element[] values
  */
 export declare function normalizeRegions(regions: RegionsMap): Record<RegionId, Element[]>;
+/**
+ * Region IDs in drawing order.
+ *
+ * JavaScript objects list integer-like keys ("2", "10") before the others, so the
+ * order of a regions object is not the outline's. `regionOrder` (sent by Python)
+ * gives that order; IDs it does not list follow in object order.
+ *
+ * @param regions - Regions map
+ * @param regionOrder - Region IDs in the outline's order
+ * @returns Region IDs in drawing order
+ */
+export declare function orderedRegionIds(regions: Record<RegionId, unknown>, regionOrder?: RegionId[]): RegionId[];

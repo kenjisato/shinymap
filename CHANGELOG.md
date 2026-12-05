@@ -89,6 +89,10 @@ Planned as 0.4.0: the breaking changes below follow from fixes, not redesigns.
 
 ### Fixed
 
+- The browser draws regions in the outline's order, as `StillLife` does. Before, region
+  IDs that look like integers (`"10"`–`"47"` on the `japan` sample map) were drawn
+  before the others, because JavaScript objects put such keys first; where regions
+  touch, the wrong neighbour could cover a border (#115).
 - A `select` or `hover` look set for a region, group or type keeps the properties it
   leaves out from the less specific entries, as `base` does and as the Aesthetics guide
   says. Before, it replaced theirs, and the missing properties came from the wash: with
