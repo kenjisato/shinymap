@@ -87,7 +87,7 @@ def color_index(i: int, family: str, n: int) -> int:
     """Which color of the palette prefecture number i gets."""
     if family == "sequential":
         return i * n // len(CODES)  # bands from north (0) to south (n - 1)
-    return i % n  # neighbours get different states or categories
+    return i % n  # neighbors get different states or categories
 
 
 app_ui = ui.page_sidebar(

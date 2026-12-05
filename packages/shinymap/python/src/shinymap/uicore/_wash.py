@@ -625,7 +625,7 @@ class WashResult:
         With ``raw=True`` every mode gives the ``dict[str, int]``.
 
         The map fills a box of ``width`` by ``height`` (``"100%"`` by
-        ``"320px"`` by default) and keeps the outline's aspect ratio, centred in
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centered in
         the box, so the height is enough to size it.
 
         Args:
@@ -714,7 +714,7 @@ class WashResult:
         `Map`. Give the outline here or in ``Map(outline)``.
 
         The map fills a box of ``width`` by ``height`` (``"100%"`` by
-        ``"320px"`` by default) and keeps the outline's aspect ratio, centred in
+        ``"320px"`` by default) and keeps the outline's aspect ratio, centered in
         the box.
 
         Args:

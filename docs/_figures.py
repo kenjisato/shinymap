@@ -36,7 +36,7 @@ def hex_paths(
 ):
     """Pointy-top hexagon tiling: any SVG paths work, not just maps.
 
-    ``gap`` shrinks each hexagon (as a share of r), so neighbours do not share an edge.
+    ``gap`` shrinks each hexagon (as a share of r), so neighbors do not share an edge.
     """
     w = math.sqrt(3) * r
     regions: dict[str, list[str]] = {}
@@ -73,7 +73,7 @@ IDS = list(HEX.regions)
 HEX_GROUPS = hex_grid(groups={"north": IDS[:10], "south": IDS[10:]})
 
 # Overlapping groups: the top two rows and the right two columns. With a gap, so
-# east's thick outline is not half covered by a neighbour drawn after it
+# east's thick outline is not half covered by a neighbor drawn after it
 EAST = [rid for i, rid in enumerate(IDS) if i % 5 >= 3]
 HEX_OVERLAP = hex_grid(gap=0.2, groups={"north": IDS[:10], "east": EAST})
 
