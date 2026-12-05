@@ -8,4 +8,4 @@
 
 > **TooltipMap** = `Record`\<[`RegionId`](../../typescript/type-aliases/RegionId.llms.md), `string`\>
 
-Defined in: [types.ts:139](https://github.com/kenjisato/shinymap/blob/4dd5ce2544665ac7a26a8b7e63415046ea58857b/packages/shinymap/js/src/types.ts#L139)
+Defined in: [types.ts:139](https://github.com/kenjisato/shinymap/blob/6f55d0365e33522082b335f2a1a73ed8c201afd9/packages/shinymap/js/src/types.ts#L139)
