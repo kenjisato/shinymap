@@ -240,19 +240,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="cycle-a-fixed-number-of-states" class="level2">
 <h2 class="anchored" data-anchor-id="cycle-a-fixed-number-of-states">Cycle: a fixed number of states</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>input_map(</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"status"</span>, outline,</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span>Cycle(n<span class="op">=</span><span class="dv">4</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>[<span class="st">"#e2e8f0"</span>, <span class="st">"#86efac"</span>, <span class="st">"#fde047"</span>, <span class="st">"#f87171"</span>])),</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> HUE_CYCLE_4  <span class="co"># gray, vermilion, yellow, blue</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>input_map(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"status"</span>, outline,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span>Cycle(n<span class="op">=</span><span class="dv">4</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>HUE_CYCLE_4)),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-layout-panel" data-layout="[[45,55]]">
 <div class="quarto-layout-row quarto-layout-valign-center">
 <div class="quarto-layout-cell" style="flex-basis: 45.0%;justify-content: center;">
 <p><img src="../images/generated/mode-cycle.svg" class="img-fluid" alt="Hexagon grid colored in four states"></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 55.0%;justify-content: flex-start;">
-<p>Each click moves a region to the next state, <code>0 → 1 → 2 → 3 → 0</code>. <code>aes.Indexed</code> gives one color per state, which suits ratings, traffic lights or “not started / doing / done”.</p>
+<p>Each click moves a region to the next state, <code>0 → 1 → 2 → 3 → 0</code>. <code>aes.Indexed</code> gives one color per state, which suits ratings or “not started / doing / done”. Any list of colors works; the bundled palettes are listed in <a href="../vignettes/aesthetics.html#bundled-palettes">Aesthetics</a>.</p>
 <p><code>input.status()</code> → <code>{"r0": 0, "r1": 3, "r2": 2, ...}</code></p>
 </div>
 </div>
@@ -260,20 +261,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="count-click-to-increment" class="level2">
 <h2 class="anchored" data-anchor-id="count-click-to-increment">Count: click to increment</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Count</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [<span class="st">"#e2e8f0"</span>, <span class="st">"#bfdbfe"</span>, <span class="st">"#93c5fd"</span>, <span class="st">"#60a5fa"</span>, <span class="st">"#3b82f6"</span>, <span class="st">"#1d4ed8"</span>]  <span class="co"># counts 0..5+</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> SEQUENTIAL_BLUE  <span class="co"># seven blues, light to dark</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Count</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>input_map(</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"votes"</span>, outline,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span>Count(aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>palette)),</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span>Count(aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>SEQUENTIAL_BLUE)),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    aes<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"silver"</span>, stroke_width<span class="op">=</span><span class="fl">0.75</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-layout-panel" data-layout="[[45,55]]">
 <div class="quarto-layout-row quarto-layout-valign-center">
 <div class="quarto-layout-cell" style="flex-basis: 45.0%;justify-content: center;">
 <p><img src="../images/generated/mode-count.svg" class="img-fluid" alt="Hexagon grid shaded darker where counts are higher"></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 55.0%;justify-content: flex-start;">
-<p>Each click adds one, without a cap. The color stops at the last entry of <code>aes.Indexed</code>, so with six colors every count of 5 or more shares the darkest one. <code>Count(max_count=k)</code> stops it earlier, at entry <code>k</code>.</p>
+<p>Each click adds one, without a cap. The color stops at the last entry of <code>aes.Indexed</code>, so with seven colors every count of 6 or more shares the darkest one. <code>Count(max_count=k)</code> stops it earlier, at entry <code>k</code>. Count 0 takes the palette’s lightest color, near white, so a gray outline keeps those regions visible on a white page.</p>
 <p><code>input.votes()</code> → <code>{"r6": 3, "r7": 5, ...}</code></p>
 </div>
 </div>

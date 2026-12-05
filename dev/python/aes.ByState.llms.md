@@ -23,13 +23,13 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 
 >>> # Full form with all states
 >>> shape_states = aes.ByState(
-...     aes.Shape(fill_color="#f0f9ff"),
-...     select=aes.Shape(fill_color="#7dd3fc"),
+...     aes.Shape(fill_color="aliceblue"),
+...     select=aes.Shape(fill_color="lightskyblue"),
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
 >>> # Base only (select/hover inherit defaults)
->>> line_states = aes.ByState(aes.Line(stroke_color="#0369a1"))
+>>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 ```
 
 ## Methods
@@ -83,22 +83,22 @@ Chain: wash_default → base → select (if selected) → hover (if hovered)
 
 ``` pycon
 >>> from shinymap import aes, PARENT
->>> default = aes.Shape(fill_color="#e5e7eb", stroke_width=1.0)
+>>> default = aes.Shape(fill_color="gainsboro", stroke_width=1.0)
 >>> states = aes.ByState(
-...     base=aes.Shape(fill_color="#3b82f6"),
-...     select=aes.Shape(fill_color="#1e40af"),
+...     base=aes.Shape(fill_color="royalblue"),
+...     select=aes.Shape(fill_color="navy"),
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
 ... )
 >>> # Not selected, not hovered
 >>> resolved = states.resolve_for_region(default)
 >>> resolved.fill_color
-'#3b82f6'
+'royalblue'
 >>> resolved.stroke_width  # inherited from default
 1.0
 >>> # Selected and hovered
 >>> resolved = states.resolve_for_region(default, is_selected=True, is_hovered=True)
 >>> resolved.fill_color  # from select
-'#1e40af'
+'navy'
 >>> resolved.stroke_width  # 1.0 + 1 from hover
 2.0
 ```

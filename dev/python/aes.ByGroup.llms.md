@@ -25,13 +25,13 @@ Used by input_map() and output_map() for group-wise configuration. ByGroup wraps
 
 >>> _ = aes.ByGroup(
 ...     __all=aes.ByState(
-...         base=aes.Shape(fill_color="#e5e7eb"),
+...         base=aes.Shape(fill_color="gainsboro"),
 ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
 ...     ),
-...     coastal=aes.Shape(fill_color="#3b82f6"),  # base only shorthand
+...     coastal=aes.Shape(fill_color="royalblue"),  # base only shorthand
 ...     mountain=aes.ByState(
-...         base=aes.Shape(fill_color="#10b981"),
-...         select=aes.Shape(fill_color="#6ee7b7"),
+...         base=aes.Shape(fill_color="mediumseagreen"),
+...         select=aes.Shape(fill_color="mediumaquamarine"),
 ...     ),
 ... )
 ```

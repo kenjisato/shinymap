@@ -26,7 +26,7 @@ Each click increments the count. Use with aes.Indexed to define visual appearanc
 >>> # Heat map with opacity gradient
 >>> mode = Count(
 ...     aes=aes.Indexed(
-...         fill_color="#f97316",
+...         fill_color="darkorange",
 ...         fill_opacity=linspace(0.0, 1.0, num=6),
 ...     ),
 ... )
@@ -35,10 +35,10 @@ Each click increments the count. Use with aes.Indexed to define visual appearanc
 >>> mode = Count(
 ...     aes=aes.ByGroup(
 ...         group_a=aes.Indexed(
-...             fill_color="#ef4444", fill_opacity=linspace(0.2, 1.0, num=5)
+...             fill_color="crimson", fill_opacity=linspace(0.2, 1.0, num=5)
 ...         ),
 ...         group_b=aes.Indexed(
-...             fill_color="#3b82f6", fill_opacity=linspace(0.2, 1.0, num=5)
+...             fill_color="royalblue", fill_opacity=linspace(0.2, 1.0, num=5)
 ...         ),
 ...     ),
 ... )

@@ -19,9 +19,9 @@ Use for filled shapes like circles, rectangles, paths, polygons.
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| fill_color | str \| None \| MissingType | Fill color (e.g., “#3b82f6”). None means “none” (transparent). | `MISSING` |
+| fill_color | str \| None \| MissingType | Fill color (e.g., “royalblue”). None means “none” (transparent). | `MISSING` |
 | fill_opacity | float \| RelativeExpr \| None \| MissingType | Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
-| stroke_color | str \| None \| MissingType | Stroke color (e.g., “#000”). None means “none”. | `MISSING` |
+| stroke_color | str \| None \| MissingType | Stroke color (e.g., “black”). None means “none”. | `MISSING` |
 | stroke_width | float \| RelativeExpr \| None \| MissingType | Stroke width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
 | stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5”). Use linestyle constants. | `MISSING` |
 | non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
@@ -36,5 +36,5 @@ Use for filled shapes like circles, rectangles, paths, polygons.
 
 ``` pycon
 >>> from shinymap import aes
->>> region_aes = aes.Shape(fill_color="#3b82f6", stroke_color="#000", stroke_width=1)
+>>> region_aes = aes.Shape(fill_color="royalblue", stroke_color="black", stroke_width=1)
 ```

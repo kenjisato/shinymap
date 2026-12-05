@@ -10,7 +10,7 @@ Wash() is like preparing a watercolor canvas - it sets the foundational layer th
 
 ## Parameters
 
-shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “#f0f9ff”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
+shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
 
 ## Returns
 
@@ -26,11 +26,11 @@ Wash() only understands element types (shape, line, text). Group-specific aesthe
 > > >
 > > > # Full form with ByState for each element type
 > > >
-> > > wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“#f0f9ff”, stroke_color=“#0369a1”), … select=aes.Shape(fill_color=“#7dd3fc”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“#0369a1”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“#0c4a6e”), \# base only shorthand … )
+> > > wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“aliceblue”, stroke_color=“steelblue”), … select=aes.Shape(fill_color=“lightskyblue”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“steelblue”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“midnightblue”), \# base only shorthand … )
 > > >
 > > > # Dict shorthand for simple base-only configuration
 > > >
-> > > wc = Wash( … shape={“fill_color”: “#f0f9ff”, “stroke_color”: “#0369a1”}, … line={“stroke_color”: “#0369a1”}, … )
+> > > wc = Wash( … shape={“fill_color”: “aliceblue”, “stroke_color”: “steelblue”}, … line={“stroke_color”: “steelblue”}, … )
 > > >
 > > > # Use the configured functions
 > > >

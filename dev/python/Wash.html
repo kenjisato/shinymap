@@ -195,7 +195,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Wash() is like preparing a watercolor canvas - it sets the foundational layer that all maps in your app will build upon.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
-<p>shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “#f0f9ff”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.</p>
+<p>shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.</p>
 </section>
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
@@ -212,9 +212,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p>from shinymap import Wash, aes, Outline from shinymap.relative import PARENT</p>
 <h1 id="full-form-with-bystate-for-each-element-type">Full form with ByState for each element type</h1>
-<p>wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“#f0f9ff”, stroke_color=“#0369a1”), … select=aes.Shape(fill_color=“#7dd3fc”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“#0369a1”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“#0c4a6e”), # base only shorthand … )</p>
+<p>wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“aliceblue”, stroke_color=“steelblue”), … select=aes.Shape(fill_color=“lightskyblue”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“steelblue”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“midnightblue”), # base only shorthand … )</p>
 <h1 id="dict-shorthand-for-simple-base-only-configuration">Dict shorthand for simple base-only configuration</h1>
-<p>wc = Wash( … shape={“fill_color”: “#f0f9ff”, “stroke_color”: “#0369a1”}, … line={“stroke_color”: “#0369a1”}, … )</p>
+<p>wc = Wash( … shape={“fill_color”: “aliceblue”, “stroke_color”: “steelblue”}, … line={“stroke_color”: “steelblue”}, … )</p>
 <h1 id="use-the-configured-functions">Use the configured functions</h1>
 <p>outline = Outline.from_dict({“r1”: “M 0 0 L 10 10”}) _ = wc.input_map(“region”, outline, mode=“single”)</p>
 </blockquote>

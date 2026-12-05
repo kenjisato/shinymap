@@ -36,7 +36,7 @@ app_ui = ui.page_fluid(output_map("counts", outline))
 def server(input, output, session):
     @render_map
     def counts():
-        return Map(fill_color={"a": "#fde68a", "b": "#f59e0b"})
+        return Map(fill_color={"a": "khaki", "b": "orange"})
 
 app = App(app_ui, server)
 ```

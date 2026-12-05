@@ -243,13 +243,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 &gt;&gt;&gt; # Full form with all states
 &gt;&gt;&gt; shape_states = aes.ByState(
-...     aes.Shape(fill_color="#f0f9ff"),
-...     select=aes.Shape(fill_color="#7dd3fc"),
+...     aes.Shape(fill_color="aliceblue"),
+...     select=aes.Shape(fill_color="lightskyblue"),
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
 &gt;&gt;&gt; # Base only (select/hover inherit defaults)
-&gt;&gt;&gt; line_states = aes.ByState(aes.Line(stroke_color="#0369a1"))
+&gt;&gt;&gt; line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 </code></pre>
 </section>
 <section id="methods" class="level2">
@@ -356,22 +356,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="examples-1" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-1">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; from shinymap import aes, PARENT
-&gt;&gt;&gt; default = aes.Shape(fill_color="#e5e7eb", stroke_width=1.0)
+&gt;&gt;&gt; default = aes.Shape(fill_color="gainsboro", stroke_width=1.0)
 &gt;&gt;&gt; states = aes.ByState(
-...     base=aes.Shape(fill_color="#3b82f6"),
-...     select=aes.Shape(fill_color="#1e40af"),
+...     base=aes.Shape(fill_color="royalblue"),
+...     select=aes.Shape(fill_color="navy"),
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
 ... )
 &gt;&gt;&gt; # Not selected, not hovered
 &gt;&gt;&gt; resolved = states.resolve_for_region(default)
 &gt;&gt;&gt; resolved.fill_color
-'#3b82f6'
+'royalblue'
 &gt;&gt;&gt; resolved.stroke_width  # inherited from default
 1.0
 &gt;&gt;&gt; # Selected and hovered
 &gt;&gt;&gt; resolved = states.resolve_for_region(default, is_selected=True, is_hovered=True)
 &gt;&gt;&gt; resolved.fill_color  # from select
-'#1e40af'
+'navy'
 &gt;&gt;&gt; resolved.stroke_width  # 1.0 + 1 from hover
 2.0
 </code></pre>

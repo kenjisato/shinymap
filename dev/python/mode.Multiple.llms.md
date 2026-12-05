@@ -32,7 +32,7 @@ Use when you need options beyond the simple mode=“multiple” string: - Initia
 >>> mode = Multiple(
 ...     max_selection=5,
 ...     aes=aes.Indexed(
-...         fill_color=["#e5e7eb", "#10b981"],  # gray -> green
+...         fill_color=["gainsboro", "mediumseagreen"],  # gray -> green
 ...     )
 ... )
 ```

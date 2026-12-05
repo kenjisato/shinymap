@@ -19,9 +19,9 @@ Use for text labels where fill controls text color and stroke adds outline.
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| fill_color | str \| None \| MissingType | Text color (e.g., “#000”). None means “none” (transparent). | `MISSING` |
+| fill_color | str \| None \| MissingType | Text color (e.g., “black”). None means “none” (transparent). | `MISSING` |
 | fill_opacity | float \| RelativeExpr \| None \| MissingType | Text opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
-| stroke_color | str \| None \| MissingType | Outline color (e.g., “#fff” for white outline). None means “none”. | `MISSING` |
+| stroke_color | str \| None \| MissingType | Outline color (e.g., “white” for white outline). None means “none”. | `MISSING` |
 | stroke_width | float \| RelativeExpr \| None \| MissingType | Outline width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
 | stroke_dasharray | str \| None \| MissingType | Outline dash pattern (rarely used for text) | `MISSING` |
 | non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
@@ -36,5 +36,5 @@ Use for text labels where fill controls text color and stroke adds outline.
 
 ``` pycon
 >>> from shinymap import aes
->>> label_aes = aes.Text(fill_color="#000", stroke_color="#fff", stroke_width=0.5)
+>>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
 ```

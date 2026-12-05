@@ -274,14 +274,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre class="pycon"><code>&gt;&gt;&gt; from shinymap import aes
 
 &gt;&gt;&gt; # Two-state (off/on) with different colors
-&gt;&gt;&gt; _ = aes.Indexed(fill_color=["#e5e7eb", "#3b82f6"])
+&gt;&gt;&gt; _ = aes.Indexed(fill_color=["gainsboro", "royalblue"])
 
 &gt;&gt;&gt; # Heat map with opacity gradient
 &gt;&gt;&gt; from shinymap.utils import linspace
-&gt;&gt;&gt; _ = aes.Indexed(fill_color="#f97316", fill_opacity=linspace(0.0, 1.0, num=6))
+&gt;&gt;&gt; _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
 &gt;&gt;&gt; # Traffic light (4 states)
-&gt;&gt;&gt; _ = aes.Indexed(fill_color=["#e2e8f0", "#ef4444", "#eab308", "#22c55e"])
+&gt;&gt;&gt; _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
 </code></pre>
 
 

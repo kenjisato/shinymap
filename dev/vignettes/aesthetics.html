@@ -212,16 +212,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Pass a single aesthetic to <code>aes=</code>. <code>aes.Shape</code> is for filled shapes, <code>aes.Line</code> for lines and <code>aes.Text</code> for text.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, input_map</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>, aes<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#c7d2fe"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>, aes<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightsteelblue"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Anything you leave out keeps the library default, including the hover and selection styles.</p>
 </section>
 <section id="states-base-hover-select" class="level2">
 <h2 class="anchored" data-anchor-id="states-base-hover-select">States: base, hover, select</h2>
 <p><code>aes.ByState</code> sets a look per state. <code>select</code> and <code>hover</code> are drawn <em>on top of</em> the base look, so they only need the properties that change.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>aes.ByState(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#e2e8f0"</span>, stroke_color<span class="op">=</span><span class="st">"#ffffff"</span>, stroke_width<span class="op">=</span><span class="fl">1.5</span>),</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#3b82f6"</span>, stroke_color<span class="op">=</span><span class="st">"#1e40af"</span>),</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"gainsboro"</span>, stroke_color<span class="op">=</span><span class="st">"white"</span>, stroke_width<span class="op">=</span><span class="fl">1.5</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"royalblue"</span>, stroke_color<span class="op">=</span><span class="st">"navy"</span>),</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-layout-panel" data-layout-ncol="3">
 <div class="quarto-layout-row">
@@ -252,6 +252,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Set a state to <code>None</code> to switch it off, e.g.&nbsp;<code>hover=None</code>. Values can also be relative to the base look: <code>hover=aes.Shape(stroke_width=PARENT.stroke_width + 1)</code> (<code>from shinymap import PARENT</code>).</p>
+<p><code>select</code> and <code>hover</code> are drawn above every region, so their outline is always whole. A thick outline in <code>base</code> is not: neighbouring regions share an edge, and a neighbour drawn later covers the outer half of it. To make some regions stand out, use <code>select</code>, or leave a gap between the shapes, as in the group figures below.</p>
 </section>
 <section id="groups-and-regions-aes.bygroup" class="level2">
 <h2 class="anchored" data-anchor-id="groups-and-regions-aes.bygroup">Groups and regions: <code>aes.ByGroup</code></h2>
@@ -262,10 +263,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>})</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>),</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    south<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#a7f3d0"</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    south<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightblue"</span>),</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><img src="../images/generated/bygroup.svg" class="img-fluid" style="width:50.0%" alt="Top half of the grid yellow, bottom half green"></p>
+<p><img src="../images/generated/bygroup.svg" class="img-fluid" style="width:50.0%" alt="Top half of the grid yellow, bottom half light blue"></p>
 <p>Each value can itself be an <code>aes.ByState</code>, so a group can have its own hover and selection look.</p>
 </section>
 <section id="which-setting-wins" class="level2">
@@ -275,12 +276,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The same order applies to each state: base, select and hover.</p>
 <p>A more specific entry only overrides the properties it sets. The rest come from the less specific entries, then from the library defaults. Here <code>r7</code> gets its fill from its own entry and its thick dark outline from the group <code>north</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#f87171"</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightcoral"</span>),</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A region can belong to several groups. It takes properties from all of them; where they set the same property, the group written <strong>later</strong> in <code>aes.ByGroup</code> wins. Below, the top two rows are <code>north</code> and the right two columns are <code>east</code>; the four hexagons in both get <code>east</code>’s outline either way, and their fill from whichever group is written last:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>north <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>east <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"#a7f3d0"</span>, stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>north <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>east <span class="op">=</span> aes.Shape(fill_color<span class="op">=</span><span class="st">"lightblue"</span>, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="fl">2.5</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(north<span class="op">=</span>north, east<span class="op">=</span>east)  <span class="co"># left: east written last</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(east<span class="op">=</span>east, north<span class="op">=</span>north)  <span class="co"># right: north written last</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -289,8 +290,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/groups-east-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top two rows yellow, right two columns green with dark outlines; the four hexagons in both are green with dark outlines"></p>
-<figcaption><code>east</code> written last: green</figcaption>
+<p><img src="../images/generated/groups-east-last.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top two rows yellow, right two columns light blue with dark outlines; the four hexagons in both are light blue with dark outlines"></p>
+<figcaption><code>east</code> written last: light blue</figcaption>
 </figure>
 </div>
 </div>
@@ -326,7 +327,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/prec-3-group.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top half yellow, bottom half lavender"></p>
+<p><img src="../images/generated/prec-3-group.svg" class="img-fluid figure-img" style="width:100.0%" alt="Top half yellow, bottom half light steel blue"></p>
 <figcaption>+ group <code>north</code></figcaption>
 </figure>
 </div>
@@ -342,9 +343,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>aes.ByGroup(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    __all<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#c7d2fe"</span>),</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#fde68a"</span>),</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"#f87171"</span>),</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    __all<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightsteelblue"</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    north<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"khaki"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    r7<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightcoral"</span>),</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="coloring-by-value" class="level2">
@@ -494,7 +495,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>keep_color <span class="op">=</span> aes.ByGroup(<span class="op">**</span>{</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    rid: aes.ByState(</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c),</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c, stroke_color<span class="op">=</span><span class="st">"#0f172a"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rid, c <span class="kw">in</span> colors.items()  <span class="co"># colors from a scale, as above</span></span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -575,7 +576,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines"></p>
-<figcaption><code>StillLife(Map(fill_color=colors), map_id="result")</code> with <code>output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="#0f172a")))</code>: the colors come from <code>Map()</code>, the dark outlines of the <code>north</code> group from <code>output_map()</code></figcaption>
+<figcaption><code>StillLife(Map(fill_color=colors), map_id="result")</code> with <code>output_map(..., aes=aes.ByGroup(north=aes.Shape(stroke_color="black")))</code>: the colors come from <code>Map()</code>, the dark outlines of the <code>north</code> group from <code>output_map()</code></figcaption>
 </figure>
 </div>
 <p>The example app <code>examples/app_stilllife.py</code> shows the live map and its <code>StillLife</code> side by side, with a download button.</p>

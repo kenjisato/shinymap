@@ -31,7 +31,7 @@ Use when you need options beyond the simple mode=“single” string: - Initial 
 >>> # Custom selection colors
 >>> mode = Single(
 ...     aes=aes.Indexed(
-...         fill_color=["#e5e7eb", "#3b82f6"],  # gray -> blue
+...         fill_color=["gainsboro", "royalblue"],  # gray -> blue
 ...     )
 ... )
 ```

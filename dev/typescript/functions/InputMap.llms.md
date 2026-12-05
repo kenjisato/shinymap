@@ -8,7 +8,7 @@
 
 > **InputMap**(`props`): `Element`
 
-Defined in: [components/InputMap.tsx:47](https://github.com/kenjisato/shinymap/blob/b2a2e2f28f4e1fb8276375fe49c78390ab8e76f5/packages/shinymap/js/src/components/InputMap.tsx#L47)
+Defined in: [components/InputMap.tsx:47](https://github.com/kenjisato/shinymap/blob/31a44d4cd1e19a117f0b71434617c1a26e746f66/packages/shinymap/js/src/components/InputMap.tsx#L47)
 
 ## Parameters
 

@@ -30,7 +30,7 @@ Example:: from shinymap.mode import Display from shinymap import aes, output_map
         "status_map",
         outline,
         mode=Display(aes=aes.Indexed(
-            fill_color=["#f3f4f6", "#22c55e", "#f59e0b", "#ef4444"]
+            fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
         ))
     )
 

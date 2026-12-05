@@ -38,12 +38,12 @@ IMPORTANT: Index 0 is used as the base aesthetic for ALL regions. This ensures n
 >>> from shinymap import aes
 
 >>> # Two-state (off/on) with different colors
->>> _ = aes.Indexed(fill_color=["#e5e7eb", "#3b82f6"])
+>>> _ = aes.Indexed(fill_color=["gainsboro", "royalblue"])
 
 >>> # Heat map with opacity gradient
 >>> from shinymap.utils import linspace
->>> _ = aes.Indexed(fill_color="#f97316", fill_opacity=linspace(0.0, 1.0, num=6))
+>>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
 >>> # Traffic light (4 states)
->>> _ = aes.Indexed(fill_color=["#e2e8f0", "#ef4444", "#eab308", "#22c55e"])
+>>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
 ```

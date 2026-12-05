@@ -32,7 +32,7 @@ Each layer merges onto the previous, with RelativeExpr values resolved against t
 >>> state = RegionState("region_1", value=1, is_hovered=True)  # value=1 means selected
 >>> config = AestheticConfig(
 ...     aes_base=aes.Shape(stroke_width=2),
-...     aes_select=aes.Shape(stroke_width=3, fill_color="#fef08a"),
+...     aes_select=aes.Shape(stroke_width=3, fill_color="khaki"),
 ...     aes_hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
 ... )
 >>> resolved = resolve_region(state, config)

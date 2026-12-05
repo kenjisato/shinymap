@@ -34,35 +34,37 @@ Each click toggles one region. With `Multiple(max_selection=n)`, clicks that wou
 
 ``` python
 from shinymap import aes
+from shinymap.aes.color import HUE_CYCLE_4  # gray, vermilion, yellow, blue
 from shinymap.mode import Cycle
 
 input_map(
     "status", outline,
-    mode=Cycle(n=4, aes=aes.Indexed(fill_color=["#e2e8f0", "#86efac", "#fde047", "#f87171"])),
+    mode=Cycle(n=4, aes=aes.Indexed(fill_color=HUE_CYCLE_4)),
 )
 ```
 
 ![Hexagon grid colored in four states](../images/generated/mode-cycle.svg)
 
-Each click moves a region to the next state, `0 → 1 → 2 → 3 → 0`. `aes.Indexed` gives one color per state, which suits ratings, traffic lights or “not started / doing / done”.
+Each click moves a region to the next state, `0 → 1 → 2 → 3 → 0`. `aes.Indexed` gives one color per state, which suits ratings or “not started / doing / done”. Any list of colors works; the bundled palettes are listed in [Aesthetics](../vignettes/aesthetics.llms.md#bundled-palettes).
 
 `input.status()` → `{"r0": 0, "r1": 3, "r2": 2, ...}`
 
 ## Count: click to increment
 
 ``` python
+from shinymap.aes.color import SEQUENTIAL_BLUE  # seven blues, light to dark
 from shinymap.mode import Count
 
-palette = ["#e2e8f0", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#1d4ed8"]  # counts 0..5+
 input_map(
     "votes", outline,
-    mode=Count(aes=aes.Indexed(fill_color=palette)),
+    mode=Count(aes=aes.Indexed(fill_color=SEQUENTIAL_BLUE)),
+    aes=aes.Shape(stroke_color="silver", stroke_width=0.75),
 )
 ```
 
 ![Hexagon grid shaded darker where counts are higher](../images/generated/mode-count.svg)
 
-Each click adds one, without a cap. The color stops at the last entry of `aes.Indexed`, so with six colors every count of 5 or more shares the darkest one. `Count(max_count=k)` stops it earlier, at entry `k`.
+Each click adds one, without a cap. The color stops at the last entry of `aes.Indexed`, so with seven colors every count of 6 or more shares the darkest one. `Count(max_count=k)` stops it earlier, at entry `k`. Count 0 takes the palette’s lightest color, near white, so a gray outline keeps those regions visible on a white page.
 
 `input.votes()` → `{"r6": 3, "r7": 5, ...}`
 

@@ -18,16 +18,16 @@ StillLife requires a `MapBuilder` created via `WashResult.build()`, which popula
 ``` python
 >>> from shinymap import Wash, StillLife, aes, Outline
 >>> wc = Wash(shape=aes.ByState(
-...     base=aes.Shape(fill_color="#e2e8f0"),
-...     select=aes.Shape(fill_color="#3b82f6"),
+...     base=aes.Shape(fill_color="gainsboro"),
+...     select=aes.Shape(fill_color="royalblue"),
 ... ))
 >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10", "b": "M 20 0 L 30 10"})
 >>> builder = wc.build(outline, value={"a": 1, "b": 0})
 >>> pic = StillLife(builder)
 >>> pic.aes("a")["fill_color"]  # Selected (value=1)
-'#3b82f6'
+'royalblue'
 >>> pic.aes("b")["fill_color"]  # Not selected (value=0)
-'#e2e8f0'
+'gainsboro'
 ```
 
 ## Methods
@@ -64,15 +64,15 @@ Get resolved aesthetic for a region.
 ``` python
 >>> from shinymap import Wash, StillLife, aes, Outline
 >>> wc = Wash(shape=aes.ByState(
-...     base=aes.Shape(fill_color="#e2e8f0", stroke_width=1.0),
-...     select=aes.Shape(fill_color="#3b82f6"),
+...     base=aes.Shape(fill_color="gainsboro", stroke_width=1.0),
+...     select=aes.Shape(fill_color="royalblue"),
 ... ))
 >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
 >>> builder = wc.build(outline, value={"a": 1})
 >>> pic = StillLife(builder)
 >>> resolved = pic.aes("a")
 >>> resolved["fill_color"]
-'#3b82f6'
+'royalblue'
 >>> resolved["stroke_width"]
 1.0
 ```
@@ -101,7 +101,7 @@ Get resolved aesthetics for multiple regions.
 
 ``` python
 >>> from shinymap import Wash, StillLife, aes, Outline
->>> wc = Wash(shape=aes.Shape(fill_color="#e2e8f0"))
+>>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
 >>> outline = Outline.from_dict({"a": "M 0 0", "b": "M 10 0"})
 >>> builder = wc.build(outline, value={"a": 1, "b": 0})
 >>> pic = StillLife(builder)

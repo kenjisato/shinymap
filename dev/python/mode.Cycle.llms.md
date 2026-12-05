@@ -33,8 +33,8 @@ Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use wit
 >>> mode = Cycle(
 ...     n=2,
 ...     aes=aes.ByGroup(
-...         question_1=aes.Indexed(fill_color=["#bfdbfe", "#2563eb"]),
-...         question_2=aes.Indexed(fill_color=["#bbf7d0", "#16a34a"]),
+...         question_1=aes.Indexed(fill_color=["lightblue", "royalblue"]),
+...         question_2=aes.Indexed(fill_color=["palegreen", "forestgreen"]),
 ...     ),
 ... )
 ```
