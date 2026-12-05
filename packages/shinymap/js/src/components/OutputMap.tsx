@@ -359,9 +359,6 @@ export function OutputMap(props: OutputMapProps) {
           ? []
           : Array.from(layerAssignment.base).filter((id) => activeSet.has(id))
         ).flatMap((id) => {
-          // Only render selection overlay for regions in base layer
-          if (!layerAssignment.base.has(id)) return [];
-
           const elements = normalizedRegions[id];
           if (!elements) return [];
 

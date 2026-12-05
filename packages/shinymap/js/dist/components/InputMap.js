@@ -283,9 +283,6 @@ export function InputMap(props) {
                         .filter((id) => selected.has(id))
                         .flatMap((id) => {
                         var _a;
-                        // Only render selection overlay for regions in base layer
-                        if (!layerAssignment.base.has(id))
-                            return [];
                         const elements = normalizedRegions[id];
                         if (!elements)
                             return [];

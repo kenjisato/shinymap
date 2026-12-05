@@ -66,7 +66,9 @@ export function assignLayers(regions, underlay, overlay, annotation, hidden, met
         annotation: new Set(),
         hidden: new Set(),
     };
-    // Assign each region to exactly one layer based on priority
+    // Assign each region to exactly one layer based on priority. Each layer's Set keeps
+    // the drawing order (the outline's, #115): code that draws regions iterates a layer,
+    // never a value or selection object, whose keys JS may reorder.
     for (const id of orderedRegionIds(regions, regionOrder)) {
         if (hiddenRegions.has(id)) {
             result.hidden.add(id);
