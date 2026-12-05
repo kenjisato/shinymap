@@ -180,26 +180,28 @@ colors = scale_sequential(counts, region_ids, palette=SEQUENTIAL_ORANGE)
 mode = Cycle(n=5, aes=aes.Indexed(fill_color=LIKERT_5))
 ```
 
-A Cycle input starts every region in state 0, the first color of the list.
+A palette is used from its first color: state or count 0 takes `palette[0]`, and the
+order reads naturally (light to dark, disagree to agree). Which state a region starts
+in is part of your study's design: set it with the input's `value=`.
 
-All of them stay readable for people with color-vision deficiencies: no two colors
-differ only by red versus green, and the ordered palettes get darker at every step.
-`QUALITATIVE` and `HUE_CYCLE_4` use the Okabe–Ito colors; `SENTIMENT_3`,
-`LIKERT_5` and `PRIORITY_5` come from ColorBrewer.
+All of them follow Color Universal Design (CUD): no two colors differ only by red
+versus green, and the ordered palettes get darker at every step. `QUALITATIVE` and
+`HUE_CYCLE_4` use the Okabe–Ito colors; the sequential palettes, `SENTIMENT_3`,
+`LIKERT_5` and `PRIORITY_5` come from R's `hcl.colors()`.
 
 | Palette | Colors | For |
 |---|---|---|
 | `QUALITATIVE` | ![](../images/generated/palette-qualitative.svg){fig-alt="Orange, sky blue, bluish green, yellow, blue, vermillion, reddish purple" height="1.6em"} | categories; the default of `scale_qualitative` |
-| `SEQUENTIAL_BLUE` | ![](../images/generated/palette-sequential-blue.svg){fig-alt="Seven blues, light to dark" height="1.6em"} | counts and data; the default of `scale_sequential` and `scale_continuous` |
+| `SEQUENTIAL_BLUE` | ![](../images/generated/palette-sequential-blue.svg){fig-alt="Seven blues, near white to dark navy" height="1.6em"} | counts and data; the default of `scale_sequential` and `scale_continuous` |
 | `SEQUENTIAL_GREEN` | ![](../images/generated/palette-sequential-green.svg){fig-alt="Seven greens, light to dark" height="1.6em"} | counts and data |
 | `SEQUENTIAL_ORANGE` | ![](../images/generated/palette-sequential-orange.svg){fig-alt="Seven oranges, light to dark" height="1.6em"} | counts and data |
 | `BINARY_TOGGLE` | ![](../images/generated/palette-binary-toggle.svg){fig-alt="Light gray, blue" height="1.6em"} | off / on |
 | `BINARY_GREEN` | ![](../images/generated/palette-binary-green.svg){fig-alt="Light gray, green" height="1.6em"} | off / on |
 | `BINARY_RED` | ![](../images/generated/palette-binary-red.svg){fig-alt="Light gray, red" height="1.6em"} | off / on |
 | `HUE_CYCLE_4` | ![](../images/generated/palette-hue-cycle-4.svg){fig-alt="Light gray, vermillion, yellow, blue" height="1.6em"} | unrated / bad / okay / good |
-| `SENTIMENT_3` | ![](../images/generated/palette-sentiment-3.svg){fig-alt="Salmon, near white, light blue" height="1.6em"} | negative / neutral / positive |
+| `SENTIMENT_3` | ![](../images/generated/palette-sentiment-3.svg){fig-alt="Red, light gray, blue" height="1.6em"} | negative / neutral / positive |
 | `PRIORITY_5` | ![](../images/generated/palette-priority-5.svg){fig-alt="Light gray, then light orange to dark red" height="1.6em"} | none / low / medium / high / critical |
-| `LIKERT_5` | ![](../images/generated/palette-likert-5.svg){fig-alt="Dark red, salmon, near white, light blue, dark blue" height="1.6em"} | strongly disagree … strongly agree |
+| `LIKERT_5` | ![](../images/generated/palette-likert-5.svg){fig-alt="Red, pink, light gray, light blue, blue" height="1.6em"} | strongly disagree … strongly agree |
 
 ## Selecting on a map colored by data
 

@@ -3,46 +3,51 @@
 These palettes progress from light to dark, suitable for count data,
 heat maps, or any data with natural ordering.
 
-The values are Tailwind CSS colors (https://tailwindcss.com/docs/colors). Each
-palette stays in one hue and gets darker at every step, so the order reads the
-same under protanopia, deuteranopia and tritanopia.
+They follow Color Universal Design (CUD): each palette stays in one hue and its
+luminance falls at every step, so the order reads the same under protanopia,
+deuteranopia and tritanopia.
+
+Source: the single-hue HCL palettes of R's ``hcl.colors()``, light to dark; the
+values are ``hcl.colors(7, "Blues 3" | "Greens 3" | "Oranges", rev = TRUE)``
+from R 4.6.1. Design rules: Zeileis, A. & Murrell, P. (2023), "Coloring in R's
+Blind Spot", The R Journal, https://doi.org/10.32614/RJ-2023-071 .
 """
 
 from __future__ import annotations
 
-# Blue sequential (light to dark)
+# Blue sequential (light to dark), hcl.colors "Blues 3"
 SEQUENTIAL_BLUE = [
-    "#eff6ff",  # blue-50
-    "#bfdbfe",  # blue-200
-    "#93c5fd",  # blue-300
-    "#60a5fa",  # blue-400
-    "#3b82f6",  # blue-500
-    "#2563eb",  # blue-600
-    "#1d4ed8",  # blue-700
+    "#f9f9f9",
+    "#d8e9ff",
+    "#adccf6",
+    "#79abe2",
+    "#2c86ca",
+    "#005d9a",
+    "#00366c",
 ]
 """Seven blues, light to dark. Default of ``scale_sequential`` and ``scale_continuous``."""
 
-# Green sequential (light to dark)
+# Green sequential (light to dark), hcl.colors "Greens 3"
 SEQUENTIAL_GREEN = [
-    "#ecfdf3",  # green-50
-    "#bbf7d0",  # green-200
-    "#86efac",  # green-300
-    "#4ade80",  # green-400
-    "#22c55e",  # green-500
-    "#16a34a",  # green-600
-    "#15803d",  # green-700
+    "#f9f9f9",
+    "#d9f1de",
+    "#acddb6",
+    "#74c286",
+    "#20a14e",
+    "#0d7434",
+    "#004616",
 ]
 """Seven greens, light to dark."""
 
-# Orange sequential (light to dark)
+# Orange sequential (light to dark), hcl.colors "Oranges"
 SEQUENTIAL_ORANGE = [
-    "#fff7ed",  # orange-50
-    "#ffedd5",  # orange-100
-    "#fed7aa",  # orange-200
-    "#fdba74",  # orange-300
-    "#fb923c",  # orange-400
-    "#f97316",  # orange-500
-    "#c2410c",  # orange-700
+    "#fef5ec",
+    "#ffdebf",
+    "#ffbb80",
+    "#f7921e",
+    "#e96200",
+    "#b84200",
+    "#802a07",
 ]
 """Seven oranges, light to dark."""
 

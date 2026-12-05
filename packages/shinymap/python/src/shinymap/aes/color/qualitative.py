@@ -1,7 +1,10 @@
 """Qualitative color palettes for categorical data.
 
-``QUALITATIVE`` is the Okabe–Ito palette without its black: seven hues that stay
-distinct under protanopia, deuteranopia and tritanopia.
+``QUALITATIVE`` is the Okabe–Ito palette without its black: seven hues that
+follow Color Universal Design (CUD), staying distinct under protanopia,
+deuteranopia and tritanopia. R uses the same palette as the default of
+``palette.colors()`` (Zeileis & Murrell 2023, "Coloring in R's Blind Spot",
+The R Journal, https://doi.org/10.32614/RJ-2023-071).
 
 Source: Okabe, M. & Ito, K. (2008), "Color Universal Design (CUD): How to make
 figures and presentations that are friendly to colorblind people",

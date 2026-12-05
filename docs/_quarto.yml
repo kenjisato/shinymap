@@ -92,7 +92,7 @@ quartodoc:
         - aes.color.scale_qualitative
 
     - title: "Color Palettes"
-      desc: "Lists of colors for scales and aes.Indexed, readable with color-vision deficiencies"
+      desc: "Lists of colors for scales and aes.Indexed, following Color Universal Design (CUD)"
       contents:
         - aes.color.QUALITATIVE
         - aes.color.SEQUENTIAL_BLUE

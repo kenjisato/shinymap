@@ -16,10 +16,11 @@ export const qualitative = [
   "#cc79a7", // reddish purple
 ];
 
+// R's hcl.colors(7, "Blues 3" | "Greens 3" | "Oranges", rev = TRUE); same as Python's SEQUENTIAL_*
 export const sequential = {
-  blue: ["#eff6ff", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"],
-  green: ["#ecfdf3", "#bbf7d0", "#86efac", "#4ade80", "#22c55e", "#16a34a", "#15803d"],
-  orange: ["#fff7ed", "#ffedd5", "#fed7aa", "#fdba74", "#fb923c", "#f97316", "#c2410c"],
+  blue: ["#f9f9f9", "#d8e9ff", "#adccf6", "#79abe2", "#2c86ca", "#005d9a", "#00366c"],
+  green: ["#f9f9f9", "#d9f1de", "#acddb6", "#74c286", "#20a14e", "#0d7434", "#004616"],
+  orange: ["#fef5ec", "#ffdebf", "#ffbb80", "#f7921e", "#e96200", "#b84200", "#802a07"],
 };
 
 export type Palette = {

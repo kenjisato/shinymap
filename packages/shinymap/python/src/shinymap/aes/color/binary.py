@@ -2,9 +2,10 @@
 
 These palettes define off/on states for Single/Multiple selection modes.
 
-The values are Tailwind CSS colors (https://tailwindcss.com/docs/colors). The
-"on" color is much darker than the gray "off", so the two states stay apart
-under protanopia, deuteranopia and tritanopia.
+The values are Tailwind CSS colors (https://tailwindcss.com/docs/colors). They
+follow Color Universal Design (CUD): the "on" color is much darker than the gray
+"off", so the two states stay apart under protanopia, deuteranopia and
+tritanopia.
 """
 
 from __future__ import annotations
