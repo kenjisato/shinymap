@@ -10,6 +10,9 @@ project:
   render:
     - "*.qmd"
     - "vignettes/*.qmd"
+  # Claims the llms.txt library on Context7, which fetches it from the site root
+  resources:
+    - context7.json
     - "typescript/*.md"
     - "typescript/**/*.md"
 
