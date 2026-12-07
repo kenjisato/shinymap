@@ -149,3 +149,35 @@ def test_initial_selection_reaches_server_without_a_click(page, app_initial_valu
         f"() => document.querySelector('#values')?.innerText === {expected!r}",
         timeout=6000,
     )
+
+
+app_update_keeps_value = create_app_fixture("apps/app_update_keeps_value.py")
+
+
+@pytest.mark.integration
+def test_update_without_value_keeps_selection(page, app_update_keeps_value):
+    """update_map(id, tooltips=...) does not reset the selection to the initial one (#155)."""
+    page.goto(app_update_keeps_value.url)
+
+    def wait_for(expected):
+        page.wait_for_function(
+            f"() => document.querySelector('#values')?.innerText === {expected!r}",
+            timeout=6000,
+        )
+
+    wait_for("m=('a',)")
+    page.evaluate(
+        "() => document.querySelectorAll('#m svg > g')[1].querySelectorAll('path')[1]"
+        ".dispatchEvent(new MouseEvent('click', {bubbles: true}))"
+    )
+    wait_for("m=('a', 'b')")
+
+    page.click("#tips")
+    page.wait_for_function(
+        "() => document.querySelector('#m title') !== null", timeout=6000
+    )  # the update has arrived
+    page.wait_for_timeout(500)
+    assert page.locator("#values").inner_text() == "m=('a', 'b')"
+
+    page.click("#clear")  # value= still sets the selection
+    wait_for("m=()")

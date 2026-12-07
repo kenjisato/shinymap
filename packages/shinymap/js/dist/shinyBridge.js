@@ -230,17 +230,14 @@ function bootstrap(start = performance.now()) {
                     const currentProps = snakeToCamelDeep(currentRaw);
                     // Merge updates
                     const newProps = { ...currentProps, ...updates };
-                    // Preserve current value if not explicitly provided
-                    if (updates.value === undefined) {
-                        const currentValue = currentProps.value;
-                        if (currentValue && Object.keys(currentValue).length > 0) {
-                            newProps.value = currentValue;
-                        }
-                        else {
-                            delete newProps.value;
-                        }
-                    }
                     el.dataset.shinymapProps = JSON.stringify(newProps);
+                    // Send value only when the update gives it: the stored props hold the
+                    // initial (or last given) value, and passing it again would reset the
+                    // user's current selection (#155)
+                    const renderProps = { ...newProps };
+                    if (updates.value === undefined) {
+                        delete renderProps.value;
+                    }
                     // Re-render
                     if (el.__shinymapRoot && ((_a = window.shinymap) === null || _a === void 0 ? void 0 : _a.renderInputMap)) {
                         const inputId = el.dataset.shinymapInputId || el.id;
@@ -270,7 +267,7 @@ function bootstrap(start = performance.now()) {
                                 });
                             }
                         };
-                        window.shinymap.renderInputMap(el, newProps, onChange);
+                        window.shinymap.renderInputMap(el, renderProps, onChange);
                     }
                     else {
                         // Fallback: unmount and remount
