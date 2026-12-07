@@ -392,12 +392,28 @@ output_map("my_output", outline, tooltips=tooltips)
 @render_map
 def my_output():
     return Map(outline).with_value(counts)
+
+# Shiny Express: output_map is a with block around the @render_map that fills it
+with output_map("my_output", outline, tooltips=tooltips):
+
+    @render_map
+    def my_output():
+        return Map().with_value(counts)
 ```
 
 ## Shiny for Python (`shinymap`)
 
 - Bundle the prebuilt JS/CSS assets plus the tiny demo geometry so `pip install shinymap` is ready to use out of the box.
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
+- Core (`App(app_ui, server)`) and Express (`shiny.express`) apps are both supported
+  (spec 008). In Express, `output_map(...)` is written as `with output_map(...):`
+  around the one `@render_map` with its ID (anything else in the block raises
+  `TypeError`); the block hands that run's settings to the render function, so each
+  session draws with its own. `render_map` is a Shiny `Renderer` (a `render.ui`
+  subclass) whose `auto_output_ui()` is `output_map(<id>)` of its wash: on its own in
+  Express it draws with `Display()`, the outline from `Map(outline)`, sized by
+  `express.output_args`. Settings order for `@render_map`: its `with` block, else
+  the `output_map` with its ID (Core, `ui.hold()`), else its wash.
 - Input components surface their state via the declared Shiny input ID with mode-appropriate return types (see External ergonomic APIs above).
 - Server helpers should minimize boilerplate while staying explicit and readable.
 - Input helpers expose the same internal unified model as the JS component: values are `{id: count}` map internally, but the Python API returns mode-appropriate types (`str | None`, `tuple[str, ...]`, or `dict[str, int]`).
@@ -440,6 +456,7 @@ wc = Wash(
 wc.input_map("region", outline, mode="single")
 wc.output_map("display", outline)
 # wc.render_map decorates the server function; wc.build() feeds StillLife
+# In Express: with wc.output_map("display", outline): @wc.render_map def display(): ...
 ```
 
 A `Wash` replaces the library defaults rather than extending them: a state it does

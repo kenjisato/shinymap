@@ -317,7 +317,19 @@ input_map("familiar_prefectures", JAPAN_PREFS_GEOMETRY, mode="multiple")
 input_map("region_ratings", REGIONS_GEOMETRY, mode="count")
 ```
 
-**Output Component** (simplified statistical visualization):
+**Output Component** (simplified statistical visualization). `output_map` declares
+the output's kind (outline, mode) on the UI side, as `input_map` does for inputs: in
+Core as a UI element, in Shiny Express as a `with` block that encloses the
+`@render_map`:
+```python
+with output_map("results_map", REGIONS_GEOMETRY, mode=Display(clickable=True)):
+
+    @render_map
+    def results_map():
+        return Map().with_fill_color(scale_sequential(counts, region_ids))
+```
+
+The render function itself:
 ```python
 from shinymap import output_map, render_map, Map
 from shinymap import scale_sequential, scale_diverging, scale_qualitative

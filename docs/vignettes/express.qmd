@@ -1,0 +1,73 @@
+---
+title: "Shiny Express"
+---
+
+shinymap works in [Shiny Express](https://shiny.posit.co/py/docs/express-vs-core.html)
+apps as well as in Core apps (`App(app_ui, server)`). `input_map` is written as in
+Core. `output_map` is written as a `with` block around the `@render_map` that fills
+it: the map's outline and mode are declared on the block, as in Core's UI, and the
+render function inside draws the map.
+
+```python
+from shiny import req
+from shiny.express import input, render, ui
+
+from shinymap import Map, input_map, output_map, render_map
+from shinymap.mode import Display
+from shinymap.outline import load_sample
+
+JAPAN = load_sample("japan")
+
+ui.h3("Pick prefectures")
+input_map("pick", JAPAN, mode="multiple")
+
+ui.h3("Your picks, in orange; click one")
+with output_map("result", JAPAN, mode=Display(clickable=True)):
+
+    @render_map
+    def result():
+        return Map(fill_color={p: "orange" for p in input.pick()})
+
+
+@render.text
+def clicked():
+    region = req(input.result_click())  # nothing until the first click
+    return f"You clicked {JAPAN.metadata['names']['en'][region]}."
+```
+
+Run it with `shiny run app.py` (the file is
+[`examples/app_express.py`](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/app_express.py)).
+Picking prefectures on the first map colors them orange on the second; clicking a
+region of the second sets `input.result_click()`.
+
+## The `with output_map(...)` block
+
+- `output_map(...)` takes the same arguments as in Core (`mode`, `aes`, `tooltips`,
+  `layers`, `width`, `height`, ...), and the `Map` the render function returns is
+  layered over them, as in Core.
+- The block holds one `@render_map` whose name is the block's ID, and nothing else.
+  Anything else inside it raises a `TypeError` that says so.
+- Each session draws with its own settings: Express runs the app file again for every
+  session, and the block hands that run's settings to that session's render function.
+- A `Wash` works the same way: `with wc.output_map(...)` around `@wc.render_map`.
+
+## `@render_map` on its own
+
+A `@render_map` outside any `output_map` block still draws: it places an output map
+with the default size and `Display()`, and the outline comes from `Map(outline)`. Set
+its size with Shiny's `output_args`:
+
+```python
+from shiny.express import output_args
+
+@output_args(height="480px")
+@render_map
+def result():
+    return Map(JAPAN, fill_color={"13": "orange"})
+```
+
+For a clickable map, or any other `output_map` argument, use the `with` block.
+
+Writing `output_map(...)` on its own line and the `@render_map` inside
+`with ui.hold():` also works, but the `output_map` settings are then shared by every
+session of the app; use the `with` block instead.

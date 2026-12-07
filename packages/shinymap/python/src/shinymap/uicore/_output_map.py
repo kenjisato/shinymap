@@ -4,7 +4,9 @@ This module provides the internal _output_map function that creates
 output map containers.
 """
 
-from collections.abc import MutableMapping
+import sys
+from collections.abc import Mapping, MutableMapping
+from types import TracebackType
 from typing import Any
 
 from htmltools import TagList, css, div
@@ -24,6 +26,58 @@ from ._util import (
 )
 
 
+class OutputMapTags(TagList):
+    """What ``output_map()`` returns: its container, and, in Shiny Express, a
+    ``with`` block around the ``@render_map`` that fills it.
+
+    The block works like Express's own containers: while it runs it collects
+    what the app displays. On exit it hands this call's settings to the one
+    ``@render_map`` it collected, so that render function draws with them (each
+    session's own, as Express runs the app file per session), and places the
+    container once.
+    """
+
+    def __init__(self, *args: Any, id: str, settings: Mapping[str, Any]) -> None:
+        super().__init__(*args)
+        self._id = id
+        self._settings = settings
+        self._collected: list[object] = []
+        self._previous_hook: Any = None
+
+    def __enter__(self) -> None:
+        self._collected = []
+        self._previous_hook = sys.displayhook
+        sys.displayhook = self._collect
+
+    def _collect(self, value: object) -> None:
+        if value is not None:
+            self._collected.append(value)
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        sys.displayhook = self._previous_hook
+        if exc_type is not None:
+            return  # let the exception propagate; place nothing
+        from ._render_map import RenderMap
+
+        renderers = [x for x in self._collected if isinstance(x, RenderMap)]
+        others = [x for x in self._collected if not isinstance(x, RenderMap)]
+        expected = f"`with output_map({self._id!r}):` takes only one `@render_map def {self._id}()`"
+        if others:
+            raise TypeError(f"{expected}; found {type(others[0]).__name__}.")
+        if not renderers:
+            raise TypeError(f"{expected}; found no @render_map.")
+        if len(renderers) > 1 or renderers[0].output_id != self._id:
+            names = ", ".join(f"def {r.output_id}()" for r in renderers)
+            raise TypeError(f"{expected}; found @render_map {names}.")
+        renderers[0]._block_settings = self._settings
+        sys.displayhook(TagList(*self))
+
+
 def _output_map(
     id: str,
     outline: Outline | None,
@@ -38,7 +92,7 @@ def _output_map(
     style: MutableMapping[str, str] | None,
     wash_config: Any = None,
     user_aes: Any = None,
-) -> TagList:
+) -> OutputMapTags:
     """Create an output map container.
 
     This is the internal base function. Use Wash().output_map() or the
@@ -61,7 +115,7 @@ def _output_map(
             Map(aes=...) over it and resolves the result with ``wash_config``.
 
     Returns:
-        TagList with the output container.
+        The output container (a TagList, also a ``with`` block in Express).
     """
     static_params: dict[str, Any] = {}
 
@@ -128,7 +182,7 @@ def _output_map(
         f"#shinymap-container-{resolved} > .shiny-html-output {{ width: 100%; height: 100%; }}"
     )
 
-    return TagList(
+    return OutputMapTags(
         _dependency(),
         container_css,
         div(
@@ -137,4 +191,6 @@ def _output_map(
             class_=_class_names("shinymap-output-container", class_),
             style=css(**_merge_styles(width, height, style)),
         ),
+        id=id,
+        settings=static_params,
     )
