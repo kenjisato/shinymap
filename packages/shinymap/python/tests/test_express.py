@@ -185,3 +185,17 @@ def test_express_example_app(page: Page, express_example):
     page.locator(_tokyo(page, "#result")).dispatch_event("click")
     expect(page.locator("#clicked")).to_have_text("You clicked Tokyo.")
     assert errors == []
+
+
+express_stilllife = create_app_fixture("apps/express_stilllife.py")
+
+
+@pytest.mark.integration
+def test_stilllife_of_a_with_form_output(page: Page, express_stilllife):
+    """StillLife(..., map=result) uses the block's mode: the picked region is orange."""
+    page.goto(express_stilllife.url)
+    page.wait_for_selector("#result svg[role='img']")
+    expect(page.locator("#svg_colors")).to_have_text("no orange")
+    page.locator(_tokyo(page, "#pick")).dispatch_event("click")
+    expect(page.locator(_tokyo(page, "#result"))).to_have_attribute("fill", "orange")
+    expect(page.locator("#svg_colors")).to_have_text("orange in picture")

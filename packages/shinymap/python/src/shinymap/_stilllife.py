@@ -23,6 +23,7 @@ from .types import MISSING, MissingType
 if TYPE_CHECKING:
     from ._map import MapBuilder
     from .outline import Outline
+    from .uicore._render_map import RenderMap
     from .uicore._wash import WashResult
 
 
@@ -61,6 +62,7 @@ class StillLife:
         hovered: str | None = None,
         map_id: str | None = None,
         wash: WashResult | None = None,
+        map: RenderMap | None = None,
     ):
         """Create a still life from a map.
 
@@ -77,9 +79,15 @@ class StillLife:
                 Like ``@render_map``, it looks the ID up in a process-wide registry.
             wash: Wash to draw a ``Map(...)`` with, when there is no
                 ``output_map()`` to follow. Default: ``shinymap.default_wash``.
+            map: A ``@render_map`` function. The picture then uses the settings
+                that output is drawn with: those of its ``with output_map(...)``
+                block in Shiny Express (each session's own), else the
+                ``output_map()`` with its ID, else its wash. No registry lookup
+                for the ``with`` form, so in Express prefer it to ``map_id``.
 
         Raises:
-            ValueError: If both ``map_id`` and ``wash`` are given, if
+            ValueError: If more than one of ``map``, ``map_id`` and ``wash``
+                is given, if
                 ``map_id`` names no ``output_map()``, if there is no outline,
                 or if a ``Wash.build()`` builder is combined with either.
 
@@ -96,7 +104,23 @@ class StillLife:
             'lime'
 
             ```
+
+            In an app, pass the render function itself, e.g. in Shiny Express:
+
+            ```python
+            with output_map("result", outline):
+
+                @render_map
+                def result():
+                    return Map(fill_color={"a": "lime"})
+
+            svg = StillLife(Map(fill_color={"a": "lime"}), map=result).to_svg()
+            ```
         """
+        if map is not None and (map_id is not None or wash is not None):
+            raise ValueError(
+                "Pass one of map=, map_id= or wash=: map= already carries the output's settings."
+            )
         if map_id is not None and wash is not None:
             raise ValueError(
                 "Pass either map_id= (follow an output_map()) or wash=, not both: "
@@ -104,10 +128,10 @@ class StillLife:
             )
 
         if builder._resolved_aes is not None:
-            if map_id is not None or wash is not None:
+            if map is not None or map_id is not None or wash is not None:
                 raise ValueError(
                     "This builder comes from Wash.build() and already has its look; "
-                    "pass Map(...) to use map_id= or wash=."
+                    "pass Map(...) to use map=, map_id= or wash=."
                 )
             outline = builder._outline
             view_box = builder._view_box
@@ -117,7 +141,9 @@ class StillLife:
             from .uicore._render_map import _resolve_map_aes, _resolve_map_geometry
 
             static: Mapping[str, Any]
-            if map_id is not None:
+            if map is not None:
+                static = map._settings()
+            elif map_id is not None:
                 from shiny.module import resolve_id
 
                 from .uicore._registry import _static_map_params

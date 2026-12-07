@@ -955,6 +955,71 @@ class TestStillLifeFromMap:
             StillLife(wc.build(self.OUTLINE), wash=wc)
 
 
+class TestStillLifeFromRenderer:
+    """StillLife(Map(...), map=<render_map>) uses the renderer's settings (spec 008 US4)."""
+
+    OUTLINE = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z"})
+
+    @pytest.fixture(autouse=True)
+    def _clean_registry(self):
+        from shinymap.uicore._registry import _static_map_params
+
+        yield
+        for key in [k for k in _static_map_params if k.startswith("_still_r")]:
+            del _static_map_params[key]
+
+    @staticmethod
+    def _renderer(name, wash=None):
+        from shinymap import render_map
+
+        def fn():
+            return Map()
+
+        fn.__name__ = name
+        return (wash.render_map if wash is not None else render_map)(fn)
+
+    @pytest.mark.unit
+    def test_map_matches_map_id_for_a_core_output(self):
+        from shinymap import output_map
+
+        output_map("_still_r1", self.OUTLINE, aes=aes.ByGroup(a=aes.Shape(stroke_width=3)))
+        builder = Map(fill_color={"a": "#ff0000"})
+        pic = StillLife(builder, map=self._renderer("_still_r1"))
+        expected = StillLife(builder, map_id="_still_r1")
+        for rid in ("a", "b"):
+            assert pic.aes(rid) == expected.aes(rid)
+
+    @pytest.mark.unit
+    def test_map_uses_the_with_block_settings_not_the_registry(self):
+        from shinymap import output_map
+        from shinymap.mode import Display
+
+        mode = Display(aes=aes.Indexed(fill_color=["#000000", "#111111", "#222222"]))
+        renderer = self._renderer("_still_r2")
+        renderer._block_settings = output_map("_still_r2", self.OUTLINE, mode=mode)._settings
+        # another run of the app file overwrites the registry entry
+        output_map("_still_r2", self.OUTLINE)
+        pic = StillLife(Map(value={"a": 2}), map=renderer)
+        assert pic.aes("a")["fill_color"] == "#222222"
+
+    @pytest.mark.unit
+    def test_map_without_output_map_uses_the_renderers_wash(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        pic = StillLife(Map(self.OUTLINE), map=self._renderer("_still_r3", wash=wc))
+        assert pic.aes("a")["fill_color"] == "#123456"
+
+    @pytest.mark.unit
+    def test_map_is_exclusive(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        r = self._renderer("_still_r4")
+        with pytest.raises(ValueError, match="one of"):
+            StillLife(Map(self.OUTLINE), map=r, map_id="x")
+        with pytest.raises(ValueError, match="one of"):
+            StillLife(Map(self.OUTLINE), map=r, wash=wc)
+        with pytest.raises(ValueError, match="build"):
+            StillLife(wc.build(self.OUTLINE), map=r)
+
+
 class TestStillLifeGeometryMatchesRenderMap:
     """StillLife(Map(...), map_id=) uses the regions, layers and viewBox @render_map sends."""
 

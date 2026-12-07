@@ -66,16 +66,20 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
 `tests/test_express.py`, `examples/app_express.py`, `docs/vignettes/express.qmd`,
 `dev/SPEC.md`, `CHANGELOG.md`.
 
-- [ ] Unit tests: `StillLife(Map(...), map=r)` uses `r._settings()` (outline, mode,
+- [X] Unit tests: `StillLife(Map(...), map=r)` uses `r._settings()` (outline, mode,
   wash, `aes`) and matches `StillLife(..., map_id=...)` for the same Core output;
   `map=` with `map_id=` or `wash=`, or with a `Wash.build()` builder →
   `ValueError`.
-- [ ] Implement `map=` in `StillLife.__init__` (docstring with an example).
+- [X] Implement `map=` in `StillLife.__init__` (docstring with an example).
+- [X] Integration test without a download: an Express app shows whether
+  `StillLife(picture(), map=result).to_svg()` has the picked color
+  (`tests/apps/express_stilllife.py`).
 - [ ] Add the SVG download to `examples/app_express.py` and the vignette with
-  `render.download_button` (the shiny floor rises to a version that has it, #187);
-  integration test: the downloaded SVG has the picked color.
-- [ ] `dev/SPEC.md`: StillLife `map=` and the registry note. `CHANGELOG.md`.
-- [ ] Gates; commit `feat: StillLife(map=<render_map>) reads the renderer's settings (#177)`.
+  `render.download_button`, after #187 and the lock PR #188 are merged (the locked
+  shiny 1.5.0 has no `render.download_button`); integration test: the downloaded SVG
+  has the picked color.
+- [X] `dev/SPEC.md`: StillLife `map=` and the registry note. `CHANGELOG.md`.
+- [X] Gates; commit `feat: StillLife(map=<render_map>) reads the renderer's settings (#177)`.
 
 ## T003 CI on the shiny floor and 1.9.0 (SC-004)
 

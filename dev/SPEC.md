@@ -514,9 +514,14 @@ the outline given to `Map()` wins over `output_map()`'s; layers merge key by key
 (outline's own, then `output_map(layers=)`, then `Map(layers=)`); the viewBox is
 `Map()`'s, else `output_map()`'s, else the outline's. `map_id` looks up a
 process-wide registry, as `@render_map` does: two apps in one process with the same
-output ID share one entry.
-Without `map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
-outline. `map_id` and `wash` are exclusive, and neither applies to a
+output ID share one entry, and in Shiny Express every session's run rewrites it.
+`map=<render_map function>` (spec 008) takes the settings that render function draws
+with instead: its `with output_map(...)` block's (each session's own, no registry),
+else the `output_map()` with its ID, else its wash. The registry is read only by
+Core's `@render_map`, the `ui.hold()` pattern, a bare `@render_map` in Express
+(written once, at startup) and `map_id=`.
+Without `map`/`map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
+outline. `map`, `map_id` and `wash` are exclusive, and none applies to a
 `Wash.build()` builder, which is already resolved.
 
 `build(..., mode=...)` takes the mode the picture represents. With indexed aesthetics
