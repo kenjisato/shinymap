@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
+  `@render.download_button` and `@render.download_link`. The examples and the sketch kit
+  no longer use APIs deprecated in shiny 1.9.0: `ui.output_text_verbatim()` became
+  `ui.output_code()` with `@render.code`, and `@render.download` became
+  `@render.download_button` / `@render.download_link`, so they emit no
+  `ShinyDeprecationWarning` (#187).
+
 ## [0.4.0] - 2026-12-05
 
 The breaking changes below follow from fixes, not redesigns.
