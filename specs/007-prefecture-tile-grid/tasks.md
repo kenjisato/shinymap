@@ -69,12 +69,12 @@ and `jp/tests/test_package.py`.
 `jp/tests/conftest.py` (a fixture that runs a Shiny app on a free port, as in
 `packages/shinymap/python/tests/conftest.py`).
 
-- [ ] App: `input_map(mode="multiple")` on each shape, value shown in text outputs.
-- [ ] Test (integration, both shapes): click the centre of Tokyo's and Kagawa's cells
+- [X] App: `input_map(mode="multiple")` on each shape, value shown in text outputs.
+- [X] Test (integration, both shapes): click the centre of Tokyo's and Kagawa's cells
   (where the labels are) → value `("13", "37")`.
-- [ ] Run: passes (labels are annotation, so it should pass without code changes; if
+- [X] Run: passes (labels are annotation, so it should pass without code changes; if
   not, stop and report).
-- [ ] Commit `test(shinymapjp): clicking a tile's label selects it (#178)`.
+- [X] Commit `test(shinymapjp): clicking a tile's label selects it (#178)`.
 
 ## T005 [US4] Docs page, API reference, README
 
