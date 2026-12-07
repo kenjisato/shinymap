@@ -4,6 +4,7 @@ These tests ensure that the example apps are valid Python modules
 and that all their imports resolve correctly.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -153,3 +154,29 @@ def test_gallery_app_loads(path, monkeypatch):
     assert "app" in runpy.run_path(str(path))
     requirements = (path.parent / "requirements.txt").read_text().split()
     assert "shinymap" in requirements
+
+
+# Apps with a module-level `app` (app_layer_chooser.py builds its App only under __main__)
+EXAMPLE_APPS = sorted(
+    p.name for p in EXAMPLES_DIR.glob("app*.py") if re.search(r"^app = App\(", p.read_text(), re.M)
+)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("shiny_app", EXAMPLE_APPS, indirect=True)
+def test_example_app_renders_without_errors(shiny_app):
+    """Every example app renders its outputs without an error, not only imports."""
+    from playwright.sync_api import expect
+
+    errors: list[str] = []
+    shiny_app.on(
+        "console",
+        lambda msg: errors.append(msg.text)
+        if msg.type == "error" and "favicon" not in msg.location.get("url", "")
+        else None,
+    )
+    shiny_app.reload()
+    shiny_app.wait_for_selector("svg[role='img']")
+    shiny_app.wait_for_timeout(1500)
+    expect(shiny_app.locator(".shiny-output-error")).to_have_count(0)
+    assert errors == []

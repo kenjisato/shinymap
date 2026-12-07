@@ -2,12 +2,13 @@
 
 Key concepts:
 - value > 0: Regions with value > 0 are "selected/highlighted" (apply aes.select)
-- Programmatic styling: Per-region aesthetics via aes={"base": {"fillColor": {...}}}
+- Programmatic styling: per-region colors via Map(fill_color={...}), and other
+  per-region looks via aes=aes.ByGroup(region_id=aes.Shape(...))
 """
 
 from shiny import App, render, ui
 
-from shinymap import Map, input_map, output_map, render_map
+from shinymap import Map, aes, input_map, output_map, render_map
 from shinymap.aes.color import scale_sequential
 from shinymap.mode import Count
 
@@ -72,14 +73,10 @@ def _server_programmatic(input, output, session):
         # Use sequential color scale
         fills = scale_sequential(counts, list(DEMO_OUTLINE.regions.keys()), max_count=10)
 
-        # Create stroke width dict: thicker for high-value regions
-        stroke_widths = {rid: 4.0 if rid in high_value_regions else 1.0
-                        for rid in DEMO_OUTLINE.regions.keys()}
+        # Thicker borders for high-value regions
+        thick = aes.ByGroup(**{rid: aes.Shape(stroke_width=4.0) for rid in high_value_regions})
 
-        return Map(
-            value=counts,
-            aes={"base": {"fillColor": fills, "strokeWidth": stroke_widths}}
-        )
+        return Map(value=counts, fill_color=fills, aes=thick)
 
     @render.text
     def programmatic_text():
@@ -134,10 +131,7 @@ def _server_combined(input, output, session):
         # Use value to mark the selected region as "highlighted"
         value = {selected: 1} if selected else {}
 
-        return Map(
-            value=value,
-            aes={"base": {"fillColor": fill_colors}}
-        )
+        return Map(value=value, fill_color=fill_colors)
 
     @render.text
     def combined_text():
@@ -157,12 +151,13 @@ ui_active_vs_selected = ui.page_fluid(
 - **`Map(value={...})`**: Regions with `value > 0` are "selected/highlighted".
   The selection aesthetic (`aes.select`) is applied automatically.
 
-- **Programmatic styling**: Use `aes={"base": {"fillColor": {...}, "strokeWidth": {...}}}`
-  to apply **computed styles** based on data, thresholds, or relationships.
+- **Programmatic styling**: Use `Map(fill_color={...})` for computed colors and
+  `aes=aes.ByGroup(region_id=aes.Shape(stroke_width=...))` for other **computed styles**
+  based on data, thresholds, or relationships.
 
 **When to use each:**
 - User clicks -> show their selection? -> `Map(value={region: 1 for region in selected})`
-- Computing which regions to style based on data/logic? -> Use conditional styling with dicts
+- Computing which regions to style based on data/logic? -> `Map(fill_color=...)` and `aes.ByGroup`
     """),
     _ui_user_selection,
     _ui_programmatic,
