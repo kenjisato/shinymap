@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 from shinymap.outline import load_sample
-from shinymap.svg import Rect, Text
+from shinymap.svg import Polygon, Rect, Text
 
 from shinymapjp import tile_grid
 
@@ -49,22 +51,50 @@ REGIONS = {
 }
 
 
-def neighbors(col: int, row: int) -> set[tuple[int, int]]:
-    """Cells touching a square cell, corners included."""
-    return {(col + dc, row + dr) for dc in (-1, 0, 1) for dr in (-1, 0, 1)} - {(col, row)}
+SHAPES = ["square", "hex"]
 
 
-def connected(codes: list[str]) -> bool:
+def touching(shape: str, col: int, row: int) -> set[tuple[int, int]]:
+    """Cells that touch a cell at all: for squares corners count; hexagons touch only by edges."""
+    if shape == "square":
+        return {(col + dc, row + dr) for dc in (-1, 0, 1) for dr in (-1, 0, 1)} - {(col, row)}
+    return sharing_an_edge(shape, col, row)
+
+
+def sharing_an_edge(shape: str, col: int, row: int) -> set[tuple[int, int]]:
+    if shape == "square":
+        return {(col - 1, row), (col + 1, row), (col, row - 1), (col, row + 1)}
+    # pointy-top hexagons, odd rows shifted half a cell right
+    up_down = (0, 1) if row % 2 else (-1, 0)
+    return {(col - 1, row), (col + 1, row)} | {
+        (col + dc, row + dr) for dc in up_down for dr in (-1, 1)
+    }
+
+
+def connected(shape: str, codes: list[str]) -> bool:
     seen, stack = {codes[0]}, [codes[0]]
     while stack:
-        here = LAYOUT_A[stack.pop()]
+        near = sharing_an_edge(shape, *LAYOUT_A[stack.pop()])
         for code in codes:
-            there = LAYOUT_A[code]
-            # edge-connected: horizontal or vertical neighbor
-            if code not in seen and abs(here[0] - there[0]) + abs(here[1] - there[1]) == 1:
+            if code not in seen and LAYOUT_A[code] in near:
                 seen.add(code)
                 stack.append(code)
     return seen == set(codes)
+
+
+def center(element) -> tuple[float, float]:
+    x0, y0, x1, y1 = element.bounds()
+    return (x0 + x1) / 2, (y0 + y1) / 2
+
+
+def area(element) -> float:
+    if isinstance(element, Rect):
+        return float(element.width) * float(element.height)
+    xy = [float(v) for v in element.points]
+    pts = list(zip(xy[::2], xy[1::2], strict=True))
+    return (
+        abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1], strict=True))) / 2
+    )
 
 
 def cell(outline, code: str):
@@ -79,49 +109,69 @@ def labels(outline) -> dict[str, str]:
     }
 
 
-def test_ids_match_the_japan_sample():
-    outline = tile_grid("square")
+@pytest.mark.parametrize("shape", SHAPES)
+def test_ids_match_the_japan_sample(shape):
+    outline = tile_grid(shape)
     ids = [rid for rid in outline.regions if not rid.startswith("_")]
     assert ids == CODES
     assert set(ids) == set(load_sample("japan").main_regions()) - {"_inset_frames"}
 
 
-def test_cells_are_equal_and_do_not_overlap():
-    outline = tile_grid("square")
+@pytest.mark.parametrize("shape", SHAPES)
+def test_cells_are_equal_and_do_not_overlap(shape):
+    outline = tile_grid(shape)
     cells = [cell(outline, code) for code in CODES]
-    assert all(isinstance(c, Rect) for c in cells)
-    assert len({(float(c.width), float(c.height)) for c in cells}) == 1
-    boxes = [c.bounds() for c in cells]
-    for i, a in enumerate(boxes):
-        for b in boxes[i + 1 :]:
-            assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+    assert all(isinstance(c, Rect if shape == "square" else Polygon) for c in cells)
+    areas = [area(c) for c in cells]
+    assert max(areas) == pytest.approx(min(areas), rel=1e-3)  # points are rounded to 0.01
+    if shape == "square":
+        boxes = [c.bounds() for c in cells]
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1 :]:
+                assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+    else:
+        # regular hexagons narrower than the lattice spacing cannot overlap if every
+        # two centers are at least one spacing apart
+        width = max(c.bounds()[2] - c.bounds()[0] for c in cells)
+        centers = [center(c) for c in cells]
+        for i, a in enumerate(centers):
+            for b in centers[i + 1 :]:
+                assert math.dist(a, b) > width
 
 
-def test_positions_are_layout_a():
-    outline = tile_grid("square")
-    xs = {code: float(cell(outline, code).x) for code in CODES}
-    ys = {code: float(cell(outline, code).y) for code in CODES}
-    size = float(cell(outline, "13").x) - float(cell(outline, "11").x)  # one column apart
+@pytest.mark.parametrize("shape", SHAPES)
+def test_positions_are_layout_a(shape):
+    outline = tile_grid(shape)
+    centers = {code: center(cell(outline, code)) for code in CODES}
+    step = centers["13"][0] - centers["11"][0]  # same row, one column apart
+    row_step = step if shape == "square" else step * math.sqrt(3) / 2
+    shift = 0.0 if shape == "square" else 0.5
+    x0, y0 = centers["42"]  # column 0, row 11 (odd)
     for code, (col, row) in LAYOUT_A.items():
-        assert xs[code] - xs["42"] == pytest.approx(size * (col - LAYOUT_A["42"][0]))
-        assert ys[code] - ys["01"] == pytest.approx(size * (row - LAYOUT_A["01"][1]))
+        x = x0 + step * (col + shift * (row % 2) - shift)
+        y = y0 + row_step * (row - 11)
+        assert centers[code] == pytest.approx((x, y), abs=0.02), code
 
 
-def test_islands_do_not_touch_even_at_corners():
+@pytest.mark.parametrize("shape", SHAPES)
+def test_islands_do_not_touch(shape):
     for name, codes in ISLANDS.items():
         others = {LAYOUT_A[c] for n, cs in ISLANDS.items() if n != name for c in cs}
         for code in codes:
-            assert not (neighbors(*LAYOUT_A[code]) & others), f"{code} touches another island"
+            near = touching(shape, *LAYOUT_A[code])
+            assert not (near & others), f"{code} touches another island"
 
 
+@pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("codes", ISLANDS.values(), ids=ISLANDS.keys())
-def test_each_island_is_connected(codes):
-    assert connected(codes)
+def test_each_island_is_connected(shape, codes):
+    assert connected(shape, codes)
 
 
+@pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("codes", REGIONS.values(), ids=REGIONS.keys())
-def test_each_region_is_connected(codes):
-    assert connected(codes)
+def test_each_region_is_connected(shape, codes):
+    assert connected(shape, codes)
 
 
 def test_names_match_the_japan_sample():
@@ -132,17 +182,19 @@ def test_names_match_the_japan_sample():
     assert names["ja"]["13"] == "東京都"
 
 
-def test_metadata_records_source_and_license():
-    meta = tile_grid("square").metadata
+@pytest.mark.parametrize("shape", SHAPES)
+def test_metadata_records_source_and_license(shape):
+    meta = tile_grid(shape).metadata
     assert meta["license"] == "MIT"
     assert meta["id_scheme"] == "JIS X 0401"
-    assert meta["shape"] == "square"
+    assert meta["shape"] == shape
     assert "no survey data" in meta["source"]
     assert "viewBox" in meta
 
 
-def test_japanese_labels_by_default():
-    outline = tile_grid("square")
+@pytest.mark.parametrize("shape", SHAPES)
+def test_japanese_labels_by_default(shape):
+    outline = tile_grid(shape)
     texts = labels(outline)
     assert sorted(texts) == CODES
     assert texts["13"] == "東京"
@@ -164,12 +216,14 @@ def test_no_labels():
     assert not [rid for rid in outline.regions if rid.startswith("_label_")]
 
 
-def test_label_sits_at_the_cell_center():
-    outline = tile_grid("square")
-    box = cell(outline, "13").bounds()
-    label = outline.regions["_label_13"][0]
-    assert float(label.x) == pytest.approx((box[0] + box[2]) / 2)
-    assert float(label.y) == pytest.approx((box[1] + box[3]) / 2)
+@pytest.mark.parametrize("shape", SHAPES)
+def test_label_sits_at_the_cell_center(shape):
+    outline = tile_grid(shape)
+    for code in CODES:
+        label = outline.regions[f"_label_{code}"][0]
+        assert (float(label.x), float(label.y)) == pytest.approx(
+            center(cell(outline, code)), abs=0.02
+        )
 
 
 def test_unknown_shape_or_labels_is_an_error():

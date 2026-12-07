@@ -57,11 +57,11 @@ and `jp/tests/test_package.py`.
 
 **Files:** `jp/src/shinymapjp/_tile_grid.py`, `jp/tests/test_tile_grid.py`.
 
-- [ ] Parametrize the T002 tests over both shapes; the hex neighbour rule is the six
+- [X] Parametrize the T002 tests over both shapes; the hex neighbour rule is the six
   edge neighbours with odd rows shifted right; areas compared per polygon (shoelace).
-- [ ] Run: hex fails. Implement the hex branch (plan decision 4). Run: passes.
-- [ ] PR body: StillLife pictures, square and hex side by side.
-- [ ] Commit `feat(shinymapjp): hexagon tile grid (#178)`.
+- [X] Run: hex fails. Implement the hex branch (plan decision 4). Run: passes.
+- [X] PR body: StillLife pictures, square and hex side by side.
+- [X] Commit `feat(shinymapjp): hexagon tile grid (#178)`.
 
 ## T004 [US2] Clicking a label selects the prefecture
 

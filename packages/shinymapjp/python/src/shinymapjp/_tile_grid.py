@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from importlib import resources
 from typing import Any, Literal, get_args
 
@@ -46,7 +47,8 @@ def tile_grid(shape: Shape = "square", *, labels: Labels | None = "ja") -> Outli
     it is MIT licensed.
 
     Args:
-        shape: `"square"` (default).
+        shape: `"square"` (default) or `"hex"`: pointy-top hexagons, the same
+            positions as the squares with every other row shifted half a cell.
         labels: Text in each cell: `"ja"` (default) for short Japanese names
             (`東京`, `北海道`), `"en"` for English names (`Tokyo`, `Hyōgo`), or `None`
             for no labels. Labels are in the annotation layer, so a click on a label
@@ -74,9 +76,6 @@ def tile_grid(shape: Shape = "square", *, labels: Labels | None = "ja") -> Outli
         raise ValueError(f"Unknown shape {shape!r}. Valid values: 'square', 'hex'")
     if labels not in (*get_args(Labels), None):
         raise ValueError(f"Unknown labels {labels!r}. Valid values: 'ja', 'en', None")
-    if shape == "hex":
-        raise NotImplementedError("shape='hex' is not implemented yet")
-
     table = _table()
     min_col = min(int(r["col"]) for r in table)
     min_row = min(int(r["row"]) for r in table)
@@ -87,21 +86,39 @@ def tile_grid(shape: Shape = "square", *, labels: Labels | None = "ja") -> Outli
     font_size = _font_size([r[key] for r in table])
     data: dict[str, Any] = {}
     label_ids: list[str] = []
+    hex_height = 2 * CELL / math.sqrt(3)  # pointy-top hexagon of width CELL
     for r in table:
         code = r["code"]
-        x = (int(r["col"]) - min_col) * CELL
-        y = (int(r["row"]) - min_row) * CELL
-        size = CELL - GAP
-        data[code] = [
-            {"type": "rect", "x": x + GAP / 2, "y": y + GAP / 2, "width": size, "height": size}
-        ]
+        col, row = int(r["col"]) - min_col, int(r["row"]) - min_row
+        if shape == "square":
+            cx, cy = (col + 0.5) * CELL, (row + 0.5) * CELL
+            size = CELL - GAP
+            element = {
+                "type": "rect",
+                "x": cx - size / 2,
+                "y": cy - size / 2,
+                "width": size,
+                "height": size,
+            }
+        else:
+            # Odd rows of the table (its own numbering, not shifted) move half a cell right.
+            cx = (col + 0.5 + 0.5 * (int(r["row"]) % 2)) * CELL
+            cy = row * 0.75 * hex_height + hex_height / 2
+            radius = (CELL - GAP) / math.sqrt(3)  # circumradius for a width of CELL - GAP
+            points = " ".join(
+                f"{cx + radius * math.cos(math.radians(a)):.2f},"
+                f"{cy + radius * math.sin(math.radians(a)):.2f}"
+                for a in range(-90, 270, 60)
+            )
+            element = {"type": "polygon", "points": points}
+        data[code] = [element]
         if labels is not None:
             label_id = f"_label_{code}"
             data[label_id] = [
                 {
                     "type": "text",
-                    "x": x + CELL / 2,
-                    "y": y + CELL / 2,
+                    "x": round(cx, 2),
+                    "y": round(cy, 2),
                     "text": r[key],
                     "font_size": font_size,
                     "font_family": "sans-serif",
@@ -111,10 +128,14 @@ def tile_grid(shape: Shape = "square", *, labels: Labels | None = "ja") -> Outli
             ]
             label_ids.append(label_id)
 
-    width = (max_col - min_col + 1) * CELL
-    height = (max_row - min_row + 1) * CELL
+    if shape == "square":
+        width = (max_col - min_col + 1) * CELL
+        height = (max_row - min_row + 1) * CELL
+    else:
+        width = (max_col - min_col + 1.5) * CELL
+        height = (max_row - min_row) * 0.75 * hex_height + hex_height
     data["_metadata"] = {
-        "viewBox": f"0 0 {width:g} {height:g}",
+        "viewBox": f"0 0 {width:.2f} {height:.2f}",
         "names": {
             "en": {r["code"]: r["name_en"] for r in table},
             "ja": {r["code"]: r["name_ja"] for r in table},
