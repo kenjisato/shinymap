@@ -25,7 +25,7 @@ _ui_user_selection = ui.card(
         input_map("user_selected", DEMO_OUTLINE, tooltips=TOOLTIPS, mode="multiple"),
         output_map("user_selection_display", DEMO_OUTLINE, tooltips=TOOLTIPS),
     ),
-    ui.output_text_verbatim("user_selection_text"),
+    ui.output_code("user_selection_text", placeholder=False),
 )
 
 
@@ -38,7 +38,7 @@ def _server_user_selection(input, output, session):
         # value > 0 means the region is selected (highlighted)
         return Map(value={s: 1 for s in selected})
 
-    @render.text
+    @render.code
     def user_selection_text():
         selected = input.user_selected()
         if selected:
@@ -57,7 +57,7 @@ _ui_programmatic = ui.card(
         input_map("region_counts", DEMO_OUTLINE, tooltips=TOOLTIPS, mode=Count(), value={}),
         output_map("programmatic_display", DEMO_OUTLINE, tooltips=TOOLTIPS),
     ),
-    ui.output_text_verbatim("programmatic_text"),
+    ui.output_code("programmatic_text", placeholder=False),
 )
 
 
@@ -81,7 +81,7 @@ def _server_programmatic(input, output, session):
             aes={"base": {"fillColor": fills, "strokeWidth": stroke_widths}}
         )
 
-    @render.text
+    @render.code
     def programmatic_text():
         counts = input.region_counts() or {}
         high_value = [rid for rid, count in counts.items() if count >= 3]
@@ -101,7 +101,7 @@ _ui_combined = ui.card(
         input_map("combined_selected", DEMO_OUTLINE, tooltips=TOOLTIPS, mode="single"),
         output_map("combined_display", DEMO_OUTLINE, tooltips=TOOLTIPS),
     ),
-    ui.output_text_verbatim("combined_text"),
+    ui.output_code("combined_text", placeholder=False),
 )
 
 
@@ -139,7 +139,7 @@ def _server_combined(input, output, session):
             aes={"base": {"fillColor": fill_colors}}
         )
 
-    @render.text
+    @render.code
     def combined_text():
         selected = input.combined_selected()
         if selected:

@@ -42,14 +42,14 @@ _ui_single = ui.card(
         ui.div(
             ui.h4("Output Example"),
             ui.help_text("Selected region: "),
-            ui.output_text_verbatim("single_select", placeholder=True),
+            ui.output_code("single_select"),
         ),
     ),
 )
 
 
 def _server_single(input, output, session):
-    @render.text
+    @render.code
     def single_select():
         return input.region_single()
 
@@ -82,14 +82,14 @@ _ui_multiple = ui.card(
         ui.div(
             ui.h4("Output Example"),
             ui.help_text("Selected regions:"),
-            ui.output_text_verbatim("multi_select", placeholder=True),
+            ui.output_code("multi_select"),
         ),
     ),
 )
 
 
 def _server_multiple(input, output, session):
-    @render.text
+    @render.code
     def multi_select():
         return input.region_multi()
 

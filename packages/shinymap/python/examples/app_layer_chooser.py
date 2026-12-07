@@ -308,7 +308,7 @@ if __name__ == "__main__":
             ),
             ui.TagList(
                 ui.h4("Action Log:"),
-                ui.output_text_verbatim("log_output", placeholder=True),
+                ui.output_code("log_output"),
             ),
             col_widths=(4, 8),
         ),
@@ -323,7 +323,7 @@ if __name__ == "__main__":
             get_new_id=lambda: _test_new_id(),
         )
 
-        @render.text
+        @render.code
         def log_output():
             return "\n".join(_test_log())
 

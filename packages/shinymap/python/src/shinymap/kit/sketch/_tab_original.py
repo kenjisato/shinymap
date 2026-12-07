@@ -21,7 +21,7 @@ ui_tab_original = ui.nav_panel(
         ),
         ui.div(
             ui.help_text("Path IDs"),
-            ui.output_text_verbatim("path_list", placeholder=True),
+            ui.output_code("path_list"),
         ),
         col_widths=(8, 4),
     ),
@@ -125,7 +125,7 @@ def server_tab_original(input, globals):
             return f"File: {globals.original_file}"
         return "No file"
 
-    @render.text
+    @render.code
     def path_list():
         """Display list of path IDs found/generated in extracted JSON."""
         # Use original_outline to always show the unchanged original
