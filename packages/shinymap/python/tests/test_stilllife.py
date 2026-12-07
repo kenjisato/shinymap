@@ -4,7 +4,7 @@ import pytest
 
 from shinymap import PARENT, Map, StillLife, Wash, aes
 from shinymap.outline import Outline
-from shinymap.svg import Circle, Line, Path
+from shinymap.svg import Circle, Line, Path, Text
 
 
 class TestStillLifeInit:
@@ -1122,3 +1122,20 @@ def test_none_fill_and_stroke_draw_none():
     look = aes.Shape(fill_color=None, stroke_color=None)
     svg_text = StillLife(Map(outline, aes=look)).to_svg()
     assert 'fill="none"' in svg_text and 'stroke="none"' in svg_text
+
+
+@pytest.mark.unit
+def test_hover_parent_with_no_parent_value_writes_no_expression():
+    """A PARENT expression over a property the parent leaves unset (None) is dropped (#160).
+
+    Text has no stroke width; the default hover adds 1 to it.
+    """
+    from shinymap import swatches
+    from shinymap.relative import RelativeExpr
+
+    svg_text = swatches().to_svg()
+    assert "PARENT" not in svg_text
+
+    outline = Outline(regions={"t": [Text(x=0, y=0, text="t")]}, metadata={})
+    pic = StillLife(Map(outline), hovered="t")
+    assert not any(isinstance(v, RelativeExpr) for v in pic.aes("t").values())

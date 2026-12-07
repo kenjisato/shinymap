@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `StillLife` no longer writes an unresolved `PARENT` expression into the SVG
+  (`stroke-width="PARENT.stroke_width + 1.0"` on hovered text): a `PARENT` expression
+  over a property the parent leaves unset (`None`, such as text's stroke width) stays
+  unset. `StillLife.aes()` and `resolve_region()` return `None` there, not the
+  expression (#160).
+
 ## [0.4.0] - 2026-12-05
 
 The breaking changes below follow from fixes, not redesigns.
