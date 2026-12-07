@@ -165,7 +165,10 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
   `aes.Indexed`) show the value in the base look and draw no selection overlay. A
   region whose `select` is `None` (lines, with the default wash) gets no selection
   overlay either. `tests/test_renderer_parity.py` checks that the three draw alike (#128).
-- `aes=` takes aes objects only; a plain `dict` raises `TypeError`.
+- `aes=` takes aes objects only (`aes.ByGroup`, `aes.ByState`, or one aesthetic such as
+  `aes.Shape`); anything else, such as a plain `dict`, a string or `aes.Indexed` (which
+  belongs to the mode), raises `TypeError`. This holds for `Map(aes=)`, `input_map`,
+  `output_map` and `Wash.build` (#159).
 
 **Hover implementation**:
 - Hover aesthetics come from `aes.ByState(hover=...)`, resolved per region (see Precedence)
