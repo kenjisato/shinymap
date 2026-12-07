@@ -1,0 +1,98 @@
+# Tasks: 007 Prefecture tile grid
+
+Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Contract:
+[contracts/api.md](contracts/api.md). Each task is one `task/T00N-…` branch and one
+PR into `feature/007-prefecture-tile-grid`; T002–T005 stack on the one before. Gates
+before review: `make lint-python`, `make format-python`, `make test` (and `make docs`
+for T005).
+
+Paths: `jp/` = `packages/shinymapjp/python/`. Positions: the mockup code in the #178
+comments (layout A; H uses the same table).
+
+---
+
+## T001 Wire shinymapjp into make and CI
+
+**Files:** `Makefile` (`test`, `lint-python`, `format-python`, `check-python`),
+`.github/workflows/python-ci.yml`, `jp/pyproject.toml`, create `jp/tests/__init__.py`
+and `jp/tests/test_package.py`.
+
+- [ ] `jp/pyproject.toml`: dependency `shinymap>=0.4`; description "Japan prefecture
+  tile grids for shinymap"; `[tool.pytest.ini_options]` with the same `unit` /
+  `integration` markers and `--strict-markers` as shinymap's.
+- [ ] `test_package.py` (unit): `shinymapjp.__version__` is a string (smoke test so the
+  new test path runs).
+- [ ] `make test`, `lint-python`, `format-python`, `check-python` and the CI unit /
+  integration / ruff / format / mypy steps also cover `packages/shinymapjp/python`
+  (`mypy packages/shinymapjp/python/src`).
+- [ ] Run the gates; they pass with the new paths.
+- [ ] Commit `build: run shinymapjp's tests and checks in make and CI`.
+
+## T002 [US1] Square tile grid with labels
+
+**Files:** create `jp/src/shinymapjp/data/prefectures.csv`,
+`jp/src/shinymapjp/_tile_grid.py`, `jp/tests/test_tile_grid.py`; modify
+`jp/src/shinymapjp/__init__.py` (export `tile_grid`).
+
+- [ ] CSV `code,name_ja,short_ja,name_en,col,row`, 47 rows in code order: names from
+  `load_sample("japan").metadata["names"]`, `short_ja` without 都/府/県 (北海道 stays),
+  `col,row` = layout A exactly as in the mockup (Hokkaido `(12, 1)`, columns shifted
+  so the minimum is 0 — keep each row number as it is, since hex parity depends on it).
+- [ ] Unit tests first (square only): IDs `"01"`–`"47"` equal the `japan` sample's;
+  one element per region, all rect areas equal, no overlaps; FR-005 rules 1–3 with 8
+  neighbours (corners count); positions equal a literal copy of layout A; names equal
+  the sample's; metadata keys (`viewBox`, `names`, `source`, `license`="MIT",
+  `id_scheme`="JIS X 0401", `shape`); `labels="ja"`/`"en"`/`None` give 47/47/0 texts
+  in the annotation layer with the right strings (`東京`, `Hyōgo`); unknown `shape` or
+  `labels` → `ValueError` naming the valid values; two calls return distinct objects.
+- [ ] Run: fails. Implement `tile_grid` per plan decisions 4–6 (square branch only;
+  `shape="hex"` may raise `NotImplementedError` until T003). Docstring with a doctest
+  (`len(...)`, a name).
+- [ ] Run: passes. PR body: StillLife picture of the square grid (8-region colors)
+  on pr-assets.
+- [ ] Commit `feat(shinymapjp): square prefecture tile grid (#178)`.
+
+## T003 [US3] Hexagon tile grid
+
+**Files:** `jp/src/shinymapjp/_tile_grid.py`, `jp/tests/test_tile_grid.py`.
+
+- [ ] Parametrize the T002 tests over both shapes; the hex neighbour rule is the six
+  edge neighbours with odd rows shifted right; areas compared per polygon (shoelace).
+- [ ] Run: hex fails. Implement the hex branch (plan decision 4). Run: passes.
+- [ ] PR body: StillLife pictures, square and hex side by side.
+- [ ] Commit `feat(shinymapjp): hexagon tile grid (#178)`.
+
+## T004 [US2] Clicking a label selects the prefecture
+
+**Files:** create `jp/tests/test_tile_grid_click.py`, `jp/tests/apps/app_tile_grid.py`,
+`jp/tests/conftest.py` (a fixture that runs a Shiny app on a free port, as in
+`packages/shinymap/python/tests/conftest.py`).
+
+- [ ] App: `input_map(mode="multiple")` on each shape, value shown in text outputs.
+- [ ] Test (integration, both shapes): click the centre of Tokyo's and Kagawa's cells
+  (where the labels are) → value `("13", "37")`.
+- [ ] Run: passes (labels are annotation, so it should pass without code changes; if
+  not, stop and report).
+- [ ] Commit `test(shinymapjp): clicking a tile's label selects it (#178)`.
+
+## T005 [US4] Docs page, API reference, README
+
+**Files:** create `docs/vignettes/japan-tiles.qmd`; modify `docs/_figures.py`,
+`docs/_quarto.yml`, `docs/vignettes/maps.qmd`, `docs/vignettes/index.qmd`,
+`jp/README.md`.
+
+- [ ] Page (English): install; a copyable choropleth app with the population values of
+  `examples/gallery/prefecture-population` on `tile_grid()`; `shape="hex"`; `labels=`;
+  "Source and license" (self-drawn, no survey data, MIT); one sentence that Japanese
+  labels need a font with Japanese glyphs in static exports.
+- [ ] `_figures.py`: `tile-grid-square.svg`, `tile-grid-hex.svg` (8-region colors).
+- [ ] `_quarto.yml`: API section for `shinymapjp.tile_grid` (try a section with
+  `package: shinymapjp`; fall back as the plan's Risks says).
+- [ ] Link the page from `maps.qmd` (Sample maps) and `vignettes/index.qmd`.
+- [ ] README: what the package has, self-drawn, MIT.
+- [ ] `make docs`: the page renders with both pictures; the API entry shows the docstring.
+- [ ] Commit `docs: Japan prefecture tile grid page (#178)`.
+
+---
+
+## Parking Lot
