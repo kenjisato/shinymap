@@ -8,4 +8,4 @@
 
 > **RegionId** = `string`
 
-Defined in: [types.ts:3](https://github.com/kenjisato/shinymap/blob/d67feb31cee23edd76bcc17370f37e4a36926c3e/packages/shinymap/js/src/types.ts#L3)
+Defined in: [types.ts:3](https://github.com/kenjisato/shinymap/blob/8b9e646321d443cc5872ab6be97b79ae6cd94524/packages/shinymap/js/src/types.ts#L3)
