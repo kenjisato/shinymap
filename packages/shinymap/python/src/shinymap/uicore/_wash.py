@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from .._map import MapBuilder
     from .._swatches import Swatches
     from ..outline import Outline
+    from ._render_map import RenderMap
 
 # Type alias for Wash() aesthetic parameters
 # Accepts ByState, single aesthetic, dict shorthand, None, or MISSING
@@ -719,6 +720,17 @@ class WashResult:
         ``"320px"`` by default) and keeps the outline's aspect ratio, centered in
         the box.
 
+        In Shiny Express, write it as a ``with`` block around the ``@render_map``
+        that fills it; the block takes that one render function, nothing else:
+
+        ```python
+        with output_map("result", outline, mode=Display(clickable=True)):
+
+            @render_map
+            def result():
+                return Map(fill_color={"a": "orange"})
+        ```
+
         Args:
             id: Output ID (must match @render_map function name)
             outline: Outline object
@@ -736,7 +748,7 @@ class WashResult:
             style: Additional inline styles
 
         Returns:
-            TagList with the output container
+            TagList with the output container; in Express also usable with ``with``.
 
         Examples:
             ```pycon
@@ -784,7 +796,7 @@ class WashResult:
             user_aes=aes,
         )
 
-    def render_map(self, fn: Callable | None = None) -> Callable:
+    def render_map(self, fn: Callable | None = None) -> RenderMap:
         """Decorator for the server function that draws an `output_map`.
 
         ``shinymap.render_map`` exports this method, bound to `default_wash`.
@@ -792,11 +804,16 @@ class WashResult:
         comes from the `output_map` with that ID (its wash and ``aes``), with
         the `Map`'s own ``aes`` and ``fill_color`` layered on top.
 
+        In Shiny Express, define it inside ``with output_map(...):`` (see
+        `output_map`). On its own it places ``output_map(<id>)`` of this wash, with
+        ``Display()`` and the outline given to ``Map(outline)``; size it with
+        ``@express.output_args(height=...)``.
+
         Args:
             fn: The function to decorate; returns a `Map` (or `MapBuilder`).
 
         Returns:
-            A Shiny render function.
+            A Shiny render function (a ``Renderer``).
 
         Examples:
             ```python
@@ -817,10 +834,29 @@ class WashResult:
 
             app = App(app_ui, server)
             ```
-        """
-        from ._render_map import _render_map
 
-        return _render_map(fn)  # type: ignore[no-any-return]
+            The same in Shiny Express:
+
+            ```python
+            from shinymap import Map, Outline, output_map, render_map
+
+            outline = Outline.from_dict({
+                "a": "M 0 0 L 10 0 L 10 10 Z",
+                "b": "M 0 0 L 0 10 L 10 10 Z",
+            })
+
+            with output_map("counts", outline):
+
+                @render_map
+                def counts():
+                    return Map(fill_color={"a": "khaki", "b": "orange"})
+            ```
+        """
+        from ._render_map import RenderMap
+
+        if fn is None:
+            return RenderMap(wash=self)
+        return RenderMap(fn, wash=self)
 
 
 def Wash(

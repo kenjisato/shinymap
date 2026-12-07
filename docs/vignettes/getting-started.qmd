@@ -61,6 +61,7 @@ After the click, `input.selection()` is `"region_b"` and the text below the map 
 
 ## Next Steps
 
+- [Shiny Express](express.qmd): the same maps in an Express app
 - [Selection modes](modes.qmd): single, multiple, cycle and count, and what each returns
 - [Aesthetics](aesthetics.qmd): colors per state, per group and per region, and coloring by value
 - [Layers and lines](layers.qmd): backgrounds, borders and lines drawn above or below the regions
