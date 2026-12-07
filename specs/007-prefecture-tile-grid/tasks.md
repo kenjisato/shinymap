@@ -34,24 +34,24 @@ and `jp/tests/test_package.py`.
 `jp/src/shinymapjp/_tile_grid.py`, `jp/tests/test_tile_grid.py`; modify
 `jp/src/shinymapjp/__init__.py` (export `tile_grid`).
 
-- [ ] CSV `code,name_ja,short_ja,name_en,col,row`, 47 rows in code order: names from
+- [X] CSV `code,name_ja,short_ja,name_en,col,row`, 47 rows in code order: names from
   `load_sample("japan").metadata["names"]`, `short_ja` without 都/府/県 (北海道 stays),
   `col,row` = layout A exactly as in the mockup (Hokkaido `(12, 1)`, columns shifted
   so the minimum is 0 — keep each row number as it is, since hex parity depends on it).
-- [ ] Unit tests first (square only): IDs `"01"`–`"47"` equal the `japan` sample's;
+- [X] Unit tests first (square only): IDs `"01"`–`"47"` equal the `japan` sample's;
   one element per region, all rect areas equal, no overlaps; FR-005 rules 1–3 with 8
   neighbours (corners count); positions equal a literal copy of layout A; names equal
   the sample's; metadata keys (`viewBox`, `names`, `source`, `license`="MIT",
   `id_scheme`="JIS X 0401", `shape`); `labels="ja"`/`"en"`/`None` give 47/47/0 texts
   in the annotation layer with the right strings (`東京`, `Hyōgo`); unknown `shape` or
   `labels` → `ValueError` naming the valid values; two calls return distinct objects.
-- [ ] Run: fails. Implement `tile_grid` per plan decisions 4–6 (square branch only;
+- [X] Run: fails. Implement `tile_grid` per plan decisions 4–6 (square branch only;
   `shape="hex"` may raise `NotImplementedError` until T003). Docstring with a doctest
   (`len(...)`, a name); add `packages/shinymapjp/python/src/shinymapjp` to `make test-doctest`
   (T001 left it out: with no doctest yet pytest exits 5).
-- [ ] Run: passes. PR body: StillLife picture of the square grid (8-region colors)
+- [X] Run: passes. PR body: StillLife picture of the square grid (8-region colors)
   on pr-assets.
-- [ ] Commit `feat(shinymapjp): square prefecture tile grid (#178)`.
+- [X] Commit `feat(shinymapjp): square prefecture tile grid (#178)`.
 
 ## T003 [US3] Hexagon tile grid
 
@@ -97,3 +97,6 @@ and `jp/tests/test_package.py`.
 ---
 
 ## Parking Lot
+
+- shinymap ships no `py.typed` marker, so mypy treats it as untyped in shinymapjp
+  (and in users' code). shinymapjp's mypy config ignores it for now (T002).
