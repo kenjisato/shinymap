@@ -5,6 +5,7 @@ on:
     branches: [main, dev]
     paths:
       - 'packages/shinymap/python/**'
+      - 'packages/shinymapjp/python/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/python-ci.yml'
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'packages/shinymap/python/**'
+      - 'packages/shinymapjp/python/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/python-ci.yml'
@@ -55,11 +57,14 @@ jobs:
       - name: Run integration tests
         run: uv run pytest packages/shinymap/python/tests -v -m integration
 
+      - name: Run shinymapjp tests
+        run: uv run pytest packages/shinymapjp/python/tests -v
+
       - name: Run linter
-        run: uv run ruff check packages/shinymap/python && uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
+        run: uv run ruff check packages/shinymap/python packages/shinymapjp/python && uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Check formatting
-        run: uv run ruff format --check packages/shinymap/python && uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
+        run: uv run ruff format --check packages/shinymap/python packages/shinymapjp/python && uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Run type checker
-        run: uv run mypy packages/shinymap/python/src/shinymap
+        run: uv run mypy packages/shinymap/python/src/shinymap && uv run mypy packages/shinymapjp/python/src/shinymapjp
