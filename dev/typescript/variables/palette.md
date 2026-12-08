@@ -8,4 +8,4 @@
 
 > `const` **palette**: `Palette`
 
-Defined in: [palette.ts:33](https://github.com/kenjisato/shinymap/blob/8b9e646321d443cc5872ab6be97b79ae6cd94524/packages/shinymap/js/src/palette.ts#L33)
+Defined in: [palette.ts:33](https://github.com/kenjisato/shinymap/blob/93829e0b5429fa5c01240efa99a1ba169c5d53d2/packages/shinymap/js/src/palette.ts#L33)
