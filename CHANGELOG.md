@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `input_map`, `output_map` and `Wash.build` raise `TypeError` for an `aes=` of the
+  wrong type (a `dict`, a string, `aes.Indexed`, ...), as `Map(aes=)` already did. They
+  used to accept it and ignore it silently. `aes.Indexed` belongs to the mode, e.g.
+  `mode=Cycle(n=3, aes=aes.Indexed(...))`, and the message says so (#159).
+
 ### Fixed
 
 - `StillLife` no longer writes an unresolved `PARENT` expression into the SVG

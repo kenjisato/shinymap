@@ -10,7 +10,7 @@ import json
 import pytest
 from shiny.pytest import create_app_fixture
 
-from shinymap import input_map
+from shinymap import aes, default_wash, input_map, output_map
 from shinymap.outline import Outline
 
 # Test geometry
@@ -106,6 +106,35 @@ class TestAllowDeselect:
 
         click("keep", 1)  # switching to another region still works
         assert page.locator("#values").inner_text() == "keep=b free=None"
+
+
+WRONG_AES = [
+    pytest.param({"region1": {"fill_color": "red"}}, "no longer accepts a dict", id="dict"),
+    pytest.param("red", "Unsupported aes type", id="str"),
+    pytest.param(aes.Indexed(fill_color=["white", "red"]), "mode=", id="indexed"),
+]
+
+
+class TestWrongAesType:
+    """An aes of the wrong type raises TypeError, as Map(aes=) does (#159)."""
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(("wrong", "match"), WRONG_AES)
+    def test_input_map(self, wrong, match):
+        with pytest.raises(TypeError, match=match):
+            input_map("test", GEOMETRY, mode="single", aes=wrong)
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(("wrong", "match"), WRONG_AES)
+    def test_output_map(self, wrong, match):
+        with pytest.raises(TypeError, match=match):
+            output_map("test", GEOMETRY, aes=wrong)
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(("wrong", "match"), WRONG_AES)
+    def test_wash_build(self, wrong, match):
+        with pytest.raises(TypeError, match=match):
+            default_wash.build(GEOMETRY, aes=wrong)
 
 
 app_initial_value = create_app_fixture("apps/app_initial_value.py")
