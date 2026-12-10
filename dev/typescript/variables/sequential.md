@@ -8,7 +8,7 @@
 
 > `const` **sequential**: `object`
 
-Defined in: [palette.ts:20](https://github.com/kenjisato/shinymap/blob/06b9ff0a45f2aa3084437652f9dbafb2ba1937d2/packages/shinymap/js/src/palette.ts#L20)
+Defined in: [palette.ts:20](https://github.com/kenjisato/shinymap/blob/e40a2c43180f11b204ab2319d56b3fef6d15d144/packages/shinymap/js/src/palette.ts#L20)
 
 ## Type Declaration
 

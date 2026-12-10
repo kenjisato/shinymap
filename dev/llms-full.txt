@@ -101,6 +101,7 @@ Tutorials and practical examples for common use cases.
 - [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
 - [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
 - [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
+- [Japan Tile Grid](../vignettes/japan-tiles.llms.md) - Prefectures as equal cells, from `shinymapjp`
 
 ## Use Cases
 
@@ -689,6 +690,8 @@ Clicking Texas in `us_states`
 
 Each call returns a new `Outline`, so you can change it freely.
 
+For Japan’s prefectures as equal cells (a tile grid), see [Japan Tile Grid](../vignettes/japan-tiles.llms.md).
+
 ### Color regions by value
 
 Join your data to the map by region ID, then turn the values into colors with `scale_continuous` (see [Aesthetics](../vignettes/aesthetics.llms.md#coloring-by-value)). Countries without a value get a neutral gray.
@@ -808,6 +811,106 @@ mapshaper regions.geojson -filter '!!code' -o regions.svg id-field=code
 ```
 
 Several features filled with the same value trip the duplicate id error above, so give each its own value or dissolve them.
+
+<!-- vignettes/japan-tiles.llms.md -->
+# Japan Tile Grid
+
+The companion package `shinymapjp` draws Japan’s 47 prefectures as a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.
+
+On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones.
+
+``` bash
+pip install shinymapjp
+```
+
+## Color prefectures by value
+
+`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues:
+
+``` python
+import math
+
+from shiny import App, ui
+from shinymap import Map, output_map, render_map
+from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous
+from shinymapjp import tile_grid
+
+tiles = tile_grid()
+
+# Prefecture code -> population, 2020 Census of Japan, rounded to thousands
+POPULATION = {
+    "01": 5_225_000, "02": 1_238_000, "03": 1_211_000, "04": 2_302_000,
+    "05": 960_000, "06": 1_068_000, "07": 1_833_000, "08": 2_867_000,
+    "09": 1_933_000, "10": 1_939_000, "11": 7_345_000, "12": 6_284_000,
+    "13": 14_048_000, "14": 9_237_000, "15": 2_201_000, "16": 1_035_000,
+    "17": 1_133_000, "18": 767_000, "19": 810_000, "20": 2_048_000,
+    "21": 1_979_000, "22": 3_633_000, "23": 7_542_000, "24": 1_770_000,
+    "25": 1_414_000, "26": 2_578_000, "27": 8_838_000, "28": 5_465_000,
+    "29": 1_324_000, "30": 923_000, "31": 553_000, "32": 671_000,
+    "33": 1_888_000, "34": 2_800_000, "35": 1_342_000, "36": 720_000,
+    "37": 950_000, "38": 1_335_000, "39": 692_000, "40": 5_135_000,
+    "41": 811_000, "42": 1_312_000, "43": 1_738_000, "44": 1_124_000,
+    "45": 1_070_000, "46": 1_588_000, "47": 1_467_000,
+}
+# Stop before the darkest blues, so the black labels stay readable
+colors = scale_continuous(
+    {code: math.log10(n) for code, n in POPULATION.items()},
+    list(POPULATION),
+    palette=SEQUENTIAL_BLUE[:5],
+)
+
+app_ui = ui.page_fixed(output_map("pop_map", tiles))
+
+
+def server(input, output, session):
+    @render_map
+    def pop_map():
+        return Map(fill_color=colors)
+
+
+app = App(app_ui, server)
+```
+
+![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable](../images/generated/tile-grid-square.svg)
+
+Population by prefecture on the square tile grid
+
+To use the true-shape map instead, swap `tile_grid()` for shinymap’s sample map, `load_sample("japan")` (`from shinymap.outline import load_sample`); nothing else changes.
+
+## Hexagons
+
+`tile_grid("hex")` draws hexagons at the same positions, every other row shifted half a cell:
+
+``` python
+output_map("pop_map", tile_grid("hex"))
+```
+
+![The same choropleth drawn with hexagons](../images/generated/tile-grid-hex.svg)
+
+The same data on the hexagon tile grid
+
+## Labels
+
+Each cell shows its prefecture’s name, in Japanese by default. Labels sit above the cells but do not take clicks, so clicking a label selects its prefecture in `input_map`.
+
+``` python
+tile_grid()               # 東京, 北海道, 大阪 ...
+tile_grid(labels="en")    # Tokyo, Hokkaidō, Ōsaka ...
+tile_grid(labels=None)    # no labels
+```
+
+Japanese labels need a font with Japanese characters. Browsers have one; a static SVG export is drawn with whatever font the viewer’s computer has.
+
+Full names are in the metadata, as in the `japan` sample map:
+
+``` python
+tiles.metadata["names"]["en"]["28"]   # 'Hyōgo'
+tiles.metadata["names"]["ja"]["28"]   # '兵庫県'
+```
+
+## Source and license
+
+The grid is drawn for `shinymapjp` from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.
 
 <!-- gallery.llms.md -->
 # Gallery
@@ -1450,6 +1553,14 @@ Tools for working with SVG outlines
 | [outline.Regions](../python/outline.Regions.llms.md#shinymap.outline.Regions) | Dictionary subclass with clean repr for region data. |
 | [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
 | [outline.load_sample](../python/outline.load_sample.llms.md#shinymap.outline.load_sample) | Load one of the sample maps bundled with shinymap. |
+
+## shinymapjp
+
+Japan prefecture tile grids (separate package: pip install shinymapjp)
+
+|  |  |
+|----|----|
+| [tile_grid](../python/tile_grid.llms.md#shinymapjp.tile_grid) | Japan’s 47 prefectures as a tile grid: one equal cell per prefecture. |
 
 ## SVG Elements
 
@@ -3957,6 +4068,51 @@ The maps are derived from Natural Earth (public domain) and work offline. They m
 47
 >>> outline.metadata["names"]["en"]["13"]
 'Tokyo'
+```
+
+<!-- python/tile_grid.llms.md -->
+# tile_grid
+
+``` python
+tile_grid(shape='square', *, labels='ja')
+```
+
+Japan’s 47 prefectures as a tile grid: one equal cell per prefecture.
+
+Cells sit roughly where the prefectures are, and Hokkaido, Honshu, Shikoku, Kyushu and Okinawa are kept apart by empty cells, like the sea on a map. Every prefecture gets the same area, so small ones (Tokyo, Kagawa) are as visible and as easy to click as large ones.
+
+Region IDs are JIS X 0401 codes (`"01"` to `"47"`), the same as shinymap’s `japan` sample map, so data keyed by code works on both. `outline.metadata["names"]` maps each ID to its name in `"en"` and `"ja"`, as in the sample map.
+
+The layout is drawn for shinymapjp from cell positions and uses no survey data; it is MIT licensed.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| shape | Shape | `"square"` (default) or `"hex"`: pointy-top hexagons, the same positions as the squares with every other row shifted half a cell. | `'square'` |
+| labels | Labels \| None | Text in each cell: `"ja"` (default) for short Japanese names (`東京`, `北海道`), `"en"` for English names (`Tokyo`, `Hyōgo`), or `None` for no labels. Labels are in the annotation layer, so a click on a label selects its cell. | `'ja'` |
+
+## Returns
+
+| Name | Type    | Description                 |
+|------|---------|-----------------------------|
+|      | Outline | A new Outline on each call. |
+
+## Raises
+
+| Name | Type       | Description                                            |
+|------|------------|--------------------------------------------------------|
+|      | ValueError | If `shape` or `labels` is not one of the values above. |
+
+## Examples
+
+``` pycon
+>>> from shinymapjp import tile_grid
+>>> outline = tile_grid()
+>>> outline.metadata["names"]["ja"]["13"]
+'東京都'
+>>> outline.regions["_label_13"][0].text
+'東京'
 ```
 
 <!-- python/svg.Circle.llms.md -->

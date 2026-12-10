@@ -92,6 +92,14 @@ Tools for working with SVG outlines
 | [outline.export_svg](../python/outline.export_svg.llms.md#shinymap.outline.export_svg) | Export shinymap outline to SVG file. |
 | [outline.load_sample](../python/outline.load_sample.llms.md#shinymap.outline.load_sample) | Load one of the sample maps bundled with shinymap. |
 
+## shinymapjp
+
+Japan prefecture tile grids (separate package: pip install shinymapjp)
+
+|  |  |
+|----|----|
+| [tile_grid](../python/tile_grid.llms.md#shinymapjp.tile_grid) | Japan’s 47 prefectures as a tile grid: one equal cell per prefecture. |
+
 ## SVG Elements
 
 Element classes that make up an outline
