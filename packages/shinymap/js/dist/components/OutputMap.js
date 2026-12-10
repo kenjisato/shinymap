@@ -257,9 +257,9 @@ export function OutputMap(props) {
                         tooltip,
                         extraProps: regionOverrides,
                     }));
-                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: (aesIndexed
-                    ? []
-                    : Array.from(layerAssignment.base).filter((id) => activeSet.has(id))).flatMap((id) => {
+                }) }), _jsx("g", { children: renderNonInteractiveLayer(layerAssignment.overlay, "overlay") }), _jsx("g", { children: Array.from(layerAssignment.base)
+                    .filter((id) => activeSet.has(id) && !getIndexedDataForRegion(aesIndexed, id, outlineMetadata))
+                    .flatMap((id) => {
                     var _a;
                     const elements = normalizedRegions[id];
                     if (!elements)
@@ -370,7 +370,7 @@ export function OutputMap(props) {
                         const baseRegion = createRenderedRegion(hovered, baseAes);
                         // Step 2: If active, create selection RenderedRegion with base as parent
                         let parentRegion = baseRegion;
-                        if (!aesIndexed && activeSet.has(hovered) && regionAes.select) {
+                        if (!indexedData && activeSet.has(hovered) && regionAes.select) {
                             parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
                         }
                         // Step 3: Create hover RenderedRegion with parent chain

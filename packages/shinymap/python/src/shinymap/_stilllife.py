@@ -159,10 +159,6 @@ class StillLife:
                 return group_name
         return None
 
-    def _uses_indexed(self) -> bool:
-        """Whether the mode carries indexed aesthetics (JS then skips selection)."""
-        return isinstance(getattr(self._mode, "aes", None), (IndexedAesthetic, ByGroup))
-
     def _indexed_for(self, region_id: str) -> IndexedAesthetic | None:
         """The indexed aesthetic that applies to a region, as in the JS components.
 
@@ -337,15 +333,14 @@ class StillLife:
         # Build config
         config = self._build_aesthetic_config(by_state)
 
-        if self._uses_indexed():
-            # Indexed modes show state through the base look and draw no select
-            # layer, for every region: base -> indexed values (if any) -> hover,
-            # as in the JS components
+        indexed = self._indexed_for(region)
+        if indexed is not None:
+            # A region an indexed aesthetic applies to shows its state through the
+            # base look and draws no select layer: base -> indexed values -> hover,
+            # as in the JS components. Other regions show selection as usual (#162).
             base_state = RegionState(region_id=region, value=0, is_hovered=False)
             base: BaseAesthetic = resolve_region(base_state, config)
-            indexed = self._indexed_for(region)
-            if indexed is not None:
-                base = self._apply_indexed(base, indexed, value)
+            base = self._apply_indexed(base, indexed, value)
             if not hovered:
                 return self._aesthetic_to_dict(base)
             hover_config = AestheticConfig(
@@ -497,9 +492,9 @@ class StillLife:
         def render(region_id: str, is_hovered: bool = False, overlay: bool = False) -> None:
             # Layers below the selection overlay draw a selected region's base look;
             # its select look is drawn once, by the selection overlay, over that base
-            # (as the JS components do). Indexed modes show the value in the base look.
+            # (as the JS components do). Indexed regions show the value in the base look.
             value = self._value.get(region_id, 0)
-            if not overlay and not self._uses_indexed():
+            if not overlay and self._indexed_for(region_id) is None:
                 value = 0
             aes_dict = self._resolve(region_id, value, is_hovered)
             if region_types.get(region_id) == "line":
@@ -524,13 +519,13 @@ class StillLife:
             if region_id in overlays:
                 render(region_id)
 
-        # Selection overlay: only regions that have a select look, as in the JS
-        # components (lines have none by default)
+        # Selection overlay: only regions that have a select look and no indexed
+        # aesthetic, as in the JS components (lines have no select look by default)
         for region_id in self._outline.regions:
             if (
                 region_id not in hidden | underlays | overlays | annotations
                 and self._value.get(region_id, 0) > 0
-                and not self._uses_indexed()
+                and self._indexed_for(region_id) is None
                 and isinstance(self._lookup_by_state(region_id).select, BaseAesthetic)
             ):
                 render(region_id, overlay=True)

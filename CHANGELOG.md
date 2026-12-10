@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `input_map`, `output_map` and `Wash.build` raise `TypeError` for an `aes=` of the
+  wrong type (a `dict`, a string, `aes.Indexed`, ...), as `Map(aes=)` already did. They
+  used to accept it and ignore it silently. `aes.Indexed` belongs to the mode, e.g.
+  `mode=Cycle(n=3, aes=aes.Indexed(...))`, and the message says so (#159).
+
+### Fixed
+
+- `update_map(id, tooltips=...)` on an `input_map`, without `value=`, keeps the current
+  selection; it used to reset it to the initial one, because the browser resent the
+  initial `value` (#155).
+- With `aes.ByGroup` of `aes.Indexed` in the mode (e.g.
+  `Count(aes=aes.ByGroup(g=aes.Indexed(...)))`), regions outside those groups show
+  selection again: `input_map`, `output_map` and `StillLife` skip the selection overlay
+  only for the regions an indexed aesthetic applies to, not for the whole map (#162).
+- `StillLife` no longer writes an unresolved `PARENT` expression into the SVG
+  (`stroke-width="PARENT.stroke_width + 1.0"` on hovered text): a `PARENT` expression
+  over a property the parent leaves unset (`None`, such as text's stroke width) stays
+  unset. `StillLife.aes()` and `resolve_region()` return `None` there, not the
+  expression (#160).
+
 ## [0.4.0] - 2026-12-05
 
 The breaking changes below follow from fixes, not redesigns.
