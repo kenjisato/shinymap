@@ -14,6 +14,7 @@ app_renderer_parity = create_app_fixture("apps/app_renderer_parity.py")
 SCENARIOS = {
     "sel": ["a", "b", "c"],
     "idx": ["a", "b", "c"],
+    "gidx": ["a", "b", "c"],
     "fill": ["a", "b", "c"],
     "lay": ["a", "b", "road"],
     "num": ["09", "10", "2"],

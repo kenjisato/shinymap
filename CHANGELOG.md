@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- With `aes.ByGroup` of `aes.Indexed` in the mode (e.g.
+  `Count(aes=aes.ByGroup(g=aes.Indexed(...)))`), regions outside those groups show
+  selection again: `input_map`, `output_map` and `StillLife` skip the selection overlay
+  only for the regions an indexed aesthetic applies to, not for the whole map (#162).
 - `StillLife` no longer writes an unresolved `PARENT` expression into the SVG
   (`stroke-width="PARENT.stroke_width + 1.0"` on hovered text): a `PARENT` expression
   over a property the parent leaves unset (`None`, such as text's stroke width) stays

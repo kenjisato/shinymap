@@ -778,7 +778,8 @@ class TestStillLifeIndexed:
         assert pic.aes("b")["fill_color"] == "#ffffff"
 
     @pytest.mark.unit
-    def test_indexed_by_group_non_members_get_no_select_look(self):
+    def test_indexed_by_group_non_members_get_select_look(self):
+        """Regions no indexed aesthetic applies to show selection as usual (#162)."""
         from shinymap.mode import Count
 
         wc = Wash(
@@ -790,8 +791,12 @@ class TestStillLifeIndexed:
         outline = self._outline(groups={"g": ["a"]})
         pic = StillLife(wc.build(outline, mode=mode, value={"a": 1, "b": 1}))
 
-        assert pic.aes("b")["fill_color"] == "#ffffff"
-        assert "#ff0000" not in pic.to_svg()
+        assert pic.aes("a")["fill_color"] == self.PALETTE[1]
+        assert pic.aes("b")["fill_color"] == "#ff0000"
+        svg_str = pic.to_svg()
+        # base layer (a, b) + selection overlay for b only
+        assert svg_str.count("<path") == 3
+        assert svg_str.count("#ff0000") == 1
 
     @pytest.mark.unit
     def test_indexed_skips_selection_overlay(self):
