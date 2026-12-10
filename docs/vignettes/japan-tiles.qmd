@@ -69,8 +69,8 @@ app = App(app_ui, server)
 
 ![Population by prefecture on the square tile grid](../images/generated/tile-grid-square.svg){fig-alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable" width="100%"}
 
-To use the true-shape map instead, swap `tile_grid()` for `load_sample("japan")`;
-nothing else changes.
+To use the true-shape map instead, swap `tile_grid()` for shinymap's sample map,
+`load_sample("japan")` (`from shinymap.outline import load_sample`); nothing else changes.
 
 ## Hexagons
 
