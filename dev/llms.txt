@@ -11,7 +11,7 @@
 - [Aesthetics](vignettes/aesthetics.llms.md)
 - [Layers and Lines](vignettes/layers.llms.md)
 - [Maps](vignettes/maps.llms.md)
-- [Japan Tile Grid](vignettes/japan-tiles.llms.md)
+- [Japan Prefecture Maps](vignettes/japan.llms.md)
 - [Gallery](gallery.llms.md)
 
 ## Python API
@@ -85,6 +85,7 @@
 ## Python API: shinymapjp
 
 - [tile_grid](python/tile_grid.llms.md)
+- [prefectures](python/prefectures.llms.md)
 
 ## Python API: SVG Elements
 

@@ -12,7 +12,7 @@ Tutorials and practical examples for common use cases.
 - [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
 - [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
 - [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
-- [Japan Tile Grid](../vignettes/japan-tiles.llms.md) - Prefectures as equal cells, from `shinymapjp`
+- [Japan Prefecture Maps](../vignettes/japan.llms.md) - Prefectures as a tile grid or at true shapes, from `shinymapjp`
 
 ## Use Cases
 

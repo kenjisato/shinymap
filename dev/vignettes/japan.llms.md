@@ -1,8 +1,13 @@
-# Japan Tile Grid
+# Japan Prefecture Maps
 
-The companion package `shinymapjp` draws Japan’s 47 prefectures as a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.
+The companion package `shinymapjp` has maps of Japan’s 47 prefectures, one function per style:
 
-On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones.
+- `tile_grid()` draws a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.
+- `prefectures()` draws the prefectures at their true shapes, the same map as shinymap’s [`japan` sample map](../vignettes/maps.llms.md#sample-maps).
+
+Both use the prefecture codes `"01"` to `"47"` as region IDs, so the same data and code work on either.
+
+On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones. Use true shapes when the geography matters, the tile grid when the values do.
 
 ``` bash
 pip install shinymapjp
@@ -60,7 +65,21 @@ app = App(app_ui, server)
 
 Population by prefecture on the square tile grid
 
-To use the true-shape map instead, swap `tile_grid()` for shinymap’s sample map, `load_sample("japan")` (`from shinymap.outline import load_sample`); nothing else changes.
+## True shapes
+
+`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:
+
+``` python
+from shinymapjp import prefectures
+
+app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+```
+
+![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame](../images/generated/prefectures.svg)
+
+The same data at the prefectures’ true shapes
+
+The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is the same map as `load_sample("japan")`, so the [Maps](../vignettes/maps.llms.md#sample-maps) page applies to it too.
 
 ## Hexagons
 
@@ -74,7 +93,7 @@ output_map("pop_map", tile_grid("hex"))
 
 The same data on the hexagon tile grid
 
-## Labels
+## Labels on the tile grid
 
 Each cell shows its prefecture’s name, in Japanese by default. Labels sit above the cells but do not take clicks, so clicking a label selects its prefecture in `input_map`.
 
@@ -95,4 +114,6 @@ tiles.metadata["names"]["ja"]["28"]   # '兵庫県'
 
 ## Source and license
 
-The grid is drawn for `shinymapjp` from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.
+The tile grid is drawn for `shinymapjp` from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.
+
+The true shapes of `prefectures()` come from [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 1 (public domain), as do shinymap’s other sample maps.

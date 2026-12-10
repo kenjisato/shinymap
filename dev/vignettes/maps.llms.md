@@ -27,7 +27,7 @@ Clicking Texas in `us_states`
 
 Each call returns a new `Outline`, so you can change it freely.
 
-For Japan’s prefectures as equal cells (a tile grid), see [Japan Tile Grid](../vignettes/japan-tiles.llms.md).
+For Japan’s prefectures as equal cells (a tile grid), see [Japan Prefecture Maps](../vignettes/japan.llms.md).
 
 ### Color regions by value
 

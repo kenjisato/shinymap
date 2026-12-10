@@ -94,11 +94,12 @@ Tools for working with SVG outlines
 
 ## shinymapjp
 
-Japan prefecture tile grids (separate package: pip install shinymapjp)
+Japan prefecture maps (separate package: pip install shinymapjp)
 
 |  |  |
 |----|----|
 | [tile_grid](../python/tile_grid.llms.md#shinymapjp.tile_grid) | Japan’s 47 prefectures as a tile grid: one equal cell per prefecture. |
+| [prefectures](../python/prefectures.llms.md#shinymapjp.prefectures) | Japan’s 47 prefectures at their true shapes. |
 
 ## SVG Elements
 
