@@ -30,6 +30,9 @@ app = App(app_ui, None)
 
 Each call returns a new `Outline`, so you can change it freely.
 
+For Japan's prefectures as equal cells (a tile grid), see
+[Japan Tile Grid](japan-tiles.qmd).
+
 ### Color regions by value
 
 Join your data to the map by region ID, then turn the values into colors with

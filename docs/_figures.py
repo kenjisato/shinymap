@@ -338,6 +338,19 @@ def maps() -> None:
     save("maps-world-choropleth", world, default_wash, aes=fills(colors))
 
 
+def japan_tiles() -> None:
+    import runpy
+
+    from shinymapjp import tile_grid
+
+    gallery = Path(__file__).parent.parent / "packages/shinymap/python/examples/gallery"
+    population = runpy.run_path(str(gallery / "prefecture-population" / "app.py"))["POPULATION"]
+    logs = {code: math.log10(n) for code, n in population.items()}
+    colors = scale_continuous(logs, list(population), palette=color.SEQUENTIAL_BLUE[:5])
+    for shape in ("square", "hex"):
+        save(f"tile-grid-{shape}", tile_grid(shape), default_wash, aes=fills(colors))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     home()
@@ -347,6 +360,7 @@ def main() -> None:
     palettes()
     layers()
     maps()
+    japan_tiles()
 
 
 if __name__ == "__main__":

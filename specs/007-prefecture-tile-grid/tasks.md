@@ -82,17 +82,17 @@ and `jp/tests/test_package.py`.
 `docs/_quarto.yml`, `docs/vignettes/maps.qmd`, `docs/vignettes/index.qmd`,
 `jp/README.md`.
 
-- [ ] Page (English): install; a copyable choropleth app with the population values of
+- [X] Page (English): install; a copyable choropleth app with the population values of
   `examples/gallery/prefecture-population` on `tile_grid()`; `shape="hex"`; `labels=`;
   "Source and license" (self-drawn, no survey data, MIT); one sentence that Japanese
   labels need a font with Japanese glyphs in static exports.
-- [ ] `_figures.py`: `tile-grid-square.svg`, `tile-grid-hex.svg` (8-region colors).
-- [ ] `_quarto.yml`: API section for `shinymapjp.tile_grid` (try a section with
+- [X] `_figures.py`: `tile-grid-square.svg`, `tile-grid-hex.svg` (8-region colors).
+- [X] `_quarto.yml`: API section for `shinymapjp.tile_grid` (try a section with
   `package: shinymapjp`; fall back as the plan's Risks says).
-- [ ] Link the page from `maps.qmd` (Sample maps) and `vignettes/index.qmd`.
-- [ ] README: what the package has, self-drawn, MIT.
-- [ ] `make docs`: the page renders with both pictures; the API entry shows the docstring.
-- [ ] Commit `docs: Japan prefecture tile grid page (#178)`.
+- [X] Link the page from `maps.qmd` (Sample maps) and `vignettes/index.qmd`.
+- [X] README: what the package has, self-drawn, MIT.
+- [X] `make docs`: the page renders with both pictures; the API entry shows the docstring.
+- [X] Commit `docs: Japan prefecture tile grid page (#178)`.
 
 ---
 
@@ -100,3 +100,8 @@ and `jp/tests/test_package.py`.
 
 - shinymap ships no `py.typed` marker, so mypy treats it as untyped in shinymapjp
   (and in users' code). shinymapjp's mypy config ignores it for now (T002).
+- Labels are black; on the darkest fills of a sequential palette they become hard to
+  read. The docs example uses `SEQUENTIAL_BLUE[:5]` (T005). A per-cell label color
+  (white on dark cells) would need an API decision.
+- The docs page says `pip install shinymapjp`, which works only once shinymapjp is
+  published (a release step).

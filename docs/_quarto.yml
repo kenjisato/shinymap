@@ -125,6 +125,12 @@ quartodoc:
         - outline.export_svg
         - outline.load_sample
 
+    - title: "shinymapjp"
+      desc: "Japan prefecture tile grids (separate package: pip install shinymapjp)"
+      package: shinymapjp
+      contents:
+        - tile_grid
+
     - title: "SVG Elements"
       desc: "Element classes that make up an outline"
       contents:
