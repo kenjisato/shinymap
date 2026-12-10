@@ -17,16 +17,16 @@ comments (layout A; H uses the same table).
 `.github/workflows/python-ci.yml`, `jp/pyproject.toml`, create `jp/tests/__init__.py`
 and `jp/tests/test_package.py`.
 
-- [ ] `jp/pyproject.toml`: dependency `shinymap>=0.4`; description "Japan prefecture
+- [X] `jp/pyproject.toml`: dependency `shinymap>=0.4`; description "Japan prefecture
   tile grids for shinymap"; `[tool.pytest.ini_options]` with the same `unit` /
   `integration` markers and `--strict-markers` as shinymap's.
-- [ ] `test_package.py` (unit): `shinymapjp.__version__` is a string (smoke test so the
+- [X] `test_package.py` (unit): `shinymapjp.__version__` is a string (smoke test so the
   new test path runs).
-- [ ] `make test`, `lint-python`, `format-python`, `check-python` and the CI unit /
+- [X] `make test`, `lint-python`, `format-python`, `check-python` and the CI unit /
   integration / ruff / format / mypy steps also cover `packages/shinymapjp/python`
   (`mypy packages/shinymapjp/python/src`).
-- [ ] Run the gates; they pass with the new paths.
-- [ ] Commit `build: run shinymapjp's tests and checks in make and CI`.
+- [X] Run the gates; they pass with the new paths.
+- [X] Commit `build: run shinymapjp's tests and checks in make and CI`.
 
 ## T002 [US1] Square tile grid with labels
 
@@ -47,7 +47,8 @@ and `jp/tests/test_package.py`.
   `labels` → `ValueError` naming the valid values; two calls return distinct objects.
 - [ ] Run: fails. Implement `tile_grid` per plan decisions 4–6 (square branch only;
   `shape="hex"` may raise `NotImplementedError` until T003). Docstring with a doctest
-  (`len(...)`, a name).
+  (`len(...)`, a name); add `packages/shinymapjp/python/src/shinymapjp` to `make test-doctest`
+  (T001 left it out: with no doctest yet pytest exits 5).
 - [ ] Run: passes. PR body: StillLife picture of the square grid (8-region colors)
   on pr-assets.
 - [ ] Commit `feat(shinymapjp): square prefecture tile grid (#178)`.
