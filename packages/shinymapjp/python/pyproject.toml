@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "shinymapjp"
 version = "0.0.1"
-description = "Japan prefecture tile grids for shinymap."
+description = "Japan prefecture maps for shinymap."
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
 license = {text = "MIT"}
