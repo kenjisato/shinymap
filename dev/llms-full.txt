@@ -1693,7 +1693,7 @@ Change an input_map’s selection from the server.
 | id | str | The map element ID. | *required* |
 | aes | AesType | Not usable yet: it does not update the look (#155). | `None` |
 | value | CountMap | Selection state of an `input_map`, as in `input_map(value=)`; `{}` clears it. | `None` |
-| tooltips | TooltipMap | Region tooltips. On an `input_map`, pass `value` with it, or the selection goes back to the initial one (#155). | `None` |
+| tooltips | TooltipMap | Region tooltips. On an `input_map`, an update without `value` keeps the current selection. | `None` |
 | session | Session \| None | A Session instance. If not provided, it is inferred via get_current_session(). | `None` |
 
 ## Examples
