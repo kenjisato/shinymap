@@ -542,6 +542,9 @@ def _():
     ui.update_map("my_map", active_ids=input.selected())
 ```
 
+On an `input_map`, an update without `value=` keeps the current selection; only an
+update that gives `value=` sets it (#155).
+
 This complements rather than replaces `@render_map` for performance-critical scenarios. Tooltip updates are very cheap (lightweight SVG `<title>` elements); React reconciliation handles DOM updates efficiently.
 
 ### SVG Rendering and Layered Overlays

@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `update_map(id, tooltips=...)` on an `input_map`, without `value=`, keeps the current
+  selection; it used to reset it to the initial one, because the browser resent the
+  initial `value` (#155).
 - With `aes.ByGroup` of `aes.Indexed` in the mode (e.g.
   `Count(aes=aes.ByGroup(g=aes.Indexed(...)))`), regions outside those groups show
   selection again: `input_map`, `output_map` and `StillLife` skip the selection overlay
