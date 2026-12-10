@@ -67,4 +67,4 @@ jobs:
         run: uv run ruff format --check packages/shinymap/python packages/shinymapjp/python && uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 
       - name: Run type checker
-        run: uv run mypy packages/shinymap/python/src/shinymap && uv run mypy packages/shinymapjp/python/src/shinymapjp
+        run: uv run mypy packages/shinymap/python/src/shinymap && uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src/shinymapjp

@@ -65,6 +65,7 @@ test-doctest:
 	uv run pytest --doctest-modules packages/shinymap/python/src/shinymap \
 		--ignore=packages/shinymap/python/src/shinymap/geometry \
 		--ignore=packages/shinymap/python/src/shinymap/outline/converter
+	uv run pytest --doctest-modules packages/shinymapjp/python/src/shinymapjp
 
 test:
 	@echo "Running Python tests..."
@@ -91,7 +92,7 @@ lint-python:
 	uv run ruff check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
-	uv run mypy packages/shinymapjp/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ Python linting complete"
 
 # Format Python
@@ -109,7 +110,7 @@ check-python:
 	uv run ruff format --check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
-	uv run mypy packages/shinymapjp/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ All Python checks passed"
 
 # Rebuild the bundled sample maps from Natural Earth (maintainer only)
