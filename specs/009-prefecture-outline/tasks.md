@@ -14,15 +14,15 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 **Files:** create `jp/src/shinymapjp/_prefectures.py`, `jp/tests/test_prefectures.py`;
 modify `jp/src/shinymapjp/__init__.py` (export `prefectures`), `jp/README.md`.
 
-- [ ] Unit tests first: `prefectures().to_dict() == load_sample("japan").to_dict()`;
+- [X] Unit tests first: `prefectures().to_dict() == load_sample("japan").to_dict()`;
   two calls return distinct objects and changing one (e.g. `move_layer`) leaves the
   other as it was.
-- [ ] Run: fails. Implement `prefectures()` per plan decision 1: returns
+- [X] Run: fails. Implement `prefectures()` per plan decision 1: returns
   `load_sample("japan")`; docstring says true shapes from Natural Earth 1:10m (public
   domain), JIS X 0401 IDs, en/ja names, Okinawa inset frame, no labels (use
   `tile_grid()` for labels), with a doctest (count of main regions, a Japanese name).
-- [ ] Run: passes. README lists `prefectures()` next to `tile_grid()`.
-- [ ] Commit `feat(shinymapjp): prefectures(), the true-shape map (#76)`.
+- [X] Run: passes. README lists `prefectures()` next to `tile_grid()`.
+- [X] Commit `feat(shinymapjp): prefectures(), the true-shape map (#76)`.
 
 ## T002 [US2] Docs page for both maps
 
