@@ -15,8 +15,8 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 modify `jp/src/shinymapjp/__init__.py` (export `prefectures`), `jp/README.md`.
 
 - [X] Unit tests first: `prefectures().to_dict() == load_sample("japan").to_dict()`;
-  two calls return distinct objects and changing one (e.g. `move_layer`) leaves the
-  other as it was.
+  two calls return distinct objects and changing one in place (its names, a region's
+  elements) leaves the other as it was.
 - [X] Run: fails. Implement `prefectures()` per plan decision 1: returns
   `load_sample("japan")`; docstring says true shapes from Natural Earth 1:10m (public
   domain), JIS X 0401 IDs, en/ja names, Okinawa inset frame, no labels (use
@@ -30,19 +30,19 @@ modify `jp/src/shinymapjp/__init__.py` (export `prefectures`), `jp/README.md`.
 modify `docs/vignettes/index.qmd`, `docs/vignettes/maps.qmd`, `docs/_figures.py`,
 `docs/_quarto.yml`, `docs/objects.json` (regenerated).
 
-- [ ] `git mv` the page; title "Japan Prefecture Maps"; intro names both functions.
-- [ ] New section "True shapes": the population app with `prefectures()` in place of
+- [X] `git mv` the page; title "Japan Prefecture Maps"; intro names both functions.
+- [X] New section "True shapes": the population app with `prefectures()` in place of
   `tile_grid()` (the one changed line shown), its picture, and when to use which
   (true shapes for geography; tiles for comparing values and clicking small
   prefectures). Replace the `load_sample("japan")` swap sentence with `prefectures()`.
-- [ ] "Source and license": tile grid self-drawn, MIT; true shapes Natural Earth
+- [X] "Source and license": tile grid self-drawn, MIT; true shapes Natural Earth
   1:10m, public domain.
-- [ ] `_figures.py`: draw `prefectures.svg` with the same population colors.
-- [ ] Links in `vignettes/index.qmd` and `maps.qmd` point to `japan.qmd` with the new
+- [X] `_figures.py`: draw `prefectures.svg` with the same population colors.
+- [X] Links in `vignettes/index.qmd` and `maps.qmd` point to `japan.qmd` with the new
   title; `_quarto.yml` shinymapjp section lists `prefectures`, desc "Japan prefecture
   maps".
-- [ ] `make docs`: page, picture and API entry render. PR body: the new picture on
+- [X] `make docs`: page, picture and API entry render. PR body: the new picture on
   pr-assets.
-- [ ] Commit `docs: Japan prefecture maps page with prefectures() (#76)`.
+- [X] Commit `docs: Japan prefecture maps page with prefectures() (#76)`.
 
 ## Parking Lot
