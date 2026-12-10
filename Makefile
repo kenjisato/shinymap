@@ -65,10 +65,12 @@ test-doctest:
 	uv run pytest --doctest-modules packages/shinymap/python/src/shinymap \
 		--ignore=packages/shinymap/python/src/shinymap/geometry \
 		--ignore=packages/shinymap/python/src/shinymap/outline/converter
+	uv run pytest --doctest-modules packages/shinymapjp/python/src/shinymapjp
 
 test:
 	@echo "Running Python tests..."
 	uv run pytest packages/shinymap/python/tests/ -v
+	uv run pytest packages/shinymapjp/python/tests/ -v
 	$(MAKE) test-doctest
 	@echo "✓ Tests complete"
 
@@ -87,26 +89,28 @@ format:
 # Lint Python (ruff + mypy, matches CI)
 lint-python:
 	@echo "Linting Python..."
-	uv run ruff check packages/shinymap/python
+	uv run ruff check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ Python linting complete"
 
 # Format Python
 format-python:
 	@echo "Formatting Python..."
-	uv run ruff format packages/shinymap/python
+	uv run ruff format packages/shinymap/python packages/shinymapjp/python
 	uv run ruff format --config packages/shinymap/python/pyproject.toml scripts
 	@echo "✓ Python formatting complete"
 
 # Full Python check (lint + format check + type check)
 check-python:
 	@echo "Running full Python checks..."
-	uv run ruff check packages/shinymap/python
+	uv run ruff check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
-	uv run ruff format --check packages/shinymap/python
+	uv run ruff format --check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ All Python checks passed"
 
 # Rebuild the bundled sample maps from Natural Earth (maintainer only)
