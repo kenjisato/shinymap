@@ -8,7 +8,7 @@
 
 > **AesConfig** = `LegacyAesConfig` \| `AesPayload`
 
-Defined in: [types.ts:612](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L612)
+Defined in: [types.ts:612](https://github.com/kenjisato/shinymap/blob/32d7bdb05805f0e454b6ad60ee185f0556213633/packages/shinymap/js/src/types.ts#L612)
 
 Nested aesthetic configuration (new API).
 
