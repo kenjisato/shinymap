@@ -18,7 +18,8 @@ input_map("pref", prefectures(), mode="single")  # same IDs, true shapes
 ```
 
 Region IDs are the JIS X 0401 prefecture codes `"01"` to `"47"` on both maps, so data
-keyed by code works on either. See the docs page "Japan Prefecture Maps".
+keyed by code works on either. See [Japan Prefecture Maps](https://kenjisato.github.io/shinymap/vignettes/japan.html)
+in the shinymap docs.
 
 The tile grid is drawn for this package from cell positions and uses no survey or map
 data; it is MIT licensed, like the package. The true shapes are from Natural Earth

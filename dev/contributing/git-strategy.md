@@ -94,6 +94,10 @@ behind long-running features.
   release. Patch releases (`0.3.1`, `0.3.2`, ...) are fine while pre-1.0.
 - After a release, check that the version appears on PyPI; a tag alone does
   not mean it was published.
+- **shinymapjp** is published by the same workflow, on shinymap's tag. Bump its
+  `version` (`packages/shinymapjp/python/pyproject.toml` and `__version__`) in the
+  release PR when it has changed since its last release; an unchanged version is
+  skipped on upload. Check both packages on PyPI.
 
 ## Patch Releases and Backports
 
