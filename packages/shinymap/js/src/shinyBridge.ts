@@ -325,18 +325,15 @@ function bootstrap(start = performance.now()): void {
 
           // Merge updates
           const newProps = { ...currentProps, ...updates } as InputMapProps;
-
-          // Preserve current value if not explicitly provided
-          if ((updates as Record<string, unknown>).value === undefined) {
-            const currentValue = currentProps.value as Record<RegionId, number> | undefined;
-            if (currentValue && Object.keys(currentValue).length > 0) {
-              newProps.value = currentValue;
-            } else {
-              delete newProps.value;
-            }
-          }
-
           el.dataset.shinymapProps = JSON.stringify(newProps);
+
+          // Send value only when the update gives it: the stored props hold the
+          // initial (or last given) value, and passing it again would reset the
+          // user's current selection (#155)
+          const renderProps = { ...newProps };
+          if ((updates as Record<string, unknown>).value === undefined) {
+            delete renderProps.value;
+          }
 
           // Re-render
           if (el.__shinymapRoot && window.shinymap?.renderInputMap) {
@@ -373,7 +370,7 @@ function bootstrap(start = performance.now()): void {
               }
             };
 
-            window.shinymap.renderInputMap(el, newProps, onChange);
+            window.shinymap.renderInputMap(el, renderProps, onChange);
           } else {
             // Fallback: unmount and remount
             if (el.__shinymapRoot) {

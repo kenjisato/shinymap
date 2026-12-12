@@ -35,8 +35,8 @@ def update_map(
         aes: Not usable yet: it does not update the look (#155).
         value: Selection state of an ``input_map``, as in ``input_map(value=)``;
             ``{}`` clears it.
-        tooltips: Region tooltips. On an ``input_map``, pass ``value`` with it, or the
-            selection goes back to the initial one (#155).
+        tooltips: Region tooltips. On an ``input_map``, an update without ``value``
+            keeps the current selection.
         session: A Session instance. If not provided, it is inferred via
             get_current_session().
 

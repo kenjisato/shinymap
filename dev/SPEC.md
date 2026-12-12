@@ -162,10 +162,15 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
   resolved against that base. The select look is not applied to the base layer, so a
   translucent `select` fill tints the base. `input_map`, `output_map` and `StillLife`
   draw it the same way (#126). Indexed modes (`Cycle`, `Count`, `Display` with
-  `aes.Indexed`) show the value in the base look and draw no selection overlay. A
+  `aes.Indexed`) show the value in the base look and draw no selection overlay, for the
+  regions the indexed aesthetic applies to; with `aes.ByGroup` of `aes.Indexed`, the
+  other regions get the selection overlay as usual (#162). A
   region whose `select` is `None` (lines, with the default wash) gets no selection
   overlay either. `tests/test_renderer_parity.py` checks that the three draw alike (#128).
-- `aes=` takes aes objects only; a plain `dict` raises `TypeError`.
+- `aes=` takes aes objects only (`aes.ByGroup`, `aes.ByState`, or one aesthetic such as
+  `aes.Shape`); anything else, such as a plain `dict`, a string or `aes.Indexed` (which
+  belongs to the mode), raises `TypeError`. This holds for `Map(aes=)`, `input_map`,
+  `output_map` and `Wash.build` (#159).
 
 **Hover implementation**:
 - Hover aesthetics come from `aes.ByState(hover=...)`, resolved per region (see Precedence)
@@ -536,6 +541,9 @@ from, and rows for groups or regions with their own rules.
 def _():
     ui.update_map("my_map", active_ids=input.selected())
 ```
+
+On an `input_map`, an update without `value=` keeps the current selection; only an
+update that gives `value=` sets it (#155).
 
 This complements rather than replaces `@render_map` for performance-critical scenarios. Tooltip updates are very cheap (lightweight SVG `<title>` elements); React reconciliation handles DOM updates efficiently.
 

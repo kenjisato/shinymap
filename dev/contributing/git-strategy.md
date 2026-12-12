@@ -21,6 +21,7 @@ div/*                        # Dev-level diversions (cross-feature fixes)
 | `feature/NNN-<slug>` | `dev` | `dev` | PR (1-several commits) |
 | `div/*` (feature-level) | `feature/*` | `feature/*` | Squash merge |
 | `div/*` (dev-level) | `dev` | `dev` | PR (squash) |
+| `release/X.Y.x` | tag `vX.Y.0` | `main` | PR (merge commit); see [Patch Releases](#patch-releases-and-backports) |
 
 **`dev` is protected**: Always use PR to merge.
 
@@ -93,6 +94,39 @@ behind long-running features.
   release. Patch releases (`0.3.1`, `0.3.2`, ...) are fine while pre-1.0.
 - After a release, check that the version appears on PyPI; a tag alone does
   not mean it was published.
+- **shinymapjp** is published by the same workflow, on shinymap's tag. Bump its
+  `version` (`packages/shinymapjp/python/pyproject.toml` and `__version__`) in the
+  release PR when it has changed since its last release; an unchanged version is
+  skipped on upload. Check both packages on PyPI.
+
+## Patch Releases and Backports
+
+Once `dev` carries work for the next minor version, a patch release
+(`X.Y.1`, `X.Y.2`, ...) cannot come from `dev`. It comes from
+`release/X.Y.x`, a branch cut from the `vX.Y.0` tag and kept until `X.(Y+1).0`
+ships.
+
+1. **Fix on `dev` first.** A bug fix is a normal PR to `dev`. If it should
+   also ship in the patch, label the PR `backport-X.Y`. Only small fixes that
+   change no documented behavior go to a patch; a fix that makes previously
+   accepted code raise is a judgement call the maintainer makes, and the
+   CHANGELOG says so.
+2. **Backport.** Cherry-pick the squashed commit onto `release/X.Y.x` with
+   `git cherry-pick -x` (records the original commit) on a branch, and open a
+   PR into `release/X.Y.x`. If the fix touched JS, regenerate the bundle with
+   `make build` rather than resolving conflicts in `shinymap.global.js`. If
+   the code around the fix has already changed on `dev`, write the fix again
+   for `X.Y` in its own PR.
+3. **Release.** On `release/X.Y.x`, bump the version to `X.Y.Z` (same files as
+   a normal release) and add the `[X.Y.Z]` CHANGELOG section. Open a PR
+   `release/X.Y.x` → `main`, merge it with a merge commit; `tag-on-merge.yml`
+   tags and publishes as usual.
+4. **Sync back.** Open a PR `main` → `dev`. Keep `dev`'s `-dev` version, and
+   move the backported entries from `[Unreleased]` into the `[X.Y.Z]` section.
+
+While `dev` still holds nothing for the next minor version, the patch can be
+released from `dev` as a normal release (set the version to `X.Y.Z`, then back
+to the next `-dev`).
 
 ## Non-Negotiable Rules
 

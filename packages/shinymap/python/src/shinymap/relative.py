@@ -244,7 +244,8 @@ def _merge_aesthetic(
 ) -> ShapeAesthetic:
     """Merge a child aesthetic onto a resolved parent.
 
-    RelativeExpr values in child are resolved against parent values.
+    RelativeExpr values in child are resolved against parent values; one over
+    a property the parent leaves None stays None.
     MISSING values inherit from parent.
     Explicit values (including None) override parent.
     """
@@ -262,11 +263,12 @@ def _merge_aesthetic(
             # Not specified, inherit from parent
             resolved_values[key] = parent_value
         elif isinstance(child_value, RelativeExpr):
-            # Resolve against parent
+            # Resolve against parent; a parent with no value (None, e.g. text's
+            # stroke width) has nothing to resolve against, so it stays unset (#160)
             if isinstance(parent_value, (int, float)):
                 resolved_values[key] = child_value.resolve(parent_value)
             else:
-                resolved_values[key] = child_value
+                resolved_values[key] = parent_value
         else:
             # Explicit value (including None)
             resolved_values[key] = child_value

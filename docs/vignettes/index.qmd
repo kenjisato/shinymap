@@ -14,6 +14,7 @@ Tutorials and practical examples for common use cases.
 - [Aesthetics](aesthetics.qmd) - States, groups, precedence and color scales
 - [Layers and Lines](layers.qmd) - Drawing order, backgrounds, borders and lines
 - [Maps](maps.qmd) - Sample maps, and making a map from your own boundary data
+- [Japan Prefecture Maps](japan.qmd) - Prefectures as a tile grid or at true shapes, from `shinymapjp`
 
 ## Use Cases
 

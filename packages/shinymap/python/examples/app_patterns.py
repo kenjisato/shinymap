@@ -50,10 +50,7 @@ def _server_qualitative(input, output, session):
         fills = fills_for_qualitative(counts)
 
         # value > 0 means selected (highlighted)
-        return Map(
-            value=counts,
-            aes={"base": {"fillColor": fills, "strokeWidth": 1.5}}
-        )
+        return Map(value=counts, fill_color=fills, aes=aes.Shape(stroke_width=1.5))
 
 
 # Count Mode with Helper Functions --------
@@ -82,10 +79,7 @@ def _server_count_helpers(input, output, session):
     def count_output():
         counts = input.clicks() or {}
         fills = scale_sequential(counts, list(DEMO_OUTLINE.regions.keys()), max_count=10)
-        return Map(
-            value=counts,
-            aes={"base": {"fillColor": fills}}
-        )
+        return Map(value=counts, fill_color=fills)
 
 
 # Code Examples --------
@@ -112,10 +106,7 @@ def qualitative_output():
     fills = fills_for_qualitative(counts)
 
     # value > 0 means selected (highlighted)
-    return Map(
-        value=counts,
-        aes={"base": {"fillColor": fills}}
-    )'''
+    return Map(value=counts, fill_color=fills)'''
         )
     ),
 )

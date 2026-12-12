@@ -14,6 +14,7 @@ from ..aes._core import (
     BaseAesthetic,
     ByGroup,
     ByState,
+    IndexedAesthetic,
     LineAesthetic,
     PathAesthetic,
     ShapeAesthetic,
@@ -96,6 +97,11 @@ def as_user_bygroup(aes: Any) -> ByGroup:
         raise TypeError(
             "aes no longer accepts a dict. Use aes objects instead, e.g. "
             "aes.ByGroup(region_id=aes.Shape(fill_color='#f00')) or aes.Shape(...)."
+        )
+    if isinstance(aes, IndexedAesthetic):
+        raise TypeError(
+            "aes= does not take aes.Indexed; give it to the mode instead, e.g. "
+            "mode=Cycle(n=3, aes=aes.Indexed(...))."
         )
     raise TypeError(f"Unsupported aes type: {type(aes).__name__}")
 
@@ -356,14 +362,8 @@ class WashConfig:
                 hover=resolved_hover,
             )
 
-        # Normalize user aes to ByGroup
-        user_by_group: ByGroup
-        if isinstance(aes, ByGroup):
-            user_by_group = aes
-        elif isinstance(aes, (ByState, BaseAesthetic)):
-            user_by_group = ByGroup(__all=aes)
-        else:
-            user_by_group = ByGroup()
+        # Normalize user aes to ByGroup; a wrong type raises TypeError (#159)
+        user_by_group = as_user_bygroup(aes)
 
         def applies_to(entry: Any, kind: str) -> bool:
             """Whether a less specific entry may pass its properties to ``kind``."""

@@ -6,6 +6,7 @@ on:
     paths:
       - 'docs/**'
       - 'packages/shinymap/python/src/**'
+      - 'packages/shinymapjp/python/src/**'
       - 'packages/shinymap/js/src/**'
       - 'packages/shinymap/python/examples/gallery/**'
       - '.github/workflows/docs.yml'
