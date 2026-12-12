@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.1] - 2026-12-11
 
+### Added
+
+- shinymap ships a `py.typed` marker, so type checkers such as mypy read its type
+  annotations in your code instead of treating the package as untyped.
+
 ### Breaking changes
 
 - `input_map`, `output_map` and `Wash.build` raise `TypeError` for an `aes=` of the
