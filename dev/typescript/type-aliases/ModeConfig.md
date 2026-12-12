@@ -8,7 +8,7 @@
 
 > **ModeConfig** = `object`
 
-Defined in: [types.ts:274](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L274)
+Defined in: [types.ts:274](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L274)
 
 Mode configuration object (nested API).
 
@@ -20,7 +20,7 @@ Python normalizes string mode to this full config before sending to JS.
 
 > `optional` **aesIndexed**: `AesIndexedConfig`
 
-Defined in: [types.ts:285](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L285)
+Defined in: [types.ts:285](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L285)
 
 Indexed aesthetic for multi-state visual feedback (Cycle, Count modes)
 
@@ -30,7 +30,7 @@ Indexed aesthetic for multi-state visual feedback (Cycle, Count modes)
 
 > `optional` **allowDeselect**: `boolean`
 
-Defined in: [types.ts:277](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L277)
+Defined in: [types.ts:277](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L277)
 
 Allow deselection in single mode
 
@@ -40,7 +40,7 @@ Allow deselection in single mode
 
 > `optional` **clickable**: `boolean`
 
-Defined in: [types.ts:287](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L287)
+Defined in: [types.ts:287](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L287)
 
 Enable click events in display mode. Default is false.
 
@@ -50,7 +50,7 @@ Enable click events in display mode. Default is false.
 
 > `optional` **maxCount**: `number`
 
-Defined in: [types.ts:283](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L283)
+Defined in: [types.ts:283](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L283)
 
 Count mode: highest count used to pick an indexed aesthetic (counts above share it)
 
@@ -60,7 +60,7 @@ Count mode: highest count used to pick an indexed aesthetic (counts above share 
 
 > `optional` **maxSelection**: `number`
 
-Defined in: [types.ts:279](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L279)
+Defined in: [types.ts:279](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L279)
 
 Maximum number of regions that can be selected (multiple mode)
 
@@ -70,7 +70,7 @@ Maximum number of regions that can be selected (multiple mode)
 
 > `optional` **n**: `number`
 
-Defined in: [types.ts:281](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L281)
+Defined in: [types.ts:281](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L281)
 
 Number of states for cycle mode. Counts advance modulo n.
 
@@ -80,4 +80,4 @@ Number of states for cycle mode. Counts advance modulo n.
 
 > **type**: [`MapModeType`](MapModeType.md)
 
-Defined in: [types.ts:275](https://github.com/kenjisato/shinymap/blob/864c27df7d304ac21ceb13e708d763e9d155e3c8/packages/shinymap/js/src/types.ts#L275)
+Defined in: [types.ts:275](https://github.com/kenjisato/shinymap/blob/73ed46b0f394a8b6aff4647feabd05b64c23e0fa/packages/shinymap/js/src/types.ts#L275)
