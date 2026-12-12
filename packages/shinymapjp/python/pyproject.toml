@@ -1,21 +1,40 @@
 [build-system]
-requires = ["hatchling>=1.18"]
+requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
 name = "shinymapjp"
-version = "0.0.1"
+version = "0.1.0"
 description = "Japan prefecture maps for shinymap."
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]  # a copy of the repository's LICENSE, inside the package root
 requires-python = ">=3.12"
 dependencies = [
   "shinymap>=0.4"
 ]
+keywords = ["shiny", "shinymap", "japan", "prefectures", "maps"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: Japanese",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
 
 [project.urls]
 Homepage = "https://github.com/kenjisato/shinymap"
+Documentation = "https://kenjisato.github.io/shinymap/vignettes/japan.html"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shinymapjp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/README.md"]  # anchored, as in shinymap's pyproject.toml
 
 [tool.ruff]
 line-length = 100

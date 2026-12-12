@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - shinymap ships a `py.typed` marker, so type checkers such as mypy read its type
   annotations in your code instead of treating the package as untyped.
+- `shinymapjp` 0.1.0, a companion package with Japan's 47 prefectures:
+  `tile_grid()` (equal cells, squares or hexagons, labels in Japanese or English) and
+  `prefectures()` (true shapes, the `japan` sample map). Install it with
+  `pip install shinymapjp`; see the docs page "Japan Prefecture Maps" (#178, #76).
 
 ### Breaking changes
 
