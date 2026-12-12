@@ -1,6 +1,6 @@
 {
   "name": "shinymap",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Core React map renderer with lightweight demo geometry.",
   "license": "MIT",
   "type": "module",

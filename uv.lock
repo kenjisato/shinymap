@@ -1268,7 +1268,7 @@ wheels = [
 
 [[package]]
 name = "shinymap"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "packages/shinymap/python" }
 dependencies = [
     { name = "shiny" },
@@ -1333,7 +1333,7 @@ dev = [
 
 [[package]]
 name = "shinymapjp"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "packages/shinymapjp/python" }
 dependencies = [
     { name = "shinymap" },

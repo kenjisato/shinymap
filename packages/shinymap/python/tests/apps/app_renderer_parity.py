@@ -37,6 +37,9 @@ SELECTED = {"b": 1, "c": 1}
 
 INDEXED = aes.Indexed(fill_color=["#e2e8f0", "#fecaca", "#ef4444"], stroke_width=[1, 2, 3])
 COUNTS = {"a": 2, "b": 1}
+# Indexed for group g (a, b) only: c, outside it, shows selection as usual (#162)
+GROUP_INDEXED = aes.ByGroup(g=INDEXED)
+GROUP_COUNTS = {"a": 2, "c": 1}
 
 # Map(fill_color=...) on an output, and the per-region aes it stands for on an input
 FILL = {"a": "#f87171", "c": "#60a5fa"}
@@ -146,6 +149,13 @@ SCENARIOS = {
         {"value": COUNTS},
         REGIONS,
     ),
+    "gidx": (
+        OUTLINE,
+        {"mode": Count(aes=GROUP_INDEXED), "aes": AES, "value": GROUP_COUNTS},
+        {"mode": Display(aes=GROUP_INDEXED), "aes": AES},
+        {"value": GROUP_COUNTS},
+        REGIONS,
+    ),
     "fill": (
         OUTLINE,
         {"mode": "multiple", "aes": FILL_AES, "value": FILL_SELECTED},
@@ -234,6 +244,10 @@ def server(input, output, session):
     @render_map
     def out_idx():
         return Map(**SCENARIOS["idx"][3])
+
+    @render_map
+    def out_gidx():
+        return Map(**SCENARIOS["gidx"][3])
 
     @render_map
     def out_fill():
