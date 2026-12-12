@@ -12,7 +12,7 @@ license = "MIT"
 license-files = ["LICENSE"]  # a copy of the repository's LICENSE, inside the package root
 requires-python = ">=3.12"
 dependencies = [
-  "shiny>=1.4.0",
+  "shiny>=1.7.0",
   "svg-py>=1.9.0,<2.0.0",
 ]
 keywords = ["shiny", "visualization", "interactive", "maps", "svg"]

@@ -49,7 +49,7 @@ def _layer_panel(layer: str, label: str):
             ui.TagList(
                 ui.div(
                     ui.help_text("Selected regions"),
-                    ui.output_text_verbatim(f"selected_layer_{layer}", placeholder=True),
+                    ui.output_code(f"selected_layer_{layer}"),
                     style="height: 80px; overflow: scroll;",
                 ),
                 ui.help_text("Move selected to:"),
@@ -73,7 +73,7 @@ ui_tab_relabeling = ui.nav_panel(
                 ui.sidebar(
                     ui.div(
                         ui.help_text("Applied renames (new ← original)"),
-                        ui.output_text_verbatim("applied_renames_display", placeholder=True),
+                        ui.output_code("applied_renames_display"),
                     ),
                 ),
                 ui.layout_columns(
@@ -81,7 +81,7 @@ ui_tab_relabeling = ui.nav_panel(
                     ui.TagList(
                         ui.div(
                             ui.help_text("Selected region"),
-                            ui.output_text_verbatim("selected_for_rename", placeholder=True),
+                            ui.output_code("selected_for_rename"),
                         ),
                         ui.div(
                             ui.help_text("New ID"),
@@ -101,7 +101,7 @@ ui_tab_relabeling = ui.nav_panel(
                 ui.sidebar(
                     ui.div(
                         ui.help_text("Metadata groups"),
-                        ui.output_text_verbatim("metadata_groups_display", placeholder=True),
+                        ui.output_code("metadata_groups_display"),
                     ),
                 ),
                 ui.layout_columns(
@@ -109,7 +109,7 @@ ui_tab_relabeling = ui.nav_panel(
                     ui.TagList(
                         ui.div(
                             ui.help_text("Selected regions"),
-                            ui.output_text_verbatim("selected_for_group", placeholder=True),
+                            ui.output_code("selected_for_group"),
                             style="height: 100px; overflow: scroll;",
                         ),
                         ui.div(
@@ -137,7 +137,7 @@ ui_tab_relabeling = ui.nav_panel(
                 ui.sidebar(
                     ui.div(
                         ui.help_text("Layer counts"),
-                        ui.output_text_verbatim("layer_counts_display", placeholder=True),
+                        ui.output_code("layer_counts_display"),
                     ),
                 ),
                 ui.navset_pill(
@@ -158,12 +158,12 @@ ui_tab_relabeling = ui.nav_panel(
                 ui.sidebar(
                     ui.div(
                         ui.help_text("Regions marked as lines"),
-                        ui.output_text_verbatim("lines_as_path_display", placeholder=True),
+                        ui.output_code("lines_as_path_display"),
                     ),
                     ui.hr(),
                     ui.div(
                         ui.help_text("Auto-detected candidates"),
-                        ui.output_text_verbatim("line_candidates_display", placeholder=True),
+                        ui.output_code("line_candidates_display"),
                     ),
                 ),
                 ui.layout_columns(
@@ -171,7 +171,7 @@ ui_tab_relabeling = ui.nav_panel(
                     ui.TagList(
                         ui.div(
                             ui.help_text("Selected regions"),
-                            ui.output_text_verbatim("selected_for_lines", placeholder=True),
+                            ui.output_code("selected_for_lines"),
                             style="height: 80px; overflow: scroll;",
                         ),
                         ui.input_action_button(
@@ -303,12 +303,12 @@ def server_relabeling(input, globals):
             "rename_map", outline_with_groups, mode="single", aes=aes.ByGroup(**group_aes)
         )
 
-    @render.text
+    @render.code
     def selected_for_rename():
         selected = input.rename_map()
         return selected if selected else "(none)"
 
-    @render.text
+    @render.code
     def applied_renames_display():
         """Display applied renames (new_id <- original_id)."""
         current_rules = globals.relabel_rules()
@@ -440,11 +440,11 @@ def server_relabeling(input, globals):
             aes=aes.ByGroup(**group_aes),
         )
 
-    @render.text
+    @render.code
     def selected_for_group():
         return "\n".join(input.groups_map())
 
-    @render.text
+    @render.code
     def metadata_groups_display():
         """Display metadata groups."""
         current_groups = globals.metadata_groups()
@@ -621,27 +621,27 @@ def server_relabeling(input, globals):
             aes=aes.ByGroup(**group_aes),
         )
 
-    @render.text
+    @render.code
     def selected_layer_main():
         return "\n".join(input.map_layer_main())
 
-    @render.text
+    @render.code
     def selected_layer_overlay():
         return "\n".join(input.map_layer_overlay())
 
-    @render.text
+    @render.code
     def selected_layer_underlay():
         return "\n".join(input.map_layer_underlay())
 
-    @render.text
+    @render.code
     def selected_layer_annotation():
         return "\n".join(input.map_layer_annotation())
 
-    @render.text
+    @render.code
     def selected_layer_hidden():
         return "\n".join(input.map_layer_hidden())
 
-    @render.text
+    @render.code
     def layer_counts_display():
         """Display layer counts."""
         outline = globals.outline()
@@ -761,11 +761,11 @@ def server_relabeling(input, globals):
             aes=aes.ByGroup(**group_aes),
         )
 
-    @render.text
+    @render.code
     def selected_for_lines():
         return "\n".join(input.map_lines())
 
-    @render.text
+    @render.code
     def lines_as_path_display():
         """Display regions marked as lines."""
         current_lines = globals.lines_as_path_ids()
@@ -774,7 +774,7 @@ def server_relabeling(input, globals):
 
         return "\n".join(f"━ {rid}" for rid in sorted(current_lines))
 
-    @render.text
+    @render.code
     def line_candidates_display():
         """Display auto-detected line candidates."""
         from ...svg import is_stroke_only_candidate

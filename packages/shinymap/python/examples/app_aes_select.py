@@ -42,7 +42,7 @@ app_ui = ui.page_fixed(
             ),
             ui.div(
                 ui.help_text("Selected regions:"),
-                ui.output_text_verbatim("selected_output", placeholder=True),
+                ui.output_code("selected_output"),
             ),
         ),
     ),
@@ -51,7 +51,7 @@ app_ui = ui.page_fixed(
 
 
 def server(input, output, session):
-    @render.text
+    @render.code
     def selected_output():
         return str(input.test_selected())
 

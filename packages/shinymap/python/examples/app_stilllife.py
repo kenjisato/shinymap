@@ -83,7 +83,7 @@ def server(input, output, session):
         pic = StillLife(Map(fill_color=colors()), map_id="live")
         return ui.HTML(pic.to_svg(fit=True))
 
-    @render.download(filename="map.svg")
+    @render.download_link(filename="map.svg")
     def download():
         yield StillLife(Map(fill_color=colors()), map_id="live").to_svg()
 
