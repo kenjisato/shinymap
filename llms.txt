@@ -11,6 +11,7 @@
 - [Aesthetics](vignettes/aesthetics.llms.md)
 - [Layers and Lines](vignettes/layers.llms.md)
 - [Maps](vignettes/maps.llms.md)
+- [Japan Prefecture Maps](vignettes/japan.llms.md)
 - [Gallery](gallery.llms.md)
 
 ## Python API
@@ -80,6 +81,11 @@
 - [outline.Regions](python/outline.Regions.llms.md)
 - [outline.export_svg](python/outline.export_svg.llms.md)
 - [outline.load_sample](python/outline.load_sample.llms.md)
+
+## Python API: shinymapjp
+
+- [tile_grid](python/tile_grid.llms.md)
+- [prefectures](python/prefectures.llms.md)
 
 ## Python API: SVG Elements
 

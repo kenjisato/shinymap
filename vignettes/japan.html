@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>index – shinymap</title>
+<title>Japan Prefecture Maps – shinymap</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -111,7 +146,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Python API</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="../typescript/index.html" aria-current="page"> 
+    <a class="nav-link" href="../typescript/index.md"> 
 <span class="menu-text">TypeScript API</span></a>
   </li>  
 </ul>
@@ -137,59 +172,137 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap-typescript-api" id="toc-shinymap-typescript-api" class="nav-link active" data-scroll-target="#shinymap-typescript-api">shinymap TypeScript API</a>
-  <ul class="collapse">
-  <li><a href="#type-aliases" id="toc-type-aliases" class="nav-link" data-scroll-target="#type-aliases">Type Aliases</a></li>
-  <li><a href="#variables" id="toc-variables" class="nav-link" data-scroll-target="#variables">Variables</a></li>
-  <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a></li>
-  </ul></li>
+  <li><a href="#color-prefectures-by-value" id="toc-color-prefectures-by-value" class="nav-link active" data-scroll-target="#color-prefectures-by-value">Color prefectures by value</a></li>
+  <li><a href="#true-shapes" id="toc-true-shapes" class="nav-link" data-scroll-target="#true-shapes">True shapes</a></li>
+  <li><a href="#hexagons" id="toc-hexagons" class="nav-link" data-scroll-target="#hexagons">Hexagons</a></li>
+  <li><a href="#labels-on-the-tile-grid" id="toc-labels-on-the-tile-grid" class="nav-link" data-scroll-target="#labels-on-the-tile-grid">Labels on the tile grid</a></li>
+  <li><a href="#source-and-license" id="toc-source-and-license" class="nav-link" data-scroll-target="#source-and-license">Source and license</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Japan Prefecture Maps</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
-<p><strong>shinymap TypeScript API</strong></p>
-<hr>
-<section id="shinymap-typescript-api" class="level1">
-<h1>shinymap TypeScript API</h1>
-<section id="type-aliases" class="level2">
-<h2 class="anchored" data-anchor-id="type-aliases">Type Aliases</h2>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The companion package <code>shinymapjp</code> has maps of Japan’s 47 prefectures, one function per style:</p>
 <ul>
-<li><a href="../typescript/type-aliases/AesConfig.html">AesConfig</a></li>
-<li><a href="../typescript/type-aliases/InputMapProps.html">InputMapProps</a></li>
-<li><a href="../typescript/type-aliases/LayersConfig.html">LayersConfig</a></li>
-<li><a href="../typescript/type-aliases/MapModeType.html">MapModeType</a></li>
-<li><a href="../typescript/type-aliases/ModeConfig.html">ModeConfig</a></li>
-<li><a href="../typescript/type-aliases/OutputMapProps.html">OutputMapProps</a></li>
-<li><a href="../typescript/type-aliases/RegionId.html">RegionId</a></li>
-<li><a href="../typescript/type-aliases/RegionsMap.html">RegionsMap</a></li>
-<li><a href="../typescript/type-aliases/TooltipMap.html">TooltipMap</a></li>
+<li><code>tile_grid()</code> draws a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.</li>
+<li><code>prefectures()</code> draws the prefectures at their true shapes, the same map as shinymap’s <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>.</li>
 </ul>
+<p>Both use the prefecture codes <code>"01"</code> to <code>"47"</code> as region IDs, so the same data and code work on either.</p>
+<p>On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones. Use true shapes when the geography matters, the tile grid when the values do.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install shinymapjp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="color-prefectures-by-value" class="level2">
+<h2 class="anchored" data-anchor-id="color-prefectures-by-value">Color prefectures by value</h2>
+<p><code>tile_grid()</code> returns an <code>Outline</code>. Its region IDs are the prefecture codes <code>"01"</code> to <code>"47"</code> (JIS X 0401), the same as the <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>, so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the <a href="../gallery.html">gallery</a> app. The labels are black, so the palette stops before its darkest blues:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> SEQUENTIAL_BLUE, scale_continuous</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> tile_grid</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>tiles <span class="op">=</span> tile_grid()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Prefecture code -&gt; population, 2020 Census of Japan, rounded to thousands</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>POPULATION <span class="op">=</span> {</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"01"</span>: <span class="dv">5_225_000</span>, <span class="st">"02"</span>: <span class="dv">1_238_000</span>, <span class="st">"03"</span>: <span class="dv">1_211_000</span>, <span class="st">"04"</span>: <span class="dv">2_302_000</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"05"</span>: <span class="dv">960_000</span>, <span class="st">"06"</span>: <span class="dv">1_068_000</span>, <span class="st">"07"</span>: <span class="dv">1_833_000</span>, <span class="st">"08"</span>: <span class="dv">2_867_000</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"09"</span>: <span class="dv">1_933_000</span>, <span class="st">"10"</span>: <span class="dv">1_939_000</span>, <span class="st">"11"</span>: <span class="dv">7_345_000</span>, <span class="st">"12"</span>: <span class="dv">6_284_000</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"13"</span>: <span class="dv">14_048_000</span>, <span class="st">"14"</span>: <span class="dv">9_237_000</span>, <span class="st">"15"</span>: <span class="dv">2_201_000</span>, <span class="st">"16"</span>: <span class="dv">1_035_000</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"17"</span>: <span class="dv">1_133_000</span>, <span class="st">"18"</span>: <span class="dv">767_000</span>, <span class="st">"19"</span>: <span class="dv">810_000</span>, <span class="st">"20"</span>: <span class="dv">2_048_000</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"21"</span>: <span class="dv">1_979_000</span>, <span class="st">"22"</span>: <span class="dv">3_633_000</span>, <span class="st">"23"</span>: <span class="dv">7_542_000</span>, <span class="st">"24"</span>: <span class="dv">1_770_000</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"25"</span>: <span class="dv">1_414_000</span>, <span class="st">"26"</span>: <span class="dv">2_578_000</span>, <span class="st">"27"</span>: <span class="dv">8_838_000</span>, <span class="st">"28"</span>: <span class="dv">5_465_000</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"29"</span>: <span class="dv">1_324_000</span>, <span class="st">"30"</span>: <span class="dv">923_000</span>, <span class="st">"31"</span>: <span class="dv">553_000</span>, <span class="st">"32"</span>: <span class="dv">671_000</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"33"</span>: <span class="dv">1_888_000</span>, <span class="st">"34"</span>: <span class="dv">2_800_000</span>, <span class="st">"35"</span>: <span class="dv">1_342_000</span>, <span class="st">"36"</span>: <span class="dv">720_000</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"37"</span>: <span class="dv">950_000</span>, <span class="st">"38"</span>: <span class="dv">1_335_000</span>, <span class="st">"39"</span>: <span class="dv">692_000</span>, <span class="st">"40"</span>: <span class="dv">5_135_000</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"41"</span>: <span class="dv">811_000</span>, <span class="st">"42"</span>: <span class="dv">1_312_000</span>, <span class="st">"43"</span>: <span class="dv">1_738_000</span>, <span class="st">"44"</span>: <span class="dv">1_124_000</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"45"</span>: <span class="dv">1_070_000</span>, <span class="st">"46"</span>: <span class="dv">1_588_000</span>, <span class="st">"47"</span>: <span class="dv">1_467_000</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop before the darkest blues, so the black labels stay readable</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    {code: math.log10(n) <span class="cf">for</span> code, n <span class="kw">in</span> POPULATION.items()},</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(POPULATION),</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>SEQUENTIAL_BLUE[:<span class="dv">5</span>],</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, tiles))</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/tile-grid-square.svg" class="img-fluid figure-img" style="width:100.0%" alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable"></p>
+<figcaption>Population by prefecture on the square tile grid</figcaption>
+</figure>
+</div>
 </section>
-<section id="variables" class="level2">
-<h2 class="anchored" data-anchor-id="variables">Variables</h2>
-<ul>
-<li><a href="../typescript/variables/neutrals.html">neutrals</a></li>
-<li><a href="../typescript/variables/palette.html">palette</a></li>
-<li><a href="../typescript/variables/qualitative.html">qualitative</a></li>
-<li><a href="../typescript/variables/sequential.html">sequential</a></li>
-</ul>
+<section id="true-shapes" class="level2">
+<h2 class="anchored" data-anchor-id="true-shapes">True shapes</h2>
+<p><code>prefectures()</code> draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> prefectures</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, prefectures()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/prefectures.svg" class="img-fluid figure-img" style="width:100.0%" alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame"></p>
+<figcaption>The same data at the prefectures’ true shapes</figcaption>
+</figure>
+</div>
+<p>The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is the same map as <code>load_sample("japan")</code>, so the <a href="../vignettes/maps.html#sample-maps">Maps</a> page applies to it too.</p>
 </section>
-<section id="functions" class="level2">
-<h2 class="anchored" data-anchor-id="functions">Functions</h2>
-<ul>
-<li><a href="../typescript/functions/InputMap.html">InputMap</a></li>
-<li><a href="../typescript/functions/OutputMap.html">OutputMap</a></li>
-<li><a href="../typescript/functions/renderInputMap.html">renderInputMap</a></li>
-<li><a href="../typescript/functions/renderOutputMap.html">renderOutputMap</a></li>
-</ul>
+<section id="hexagons" class="level2">
+<h2 class="anchored" data-anchor-id="hexagons">Hexagons</h2>
+<p><code>tile_grid("hex")</code> draws hexagons at the same positions, every other row shifted half a cell:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"pop_map"</span>, tile_grid(<span class="st">"hex"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/tile-grid-hex.svg" class="img-fluid figure-img" style="width:100.0%" alt="The same choropleth drawn with hexagons"></p>
+<figcaption>The same data on the hexagon tile grid</figcaption>
+</figure>
+</div>
+</section>
+<section id="labels-on-the-tile-grid" class="level2">
+<h2 class="anchored" data-anchor-id="labels-on-the-tile-grid">Labels on the tile grid</h2>
+<p>Each cell shows its prefecture’s name, in Japanese by default. Labels sit above the cells but do not take clicks, so clicking a label selects its prefecture in <code>input_map</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tile_grid()               <span class="co"># 東京, 北海道, 大阪 ...</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>tile_grid(labels<span class="op">=</span><span class="st">"en"</span>)    <span class="co"># Tokyo, Hokkaidō, Ōsaka ...</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>tile_grid(labels<span class="op">=</span><span class="va">None</span>)    <span class="co"># no labels</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Japanese labels need a font with Japanese characters. Browsers have one; a static SVG export is drawn with whatever font the viewer’s computer has.</p>
+<p>Full names are in the metadata, as in the <code>japan</code> sample map:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tiles.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>][<span class="st">"28"</span>]   <span class="co"># 'Hyōgo'</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>tiles.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>][<span class="st">"28"</span>]   <span class="co"># '兵庫県'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="source-and-license" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-license">Source and license</h2>
+<p>The tile grid is drawn for <code>shinymapjp</code> from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.</p>
+<p>The true shapes of <code>prefectures()</code> come from <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m Admin 1 (public domain), as do shinymap’s other sample maps.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

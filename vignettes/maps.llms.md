@@ -27,6 +27,8 @@ Clicking Texas in `us_states`
 
 Each call returns a new `Outline`, so you can change it freely.
 
+For Japan’s prefectures as equal cells (a tile grid), see [Japan Prefecture Maps](../vignettes/japan.llms.md).
+
 ### Color regions by value
 
 Join your data to the map by region ID, then turn the values into colors with `scale_continuous` (see [Aesthetics](../vignettes/aesthetics.llms.md#coloring-by-value)). Countries without a value get a neutral gray.
