@@ -100,6 +100,7 @@ and `jp/tests/test_package.py`.
 
 - shinymap ships no `py.typed` marker, so mypy treats it as untyped in shinymapjp
   (and in users' code). shinymapjp's mypy config ignores it for now (T002).
+  Resolved in 0.4.1: shinymap ships `py.typed`, and the override is gone.
 - Labels are black; on the darkest fills of a sequential palette they become hard to
   read. The docs example uses `SEQUENTIAL_BLUE[:5]` (T005). A per-cell label color
   (white on dark cells) would need an API decision.

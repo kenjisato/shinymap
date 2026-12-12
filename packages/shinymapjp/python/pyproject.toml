@@ -37,8 +37,3 @@ markers = [
 
 [tool.mypy]
 python_version = "3.12"
-
-[[tool.mypy.overrides]]
-# shinymap ships no py.typed marker yet (see the Parking Lot in specs/007-prefecture-tile-grid/tasks.md)
-module = ["shinymap", "shinymap.*"]
-ignore_missing_imports = true
