@@ -23,7 +23,7 @@ from .types import MISSING, MissingType
 if TYPE_CHECKING:
     from ._map import MapBuilder
     from .outline import Outline
-    from .uicore._render_map import RenderMap
+    from .uicore._output_map import OutputMapTags
     from .uicore._wash import WashResult
 
 
@@ -62,7 +62,7 @@ class StillLife:
         hovered: str | None = None,
         map_id: str | None = None,
         wash: WashResult | None = None,
-        map: RenderMap | None = None,
+        map: OutputMapTags | None = None,
     ):
         """Create a still life from a map.
 
@@ -79,17 +79,18 @@ class StillLife:
                 Like ``@render_map``, it looks the ID up in a process-wide registry.
             wash: Wash to draw a ``Map(...)`` with, when there is no
                 ``output_map()`` to follow. Default: ``shinymap.default_wash``.
-            map: A ``@render_map`` function. The picture then uses the settings
-                that output is drawn with: those of its ``with output_map(...)``
-                block in Shiny Express (each session's own), else the
-                ``output_map()`` with its ID, else its wash. No registry lookup
-                for the ``with`` form, so in Express prefer it to ``map_id``.
+            map: What an ``output_map()`` call returned, such as ``out`` in
+                ``with output_map(...) as out:``. The picture then uses the
+                settings of that call, as ``map_id`` does, but without the
+                registry: in Shiny Express each session reads its own run.
 
         Raises:
+            TypeError: If ``map`` is not what ``output_map()`` returns (for
+                example the ``@render_map`` function).
             ValueError: If more than one of ``map``, ``map_id`` and ``wash``
                 is given, if
                 ``map_id`` names no ``output_map()``, if there is no outline,
-                or if a ``Wash.build()`` builder is combined with either.
+                or if a ``Wash.build()`` builder is combined with any of them.
 
         Examples:
             ```pycon
@@ -105,18 +106,46 @@ class StillLife:
 
             ```
 
-            In an app, pass the render function itself, e.g. in Shiny Express:
+            In a Shiny Express app, keep the ``output_map()`` with ``as out``
+            and draw the same picture next to the map:
 
             ```python
-            with output_map("result", outline):
+            from shiny import ui
+            from shiny.express import input, render
+
+            from shinymap import Map, StillLife, input_map, output_map, render_map
+            from shinymap.outline import load_sample
+
+            JAPAN = load_sample("japan")
+
+            input_map("pick", JAPAN, mode="multiple")
+
+
+            def picture():
+                return Map(fill_color={p: "orange" for p in input.pick()})
+
+
+            with output_map("result", JAPAN) as out:
 
                 @render_map
                 def result():
-                    return Map(fill_color={"a": "lime"})
+                    return picture()
 
-            svg = StillLife(Map(fill_color={"a": "lime"}), map=result).to_svg()
+
+            @render.ui
+            def still():
+                return ui.HTML(StillLife(picture(), map=out).to_svg(fit=True))
             ```
         """
+        if map is not None:
+            from .uicore._output_map import OutputMapTags
+
+            if not isinstance(map, OutputMapTags):
+                raise TypeError(
+                    "map= takes what output_map() returns, e.g. "
+                    "`with output_map(...) as out:` then `map=out`; "
+                    f"got {type(map).__name__}."
+                )
         if map is not None and (map_id is not None or wash is not None):
             raise ValueError(
                 "Pass one of map=, map_id= or wash=: map= already carries the output's settings."
@@ -142,7 +171,7 @@ class StillLife:
 
             static: Mapping[str, Any]
             if map is not None:
-                static = map._settings()
+                static = map._settings
             elif map_id is not None:
                 from shiny.module import resolve_id
 

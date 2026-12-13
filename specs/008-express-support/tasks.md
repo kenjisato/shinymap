@@ -62,24 +62,31 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
 
 ## T002 `StillLife(map=)` (US4)
 
-**Files:** modify `src/_stilllife.py`, `tests/test_stilllife.py`,
+**Files:** modify `src/_stilllife.py`, `src/uicore/_output_map.py`, `src/uicore/_wash.py`,
+`tests/test_stilllife.py`, `tests/apps/`,
 `tests/test_express.py`, `examples/app_express.py`, `docs/vignettes/express.qmd`,
 `dev/SPEC.md`, `CHANGELOG.md`.
 
-- [X] Unit tests: `StillLife(Map(...), map=r)` uses `r._settings()` (outline, mode,
-  wash, `aes`) and matches `StillLife(..., map_id=...)` for the same Core output;
+- [X] Unit tests: `StillLife(Map(...), map=out)` uses the settings of the
+  `output_map()` call `out` (outline, mode, wash, `aes`), not the registry, and
+  matches `StillLife(..., map_id=...)` for the same Core output;
+  `with output_map(...) as out:` binds that object in Express;
   `map=` with `map_id=` or `wash=`, or with a `Wash.build()` builder →
-  `ValueError`.
-- [X] Implement `map=` in `StillLife.__init__` (docstring with an example).
-- [X] Integration test without a download: an Express app shows whether
-  `StillLife(picture(), map=result).to_svg()` has the picked color
-  (`tests/apps/express_stilllife.py`).
+  `ValueError`; `map=` given the `@render_map` function → `TypeError`.
+- [X] Implement `map=` in `StillLife.__init__` and `OutputMapTags.__enter__`
+  returning itself (docstrings of `StillLife` and `output_map` with the `as out`
+  form). The earlier `map=<render_map function>` form is removed (maintainer,
+  2026-12-13).
+- [X] Integration test without a download: an Express app
+  (`with output_map(...) as out`, `tests/apps/express_stilllife.py`) and a Core app
+  (`out = output_map(...)` in a static UI, `tests/apps/app_stilllife_core.py`) show
+  whether `StillLife(picture(), map=out).to_svg()` has the picked color.
 - [ ] Add the SVG download to `examples/app_express.py` and the vignette with
   `render.download_button`, after #187 and the lock PR #188 are merged (the locked
   shiny 1.5.0 has no `render.download_button`); integration test: the downloaded SVG
   has the picked color.
 - [X] `dev/SPEC.md`: StillLife `map=` and the registry note. `CHANGELOG.md`.
-- [X] Gates; commit `feat: StillLife(map=<render_map>) reads the renderer's settings (#177)`.
+- [X] Gates; commit `feat: StillLife(map=out) reads that output_map's settings (#177)`.
 
 ## T003 CI on the shiny floor and 1.9.0 (SC-004)
 

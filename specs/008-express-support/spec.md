@@ -94,11 +94,25 @@ style=)` sizes it, Shiny's documented way. This is a fallback; the docs show the
 
 ### US4: A picture of the rendered map (P2)
 
-`StillLife(Map(...), map=result)` takes the render function (the `Renderer` object)
-and draws the map as that output shows it: the settings come from the renderer (from
-its `with output_map(...)`, else as in US3, else, in Core, from the `output_map` with
-its ID), not from the process-wide registry. Works in Core and in Express. `map_id=`
-keeps today's meaning. `map=` and `map_id=` / `wash=` are exclusive.
+`StillLife(Map(...), map=out)` takes what an `output_map(...)` call returned and
+draws the map with that call's settings, not from the process-wide registry. In
+Express, `with output_map(...) as out:` binds it (`OutputMapTags.__enter__` returns
+the object) and each session reads its own run; in Core, `out = output_map(...)` in
+the UI. `map=` reads "reuse this output_map's settings"; it does not take the
+`@render_map` function, whose name would have to leak out of the `with` block.
+`map_id=` keeps today's meaning. `map=`, `map_id=` and `wash=` are exclusive.
+
+```python
+with output_map("result", JAPAN, mode=Display(clickable=True)) as out:
+
+    @render_map
+    def result():
+        return picture()
+
+@render.ui
+def still():
+    return ui.HTML(StillLife(picture(), map=out).to_svg(fit=True))
+```
 
 ### US5: Nothing else changes (P1)
 
@@ -130,7 +144,9 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   `Tag`/`TagList` return values still pass through; `None` leaves the output empty.
 - **FR-004** In Core, `@render_map` takes its settings from the `output_map` with its
   ID, as today.
-- **FR-005** `StillLife(builder, map=<render_map renderer>)` as in US4.
+- **FR-005** `StillLife(builder, map=<what output_map() returned>)` as in US4;
+  `with output_map(...) as out:` binds that object. Any other `map=` value (such as
+  the `@render_map` function) raises `TypeError`.
 - **FR-006** Works inside an Express module (`@express.module`): the `with` form with
   namespaced IDs, clicks reported to the module's input.
 - **FR-007** Works on every shiny version the package allows (`shiny>=1.4.0`), tested
@@ -152,8 +168,9 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   a `with` block around `@render_map`; `render_map` is a `Renderer` and draws alone as
   a fallback.
 - *Wash API*: `wc.output_map` / `wc.render_map` work in the `with` form the same way.
-- *Static Analysis with StillLife*: add `map=` (reads the renderer's settings, no
-  registry) next to `map_id=` (process-wide registry), and their exclusivity.
+- *Static Analysis with StillLife*: add `map=` (takes what `output_map()` returned and
+  reads its settings, no registry) next to `map_id=` (process-wide registry), and
+  their exclusivity.
 - *Registry* note (StillLife section): the registry is read only by Core's
   `@render_map`, the `ui.hold()` pattern and `map_id=`.
 

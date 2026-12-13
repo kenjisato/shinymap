@@ -34,7 +34,8 @@ class OutputMapTags(TagList):
     what the app displays. On exit it hands this call's settings to the one
     ``@render_map`` it collected, so that render function draws with them (each
     session's own, as Express runs the app file per session), and places the
-    container once.
+    container once. ``with output_map(...) as out:`` binds this object, and
+    ``StillLife(..., map=out)`` draws with the same settings.
     """
 
     def __init__(self, *args: Any, id: str, settings: Mapping[str, Any]) -> None:
@@ -44,10 +45,11 @@ class OutputMapTags(TagList):
         self._collected: list[object] = []
         self._previous_hook: Any = None
 
-    def __enter__(self) -> None:
+    def __enter__(self) -> "OutputMapTags":
         self._collected = []
         self._previous_hook = sys.displayhook
         sys.displayhook = self._collect
+        return self
 
     def _collect(self, value: object) -> None:
         if value is not None:

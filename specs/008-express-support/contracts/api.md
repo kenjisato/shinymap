@@ -24,6 +24,7 @@ Signature unchanged (also `Wash.output_map`).
 
 ## `StillLife(builder, *, value=None, hovered=None, map_id=None, wash=None, map=None)`
 
-- New `map=`: a `render_map` renderer. The picture uses that renderer's settings
-  (as above), not the registry. Exclusive with `map_id=` and `wash=` (`ValueError`),
-  and with a `Wash.build()` builder, as `map_id=` is today.
+- New `map=`: what `output_map(...)` returned (`with output_map(...) as out:` in
+  Express, `out = output_map(...)` in Core). The picture uses that call's settings,
+  not the registry; anything else raises `TypeError`. Exclusive with `map_id=` and
+  `wash=` (`ValueError`), and with a `Wash.build()` builder, as `map_id=` is today.

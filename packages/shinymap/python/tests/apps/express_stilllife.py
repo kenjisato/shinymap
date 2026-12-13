@@ -1,4 +1,4 @@
-"""Express: StillLife(Map(...), map=result) draws what the with block shows (spec 008 US4)."""
+"""Express: StillLife(Map(...), map=out) draws what the with block shows (spec 008 US4)."""
 
 from shiny.express import input, render
 
@@ -16,7 +16,7 @@ def picture():
     return Map(value={p: 1 for p in input.pick()})
 
 
-with output_map("result", JAPAN, mode=MODE):
+with output_map("result", JAPAN, mode=MODE) as out:
 
     @render_map
     def result():
@@ -25,5 +25,5 @@ with output_map("result", JAPAN, mode=MODE):
 
 @render.text
 def svg_colors():
-    svg = StillLife(picture(), map=result).to_svg() or ""
+    svg = StillLife(picture(), map=out).to_svg() or ""
     return "orange in picture" if 'fill="orange"' in svg else "no orange"

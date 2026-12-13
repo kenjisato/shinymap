@@ -60,6 +60,21 @@ def test_with_block_allows_code_that_displays_nothing(apps_on_path):
 
 
 @pytest.mark.unit
+def test_with_block_binds_the_output_map_for_stilllife(apps_on_path):
+    import _express_probe
+
+    from shinymap import Map, StillLife
+    from shinymap.uicore._output_map import OutputMapTags
+
+    _express_probe.seen.clear()
+    wrap_express_app(APPS / "express_guard_as.py")
+
+    (out,) = _express_probe.seen
+    assert isinstance(out, OutputMapTags)
+    assert StillLife(Map(value={"a": 1}), map=out).aes("a")["fill_color"] == "orange"
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize(
     ("app", "message"),
     [
@@ -199,12 +214,18 @@ def test_express_example_app(page: Page, express_example):
 
 
 express_stilllife = create_app_fixture("apps/express_stilllife.py")
+core_stilllife = create_app_fixture("apps/app_stilllife_core.py")
 
 
 @pytest.mark.integration
-def test_stilllife_of_a_with_form_output(page: Page, express_stilllife):
-    """StillLife(..., map=result) uses the block's mode: the picked region is orange."""
-    page.goto(express_stilllife.url)
+@pytest.mark.parametrize("app", ["express_stilllife", "core_stilllife"])
+def test_stilllife_of_an_output_map(page: Page, app, request):
+    """StillLife(..., map=out) uses that output_map's mode: the picked region is orange.
+
+    Express: `with output_map(...) as out`; Core: `out = output_map(...)` in a static UI.
+    """
+    url = request.getfixturevalue(app).url
+    page.goto(url)
     page.wait_for_selector("#result svg[role='img']")
     expect(page.locator("#svg_colors")).to_have_text("no orange")
     page.locator(_tokyo(page, "#pick")).dispatch_event("click")
