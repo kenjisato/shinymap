@@ -955,6 +955,75 @@ class TestStillLifeFromMap:
             StillLife(wc.build(self.OUTLINE), wash=wc)
 
 
+class TestStillLifeFromOutputMap:
+    """StillLife(Map(...), map=<output_map()>) uses that call's settings (spec 008 US4)."""
+
+    OUTLINE = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z"})
+
+    @pytest.fixture(autouse=True)
+    def _clean_registry(self):
+        from shinymap.uicore._registry import _static_map_params
+
+        yield
+        for key in [k for k in _static_map_params if k.startswith("_still_o")]:
+            del _static_map_params[key]
+
+    @pytest.mark.unit
+    def test_map_matches_map_id_for_a_core_output(self):
+        from shinymap import output_map
+
+        out = output_map("_still_o1", self.OUTLINE, aes=aes.ByGroup(a=aes.Shape(stroke_width=3)))
+        builder = Map(fill_color={"a": "#ff0000"})
+        pic = StillLife(builder, map=out)
+        expected = StillLife(builder, map_id="_still_o1")
+        for rid in ("a", "b"):
+            assert pic.aes(rid) == expected.aes(rid)
+
+    @pytest.mark.unit
+    def test_map_uses_its_own_call_not_the_registry(self):
+        from shinymap import output_map
+        from shinymap.mode import Display
+
+        mode = Display(aes=aes.Indexed(fill_color=["#000000", "#111111", "#222222"]))
+        out = output_map("_still_o2", self.OUTLINE, mode=mode)
+        # another run of the app file overwrites the registry entry
+        output_map("_still_o2", self.OUTLINE)
+        pic = StillLife(Map(value={"a": 2}), map=out)
+        assert pic.aes("a")["fill_color"] == "#222222"
+
+    @pytest.mark.unit
+    def test_map_uses_the_wash_of_its_output_map(self):
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        pic = StillLife(Map(), map=wc.output_map("_still_o3", self.OUTLINE))
+        assert pic.aes("a")["fill_color"] == "#123456"
+
+    @pytest.mark.unit
+    def test_map_rejects_a_render_function(self):
+        from shinymap import output_map, render_map
+
+        output_map("_still_o4", self.OUTLINE)
+
+        @render_map
+        def _still_o4():
+            return Map()
+
+        with pytest.raises(TypeError, match="output_map"):
+            StillLife(Map(), map=_still_o4)  # type: ignore[arg-type]
+
+    @pytest.mark.unit
+    def test_map_is_exclusive(self):
+        from shinymap import output_map
+
+        wc = Wash(shape=aes.Shape(fill_color="#123456"))
+        out = output_map("_still_o5", self.OUTLINE)
+        with pytest.raises(ValueError, match="one of"):
+            StillLife(Map(), map=out, map_id="_still_o5")
+        with pytest.raises(ValueError, match="one of"):
+            StillLife(Map(), map=out, wash=wc)
+        with pytest.raises(ValueError, match="build"):
+            StillLife(wc.build(self.OUTLINE), map=out)
+
+
 class TestStillLifeGeometryMatchesRenderMap:
     """StillLife(Map(...), map_id=) uses the regions, layers and viewBox @render_map sends."""
 

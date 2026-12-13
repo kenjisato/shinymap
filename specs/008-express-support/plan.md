@@ -2,7 +2,7 @@
 
 **Goal:** In Express, `with output_map(...)` encloses its `@render_map`, as decided in
 [spec.md](spec.md) (candidate E); `render_map` becomes a Shiny `Renderer` that also
-draws alone; `StillLife(map=<renderer>)`. Core apps unchanged.
+draws alone; `StillLife(map=<output_map>)`. Core apps unchanged.
 
 **Architecture:** Two small Python pieces on top of today's code, no JS change.
 
@@ -11,7 +11,7 @@ draws alone; `StillLife(map=<renderer>)`. Core apps unchanged.
   `wash.output_map(self.output_id, **kwargs)`; `transform()` builds the payload with
   today's `_build_payload` / `_render_map_ui` and hands the tag to `render.ui`'s
   `transform`. Its settings come from one function, `RenderMap._settings()`, used by
-  both `transform()` and `StillLife(map=)`: the settings a `with output_map` block gave
+  `transform()`: the settings a `with output_map` block gave
   it, else the registry entry for its ID (Core, `ui.hold()`, and a bare `@render_map`
   in Express, whose entry is written only by `auto_output_ui()` in the startup run),
   else its wash with `Display()`.
@@ -76,7 +76,7 @@ Post-design re-check: same result.
 | `tests/test_express.py`, `tests/apps/express_*.py` | guard test via public `shiny.express.wrap_express_app` (startup run hands settings to the renderer; negative fixture raises); integration: comparison app (SC-001), two-session leak test for `with`/bare/`ui.hold()` (SC-002), `@express.module` (SC-003), bare `@render_map` | T001 |
 | `examples/app_express.py`, `docs/vignettes/express.qmd`, `docs/vignettes/index.qmd` | runnable Express app and its page | T001 |
 | `dev/SPEC.md`, `dev/PROPOSAL.md` | the changes listed in spec.md except StillLife | T001 |
-| `src/_stilllife.py` | `map=` (uses `RenderMap._settings()`), exclusive with `map_id=` / `wash=` | T002 |
+| `src/_stilllife.py` | `map=` (what `output_map()` returned; its settings), exclusive with `map_id=` / `wash=` | T002 |
 | `tests/test_stilllife.py`, `tests/test_express.py` | unit for `map=`; the comparison app's SVG download matches | T002 |
 | `docs/vignettes/express.qmd`, `dev/SPEC.md` | StillLife download section; SPEC StillLife/registry notes | T002 |
 | `.github/workflows/python-ci.yml` | job `shiny-versions` (ubuntu, Python 3.12), matrix over the lower bound (`--with "shiny==1.4.0" --with "htmltools==0.6.0"`) and the latest (`--with "shiny==1.9.0"`, or the lock if it moves to 1.9.0): `uv run <with> pytest packages/shinymap/python/tests -m "unit or integration"` | T003 |

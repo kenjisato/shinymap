@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from .._map import MapBuilder
     from .._swatches import Swatches
     from ..outline import Outline
+    from ._output_map import OutputMapTags
     from ._render_map import RenderMap
 
 # Type alias for Wash() aesthetic parameters
@@ -708,7 +709,7 @@ class WashResult:
         height: str | None = "320px",
         class_: str | None = None,
         style: MutableMapping[str, str] | None = None,
-    ) -> TagList:
+    ) -> OutputMapTags:
         """The place in the UI where a `render_map` output is drawn.
 
         ``shinymap.output_map`` exports this method, bound to `default_wash`;
@@ -734,6 +735,10 @@ class WashResult:
                 return Map(fill_color={"a": "orange"})
         ```
 
+        ``with output_map(...) as out:`` also keeps what ``output_map()``
+        returns, so ``StillLife(..., map=out)`` can draw the map with the same
+        settings. In Core, assign it in the UI: ``out = output_map(...)``.
+
         Args:
             id: Output ID (must match @render_map function name)
             outline: Outline object
@@ -751,7 +756,8 @@ class WashResult:
             style: Additional inline styles
 
         Returns:
-            TagList with the output container; in Express also usable with ``with``.
+            The output container, a TagList; in Express also usable with
+            ``with``. Pass it to ``StillLife(map=)``.
 
         Examples:
             ```pycon

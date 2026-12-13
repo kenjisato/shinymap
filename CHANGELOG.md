@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `with` block around the `@render_map` that fills it; each session draws with its
   own settings. A `@render_map` on its own also draws (default size and
   `Display()`, outline from `Map(outline)`). New vignette "Shiny Express".
+- `StillLife(Map(...), map=out)` draws the map with the settings of the
+  `output_map()` call `out` (`with output_map(...) as out:` in Express,
+  `out = output_map(...)` in Core), without the registry (#177).
 
 ### Changed
 
