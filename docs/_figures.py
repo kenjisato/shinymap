@@ -184,6 +184,12 @@ def aesthetics() -> None:
     save("state-hover", hovered="r7")
     save("state-select", value={"r7": 1})
 
+    # Your own wash: Wash() starts blank; default_wash.glaze() keeps the default look
+    one_color = aes.Shape(fill_color="aliceblue")
+    shown = dict(value={"r7": 1}, hovered="r13")
+    save("wash-blank", wash=Wash(shape=one_color), **shown)
+    save("wash-glaze", wash=default_wash.glaze(shape=one_color), **shown)
+
     # ByGroup: groups come from the outline's metadata
     save(
         "bygroup",

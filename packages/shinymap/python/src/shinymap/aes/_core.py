@@ -429,9 +429,11 @@ class ByState[T: BaseAesthetic]:
         base: Aesthetic for the default/base state (positional).
               MISSING = inherit from library default, None = invisible.
         select: Aesthetic override when region is selected.
-                MISSING = inherit from base, None = no selection effect.
+                MISSING = the look of the layer below (in ``Wash()``: none;
+                in ``WashResult.glaze`` or ``aes=``: the wash's), None = no selection effect.
         hover: Aesthetic override when region is hovered.
-               MISSING = inherit library default hover, None = no hover effect.
+               MISSING = the look of the layer below (in ``Wash()``: none;
+               in ``WashResult.glaze`` or ``aes=``: the wash's), None = no hover effect.
 
     Examples:
         ```pycon
@@ -444,7 +446,7 @@ class ByState[T: BaseAesthetic]:
         ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
         ... )
 
-        >>> # Base only (select/hover inherit defaults)
+        >>> # Base only (select/hover come from the layer below)
         >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 
         ```
