@@ -116,10 +116,12 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
 ## Requirements
 
 - **FR-001** `output_map(...)` returns what it returns today (a `TagList`) and can also
-  be used as `with output_map(...):`. Inside the block it accepts exactly one
-  `@render_map` whose output ID equals the block's `id`; anything else inside the
-  block (another element, another render function, an ID mismatch, no render
-  function) raises an error that says what the block takes.
+  be used as `with output_map(...):`. The block displays exactly one
+  `@render_map` whose output ID equals the block's `id`; anything else the block
+  would display (another element, a bare expression, another render function, an ID
+  mismatch) or no render function raises an error that says what the block
+  displays. Code that displays nothing (assignments, helper functions, reactive
+  calcs and effects) may sit in the block.
 - **FR-002** The `with` form places the container once and gives the enclosed
   renderer the settings of this run of the app file; the renderer draws from them, not
   from the registry.

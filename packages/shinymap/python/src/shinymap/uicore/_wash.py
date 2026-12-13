@@ -721,7 +721,10 @@ class WashResult:
         the box.
 
         In Shiny Express, write it as a ``with`` block around the ``@render_map``
-        that fills it; the block takes that one render function, nothing else:
+        that fills it. The block displays that one render function; anything
+        else it would display (a UI element, a bare expression) raises
+        ``TypeError``. Code that displays nothing, such as an assignment or a
+        ``@reactive.calc``, may sit in the block:
 
         ```python
         with output_map("result", outline, mode=Display(clickable=True)):

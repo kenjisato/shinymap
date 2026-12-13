@@ -45,8 +45,12 @@ region of the second sets `input.result_click()`.
 - `output_map(...)` takes the same arguments as in Core (`mode`, `aes`, `tooltips`,
   `layers`, `width`, `height`, ...), and the `Map` the render function returns is
   layered over them, as in Core.
-- The block holds one `@render_map` whose name is the block's ID, and nothing else.
-  Anything else inside it raises a `TypeError` that says so.
+- The block displays one `@render_map` whose name is the block's ID. Anything else
+  the block would display, such as a UI element or a bare expression, raises a
+  `TypeError` that says so. Code that displays nothing may sit in the block:
+  assignments, helper functions, `@reactive.calc` and `@reactive.effect`.
+- A `with` block does not create a scope in Python, so names defined in the block are
+  visible after it.
 - Each session draws with its own settings: Express runs the app file again for every
   session, and the block hands that run's settings to that session's render function.
 - A `Wash` works the same way: `with wc.output_map(...)` around `@wc.render_map`.

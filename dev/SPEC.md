@@ -407,8 +407,9 @@ with output_map("my_output", outline, tooltips=tooltips):
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
 - Core (`App(app_ui, server)`) and Express (`shiny.express`) apps are both supported
   (spec 008). In Express, `output_map(...)` is written as `with output_map(...):`
-  around the one `@render_map` with its ID (anything else in the block raises
-  `TypeError`); the block hands that run's settings to the render function, so each
+  around the one `@render_map` with its ID; anything else the block would display (UI
+  elements, bare expressions) raises `TypeError`, while code that displays nothing
+  (assignments, helper functions, reactive calcs and effects) may sit in it. The block hands that run's settings to the render function, so each
   session draws with its own. `render_map` is a Shiny `Renderer` (a `render.ui`
   subclass) whose `auto_output_ui()` is `output_map(<id>)` of its wash: on its own in
   Express it draws with `Display()`, the outline from `Map(outline)`, sized by

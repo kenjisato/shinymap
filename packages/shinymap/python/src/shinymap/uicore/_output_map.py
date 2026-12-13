@@ -66,7 +66,9 @@ class OutputMapTags(TagList):
 
         renderers = [x for x in self._collected if isinstance(x, RenderMap)]
         others = [x for x in self._collected if not isinstance(x, RenderMap)]
-        expected = f"`with output_map({self._id!r}):` takes only one `@render_map def {self._id}()`"
+        expected = (
+            f"`with output_map({self._id!r}):` displays only one `@render_map def {self._id}()`"
+        )
         if others:
             raise TypeError(f"{expected}; found {type(others[0]).__name__}.")
         if not renderers:
