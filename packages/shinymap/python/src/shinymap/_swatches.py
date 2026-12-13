@@ -94,7 +94,7 @@ class Swatches:
     def _cell(self, kind: str, value: int, hovered: bool) -> str:
         from ._stilllife import StillLife
 
-        builder = self._wash.build(
+        builder = self._wash._build(
             _SAMPLES[kind], mode=self._mode, aes=self._aes, value={"r": value}
         )
         return StillLife(builder, hovered="r" if hovered else None).to_svg() or ""

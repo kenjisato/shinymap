@@ -791,6 +791,26 @@ def my_map():
     return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
 ```
 
+**Unknown names** (#169): the app passes names that match the map; trimming data to
+the map is the app's job. What happens to a name the map does not have depends on when
+the name is fixed:
+- Fixed at startup, in `input_map()` / `output_map()`: `tooltips=`, `value=`, `layers=`
+  (keys and members), `Single/Multiple(selected=)`, and the keys of an `aes.ByGroup` in
+  `aes=` or the mode's `aes=`. An unknown name raises `ValueError` naming the map, the
+  argument and the names (at most 5, then "and N more"). `output_map(id)` given no
+  outline checks these when the map is first drawn, and raises there.
+- Arriving with each draw, in `Map()` (drawn by `@render_map` or `StillLife`) and in
+  `Wash.build()`: the same arguments plus `fill_color=` only warn (`UserWarning`), and the
+  map ignores those names and still draws, so new data (an upload, a refresh) never turns
+  the user's map into an error. The warning shows how to trim:
+  `{k: v for k, v in data.items() if k in outline.regions}`.
+
+Valid names: region IDs are all of `outline.regions` (overlay regions included); layer
+members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
+`__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
+`annotation`, `hidden` (the plural keys keep their own error). `update_map()` does not
+check names.
+
 ## Shiny for R (Future Work)
 
 - Mirror the Python API and packaging approach (bundle assets in `inst/www`, provide `input_map`, `output_map`, etc.).

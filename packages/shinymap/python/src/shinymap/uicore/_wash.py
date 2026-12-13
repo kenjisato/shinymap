@@ -22,6 +22,7 @@ from ..aes._core import (
 )
 from ..mode import Display, ModeType, normalize_mode
 from ..types import MISSING, MissingType
+from ._util import _name_checks, _raise_unknown_names, _warn_unknown_names
 
 if TYPE_CHECKING:
     from htmltools import TagList
@@ -522,6 +523,34 @@ class WashResult:
             >>> pic.aes("a")  # doctest: +SKIP
             {'fill_color': 'gainsboro', ...}
         """
+        # Draws a picture, like Map(): unknown names warn and are ignored (#169)
+        _warn_unknown_names(
+            outline,
+            "Wash.build",
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+        return self._build(
+            outline,
+            mode=mode,
+            aes=aes,
+            value=value,
+            tooltips=tooltips,
+            view_box=view_box,
+            layers=layers,
+        )
+
+    def _build(
+        self,
+        outline: Outline,
+        *,
+        mode: ModeType | Display | None = None,
+        aes: AesParam = MISSING,
+        value: dict[str, int] | None = None,
+        tooltips: dict[str, str] | None = None,
+        view_box: tuple[float, float, float, float] | None = None,
+        layers: dict[str, list[str]] | None = None,
+    ) -> MapBuilder:
+        """``build`` without checking names (swatches draw the user's aes on samples)."""
         from .._map import MapBuilder
 
         # Resolve aes against wash config
@@ -674,6 +703,13 @@ class WashResult:
         """
         from ._input_map import _input_map
 
+        # Names fixed at startup must be in the map (#169)
+        _raise_unknown_names(
+            outline,
+            f'input_map("{id}")',
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+
         # Resolve aes against wash config
         resolved_aes = self.config.apply(aes, outline)
 
@@ -763,6 +799,13 @@ class WashResult:
 
         # Resolve aes against wash config (outline required for resolution)
         if outline is not None:
+            # Names fixed at startup must be in the map (#169); without an
+            # outline they are checked at the first draw
+            _raise_unknown_names(
+                outline,
+                f'output_map("{id}")',
+                _name_checks(tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+            )
             resolved_aes = self.config.apply(aes, outline)
         else:
             # No outline - create empty ByGroup (will be populated later)

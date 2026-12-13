@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `input_map()` and `output_map()` raise `ValueError` when `tooltips=`, `value=`,
+  `layers=`, `Single(selected=)` / `Multiple(selected=)`, or an `aes.ByGroup` (in `aes=`
+  or in the mode's `aes=`) names a region, group or layer the map does not have. Before,
+  the name was ignored, so a typo went unnoticed. The message names the map, the
+  argument and the unknown names: fix the spelling, or leave out the names the map does
+  not have (`outline.regions` lists its region IDs, `outline.groups()` its group names).
+  With `output_map(id)` given no outline, the check happens when the map is first drawn
+  (#169).
+
+### Added
+
+- `StillLife(Map(...))` and `Wash.build()` warn when `value=`, `fill_color=`,
+  `tooltips=`, `aes=` or `layers=` name regions the map does not have. The picture is
+  still drawn and those names are ignored. To pass only the map's regions:
+  `{k: v for k, v in data.items() if k in outline.regions}` (#169).
+
 ### Changed
 
 - shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
