@@ -409,8 +409,9 @@ with output_map("my_output", outline, tooltips=tooltips):
   (spec 008). In Express, `output_map(...)` is written as `with output_map(...):`
   around the one `@render_map` with its ID; anything else the block would display (UI
   elements, bare expressions) raises `TypeError`, while code that displays nothing
-  (assignments, helper functions, reactive calcs and effects) may sit in it. The block hands that run's settings to the render function, so each
-  session draws with its own. `render_map` is a Shiny `Renderer` (a `render.ui`
+  (assignments, helper functions, reactive calcs and effects) may sit in it. The
+  block hands that run's settings to the render function, so each session draws with
+  its own. `render_map` is a Shiny `Renderer` (a `render.ui`
   subclass) whose `auto_output_ui()` is `output_map(<id>)` of its wash: on its own in
   Express it draws with `Display()`, the outline from `Map(outline)`, sized by
   `express.output_args`. Settings order for `@render_map`: its `with` block, else
