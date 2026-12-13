@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `shinymap.kit.glaze` is renamed to `shinymap.kit.trace`, with the same arguments: it
+  adds regions to an outline, like tracing extra lines onto a drawing. The old name
+  still works but warns (`DeprecationWarning`) and will be removed in 0.6.0.
+
 - shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
   `@render.download_button` and `@render.download_link`. The examples and the sketch kit
   no longer use APIs deprecated in shiny 1.9.0: `ui.output_text_verbatim()` became
