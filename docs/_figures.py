@@ -186,9 +186,10 @@ def aesthetics() -> None:
 
     # Your own wash: Wash() starts blank; default_wash.glaze() keeps the default look
     one_color = aes.Shape(fill_color="aliceblue")
-    shown = dict(value={"r7": 1}, hovered="r13")
-    save("wash-blank", wash=Wash(shape=one_color), **shown)
-    save("wash-glaze", wash=default_wash.glaze(shape=one_color), **shown)
+    blank = Wash(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-blank.svg").write_text(blank.to_svg())
+    glazed = default_wash.glaze(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-glaze.svg").write_text(glazed.to_svg())
 
     # ByGroup: groups come from the outline's metadata
     save(
