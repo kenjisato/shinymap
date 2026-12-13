@@ -34,31 +34,31 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
 `TypeError` naming what the block takes; restore the hook on every path; display
 `TagList(*self)` once).
 
-- [ ] Unit tests in `tests/test_render_map.py`: `render_map`, `render_map()`,
+- [X] Unit tests in `tests/test_render_map.py`: `render_map`, `render_map()`,
   `Wash().render_map` give a `RenderMap`; settings order (block > registry > wash);
   `auto_output_ui()` returns the `output_map` container for its ID.
-- [ ] Guard tests in `tests/test_express.py` (unit, research R6): fixture apps built
+- [X] Guard tests in `tests/test_express.py` (unit, research R6): fixture apps built
   with `shiny.express.wrap_express_app(path)`; the `with` block's renderer gets the
   block's settings (record it through a small helper module the fixture imports);
   negative fixtures: no render function, a render function with another name, an
   extra element → the block's `TypeError`.
-- [ ] Integration tests in `tests/test_express.py` (`create_app_fixture`, one app per
+- [X] Integration tests in `tests/test_express.py` (`create_app_fixture`, one app per
   case under `tests/apps/`): the comparison app in the `with` form (one `#result`,
   320px container, input pick colors orange, click sets `input.result_click()`)
   (SC-001); bare `@render_map` draws with `Map(outline)`; `@express.module` with two
   instances (SC-003); two-session leak test for `with`, bare (via `output_args`) and
   `ui.hold()` forms, the last asserting today's leak (SC-002); no browser console
   errors.
-- [ ] Run: tests fail. Implement. Run: they pass, and every existing test passes
+- [X] Run: tests fail. Implement. Run: they pass, and every existing test passes
   without edits (SC-006).
-- [ ] `examples/app_express.py` (the comparison app minus the download, which T002
+- [X] `examples/app_express.py` (the comparison app minus the download, which T002
   adds) and `docs/vignettes/express.qmd` ("Shiny Express": the app, the `with` form,
   the bare fallback with `output_args(height=)`, a note that `ui.hold()` still works
   but is not the way); link it from `docs/vignettes/index.qmd`. `output_map` and
   `render_map` docstrings gain the Express form; check the API reference renders it.
-- [ ] `dev/SPEC.md` and `dev/PROPOSAL.md`: the changes listed in spec.md, except the
+- [X] `dev/SPEC.md` and `dev/PROPOSAL.md`: the changes listed in spec.md, except the
   StillLife and registry notes (T002). `CHANGELOG.md` 0.5.0: Express support.
-- [ ] Gates; commit `feat: Shiny Express support: with output_map(...) and render_map as a Renderer (#177)`.
+- [X] Gates; commit `feat: Shiny Express support: with output_map(...) and render_map as a Renderer (#177)`.
 
 ## T002 `StillLife(map=)` (US4)
 
@@ -71,23 +71,25 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
   `map=` with `map_id=` or `wash=`, or with a `Wash.build()` builder →
   `ValueError`.
 - [ ] Implement `map=` in `StillLife.__init__` (docstring with an example).
-- [ ] Add the SVG download to `examples/app_express.py` and the vignette (shiny
-  1.4.0 has no `render.download_button`; use `render.download`, research R5);
+- [ ] Add the SVG download to `examples/app_express.py` and the vignette with
+  `render.download_button` (the shiny floor rises to a version that has it, #187);
   integration test: the downloaded SVG has the picked color.
 - [ ] `dev/SPEC.md`: StillLife `map=` and the registry note. `CHANGELOG.md`.
 - [ ] Gates; commit `feat: StillLife(map=<render_map>) reads the renderer's settings (#177)`.
 
-## T003 CI on shiny 1.4.0 and 1.9.0 (SC-004)
+## T003 CI on the shiny floor and 1.9.0 (SC-004)
 
 **Files:** modify `.github/workflows/python-ci.yml`.
 
-- [ ] Job `shiny-versions` (ubuntu-latest, Python 3.12) with a matrix of
-  `--with "shiny==1.4.0" --with "htmltools==0.6.0"` and `--with "shiny==1.9.0"`:
+- [ ] Job `shiny-versions` (ubuntu-latest, Python 3.12) with a matrix of the floor
+  set by #187 (`--with "shiny==<floor>"`, plus `--with "htmltools==0.6.0"` if that
+  shiny allows htmltools 0.7.0; research R5) and `--with "shiny==1.9.0"`. If #187 is
+  not merged when T003 starts, ask before choosing the floor:
   `uv sync --all-packages --all-extras`, `uv run playwright install chromium`,
   `uv run <with> pytest packages/shinymap/python/tests -m "unit or integration"`.
 - [ ] Locally run both commands and report their results in the PR; the job is green
   on the PR.
-- [ ] Commit `ci: test on shiny 1.4.0 and 1.9.0`.
+- [ ] Commit `ci: test on the shiny floor and 1.9.0`.
 
 ## Dependencies
 
@@ -97,5 +99,5 @@ T001 (the Express tests). MVP: T001.
 ## Parking Lot
 
 - shiny 1.9.0 deprecations (`render.download`, `ui.output_text_verbatim()`) in
-  examples and the sketch kit: separate issue (research R5).
+  examples and the sketch kit, and the new shiny floor: #187.
 - Lock move to shiny 1.9.0 + htmltools 0.7.0: undecided (research R5).

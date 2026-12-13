@@ -485,3 +485,54 @@ class TestRenderMapGeometry:
 
         payload = self._payload(Map(), outline=self.OUTLINE, view_box=(2, 3, 4, 5))
         assert payload["view_box"] == "2 3 4 5"
+
+
+class TestRenderMapRenderer:
+    """render_map is a Shiny Renderer (spec 008 FR-003)."""
+
+    @pytest.mark.unit
+    def test_call_forms_give_a_renderer(self):
+        from shinymap import Map, Wash, render_map
+        from shinymap.uicore._render_map import RenderMap
+
+        def counts():
+            return Map()
+
+        assert isinstance(render_map(counts), RenderMap)
+        assert isinstance(render_map()(counts), RenderMap)
+        assert isinstance(Wash().render_map(counts), RenderMap)
+
+    @pytest.mark.unit
+    def test_settings_come_from_block_then_registry_then_wash(self):
+        from shinymap import Map, Wash, render_map
+        from shinymap.mode import Display
+
+        def _settings_test_map():
+            return Map()
+
+        wc = Wash()
+        r = wc.render_map(_settings_test_map)
+        assert dict(r._settings()) == {"wash_config": wc.config}
+
+        output_map("_settings_test_map", mode=Display(clickable=True))
+        try:
+            assert r._settings()["mode"].clickable is True
+            r._block_settings = {"mode": Display()}
+            assert r._settings()["mode"].clickable is False
+        finally:
+            _static_map_params.pop("_settings_test_map", None)
+        assert render_map(_settings_test_map)._block_settings is None
+
+    @pytest.mark.unit
+    def test_auto_output_ui_is_output_map_of_its_wash(self):
+        from shinymap import Map, render_map
+
+        def _auto_ui_map():
+            return Map()
+
+        try:
+            html = str(render_map(_auto_ui_map).auto_output_ui(height="480px"))
+        finally:
+            _static_map_params.pop("_auto_ui_map", None)
+        assert 'id="shinymap-container-_auto_ui_map"' in html
+        assert "height:480px" in html.replace(" ", "")

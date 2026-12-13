@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Shiny Express support** (#177): in an Express app, write `output_map(...)` as a
+  `with` block around the `@render_map` that fills it; each session draws with its
+  own settings. A `@render_map` on its own also draws (default size and
+  `Display()`, outline from `Map(outline)`). New vignette "Shiny Express".
+
+### Changed
+
+- `render_map` (and `Wash.render_map`) returns a Shiny `Renderer` (a `render.ui`
+  subclass) instead of a decorated `render.ui` function; the call forms are the same.
+
 ## [0.4.0] - 2026-12-05
 
 The breaking changes below follow from fixes, not redesigns.

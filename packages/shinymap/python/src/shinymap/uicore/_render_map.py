@@ -4,10 +4,11 @@ This module provides the @render_map decorator for creating reactive
 map outputs.
 """
 
+from __future__ import annotations
+
 import json
 from collections.abc import Mapping
-from functools import wraps
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from htmltools import Tag, TagList, div
 from shiny import render
@@ -18,6 +19,9 @@ from ..types import MapBuilder
 from ._registry import _static_map_params
 from ._util import _normalize_outline
 from ._wash import layer_user_aes
+
+if TYPE_CHECKING:
+    from ._wash import WashResult
 
 
 def _resolve_map_aes(builder_aes: Any, static_params: Mapping[str, Any], outline: Any) -> Any:
@@ -176,46 +180,54 @@ def _render_map_ui(
     return div(**attrs)
 
 
-def _render_map(fn=None):
-    """Base Shiny render decorator for map outputs."""
-    from .._map import MapBuilder
+class RenderMap(render.ui):
+    """The Shiny render function for a map output; ``render_map`` makes one.
 
-    def decorator(func):
-        @render.ui
-        @wraps(func)
-        def wrapper():
-            val = func()
+    In Shiny Express a render function places its own output: this one places
+    ``output_map(<id>)`` of its wash. Inside ``with output_map(...):`` the block
+    places the output instead and hands its settings to the render function.
+    """
 
-            # Pass through raw Tag/TagList
-            if isinstance(val, (Tag, TagList)):
-                return val
+    def __init__(self, _fn: Any = None, *, wash: WashResult) -> None:
+        self._wash = wash
+        # Set by `with output_map(...)` (OutputMapTags.__exit__): the settings of
+        # the enclosing output in this run of the app file (each session's own)
+        self._block_settings: Mapping[str, Any] | None = None
+        super().__init__(_fn)
 
-            if not isinstance(val, MapBuilder):
-                raise TypeError(f"Expected MapBuilder, got {type(val)}")
-            builder = val
+    def auto_output_ui(self, **kwargs: Any) -> TagList:  # type: ignore[override]
+        # Express calls this once, when it builds the page at startup;
+        # `@express.output_args(...)` keywords arrive here
+        return self._wash.output_map(self.output_id, **kwargs)
 
-            output_id = resolve_id(func.__name__)
-            static_params = _static_map_params.get(output_id, {})
+    def _settings(self) -> Mapping[str, Any]:
+        """The output settings this map is drawn with.
 
-            # Build payload with merged params
-            payload_dict = _build_payload(builder, static_params)
+        Those its ``with output_map(...)`` block gave it; else the ``output_map()``
+        with its ID (Core, ``ui.hold()``, and a bare ``@render_map`` in Express,
+        whose only writer is ``auto_output_ui()`` at startup); else its wash.
+        """
+        if self._block_settings is not None:
+            return self._block_settings
+        registered = _static_map_params.get(resolve_id(self.output_id))
+        if registered is not None:
+            return registered
+        return {"wash_config": self._wash.config}
 
-            # Add mode to payload (convert to dict here)
-            # Default to Display() if mode not in static_params (can happen when
-            # output_map() is called without outline parameter)
-            from ..mode import Display
+    async def transform(self, value: Any) -> Any:
+        from .._map import MapBuilder
+        from ..mode import Display
 
-            mode = static_params.get("mode") or Display()
-            payload_dict["mode"] = mode.to_dict()
+        # Pass through raw Tag/TagList
+        if isinstance(value, (Tag, TagList)):
+            return await super().transform(value)
+        if not isinstance(value, MapBuilder):
+            raise TypeError(f"Expected MapBuilder, got {type(value)}")
 
-            # Get click_input_id from static params
-            click_input_id = static_params.get("click_input_id")
-
-            return _render_map_ui(payload_dict, click_input_id)
-
-        return wrapper
-
-    if fn is None:
-        return decorator
-
-    return decorator(fn)
+        static_params = dict(self._settings())
+        payload_dict = _build_payload(value, static_params)
+        # Default to Display() when output_map() recorded no mode
+        mode = static_params.get("mode") or Display()
+        payload_dict["mode"] = mode.to_dict()
+        tag = _render_map_ui(payload_dict, static_params.get("click_input_id"))
+        return await super().transform(tag)
