@@ -49,6 +49,17 @@ def test_with_block_hands_settings_to_its_render_function(apps_on_path):
 
 
 @pytest.mark.unit
+def test_with_block_allows_code_that_displays_nothing(apps_on_path):
+    import _express_probe
+
+    _express_probe.seen.clear()
+    wrap_express_app(APPS / "express_guard_helpers.py")
+
+    (renderer,) = _express_probe.seen
+    assert renderer._block_settings is not None
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize(
     ("app", "message"),
     [
