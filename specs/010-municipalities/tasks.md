@@ -1,0 +1,74 @@
+# Tasks: 010 Municipality maps
+
+Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Contract:
+[contracts/api.md](contracts/api.md). Research: [research.md](research.md). Each task is
+one `task/T00N-…` branch and one PR into `feature/010-municipalities`; each stacks on
+the one before. Gates before review: `make lint-python`, `make format-python`,
+`make test` (and `make docs` for T003).
+
+Paths: `jp/` = `packages/shinymapjp/python/`.
+
+---
+
+## T001 [US1, US2] Build script and data
+
+**Files:** create `scripts/municipalities/build.sh`, `scripts/municipalities/finish.py`,
+`jp/src/shinymapjp/data/municipalities/` (`<PP>.json` ×47, `13_inset.json`,
+`46_inset.json`, `47_inset.json`, `index.csv`, `NOTICE.md`),
+`jp/LICENSES/CC-BY-4.0.txt`, `jp/tests/test_municipality_data.py`; modify `Makefile`
+(`municipalities` target), `.gitignore` (`scripts/municipalities/.cache/`),
+`jp/pyproject.toml` (`license = "MIT AND CC-BY-4.0"`, `license-files`, data in the
+wheel).
+
+- [ ] `build.sh` per plan decision 1: download the 47 zips into the cache, check the
+  SHA-256 list committed in the script, one mapshaper run (merge, drop `*000`,
+  dissolve, Japan LCC, `interval=100`, `svg-scale=1000`, 2 decimals), and `index.csv`
+  from the attributes. mapshaper 0.8.13 through `npx`, as `scripts/sample_maps/`.
+- [ ] `finish.py`: split by prefecture into outlines with names and the contract's
+  metadata (plan decisions 6, 8); build `13/46/47_inset.json` with the island groups of
+  plan decision 4 (Tokyo inset clips Minamitorishima and Okinotorishima); validate
+  (IDs vs `index.csv`, the frame-overlap rule) and fail loudly.
+- [ ] `NOTICE.md`: FR-005 credit, processing done, accuracy note (FR-006), island
+  handling, CC BY 4.0. License text and `pyproject.toml` per plan decision 8.
+- [ ] Tests (unit): every file's IDs equal `index.csv` for its prefecture; the inset
+  files pass `finish.py`'s validation; neighboring files share border coordinates
+  (Kinki: joined map has 245 regions, no gaps at a sampled shared border); data folder
+  under 8 MB; built wheel lists NOTICE and the license text.
+- [ ] `make municipalities` twice gives identical files.
+- [ ] PR body pictures on pr-assets: Osaka, Hokkaido, Kinki together, Tokyo in three
+  placements, Kagoshima and Okinawa insets.
+- [ ] Commit `feat(shinymapjp): municipality data from N03 2026 (#76)`.
+
+## T002 [US1, US2, US3] `municipalities()`
+
+**Files:** create `jp/src/shinymapjp/_municipalities.py`,
+`jp/tests/test_municipalities.py`; modify `jp/src/shinymapjp/__init__.py` (export),
+`jp/README.md`.
+
+- [ ] Unit tests first, the plan's Tests list: single and list `pref`, `islands`
+  values and the list-with-inset error, bad input, metadata keys and credit, distinct
+  objects, `municipalities("27").viewbox()` inside the Kinki map's viewBox.
+- [ ] Run: fails. Implement per plan decisions 5 and 9 and the contract; docstring with
+  a doctest (Osaka's count, `"27128"` name) and the credit and accuracy note.
+- [ ] Run: passes. README: the function, the credit, the data license.
+- [ ] Commit `feat(shinymapjp): municipalities() (#76)`.
+
+## T003 [US4] Docs
+
+**Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/_quarto.yml`,
+`docs/objects.json` (regenerated), `CHANGELOG.md`.
+
+- [ ] "Municipalities" section: runnable Osaka example and picture; the Kinki map
+  with the zoom to one prefecture (`view_box=municipalities("27").viewbox()`); the
+  drill-down app (`prefectures()` → click → `municipalities(code)` in `@render_map`,
+  a Back button); Tokyo's three placements; the credit line and the accuracy note.
+- [ ] `_figures.py` draws the pictures; `_quarto.yml` lists `municipalities`.
+- [ ] CHANGELOG Unreleased: Added.
+- [ ] `make docs`: page, pictures and API entry render. PR body: pictures on pr-assets.
+- [ ] Commit `docs: municipality maps on the Japan maps page (#76)`.
+
+## Parking Lot
+
+- Legend for continuous color scales (#124, new spec 011): the student app needs it;
+  in or after 0.5.0 by the user's decision after T002.
+- Municipal mergers and older editions (#210).
