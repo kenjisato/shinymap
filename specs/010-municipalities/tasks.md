@@ -60,15 +60,15 @@ wheel).
 `jp/src/shinymapjp/data/municipalities/` (all `<PP>.json`, new `<PP>_wholes.json`,
 `NOTICE.md`), `jp/src/shinymapjp/_municipalities.py`, both test files, `jp/README.md`.
 
-- [ ] Build per plan decision 11: dissolve a copy of the wards by parent after
+- [X] Build per plan decision 11: dissolve a copy of the wards by parent after
   simplify; the 21-row parent table (codes and names checked on e-Stat 2026-12-15);
   `metadata["wards"]`; `<PP>_wholes.json`; validation fails on a missing or unused
   parent. `make municipalities` twice gives identical files.
-- [ ] `wards=` in the loader and docstring; NOTICE says whole cities are dissolved
+- [X] `wards=` in the loader and docstring; NOTICE says whole cities are dissolved
   wards. Tests: the plan's `wards` list.
-- [ ] PR body picture on pr-assets: Osaka with `"all"` and `"special"`, Tokyo with
+- [X] PR body picture on pr-assets: Osaka with `"all"` and `"special"`, Tokyo with
   `"none"`.
-- [ ] Commit `feat(shinymapjp): whole designated cities and 特別区部 (#76)`.
+- [X] Commit `feat(shinymapjp): whole designated cities and 特別区部 (#76)`.
 
 ## T004 [US4] Docs
 

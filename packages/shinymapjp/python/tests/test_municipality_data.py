@@ -33,19 +33,49 @@ def index() -> dict[str, list[tuple[str, str]]]:
     return finish.read_index(_DATA / "index.csv")
 
 
+@pytest.fixture(scope="module")
+def wards() -> dict[str, dict[str, list[str]]]:
+    return finish.read_wards(_DATA / "index.csv")
+
+
+WHOLE_PREFS = sorted({code[:2] for code in finish.PARENTS.values()})
+
+
 @pytest.mark.parametrize("pref", PREFS)
-def test_each_prefecture_file_is_valid(pref: str, index) -> None:
-    finish.validate(pref, Outline.from_json(_DATA / f"{pref}.json"), index, inset_map=False)
+def test_each_prefecture_file_is_valid(pref: str, index, wards) -> None:
+    outline = Outline.from_json(_DATA / f"{pref}.json")
+    finish.validate(pref, outline, index, wards, inset_map=False)
 
 
 @pytest.mark.parametrize("pref", sorted(finish.ISLAND_GROUPS))
-def test_each_inset_file_is_valid(pref: str, index) -> None:
-    finish.validate(pref, Outline.from_json(_DATA / f"{pref}_inset.json"), index, inset_map=True)
+def test_each_inset_file_is_valid(pref: str, index, wards) -> None:
+    outline = Outline.from_json(_DATA / f"{pref}_inset.json")
+    finish.validate(pref, outline, index, wards, inset_map=True)
+
+
+@pytest.mark.parametrize("pref", WHOLE_PREFS)
+def test_each_wholes_file_is_valid(pref: str, wards) -> None:
+    wholes = Outline.from_json(_DATA / f"{pref}_wholes.json")
+    finish.validate_wholes(pref, wholes, Outline.from_json(_DATA / f"{pref}.json"), wards)
 
 
 def test_only_the_expected_files() -> None:
-    expected = {f"{p}.json" for p in PREFS} | {f"{p}_inset.json" for p in finish.ISLAND_GROUPS}
+    expected = (
+        {f"{p}.json" for p in PREFS}
+        | {f"{p}_inset.json" for p in finish.ISLAND_GROUPS}
+        | {f"{p}_wholes.json" for p in WHOLE_PREFS}
+    )
     assert {p.name for p in _DATA.glob("*.json")} == expected
+    assert len(WHOLE_PREFS) == 16
+
+
+def test_wards_are_the_twenty_designated_cities_and_tokyos_special_wards(wards) -> None:
+    parents = {code: members for by_pref in wards.values() for code, members in by_pref.items()}
+    assert sorted(parents) == sorted(finish.PARENTS.values())
+    assert len(parents) == 21
+    assert len(parents["13100"]) == 23
+    assert len(parents["27100"]) == 24 and len(parents["27140"]) == 7
+    assert all(w[:2] == code[:2] for code, members in parents.items() for w in members)
 
 
 def test_index_has_every_municipality_once() -> None:
@@ -59,10 +89,10 @@ def test_index_has_every_municipality_once() -> None:
     assert not [c for c in codes if c.endswith("000")]  # 所属未定地 is not a municipality
 
 
-def _vertices(pref: str) -> set[tuple[str, str]]:
-    outline = Outline.from_json(_DATA / f"{pref}.json")
+def _vertices(pref: str, *, file: str = "{}.json", ids=None) -> set[tuple[str, str]]:
+    outline = Outline.from_json(_DATA / file.format(pref))
     out: set[tuple[str, str]] = set()
-    for rid in outline.main_regions():
+    for rid in outline.main_regions() if ids is None else ids:
         for e in outline.regions[rid]:
             nums = re.findall(r"-?\d+(?:\.\d+)?", str(e.d))  # type: ignore[union-attr]
             out.update(zip(nums[0::2], nums[1::2], strict=True))
@@ -78,6 +108,17 @@ def test_kinki_prefectures_share_their_borders() -> None:
         shared = len(vertices[a] & vertices[b])
         if (a, b) in neighbors:
             assert shared > 20, (a, b, shared)
+
+
+@pytest.mark.parametrize("code", sorted(finish.PARENTS.values()))
+def test_a_whole_is_drawn_from_its_wards_lines(code: str, wards) -> None:
+    """Dissolved after simplifying: a whole's vertices are its wards' and meet its neighbors'."""
+    pref = code[:2]
+    members = wards[pref][code]
+    whole = _vertices(pref, file="{}_wholes.json", ids=[code])
+    others = set(Outline.from_json(_DATA / f"{pref}.json").main_regions()) - set(members)
+    assert whole <= _vertices(pref, ids=members)
+    assert len(whole & _vertices(pref, ids=sorted(others))) > 20
 
 
 def test_data_stays_small() -> None:
@@ -97,7 +138,7 @@ def test_license_files_ship() -> None:
     assert "surveying" in notice
 
 
-def test_frame_check_rejects_a_frame_over_the_mainland(index) -> None:
+def test_frame_check_rejects_a_frame_over_the_mainland(index, wards) -> None:
     outline = Outline.from_json(_DATA / "47_inset.json")
     x0, y0, x1, y1 = finish._box(outline, "47201")  # 那覇市, on the main island
     bad = outline.to_dict()
@@ -105,4 +146,4 @@ def test_frame_check_rejects_a_frame_over_the_mainland(index) -> None:
         {"type": "path", "d": f"M {x0} {y0} {x1} {y0} {x1} {y1} {x0} {y1} Z " * 2}
     ]
     with pytest.raises(ValueError, match="inset frame"):
-        finish.validate("47", Outline.from_dict(bad), index, inset_map=True)
+        finish.validate("47", Outline.from_dict(bad), index, wards, inset_map=True)

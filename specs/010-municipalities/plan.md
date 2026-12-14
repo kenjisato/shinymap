@@ -69,7 +69,7 @@ Unit (`-m unit`):
 - Metadata has every contract key; `credit` contains `R 7JHf 351` and `2026年1月1日時点`.
 - Bad `pref` (`"48"`, `"1"`, `27`, `[]`, `["27", "27"]`) raises `ValueError`.
 - Two calls return different objects.
-- `wards`: `"special"` on 27 has 27100 and 27140 and no 271xx wards, and 49 regions; `"none"` on 13 has 13100 and no 13101–13123; each whole's bounds equal the union of its wards'; a whole shares border vertices with a neighbor outside the city; `metadata["wards"]` lists the 21 parents across Japan; e-Stat names (`大阪市`, `特別区部`). A bad value raises `ValueError`.
+- `wards`: `"special"` on 27 has 27100 and 27140, none of their 31 wards, and 43 regions; `"none"` on 13 has 13100 and no 13101–13123; each whole's bounds equal the union of its wards'; a whole shares border vertices with a neighbor outside the city; `metadata["wards"]` lists the 21 parents across Japan; e-Stat names (`大阪市`, `特別区部`). A bad value raises `ValueError`.
 - The data folder stays under 8 MB.
 - `finish.py`'s validation runs on the committed JSON (as the sample-map tests do), so the frame rule holds without the network.
 

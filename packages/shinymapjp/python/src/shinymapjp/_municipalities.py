@@ -11,9 +11,11 @@ from shinymap.outline import Outline
 from shinymap.outline._regions import Regions
 
 Islands = Literal["inset", "in_place", "omit"]
+Wards = Literal["all", "special", "none"]
 
 PREF_CODES = [f"{i:02d}" for i in range(1, 48)]
 _INSET_PREFS = ("13", "46", "47")  # the prefectures with distant island groups
+_SPECIAL_WARDS = "13100"  # 特別区部, Tokyo's 23 special wards as one
 
 
 def _load(filename: str) -> dict[str, Any]:
@@ -35,13 +37,56 @@ def _codes(pref: str | Sequence[str]) -> list[str]:
     return sorted(prefs)
 
 
-def municipalities(pref: str | Sequence[str], *, islands: Islands = "inset") -> Outline:
+def _merge_wards(outline: Outline, wards: Wards) -> Outline:
+    """Replace wards by their whole city (and, for "none", Tokyo's by 特別区部)."""
+    merged = {
+        parent: members
+        for parent, members in outline.metadata.get("wards", {}).items()
+        if wards == "none" or parent != _SPECIAL_WARDS
+    }
+    if not merged:
+        return outline
+    wholes: dict[str, Any] = {}
+    names = dict(outline.metadata["names"]["ja"])
+    for pref in sorted({parent[:2] for parent in merged}):
+        part = Outline.from_dict(_load(f"{pref}_wholes.json"))
+        wholes.update(part.regions)
+        names.update(part.metadata["names"]["ja"])
+    parent_of = {w: parent for parent, members in merged.items() for w in members}
+    regions: dict[str, Any] = {}
+    for rid, elems in outline.regions.items():
+        parent = parent_of.get(rid)
+        if parent is None:
+            regions[rid] = elems
+        elif parent not in regions:  # the whole takes its first ward's place
+            regions[parent] = wholes[parent]
+    metadata = {**outline.metadata, "names": {"ja": {r: names[r] for r in regions if r in names}}}
+    return Outline(regions=Regions(regions), metadata=metadata)
+
+
+def municipalities(
+    pref: str | Sequence[str],
+    *,
+    islands: Islands = "inset",
+    wards: Wards = "all",
+) -> Outline:
     """The municipalities (市区町村) of one prefecture, or of several, as one map.
 
     Each region is a municipality, keyed by its 5-digit 地方公共団体コード (`"27128"`
-    for 大阪市中央区); a designated city's wards are separate regions and the city
-    itself is not. `outline.metadata["names"]["ja"]` maps each code to its name.
+    for 大阪市中央区). `outline.metadata["names"]["ja"]` maps each code to its name.
     Boundaries are as of 2026-01-01.
+
+    `wards` says which wards are regions, matching e-Stat's municipal levels:
+
+    - `"all"`: a designated city's wards (`"27128"`) and Tokyo's special wards
+      (`"13101"`) are each a region; the designated city itself is not.
+    - `"special"`: each designated city is one region (`"27100"` 大阪市); Tokyo's
+      special wards stay separate, since each is a municipality.
+    - `"none"`: designated cities whole, and Tokyo's 23 special wards one region,
+      `"13100"` 特別区部.
+
+    `outline.metadata["wards"]` lists each whole's ward codes (`{"27100": [...]}`),
+    to sum ward-level data to the city.
 
     All maps share one coordinate system, so a list of neighboring prefectures joins
     along their borders, and `municipalities("27").viewbox()` is the `view_box` that
@@ -68,14 +113,15 @@ def municipalities(pref: str | Sequence[str], *, islands: Islands = "inset") -> 
     Args:
         pref: A JIS X 0401 prefecture code, `"01"` to `"47"`, or a list of them.
         islands: Placement of distant island groups.
+        wards: Which wards are regions.
 
     Returns:
         A new Outline on each call.
 
     Raises:
         ValueError: For an unknown code, an empty list, a repeated code, an unknown
-            `islands`, or `islands="inset"` with a list that includes a prefecture
-            with island groups.
+            `islands` or `wards`, or `islands="inset"` with a list that includes a
+            prefecture with island groups.
 
     Examples:
         ```pycon
@@ -88,12 +134,17 @@ def municipalities(pref: str | Sequence[str], *, islands: Islands = "inset") -> 
         >>> kinki = municipalities(["25", "26", "27", "28", "29", "30"])
         >>> len(kinki.main_regions())
         245
+        >>> osaka_cities = municipalities("27", wards="special")
+        >>> osaka_cities.metadata["names"]["ja"]["27100"], len(osaka_cities.main_regions())
+        ('大阪市', 43)
 
         ```
     """
     codes = _codes(pref)
     if islands not in get_args(Islands):
         raise ValueError(f"islands must be one of {get_args(Islands)}, got {islands!r}")
+    if wards not in get_args(Wards):
+        raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
     if len(codes) > 1 and islands == "inset" and set(codes) & set(_INSET_PREFS):
         raise ValueError(
             'islands="inset" is for a single prefecture; for a list that includes '
@@ -102,17 +153,20 @@ def municipalities(pref: str | Sequence[str], *, islands: Islands = "inset") -> 
 
     if len(codes) == 1 and islands != "omit":
         name = f"{codes[0]}_inset.json" if islands == "inset" and codes[0] in _INSET_PREFS else ""
-        return Outline.from_dict(_load(name or f"{codes[0]}.json"))
+        single = Outline.from_dict(_load(name or f"{codes[0]}.json"))
+        return single if wards == "all" else _merge_wards(single, wards)
 
     regions: dict[str, Any] = {}
     names: dict[str, str] = {}
     groups: dict[str, list[str]] = {}
+    ward_lists: dict[str, list[str]] = {}
     metadata: dict[str, Any] = {}
     for code in codes:
         part = Outline.from_dict(_load(f"{code}.json"))
         regions.update(part.regions)
         names.update(part.metadata["names"]["ja"])
         groups.update(part.metadata.get("island_groups", {}))
+        ward_lists.update(part.metadata.get("wards", {}))
         metadata = {k: v for k, v in part.metadata.items() if k != "viewBox"}
     if islands == "omit":
         dropped = {c for group in groups.values() for c in group}
@@ -123,6 +177,12 @@ def municipalities(pref: str | Sequence[str], *, islands: Islands = "inset") -> 
         metadata["island_groups"] = groups
     else:
         metadata.pop("island_groups", None)
+    if ward_lists:
+        metadata["wards"] = ward_lists
+    else:
+        metadata.pop("wards", None)
     outline = Outline(regions=Regions(regions), metadata=metadata)
+    if wards != "all":
+        outline = _merge_wards(outline, wards)
     x, y, w, h = outline.viewbox()
     return outline.update_metadata({"viewBox": f"{x:g} {y:g} {w:g} {h:g}"})

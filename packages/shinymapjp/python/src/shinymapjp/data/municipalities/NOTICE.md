@@ -22,6 +22,9 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
   (`island_groups`). In `13_inset.json`, Minamitorishima (part of 小笠原村) is left out. The
   other files keep every island where it is.
 - Region names join `N03_004` and `N03_005` (e.g. 大阪市中央区).
+- The `<PP>_wholes.json` files hold each designated city as one region, and Tokyo's 23
+  special wards as one region (特別区部, `13100`), dissolved from the simplified wards. Their
+  codes and names are e-Stat's.
 
 Built by `scripts/municipalities/build.sh` in the shinymap repository.
 

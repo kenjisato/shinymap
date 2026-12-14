@@ -2,9 +2,10 @@
 
 Run through ``build.sh`` (``make municipalities``): ``python finish.py <work-dir>`` reads
 ``japan.svg`` and ``japan_names.csv`` there and writes ``data/municipalities/<PP>.json``
-(true positions, every prefecture), ``<PP>_inset.json`` (Tokyo, Kagoshima, Okinawa) and
-``index.csv``. ``validate()`` is also used by the tests on the committed JSON, so it needs no
-network. Spec and plan: ``specs/010-municipalities/``.
+(true positions, every prefecture), ``<PP>_inset.json`` (Tokyo, Kagoshima, Okinawa),
+``<PP>_wholes.json`` (whole designated cities and 特別区部) and ``index.csv``. The
+validators are also used by the tests on the committed JSON, so they need no network.
+Spec and plan: ``specs/010-municipalities/``.
 """
 
 from __future__ import annotations
@@ -40,6 +41,17 @@ METADATA = {
     "id_scheme": "地方公共団体コード (5 digits, no check digit)",
     "generated_by": "scripts/municipalities/build.sh (mapshaper 0.8.13)",
 }
+
+# Wholes (plan decision 11): build.sh's PARENT name -> code and name as e-Stat gives them
+# (checked 2026-12-15). Codes follow no pattern (27140 堺市), so they are listed.
+PARENTS = {
+    "札幌市": "01100", "仙台市": "04100", "さいたま市": "11100", "千葉市": "12100",
+    "特別区部": "13100", "横浜市": "14100", "川崎市": "14130", "相模原市": "14150",
+    "新潟市": "15100", "静岡市": "22100", "浜松市": "22130", "名古屋市": "23100",
+    "京都市": "26100", "大阪市": "27100", "堺市": "27140", "神戸市": "28100",
+    "岡山市": "33100", "広島市": "34100", "北九州市": "40100", "福岡市": "40130",
+    "熊本市": "43100",
+}  # fmt: skip
 
 # Distant island groups (plan decision 4). Coordinates are km in the shared projection.
 ISLAND_GROUPS: dict[str, dict[str, list[str]]] = {
@@ -202,10 +214,39 @@ def read_index(path: Path) -> dict[str, list[tuple[str, str]]]:
     return out
 
 
+def read_wards(path: Path) -> dict[str, dict[str, list[str]]]:
+    """Prefecture code -> {whole's code: [ward codes]}, from index.csv's parent column."""
+    out: dict[str, dict[str, list[str]]] = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if row["parent"]:
+                out.setdefault(row["pref"], {}).setdefault(row["parent"], []).append(row["code"])
+    return out
+
+
+def validate_wholes(
+    pref: str, wholes: Outline, outline: Outline, wards: dict[str, dict[str, list[str]]]
+) -> None:
+    """``wholes`` has one region per whole of ``pref``, each covering exactly its wards' box."""
+    md = wholes.metadata
+    for key, value in METADATA.items():
+        if md.get(key) != value:
+            raise ValueError(f"{pref} wholes: metadata[{key!r}] is {md.get(key)!r}")
+    names = {code: name for name, code in PARENTS.items() if code in wards[pref]}
+    if sorted(wholes.main_regions()) != sorted(wards[pref]) or md.get("names") != {"ja": names}:
+        raise ValueError(f"{pref} wholes: regions or names differ from the wards in index.csv")
+    for code, members in wards[pref].items():
+        got = _box(wholes, code)
+        want = _union([_box(outline, w) for w in members])
+        if max(abs(a - b) for a, b in zip(got, want, strict=True)) > 0.01:
+            raise ValueError(f"{pref} wholes: {code} box {got} is not its wards' box {want}")
+
+
 def validate(
     pref: str,
     outline: Outline,
     index: dict[str, list[tuple[str, str]]],
+    wards: dict[str, dict[str, list[str]]],
     *,
     inset_map: bool,
 ) -> None:
@@ -224,6 +265,8 @@ def validate(
         raise ValueError(f"{pref}: names differ from index.csv")
     if (pref in ISLAND_GROUPS) != ("island_groups" in md):
         raise ValueError(f"{pref}: island_groups metadata wrong")
+    if md.get("wards") != wards.get(pref):
+        raise ValueError(f"{pref}: wards metadata differs from index.csv")
     if inset_map:
         if outline.overlay_ids() != [FRAMES] or FRAMES not in md.get("lines_as_path", []):
             raise ValueError(f"{pref}: {FRAMES} must be an overlay marked with path_as_line")
@@ -237,26 +280,36 @@ def main(work: Path) -> None:
     rows = []
     with open(work / "japan_names.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
+            if r["PARENT"] and r["PARENT"] not in PARENTS:
+                raise ValueError(f"{r['N03_007']}: whole {r['PARENT']!r} is not in PARENTS")
             rows.append(
                 {
                     "code": r["N03_007"],
                     "pref": r["N03_007"][:2],
                     "name": r["N03_004"] + r["N03_005"],
+                    "parent": PARENTS.get(r["PARENT"], ""),
                 }
             )
+    unused = set(PARENTS.values()) - {r["parent"] for r in rows}
+    if unused:
+        raise ValueError(f"PARENTS rows with no wards: {sorted(unused)}")
     rows.sort(key=lambda r: r["code"])
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with open(DATA_DIR / "index.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["code", "pref", "name"], lineterminator="\n")
+        fields = ["code", "pref", "name", "parent"]
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     index = read_index(DATA_DIR / "index.csv")
+    wards = read_wards(DATA_DIR / "index.csv")
 
     for pref in (f"{i:02d}" for i in range(1, 48)):
         codes = [c for c, _ in index[pref]]
         md = {**METADATA, "names": {"ja": dict(index[pref])}}
         if pref in ISLAND_GROUPS:
             md["island_groups"] = ISLAND_GROUPS[pref]
+        if pref in wards:
+            md["wards"] = wards[pref]
         outline = _with_viewbox({c: japan.regions[c] for c in codes}, md)
         maps = [(f"{pref}.json", lambda o=outline: o, False)]
         if pref in ISLAND_GROUPS:
@@ -265,8 +318,16 @@ def main(work: Path) -> None:
             o = make()
             out = DATA_DIR / filename
             o.to_json(out)
-            validate(pref, Outline.from_json(out), index, inset_map=is_inset)  # what is on disk
+            validate(pref, Outline.from_json(out), index, wards, inset_map=is_inset)  # on disk
             print(f"{filename}: {len(o.main_regions())} regions, {out.stat().st_size} bytes")
+        if pref in wards:
+            names = {code: name for name, code in PARENTS.items() if code in wards[pref]}
+            md = {**METADATA, "names": {"ja": names}}
+            regions = {code: japan.regions[name] for code, name in names.items()}
+            out = DATA_DIR / f"{pref}_wholes.json"
+            _with_viewbox(regions, md).to_json(out)
+            validate_wholes(pref, Outline.from_json(out), outline, wards)
+            print(f"{out.name}: {len(names)} wholes, {out.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
