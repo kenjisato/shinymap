@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The docs site publishes `sitemap.xml`. The dev docs (`/dev/`) ask search engines not
+  to index them, so search results lead to the release docs.
+
 ### Changed
 
 - shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
