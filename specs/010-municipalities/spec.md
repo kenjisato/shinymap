@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Approved 2026-12-13 (island placement: all three, FR-011)
+**Status**: Approved 2026-12-13 (island placement: all three, FR-011); amended 2026-12-14 (several prefectures in one map, US2, FR-012)
 
 **Input**: Carved out of #76. Municipality maps for shinymapjp from 国土数値情報 行政区域 N03, 2026 edition (2026-01-01, approval R 7JHf 351, CC BY 4.0). Unblocked by #179's decision: no GSI inquiry; conditions are a credit with processing wording plus the N03 approval number, a note that the maps are not for surveying or positional accuracy, and the 2026 edition. One function per map style (009 FR-005: municipalities get their own function). Region IDs are 5-digit 地方公共団体コード (N03_007), wards for designated cities. Simplified, projected screen coordinates (no lat/long), SVG paths in shinymap's outline JSON. Target scale is at most a few hundred clickable regions per map.
 
@@ -12,7 +12,7 @@
 
 shinymapjp has two prefecture maps (`tile_grid()`, `prefectures()`). Teachers and researchers in Japan also work with municipal data (population, elections, school districts) and need a map where each 市区町村 is a region they can click or color. #179 settled the terms for using N03; this feature ships the first maps built from it.
 
-The map is per prefecture. All of Japan at once is about 1,900 regions, well beyond the few hundred a shinymap map is designed for, and too small to click.
+A map covers one prefecture or a few neighboring ones. The first app that needs it is a student's regional app: all 245 municipalities of the six Kinki prefectures in one map, and a prefecture map that opens into one prefecture's municipalities on click. All of Japan at once is about 1,900 regions, well beyond the few hundred a shinymap map is designed for, and too small to click.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -30,7 +30,21 @@ A teacher in Osaka has a table of municipal population change keyed by 地方公
 2. **Given** a table keyed by 5-digit 地方公共団体コード (e.g. `"27128"` for 大阪市中央区), **When** it is passed as values, **Then** each code matches one region; designated cities appear as their wards.
 3. **Given** the Outline, **When** the user reads its metadata, **Then** they find each region's Japanese name, the N03 edition (2026-01-01) and the source credit.
 
-### User Story 2 - Select municipalities as input (Priority: P2)
+### User Story 2 - Several prefectures in one map (Priority: P1)
+
+A student's app compares the municipalities of the six Kinki prefectures (25–30) on one map and zooms to one prefecture on request. A second view starts from `prefectures()` and switches to the clicked prefecture's municipalities.
+
+**Why this priority**: It is the app that asked for this feature (2026-12-14), with a deadline.
+
+**Independent Test**: Ask for the six codes as a list, color all regions, and set the map's view to one prefecture's extent.
+
+**Acceptance Scenarios**:
+
+1. **Given** a list of prefecture codes, **When** the user asks for their municipality map, **Then** they get one Outline with every municipality of those prefectures, and neighboring prefectures meet along their shared borders with no gap or overlap.
+2. **Given** the Kinki map, **When** the user sets the view to Osaka's extent (the extent of Osaka's own municipality map), **Then** Osaka fills the view with the same detail as Osaka's own map.
+3. **Given** an app showing `prefectures()`, **When** the user clicks a prefecture and the app redraws the map with that prefecture's municipalities, **Then** the clicked code is directly the argument to the municipality function (no translation).
+
+### User Story 3 - Select municipalities as input (Priority: P2)
 
 A student app asks the user to click their home municipality.
 
@@ -40,7 +54,7 @@ A student app asks the user to click their home municipality.
 
 1. **Given** Hokkaido's map (the largest, about 190 regions), **When** the user clicks a small town, **Then** the input returns that town's code.
 
-### User Story 3 - Find it, with its source, in the docs (Priority: P2)
+### User Story 4 - Find it, with its source, in the docs (Priority: P2)
 
 **Acceptance Scenarios**:
 
@@ -48,18 +62,18 @@ A student app asks the user to click their home municipality.
 
 ### Edge Cases
 
-- **Unknown code**: asking for `"48"` or `"1"` raises an error naming the valid codes `"01"`–`"47"`.
+- **Unknown code**: asking for `"48"` or `"1"` raises an error naming the valid codes `"01"`–`"47"`. An empty list, or a code given twice, raises an error too.
 - **Distant islands**: Tokyo's map includes the Izu and Ogasawara islands, up to about 1,000 km from Shinjuku; Kagoshima includes the Amami islands. At true positions the mainland shrinks to a corner. The user chooses how they are placed (FR-011).
-- **Areas with no code**: N03 has polygons with no 地方公共団体コード (所属未定地, some lakes and bays). They are not regions.
+- **Areas with no municipality**: N03 codes 所属未定地 as `PP000` (seven prefectures). They are not regions.
 - **Disputed areas**: N03 includes the six Northern Territories villages under Hokkaido with their own codes. The map follows N03 as published.
 - **Very small municipalities** (e.g. 舟橋村): stay as their own region even when tiny after simplification.
-- **Names**: wards carry the city name (`"大阪市中央区"`, not `"中央区"`), so that names are unique in a prefecture.
+- **Names**: wards carry the city name (`"大阪市中央区"`, not `"中央区"`). One name repeats: Hokkaido has two 泊村 (`01403`, `01696`); codes, not names, are the IDs.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: shinymapjp MUST provide a function `municipalities(pref)`, separate from `prefectures()`, that takes one prefecture's JIS X 0401 code (`"01"`–`"47"`) and returns that prefecture's municipality map as a shinymap Outline, with no network access.
+- **FR-001**: shinymapjp MUST provide a function `municipalities(pref)`, separate from `prefectures()`, that takes one prefecture's JIS X 0401 code (`"01"`–`"47"`) or a list of them and returns those prefectures' municipality map as a shinymap Outline, with no network access.
 - **FR-002**: Region IDs MUST be the 5-digit 地方公共団体コード as in N03 (N03_007); a designated city's wards are separate regions and the city itself is not.
 - **FR-003**: The Outline MUST carry Japanese names (`metadata["names"]["ja"]`) for every region, and metadata naming the source, the edition (2026-01-01), the license (CC BY 4.0) and the credit line.
 - **FR-004**: Shapes MUST be simplified and projected to screen coordinates; the data MUST NOT contain latitude/longitude, and MUST NOT be offered as GeoJSON, shapefile or other GIS formats (#179's basis).
@@ -73,7 +87,8 @@ A student app asks the user to click their home municipality.
   - **inset** (default): each distant group is drawn in a framed inset near the mainland, as Okinawa is in `prefectures()`;
   - **true positions**: everything where it is;
   - **leave out**: municipalities lying wholly in a distant group are not regions; the docs say which ones.
-  Which island groups count as distant is a fixed, documented list per prefecture, set in the plan. For prefectures with none, the three choices give the same map.
+  Which island groups count as distant is a fixed, documented list per prefecture, set in the plan. For prefectures with none, the three choices give the same map. Insets are for a single prefecture: when several prefectures are asked for and one of them has distant groups, inset is an error that names the other two choices (user's decision, 2026-12-14).
+- **FR-012**: All maps MUST share one coordinate system, so a map of several prefectures joins them along their true borders, and one prefecture's own map gives the view that zooms a larger map to that prefecture (US2).
 
 ### Key Entities
 
@@ -83,7 +98,7 @@ A student app asks the user to click their home municipality.
 
 ### Measurable Outcomes
 
-- **SC-001**: For all 47 prefectures, with inset or true positions, every N03 地方公共団体コード of that prefecture is exactly one region, and no region has another prefecture's code. With leave out, the same holds except for the documented island municipalities.
+- **SC-001**: For all 47 prefectures, alone or with their neighbors, with inset or true positions, every N03 地方公共団体コード of that prefecture is exactly one region, and no region has another prefecture's code. With leave out, the same holds except for the documented island municipalities.
 - **SC-002**: A user colors a prefecture's municipalities from a code-keyed table with one function call and no code translation.
 - **SC-003**: The shapes stay recognizable: each municipality is visible and clickable on a map 800 units wide, including in Hokkaido.
 - **SC-004**: Installing shinymapjp with all 47 maps stays small enough for a classroom laptop; the plan measures the size and sets the limit.
@@ -93,7 +108,8 @@ A student app asks the user to click their home municipality.
 - Only the 2026 edition ships; earlier or later editions are out of scope. The edition is stated so users can match their data year.
 - English names are out of scope: N03 has none. They can come later from another source.
 - No labels, as in `prefectures()`; municipalities are too small for text.
-- A whole-Japan municipality map and prefecture outlines from N03 are out of scope (the first exceeds the target scale; the second `prefectures()` already covers).
+- A whole-Japan municipality map and prefecture outlines from N03 are out of scope (the first exceeds the target scale; the second `prefectures()` already covers). A list of all 47 codes works but is not a supported use.
+- No base map (roads, place names, tiles) under the regions: a shinymap map shows the regions only (user's decision, 2026-12-14).
 - Merging wards into their designated city is out of scope.
 - **Municipal mergers** (later feature): users with older data need to map pre-merger codes onto the 2026 regions, e.g. with Kondo's municipality code converter (RIETI TP 19-T-001, 1980–2020). This feature keeps that possible by using N03's codes unchanged and recording the edition in the metadata; the conversion itself is out of scope (#210).
 - Building the data may need a new build tool; it is a development dependency only and needs user approval in the plan (constitution VI).
