@@ -136,4 +136,4 @@ Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)
 | [kit.apply_mapping](../python/kit.apply_mapping.llms.md#shinymap.kit.apply_mapping) | Apply a mapping dict to convert an outline. |
 | [kit.generate_code](../python/kit.generate_code.llms.md#shinymap.kit.generate_code) | Generate Python code for the conversion. |
 | [kit.describe](../python/kit.describe.llms.md#shinymap.kit.describe) | Generate Text elements with region IDs at each region’s center. |
-| [kit.glaze](../python/kit.glaze.llms.md#shinymap.kit.glaze) | Add regions as overlay (default) or underlay to an existing outline. |
+| [kit.trace](../python/kit.trace.llms.md#shinymap.kit.trace) | Add regions as overlay (default) or underlay to an existing outline. |

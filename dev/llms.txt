@@ -110,4 +110,4 @@
 - [kit.apply_mapping](python/kit.apply_mapping.llms.md)
 - [kit.generate_code](python/kit.generate_code.llms.md)
 - [kit.describe](python/kit.describe.llms.md)
-- [kit.glaze](python/kit.glaze.llms.md)
+- [kit.trace](python/kit.trace.llms.md)
