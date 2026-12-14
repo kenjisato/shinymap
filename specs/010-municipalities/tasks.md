@@ -46,13 +46,13 @@ wheel).
 `jp/tests/test_municipalities.py`; modify `jp/src/shinymapjp/__init__.py` (export),
 `jp/README.md`.
 
-- [ ] Unit tests first, the plan's Tests list: single and list `pref`, `islands`
+- [X] Unit tests first, the plan's Tests list: single and list `pref`, `islands`
   values and the list-with-inset error, bad input, metadata keys and credit, distinct
   objects, `municipalities("27").viewbox()` inside the Kinki map's viewBox.
-- [ ] Run: fails. Implement per plan decisions 5 and 9 and the contract; docstring with
+- [X] Run: fails. Implement per plan decisions 5 and 9 and the contract; docstring with
   a doctest (Osaka's count, `"27128"` name) and the credit and accuracy note.
-- [ ] Run: passes. README: the function, the credit, the data license.
-- [ ] Commit `feat(shinymapjp): municipalities() (#76)`.
+- [X] Run: passes. README: the function, the credit, the data license.
+- [X] Commit `feat(shinymapjp): municipalities() (#76)`.
 
 ## T003 [US1] Whole cities (`wards=`)
 
