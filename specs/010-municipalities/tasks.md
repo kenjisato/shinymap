@@ -54,7 +54,23 @@ wheel).
 - [ ] Run: passes. README: the function, the credit, the data license.
 - [ ] Commit `feat(shinymapjp): municipalities() (#76)`.
 
-## T003 [US4] Docs
+## T003 [US1] Whole cities (`wards=`)
+
+**Files:** modify `scripts/municipalities/build.sh`, `scripts/municipalities/finish.py`,
+`jp/src/shinymapjp/data/municipalities/` (all `<PP>.json`, new `<PP>_wholes.json`,
+`NOTICE.md`), `jp/src/shinymapjp/_municipalities.py`, both test files, `jp/README.md`.
+
+- [ ] Build per plan decision 11: dissolve a copy of the wards by parent after
+  simplify; the 21-row parent table (codes and names checked on e-Stat 2026-12-15);
+  `metadata["wards"]`; `<PP>_wholes.json`; validation fails on a missing or unused
+  parent. `make municipalities` twice gives identical files.
+- [ ] `wards=` in the loader and docstring; NOTICE says whole cities are dissolved
+  wards. Tests: the plan's `wards` list.
+- [ ] PR body picture on pr-assets: Osaka with `"all"` and `"special"`, Tokyo with
+  `"none"`.
+- [ ] Commit `feat(shinymapjp): whole designated cities and 特別区部 (#76)`.
+
+## T004 [US4] Docs
 
 **Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/_quarto.yml`,
 `docs/objects.json` (regenerated), `CHANGELOG.md`.
@@ -62,7 +78,8 @@ wheel).
 - [ ] "Municipalities" section: runnable Osaka example and picture; the Kinki map
   with the zoom to one prefecture (`view_box=municipalities("27").viewbox()`); the
   drill-down app (`prefectures()` → click → `municipalities(code)` in `@render_map`,
-  a Back button); Tokyo's three placements; the credit line and the accuracy note.
+  a Back button); Tokyo's three placements; `wards=` with an e-Stat table; the credit
+  line and the accuracy note.
 - [ ] `_figures.py` draws the pictures; `_quarto.yml` lists `municipalities`.
 - [ ] CHANGELOG Unreleased: Added.
 - [ ] `make docs`: page, pictures and API entry render. PR body: pictures on pr-assets.

@@ -1,10 +1,10 @@
 # Municipality Maps Implementation Plan
 
-**Goal:** `shinymapjp.municipalities(pref, *, islands="inset")` returns the municipalities of one prefecture, or of a list of prefectures, from N03 2026 as a shinymap Outline, with the credit, accuracy note and license that #179 requires.
+**Goal:** `shinymapjp.municipalities(pref, *, islands="inset", wards="all")` returns the municipalities of one prefecture, or of a list of prefectures, from N03 2026 as a shinymap Outline, with the credit, accuracy note and license that #179 requires.
 
 **Architecture:** A maintainer script builds the data once from the N03 download, like `scripts/sample_maps/` does for the sample maps: all of Japan in one projection and one simplification, split into one file per prefecture. The package ships those outline JSON files and a loader that joins the files asked for. Nothing is downloaded at run time. shinymap itself is not changed.
 
-**Status:** Approved 2026-12-14.
+**Status:** Approved 2026-12-14. Amended 2026-12-15: whole cities (decision 11, FR-013).
 
 **Spec:** [spec.md](spec.md). Measurements: [research.md](research.md). API: [contracts/api.md](contracts/api.md).
 
@@ -38,12 +38,13 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
    - Each JSON carries the credit in `metadata["credit"]` (contract).
 9. **Loader.** `municipalities()` validates `pref`, reads the files with `importlib.resources`, and builds a new `Outline` on each call (FR-008).
 10. **Size (SC-004).** About 6.4 MB of JSON (6.0 MB for Japan plus the three inset files), about 1.8 MB compressed in the wheel. A test keeps the data folder under 8 MB.
+11. **Whole cities (FR-013).** The same mapshaper run, after simplify, dissolves a copy of the wards by parent: each designated city's wards by city, Tokyo's 23 special wards into one. Dissolving the simplified shapes keeps each whole's border identical to its neighbors'. `finish.py` maps each parent to its code and e-Stat name with a committed 21-row table (the 20 designated cities and 13100; codes such as 27140 堺市 do not follow a pattern), fails if a parent is missing from the table or a table row finds no wards, and writes `<PP>_wholes.json` for the 16 prefectures that have one (the parent regions only) and `metadata["wards"]` (`{parent code: [ward codes]}`) into each file. The loader drops the merged ward codes and adds the parents for `"special"` (designated cities) and `"none"` (also 13100). 13100 lies on the mainland, so insets are unaffected.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `scripts/municipalities/build.sh`, `finish.py` | new: maintainer build |
+| `scripts/municipalities/build.sh`, `finish.py` | new: maintainer build; whole cities (decision 11) |
 | `Makefile` | `make municipalities` (maintainer only, needs network and npx) |
 | `.gitignore` | `scripts/municipalities/.cache/` |
 | `jp/src/shinymapjp/data/municipalities/*.json`, `index.csv`, `NOTICE.md` | new: generated data |
@@ -68,6 +69,7 @@ Unit (`-m unit`):
 - Metadata has every contract key; `credit` contains `R 7JHf 351` and `2026年1月1日時点`.
 - Bad `pref` (`"48"`, `"1"`, `27`, `[]`, `["27", "27"]`) raises `ValueError`.
 - Two calls return different objects.
+- `wards`: `"special"` on 27 has 27100 and 27140 and no 271xx wards, and 49 regions; `"none"` on 13 has 13100 and no 13101–13123; each whole's bounds equal the union of its wards'; a whole shares border vertices with a neighbor outside the city; `metadata["wards"]` lists the 21 parents across Japan; e-Stat names (`大阪市`, `特別区部`). A bad value raises `ValueError`.
 - The data folder stays under 8 MB.
 - `finish.py`'s validation runs on the committed JSON (as the sample-map tests do), so the frame rule holds without the network.
 
@@ -75,7 +77,8 @@ Unit (`-m unit`):
 
 1. **T001**: build script, data, NOTICE, license files, `index.csv`, validation test. A large data PR; the review looks at the pictures and the script, not the JSON.
 2. **T002**: `municipalities()`, its tests, README.
-3. **T003**: docs page section, pictures, API reference, CHANGELOG.
+3. **T003**: whole cities: build, `<PP>_wholes.json`, `wards=`, tests.
+4. **T004**: docs page section, pictures, API reference, CHANGELOG.
 
 The 0.5.0 decision (2026-12-20) is the user's, after T002.
 

@@ -27,8 +27,9 @@ A teacher in Osaka has a table of municipal population change keyed by 地方公
 **Acceptance Scenarios**:
 
 1. **Given** shinymapjp is installed, **When** the user asks for a prefecture's municipality map by its JIS X 0401 code (`"27"`), **Then** they get an Outline usable directly in `input_map` and `output_map`, with no download.
-2. **Given** a table keyed by 5-digit 地方公共団体コード (e.g. `"27128"` for 大阪市中央区), **When** it is passed as values, **Then** each code matches one region; designated cities appear as their wards.
+2. **Given** a table keyed by 5-digit 地方公共団体コード (e.g. `"27128"` for 大阪市中央区), **When** it is passed as values, **Then** each code matches one region; by default designated cities appear as their wards.
 3. **Given** the Outline, **When** the user reads its metadata, **Then** they find each region's Japanese name, the N03 edition (2026-01-01) and the source credit.
+4. **Given** a table downloaded from e-Stat's municipal data with city totals (e.g. `"27100"` 大阪市, `"13100"` 特別区部), **When** the user asks for the map at the matching level (FR-013), **Then** each code matches one region with no code translation.
 
 ### User Story 2 - Several prefectures in one map (Priority: P1)
 
@@ -67,14 +68,14 @@ A student app asks the user to click their home municipality.
 - **Areas with no municipality**: N03 codes 所属未定地 as `PP000` (seven prefectures). They are not regions.
 - **Disputed areas**: N03 includes the six Northern Territories villages under Hokkaido with their own codes. The map follows N03 as published.
 - **Very small municipalities** (e.g. 舟橋村): stay as their own region even when tiny after simplification.
-- **Names**: wards carry the city name (`"大阪市中央区"`, not `"中央区"`). One name repeats: Hokkaido has two 泊村 (`01403`, `01696`); codes, not names, are the IDs.
+- **Names**: wards carry the city name (`"大阪市中央区"`, not `"中央区"`); a whole city is `"大阪市"`, Tokyo's 23 wards together `"特別区部"`, as e-Stat names them. One name repeats: Hokkaido has two 泊村 (`01403`, `01696`); codes, not names, are the IDs.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: shinymapjp MUST provide a function `municipalities(pref)`, separate from `prefectures()`, that takes one prefecture's JIS X 0401 code (`"01"`–`"47"`) or a list of them and returns those prefectures' municipality map as a shinymap Outline, with no network access.
-- **FR-002**: Region IDs MUST be the 5-digit 地方公共団体コード as in N03 (N03_007); a designated city's wards are separate regions and the city itself is not.
+- **FR-002**: Region IDs MUST be the 5-digit 地方公共団体コード as in N03 (N03_007); by default a designated city's wards are separate regions and the city itself is not (FR-013).
 - **FR-003**: The Outline MUST carry Japanese names (`metadata["names"]["ja"]`) for every region, and metadata naming the source, the edition (2026-01-01), the license (CC BY 4.0) and the credit line.
 - **FR-004**: Shapes MUST be simplified and projected to screen coordinates; the data MUST NOT contain latitude/longitude, and MUST NOT be offered as GeoJSON, shapefile or other GIS formats (#179's basis).
 - **FR-005**: The credit MUST read, with the edition's URL: 「「国土数値情報（行政区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）をもとに shinymapjp 作成（2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）」. It MUST appear in a NOTICE file in the package, in the data's metadata, and on the docs page.
@@ -88,6 +89,11 @@ A student app asks the user to click their home municipality.
   - **true positions**: everything where it is;
   - **leave out**: municipalities lying wholly in a distant group are not regions; the docs say which ones.
   Which island groups count as distant is a fixed, documented list per prefecture, set in the plan. For prefectures with none, the three choices give the same map. Insets are for a single prefecture: when several prefectures are asked for and one of them has distant groups, inset is an error that names the other two choices (user's decision, 2026-12-14).
+- **FR-013**: One choice MUST say which wards are regions, so a map matches a table at e-Stat's levels (user's decision, 2026-12-15):
+  - **all wards** (default): designated cities as their wards, Tokyo's 23 special wards each;
+  - **special wards only**: each designated city is one region with its city code (`"27100"` 大阪市); Tokyo's special wards stay separate, since each is a municipality;
+  - **no wards**: designated cities whole, and Tokyo's 23 special wards one region, `"13100"` 特別区部.
+  A whole city has no inner ward lines, and its border matches its neighbors' as the wards' does. The metadata MUST list each city's wards (and 13100's), so ward-level data can be summed to the city. Codes and names follow e-Stat (20 designated cities and 13100, checked 2026-12-15).
 - **FR-012**: All maps MUST share one coordinate system, so a map of several prefectures joins them along their true borders, and one prefecture's own map gives the view that zooms a larger map to that prefecture (US2).
 
 ### Key Entities
@@ -98,7 +104,7 @@ A student app asks the user to click their home municipality.
 
 ### Measurable Outcomes
 
-- **SC-001**: For all 47 prefectures, alone or with their neighbors, with inset or true positions, every N03 地方公共団体コード of that prefecture is exactly one region, and no region has another prefecture's code. With leave out, the same holds except for the documented island municipalities.
+- **SC-001**: For all 47 prefectures, alone or with their neighbors, with inset or true positions, every N03 地方公共団体コード of that prefecture is exactly one region, and no region has another prefecture's code. With leave out, the same holds except for the documented island municipalities. With special wards only or no wards, the merged wards are replaced by their city's (or 13100's) code.
 - **SC-002**: A user colors a prefecture's municipalities from a code-keyed table with one function call and no code translation.
 - **SC-003**: The shapes stay recognizable: each municipality is visible and clickable on a map 800 units wide, including in Hokkaido.
 - **SC-004**: Installing shinymapjp with all 47 maps stays small enough for a classroom laptop; the plan measures the size and sets the limit.
@@ -110,7 +116,7 @@ A student app asks the user to click their home municipality.
 - No labels, as in `prefectures()`; municipalities are too small for text.
 - A whole-Japan municipality map and prefecture outlines from N03 are out of scope (the first exceeds the target scale; the second `prefectures()` already covers). A list of all 47 codes works but is not a supported use.
 - No base map (roads, place names, tiles) under the regions: a shinymap map shows the regions only (user's decision, 2026-12-14).
-- Merging wards into their designated city is out of scope.
+- Other mixes of wards and whole cities (e.g. Osaka by ward, Sakai whole) are out of scope; `Outline.relabel` can merge regions, inner lines included.
 - **Municipal mergers** (later feature): users with older data need to map pre-merger codes onto the 2026 regions, e.g. with Kondo's municipality code converter (RIETI TP 19-T-001, 1980–2020). This feature keeps that possible by using N03's codes unchanged and recording the edition in the metadata; the conversion itself is out of scope (#210).
 - Building the data may need a new build tool; it is a development dependency only and needs user approval in the plan (constitution VI).
 - The R package (#176) may mirror the function later.
