@@ -7,7 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `default_wash.glaze(...)` makes a wash that starts from the default look and
+  changes only what you pass: hovered and selected regions keep the default look
+  unless you set `select=` or `hover=`. Any wash has `WashResult.glaze`, and the wash
+  you start from is not changed (#170).
+
 ### Changed
+
+- **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A
+  wash that leaves out `hover=` no longer thickens the border on hover, as a wash that
+  left out `select=` already showed no selection. To change a few colors and keep the
+  default hover and selection looks, start from the default wash (#170):
+
+  ```python
+  # Before: hover showed, a selected region looked like the others
+  wc = Wash(shape=aes.Shape(fill_color="aliceblue"))
+
+  # After: hover and selection keep the default look
+  wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+  ```
+
+  A `Wash` that sets `select=` and `hover=` looks the same as before.
 
 - `shinymap.kit.glaze` is renamed to `shinymap.kit.trace`, with the same arguments: it
   adds regions to an outline, like tracing extra lines onto a drawing. The old name

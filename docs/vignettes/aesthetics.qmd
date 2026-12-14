@@ -325,11 +325,62 @@ rule. `examples/app_colored_selection.py` shows both side by side.
   is built.
 - `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`'s
   look each time it renders. Properties it does not set are kept.
-- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map
-  made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+- A wash sets the look of every map made from it (`wc.input_map`, `wc.output_map`,
+  `wc.render_map`). See the next section.
 
 The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and
 friends are its methods.
+
+## Your own wash
+
+To give every map in an app the same look, make a wash once and use its methods.
+There are two ways to start.
+
+`default_wash.glaze(...)` starts from the default look and changes only what you
+pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what
+you paint changes, and the wash shows through everywhere else. Selected and hovered
+regions keep the default look unless you set `select=` or `hover=`:
+
+```python
+from shinymap import aes, default_wash
+
+wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+wc.input_map("region", outline, mode="single")
+```
+
+`Wash(...)` starts blank: only what you set has a look. If you leave out `select=`,
+a selected region looks like the others; if you leave out `hover=`, nothing changes
+on hover. Set every state you want to see:
+
+```python
+from shinymap import Wash, aes
+
+wc = Wash(
+    shape=aes.ByState(
+        base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+        select=aes.Shape(fill_color="lightskyblue"),
+        hover=aes.Shape(stroke_color="black", stroke_width=2),
+    ),
+)
+```
+
+To check a wash before you use it, draw its swatches with `wc.swatches()` (see
+[Check a look before you use it](#check-a-look-before-you-use-it-swatches)). Here are
+the two ways to start, with the same one color:
+
+```python
+Wash(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+default_wash.glaze(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+```
+
+::: {layout-ncol=2}
+![`Wash(...)`: selected and hovered samples look like the others](../images/generated/swatches-wash-blank.svg){fig-alt="Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer"}
+
+![`default_wash.glaze(...)`: the default selection and hover looks are kept](../images/generated/swatches-wash-glaze.svg){fig-alt="The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border"}
+:::
+
+In both, a property no one sets (a border width, say) is drawn with a plain built-in
+value. With `default_wash.glaze(...)`, the default wash fills it first.
 
 ## Static pictures
 

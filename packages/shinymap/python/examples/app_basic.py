@@ -11,10 +11,10 @@ _ui_single = ui.card(
         ui.div(
             ui.h4("Code"),
             code_sample("""\
-                from shinymap import Wash, aes
+                from shinymap import aes, default_wash
 
-                # Create Wash with default aesthetics
-                wc = Wash(
+                # Start from the default look and change a few colors
+                wc = default_wash.glaze(
                     shape=aes.ByState(
                         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
                         select=aes.Shape(fill_color="lightskyblue"),
