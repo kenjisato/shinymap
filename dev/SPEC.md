@@ -447,12 +447,21 @@ wc.output_map("display", outline)
 # wc.render_map decorates the server function; wc.build() feeds StillLife
 ```
 
-A `Wash` replaces the library defaults rather than extending them: a state it does
-not set (e.g. `select`) has no look, and a property it does not set falls back to a
-plain built-in value, not to the library default. The library defaults are themselves
-a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map` and
-`render_map` are its methods, and `default_wash.build()` gives a static picture with
+A `Wash` starts blank (#170): a state it does not set (`select`, `hover`) has no look,
+the same as one set to `None`, and a property it does not set falls back to a plain
+built-in value (`aes/_defaults.py`), not to the library default. The library defaults
+are themselves a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map`
+and `render_map` are its methods, and `default_wash.build()` gives a static picture with
 the default look.
+
+`wash.glaze(shape=, line=, text=)` returns a new wash that starts from `wash` (which is
+not changed), for users who change a few colors and keep the rest of the default look.
+It takes the same values as `Wash()` and lays them over the wash state by state,
+property by property, with the same rule as `Map(aes=)` over `output_map(aes=)`: a
+property it sets replaces the wash's, the others are kept; a state it leaves out keeps
+the wash's look; a state set to `None` has no look; a kind it leaves out is kept.
+`default_wash.glaze(shape=aes.Shape(fill_color=...))` keeps the default select and
+hover looks.
 
 **Benefits**:
 - Consistent styling across multiple map components

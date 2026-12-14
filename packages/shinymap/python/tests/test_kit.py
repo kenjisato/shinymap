@@ -6,7 +6,7 @@ from pathlib import Path as PathLib
 import pytest
 
 from shinymap import Outline
-from shinymap.kit import apply_mapping, convert, describe, generate_code, glaze
+from shinymap.kit import apply_mapping, convert, describe, generate_code, trace
 from shinymap.outline import Regions
 from shinymap.svg import Circle, Path, Text
 
@@ -129,62 +129,73 @@ class TestDescribe:
 
 
 # ============================================================================
-# glaze() tests
+# trace() tests
 # ============================================================================
 
 
-class TestGlaze:
-    """Tests for glaze() function."""
+class TestTrace:
+    """Tests for trace() function."""
 
-    def test_glaze_adds_regions(self, sample_outline):
-        """Test that glaze adds new regions."""
+    def test_trace_adds_regions(self, sample_outline):
+        """Test that trace adds new regions."""
         labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-        result = glaze(sample_outline, labels)
+        result = trace(sample_outline, labels)
 
         assert "_note" in result.regions
         assert "region_a" in result.regions
 
-    def test_glaze_as_overlay_default(self, sample_outline):
-        """Test that glaze adds as overlay by default."""
+    def test_trace_as_overlay_default(self, sample_outline):
+        """Test that trace adds as overlay by default."""
         labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-        result = glaze(sample_outline, labels)
+        result = trace(sample_outline, labels)
 
         assert "_note" in result.metadata.get("overlay", [])
         assert "_note" not in result.metadata.get("underlay", [])
 
-    def test_glaze_as_underlay(self, sample_outline):
-        """Test that glaze can add as underlay."""
+    def test_trace_as_underlay(self, sample_outline):
+        """Test that trace can add as underlay."""
         labels = Regions({"_bg": [Path(d="M 0 0 L 100 0 L 100 100 L 0 100 Z")]})
-        result = glaze(sample_outline, labels, as_underlay=True)
+        result = trace(sample_outline, labels, as_underlay=True)
 
         assert "_bg" in result.metadata.get("underlay", [])
         assert "_bg" not in result.metadata.get("overlay", [])
 
-    def test_glaze_accepts_outline(self, sample_outline):
-        """Test that glaze accepts Outline as input."""
+    def test_trace_accepts_outline(self, sample_outline):
+        """Test that trace accepts Outline as input."""
         other = Outline(
             regions=Regions({"_extra": [Circle(cx=50, cy=50, r=10)]}),
             metadata={},
         )
-        result = glaze(sample_outline, other)
+        result = trace(sample_outline, other)
 
         assert "_extra" in result.regions
         assert "_extra" in result.metadata.get("overlay", [])
 
-    def test_glaze_preserves_original_metadata(self, sample_outline):
-        """Test that glaze preserves original metadata."""
+    def test_trace_preserves_original_metadata(self, sample_outline):
+        """Test that trace preserves original metadata."""
         labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-        result = glaze(sample_outline, labels)
+        result = trace(sample_outline, labels)
 
         assert result.metadata.get("viewBox") == "0 0 100 100"
 
-    def test_glaze_immutable(self, sample_outline):
-        """Test that glaze doesn't modify original outline."""
+    def test_trace_immutable(self, sample_outline):
+        """Test that trace doesn't modify original outline."""
         original_regions = set(sample_outline.regions.keys())
         labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-        glaze(sample_outline, labels)
+        trace(sample_outline, labels)
 
         assert set(sample_outline.regions.keys()) == original_regions
+
+    def test_glaze_is_a_deprecated_alias(self, sample_outline):
+        """kit.glaze still works, warns, and gives what trace gives."""
+        from shinymap.kit import glaze
+
+        labels = Regions({"_bg": [Path(d="M 0 0 L 100 0 L 100 100 L 0 100 Z")]})
+        with pytest.warns(DeprecationWarning, match="kit.glaze is renamed to kit.trace"):
+            result = glaze(sample_outline, labels, as_underlay=True)
+        expected = trace(sample_outline, labels, as_underlay=True)
+        assert result.regions.keys() == expected.regions.keys()
+        assert result.metadata == expected.metadata
 
 
 # ============================================================================
@@ -415,10 +426,10 @@ class TestModuleImports:
 
     def test_import_from_kit(self):
         """Test importing from shinymap.kit."""
-        from shinymap.kit import apply_mapping, convert, describe, generate_code, glaze
+        from shinymap.kit import apply_mapping, convert, describe, generate_code, trace
 
         assert callable(describe)
-        assert callable(glaze)
+        assert callable(trace)
         assert callable(convert)
         assert callable(apply_mapping)
         assert callable(generate_code)

@@ -28,10 +28,10 @@ Output: Final JSON (meaningful IDs, layer config, ready for Shiny app)
 ```
 shinymap/
 ├── kit/
-│   ├── __init__.py          # Public API exports (apply_mapping, describe, glaze, generate_code)
+│   ├── __init__.py          # Public API exports (apply_mapping, describe, trace, generate_code)
 │   ├── _app_sketch.py       # Sketch Shiny app (migrated from outline/converter/_app.py)
 │   ├── _app_review.py       # Review Shiny app (new)
-│   ├── _caption.py          # describe(), glaze() functions
+│   ├── _caption.py          # describe(), trace() functions
 │   ├── _code_gen.py         # generate_code(), apply_mapping()
 │   ├── sketch/              # Runnable module: python -m shinymap.kit.sketch
 │   │   └── __main__.py
@@ -190,12 +190,12 @@ def describe(outline: Outline, exclude: list[str] | None = None) -> Regions:
     return Regions(labels)
 ```
 
-#### `kit.glaze(outline, regions, as_overlay=True) -> Outline`
+#### `kit.trace(outline, regions, as_overlay=True) -> Outline`
 
 Add regions as an overlay or underlay layer to an existing outline.
 
 ```python
-def glaze(
+def trace(
     outline: Outline,
     regions: Regions | Outline,
     as_overlay: bool = True,
@@ -224,11 +224,11 @@ def glaze(
 **Usage - ID labeling**:
 ```python
 from shinymap import Outline, export_svg
-from shinymap.kit import describe, glaze
+from shinymap.kit import describe, trace
 
 outline = Outline.from_svg("map.svg")
 labels = describe(outline, exclude=outline.overlays())
-labeled = glaze(outline, labels, as_overlay=True)
+labeled = trace(outline, labels, as_overlay=True)
 export_svg(labeled, "map_labeled.svg")
 ```
 
@@ -236,13 +236,13 @@ export_svg(labeled, "map_labeled.svg")
 ```python
 from shinymap import Outline, Regions
 from shinymap.svg import Text, Path
-from shinymap.kit import glaze
+from shinymap.kit import trace
 
 annotations = Regions({
     "note_1": [Text(x=50, y=50, text="Important!")],
     "arrow_1": [Path(d="M 10 10 L 50 50")],
 })
-annotated = glaze(outline, annotations, as_overlay=True)
+annotated = trace(outline, annotations, as_overlay=True)
 ```
 
 ### 2. Relabeling Region IDs
@@ -366,7 +366,7 @@ A lightweight app for viewing and validating outline files without editing.
 1. Create `shinymap/kit/` directory with `__init__.py`
 2. Move `converter/_app.py` → `kit/_app_sketch.py`
 3. Move code generation from `converter/_tool.py` → `kit/_code_gen.py`
-4. Create `kit/_caption.py` with `describe()` and `glaze()`
+4. Create `kit/_caption.py` with `describe()` and `trace()`
 5. Create `kit/sketch/__main__.py` with argparse
 6. Add `apply_mapping()` function to `kit/_code_gen.py`
 7. Update sketch app to use new Outline methods
@@ -389,7 +389,7 @@ def __getattr__(name: str):
 
 ### Phase 4: Create caption tool
 1. Create `kit/caption/__main__.py` CLI
-2. Add tests for describe() and glaze()
+2. Add tests for describe() and trace()
 
 ### Phase 5: Enhance sketch app
 1. Add full layer support (underlay, hidden in addition to overlay)
@@ -407,7 +407,7 @@ def __getattr__(name: str):
 ```python
 # shinymap/kit/__init__.py
 from shinymap.kit._code_gen import apply_mapping, generate_code
-from shinymap.kit._caption import describe, glaze
+from shinymap.kit._caption import describe, trace
 
 __all__ = [
     # Conversion
@@ -415,7 +415,7 @@ __all__ = [
     "generate_code",
     # Composable utilities
     "describe",
-    "glaze",
+    "trace",
 ]
 ```
 
@@ -438,7 +438,7 @@ uv run python -m shinymap.kit.review    # View/validate outline
 - [x] Create `kit/` directory with `__init__.py`
 - [x] Create `kit/_app_sketch.py` → implemented as `kit/sketch/app.py`
 - [x] Create `kit/_code_gen.py` (apply_mapping, generate_code)
-- [x] Create `kit/_caption.py` (describe, glaze)
+- [x] Create `kit/_caption.py` (describe, trace)
 - [x] Create `kit/sketch/__main__.py`
 - [x] Update all internal imports
 - [x] Add EOL stub at old converter location
@@ -453,7 +453,7 @@ uv run python -m shinymap.kit.review    # View/validate outline
 ### Phase 4: Caption Tool
 - [x] Create `kit/caption/__main__.py` CLI
 - [x] Add font-size and color CLI options
-- [x] Add tests for describe() and glaze() (already existed)
+- [x] Add tests for describe() and trace() (already existed)
 
 ### Phase 5: Layer Enhancement
 - [x] Add layer navigation to sketch UI (pills for hidden/underlay/main/overlay/annotation)
@@ -501,7 +501,7 @@ uv run python -m shinymap.kit.review    # View/validate outline
    - CLI option: Let user specify
    - **Decision**: TBD
 
-5. **Should glaze() prefix label IDs automatically?**
+5. **Should trace() prefix label IDs automatically?**
    - Current design: `_label_{region_id}` prefix
    - Risk: User's regions might already use `_label_` prefix
    - Alternative: Configurable prefix or no prefix (user provides full IDs)
@@ -514,7 +514,7 @@ uv run python -m shinymap.kit.review    # View/validate outline
 
 ## Testing Strategy
 
-1. **Unit tests**: `describe()`, `glaze()`, bounds calculations
+1. **Unit tests**: `describe()`, `trace()`, bounds calculations
 2. **Integration tests**: End-to-end SVG → labeled SVG → JSON conversion
 3. **Snapshot tests**: Generated code matches expected output
 4. **Manual testing**: Interactive apps with sample SVG files

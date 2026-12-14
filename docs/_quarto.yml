@@ -68,6 +68,8 @@ quartodoc:
         - Outline
         - Wash
         - default_wash
+        - name: default_wash.glaze
+          dynamic: shinymap.uicore._wash:WashResult.glaze
 
     - title: "Selection Modes"
       desc: "Mode classes controlling selection behavior"
@@ -160,4 +162,4 @@ quartodoc:
         - kit.apply_mapping
         - kit.generate_code
         - kit.describe
-        - kit.glaze
+        - kit.trace

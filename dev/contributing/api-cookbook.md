@@ -186,9 +186,9 @@ fills = scale_qualitative(categories, region_ids, palette=QUALITATIVE)
 ## Static Analysis with StillLife
 
 ```python
-from shinymap import Wash, StillLife, aes, Outline
+from shinymap import StillLife, aes, default_wash, Outline
 
-wc = Wash(shape=aes.ByState(
+wc = default_wash.glaze(shape=aes.ByState(
     base=aes.Shape(fill_color="#e2e8f0"),
     select=aes.Shape(fill_color="#3b82f6"),
 ))
