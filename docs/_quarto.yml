@@ -160,4 +160,4 @@ quartodoc:
         - kit.apply_mapping
         - kit.generate_code
         - kit.describe
-        - kit.glaze
+        - kit.trace

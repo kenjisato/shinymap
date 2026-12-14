@@ -2,11 +2,12 @@
 
 This module provides composable functions for adding ID labels to outlines:
 - describe(): Generate Text elements with region IDs at each region's center
-- glaze(): Add regions as overlay/underlay to an existing outline
+- trace(): Add regions as overlay/underlay to an existing outline
 """
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 from ..outline import Outline, Regions
@@ -22,7 +23,7 @@ def describe(
 
     Creates a Regions dict containing Text elements positioned at the center
     of each region's bounding box. These can be added to the outline using
-    glaze() to create a reference SVG with ID labels.
+    trace() to create a reference SVG with ID labels.
 
     Args:
         outline: Source outline to generate labels for
@@ -38,11 +39,11 @@ def describe(
     Examples:
         ```python
         from shinymap import Outline
-        from shinymap.kit import describe, glaze
+        from shinymap.kit import describe, trace
 
         outline = Outline.from_svg("map.svg")
         labels = describe(outline, exclude=outline.overlay_ids())
-        labeled = glaze(outline, labels)
+        labeled = trace(outline, labels)
 
         # Custom styling with absolute font size
         labels = describe(outline, font_size="5", fill="red")
@@ -111,14 +112,15 @@ def describe(
     return Regions(labels)
 
 
-def glaze(
+def trace(
     outline: Outline,
     regions: Regions | Outline,
     as_underlay: bool = False,
 ) -> Outline:
     """Add regions as overlay (default) or underlay to an existing outline.
 
-    Merges additional regions into an outline and assigns them to the
+    Like tracing onto a drawing, it adds lines and shapes on top of (or under)
+    the outline. Merges additional regions into an outline and assigns them to the
     specified layer. Useful for adding annotations, labels, or other
     decorations to an existing map.
 
@@ -134,16 +136,16 @@ def glaze(
         ```python
         from shinymap import Outline, Regions
         from shinymap.svg import Text
-        from shinymap.kit import glaze
+        from shinymap.kit import trace
 
         # Add labels as overlay (default)
         outline = Outline.from_svg("map.svg")
         labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-        annotated = glaze(outline, labels)
+        annotated = trace(outline, labels)
 
         # Add background as underlay
         background = Regions({"_bg": [...]})
-        with_bg = glaze(outline, background, as_underlay=True)
+        with_bg = trace(outline, background, as_underlay=True)
         ```
     """
     # Get regions to merge
@@ -171,3 +173,17 @@ def glaze(
     new_metadata[layer_key] = existing_layer
 
     return Outline(regions=Regions(combined_regions), metadata=new_metadata)
+
+
+def glaze(
+    outline: Outline,
+    regions: Regions | Outline,
+    as_underlay: bool = False,
+) -> Outline:
+    """Deprecated: renamed to `trace()`; this name will be removed in 0.6.0."""
+    warnings.warn(
+        "kit.glaze is renamed to kit.trace; the old name will be removed in 0.6.0",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return trace(outline, regions, as_underlay=as_underlay)
