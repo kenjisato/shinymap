@@ -8,9 +8,11 @@ Create configured map functions with custom default aesthetics.
 
 Wash() is like preparing a watercolor canvas - it sets the foundational layer that all maps in your app will build upon.
 
+A wash starts blank: only the states you set have a look. If you leave out `select` or `hover`, selected or hovered regions look like the others. To change a few colors and keep the default hover and selection looks, start from the default wash instead: `default_wash.glaze(shape=...)`.
+
 ## Parameters
 
-shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
+shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING (left out): the built-in base look, no select or hover look line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
 
 ## Returns
 

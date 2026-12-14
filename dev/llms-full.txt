@@ -548,9 +548,53 @@ Choose `input_map` when the colors are fixed and choosing is the point; choose `
 
 - `input_map(..., aes=...)` and `output_map(..., aes=...)` set the look when the page is built.
 - `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`’s look each time it renders. Properties it does not set are kept.
-- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+- A wash sets the look of every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`). See the next section.
 
 The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and friends are its methods.
+
+## Your own wash
+
+To give every map in an app the same look, make a wash once and use its methods. There are two ways to start.
+
+`default_wash.glaze(...)` starts from the default look and changes only what you pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else. Selected and hovered regions keep the default look unless you set `select=` or `hover=`:
+
+``` python
+from shinymap import aes, default_wash
+
+wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+wc.input_map("region", outline, mode="single")
+```
+
+`Wash(...)` starts blank: only what you set has a look. If you leave out `select=`, a selected region looks like the others; if you leave out `hover=`, nothing changes on hover. Set every state you want to see:
+
+``` python
+from shinymap import Wash, aes
+
+wc = Wash(
+    shape=aes.ByState(
+        base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+        select=aes.Shape(fill_color="lightskyblue"),
+        hover=aes.Shape(stroke_color="black", stroke_width=2),
+    ),
+)
+```
+
+To check a wash before you use it, draw its swatches with `wc.swatches()` (see [Check a look before you use it](#check-a-look-before-you-use-it-swatches)). Here are the two ways to start, with the same one color:
+
+``` python
+Wash(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+default_wash.glaze(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+```
+
+![Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer](../images/generated/swatches-wash-blank.svg)
+
+`Wash(...)`: selected and hovered samples look like the others
+
+![The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border](../images/generated/swatches-wash-glaze.svg)
+
+`default_wash.glaze(...)`: the default selection and hover looks are kept
+
+In both, a property no one sets (a border width, say) is drawn with a plain built-in value. With `default_wash.glaze(...)`, the default wash fills it first.
 
 ## Static pictures
 
@@ -1497,7 +1541,8 @@ Main UI components for creating interactive maps
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
-| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | The look every map gets unless you make your own `Wash`. |
+| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | Functions configured by Wash(). |
+| [default_wash.glaze](../python/default_wash.glaze.llms.md#shinymap.default_wash.glaze) | Make a new wash from this one, changing only what you pass. |
 
 ## Selection Modes
 
@@ -2871,9 +2916,11 @@ Create configured map functions with custom default aesthetics.
 
 Wash() is like preparing a watercolor canvas - it sets the foundational layer that all maps in your app will build upon.
 
+A wash starts blank: only the states you set have a look. If you leave out `select` or `hover`, selected or hovered regions look like the others. To change a few colors and keep the default hover and selection looks, start from the default wash instead: `default_wash.glaze(shape=...)`.
+
 ## Parameters
 
-shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
+shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING (left out): the built-in base look, no select or hover look line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
 
 ## Returns
 
@@ -2904,19 +2951,36 @@ Wash() only understands element types (shape, line, text). Group-specific aesthe
 
 `default_wash`
 
-The look every map gets unless you make your own `Wash`.
+Functions configured by Wash().
 
-`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it where a function takes a wash, for example to draw a static picture with the default look:
+Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics.
+
+<!-- python/default_wash.glaze.llms.md -->
+# default_wash.glaze
+
+``` python
+default_wash.glaze(shape=MISSING, line=MISSING, text=MISSING)
+```
+
+Make a new wash from this one, changing only what you pass.
+
+In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else.
+
+Use it to change a few colors and keep the rest of a look, for example `default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))`: hovered and selected regions keep the default look. `Wash()` instead starts blank, with no hover or selection look unless you set one.
+
+What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is. This wash is not changed.
+
+## Parameters
+
+shape, line, text The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None.
+
+## Returns
+
+WashResult A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`).
 
 ## Examples
 
-``` pycon
->>> from shinymap import Outline, StillLife, default_wash
->>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
->>> svg = StillLife(default_wash.build(outline, value={"a": 1})).to_svg()
->>> svg.startswith("<svg")
-True
-```
+> > > from shinymap import aes, default_wash wc = default_wash.glaze(shape=aes.Shape(fill_color=“aliceblue”)) wc.config.shape.base.fill_color ‘aliceblue’ wc.config.shape.select == default_wash.config.shape.select True
 
 <!-- python/mode.Single.llms.md -->
 # mode.Single
@@ -3377,8 +3441,8 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 | Name | Type | Description | Default |
 |----|----|----|----|
 | base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
-| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = inherit from base, None = no selection effect. | `MISSING` |
-| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = inherit library default hover, None = no hover effect. | `MISSING` |
+| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no selection effect. | `MISSING` |
+| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no hover effect. | `MISSING` |
 
 ## Examples
 
@@ -3392,7 +3456,7 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
->>> # Base only (select/hover inherit defaults)
+>>> # Base only (select/hover come from the wash below)
 >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 ```
 

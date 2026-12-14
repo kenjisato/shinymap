@@ -13,8 +13,8 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 | Name | Type | Description | Default |
 |----|----|----|----|
 | base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
-| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = inherit from base, None = no selection effect. | `MISSING` |
-| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = inherit library default hover, None = no hover effect. | `MISSING` |
+| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no selection effect. | `MISSING` |
+| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no hover effect. | `MISSING` |
 
 ## Examples
 
@@ -28,7 +28,7 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
->>> # Base only (select/hover inherit defaults)
+>>> # Base only (select/hover come from the wash below)
 >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 ```
 

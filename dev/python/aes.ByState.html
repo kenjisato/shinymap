@@ -202,10 +202,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 5%">
-<col style="width: 16%">
-<col style="width: 71%">
-<col style="width: 7%">
+<col style="width: 3%">
+<col style="width: 11%">
+<col style="width: 80%">
+<col style="width: 4%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -225,13 +225,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td>select</td>
 <td>T | None | MissingType</td>
-<td>Aesthetic override when region is selected. MISSING = inherit from base, None = no selection effect.</td>
+<td>Aesthetic override when region is selected. MISSING = the look of the wash below (in <code>Wash()</code>: none; in <code>WashResult.glaze</code> or <code>aes=</code>: the wash’s), None = no selection effect.</td>
 <td><code>MISSING</code></td>
 </tr>
 <tr class="odd">
 <td>hover</td>
 <td>T | None | MissingType</td>
-<td>Aesthetic override when region is hovered. MISSING = inherit library default hover, None = no hover effect.</td>
+<td>Aesthetic override when region is hovered. MISSING = the look of the wash below (in <code>Wash()</code>: none; in <code>WashResult.glaze</code> or <code>aes=</code>: the wash’s), None = no hover effect.</td>
 <td><code>MISSING</code></td>
 </tr>
 </tbody>
@@ -248,7 +248,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
-&gt;&gt;&gt; # Base only (select/hover inherit defaults)
+&gt;&gt;&gt; # Base only (select/hover come from the wash below)
 &gt;&gt;&gt; line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 </code></pre>
 </section>

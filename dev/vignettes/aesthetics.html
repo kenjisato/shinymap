@@ -181,6 +181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#bundled-palettes" id="toc-bundled-palettes" class="nav-link" data-scroll-target="#bundled-palettes">Bundled palettes</a></li>
   <li><a href="#selecting-on-a-map-colored-by-data" id="toc-selecting-on-a-map-colored-by-data" class="nav-link" data-scroll-target="#selecting-on-a-map-colored-by-data">Selecting on a map colored by data</a></li>
   <li><a href="#where-to-set-aesthetics" id="toc-where-to-set-aesthetics" class="nav-link" data-scroll-target="#where-to-set-aesthetics">Where to set aesthetics</a></li>
+  <li><a href="#your-own-wash" id="toc-your-own-wash" class="nav-link" data-scroll-target="#your-own-wash">Your own wash</a></li>
   <li><a href="#static-pictures" id="toc-static-pictures" class="nav-link" data-scroll-target="#static-pictures">Static pictures</a></li>
   </ul>
 </nav>
@@ -588,25 +589,68 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><code>input_map(..., aes=...)</code> and <code>output_map(..., aes=...)</code> set the look when the page is built.</li>
 <li><code>Map(aes=...)</code> returned from <code>@render_map</code> is layered on top of <code>output_map()</code>’s look each time it renders. Properties it does not set are kept.</li>
-<li><code>Wash(shape=..., line=..., text=...)</code> replaces the library defaults for every map made from it (<code>wc.input_map</code>, <code>wc.output_map</code>, <code>wc.render_map</code>).</li>
+<li>A wash sets the look of every map made from it (<code>wc.input_map</code>, <code>wc.output_map</code>, <code>wc.render_map</code>). See the next section.</li>
 </ul>
 <p>The library defaults are themselves a wash, <code>shinymap.default_wash</code>; <code>input_map</code> and friends are its methods.</p>
+</section>
+<section id="your-own-wash" class="level2">
+<h2 class="anchored" data-anchor-id="your-own-wash">Your own wash</h2>
+<p>To give every map in an app the same look, make a wash once and use its methods. There are two ways to start.</p>
+<p><code>default_wash.glaze(...)</code> starts from the default look and changes only what you pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else. Selected and hovered regions keep the default look unless you set <code>select=</code> or <code>hover=</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, default_wash</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>wc <span class="op">=</span> default_wash.glaze(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>))</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>wc.input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Wash(...)</code> starts blank: only what you set has a look. If you leave out <code>select=</code>, a selected region looks like the others; if you leave out <code>hover=</code>, nothing changes on hover. Set every state you want to see:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Wash, aes</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>wc <span class="op">=</span> Wash(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    shape<span class="op">=</span>aes.ByState(</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>, stroke_color<span class="op">=</span><span class="st">"steelblue"</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightskyblue"</span>),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To check a wash before you use it, draw its swatches with <code>wc.swatches()</code> (see <a href="#check-a-look-before-you-use-it-swatches">Check a look before you use it</a>). Here are the two ways to start, with the same one color:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Wash(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>)).swatches(<span class="st">"single"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>default_wash.glaze(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>)).swatches(<span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-wash-blank.svg" class="img-fluid figure-img" alt="Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer"></p>
+<figcaption><code>Wash(...)</code>: selected and hovered samples look like the others</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-wash-glaze.svg" class="img-fluid figure-img" alt="The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border"></p>
+<figcaption><code>default_wash.glaze(...)</code>: the default selection and hover looks are kept</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>In both, a property no one sets (a border width, say) is drawn with a plain built-in value. With <code>default_wash.glaze(...)</code>, the default wash fills it first.</p>
 </section>
 <section id="static-pictures" class="level2">
 <h2 class="anchored" data-anchor-id="static-pictures">Static pictures</h2>
 <p><code>StillLife</code> draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same <code>Map(...)</code> you return from <code>@render_map</code>, with <code>map_id=</code> naming the <code>output_map()</code>: the picture uses that output’s outline, mode, wash and <code>aes</code>, and matches what the browser shows.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines"></p>
@@ -615,8 +659,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>The example app <code>examples/app_stilllife.py</code> shows the live map and its <code>StillLife</code> side by side, with a download button.</p>
 <p>Outside an app, pass the outline to <code>Map()</code>. The picture uses <code>default_wash</code>, or the wash you give with <code>wash=</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

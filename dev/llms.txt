@@ -29,6 +29,7 @@
 - [Outline](python/Outline.llms.md)
 - [Wash](python/Wash.llms.md)
 - [default_wash](python/default_wash.llms.md)
+- [default_wash.glaze](python/default_wash.glaze.llms.md)
 
 ## Python API: Selection Modes
 
