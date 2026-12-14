@@ -429,10 +429,10 @@ class ByState[T: BaseAesthetic]:
         base: Aesthetic for the default/base state (positional).
               MISSING = inherit from library default, None = invisible.
         select: Aesthetic override when region is selected.
-                MISSING = the look of the layer below (in ``Wash()``: none;
+                MISSING = the look of the wash below (in ``Wash()``: none;
                 in ``WashResult.glaze`` or ``aes=``: the wash's), None = no selection effect.
         hover: Aesthetic override when region is hovered.
-               MISSING = the look of the layer below (in ``Wash()``: none;
+               MISSING = the look of the wash below (in ``Wash()``: none;
                in ``WashResult.glaze`` or ``aes=``: the wash's), None = no hover effect.
 
     Examples:
@@ -446,7 +446,7 @@ class ByState[T: BaseAesthetic]:
         ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
         ... )
 
-        >>> # Base only (select/hover come from the layer below)
+        >>> # Base only (select/hover come from the wash below)
         >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 
         ```

@@ -521,7 +521,7 @@ class WashResult:
         True
         """
 
-        def layer(current: Any, new: Any, from_dict: Callable[[dict[str, Any]], Any]) -> Any:
+        def glaze_kind(current: Any, new: Any, from_dict: Callable[[dict[str, Any]], Any]) -> Any:
             new = _normalize_to_by_state(new, from_dict)
             if isinstance(new, MissingType):
                 return current
@@ -529,9 +529,9 @@ class WashResult:
 
         return WashResult(
             WashConfig(
-                shape=layer(self.config.shape, shape, ShapeAesthetic.from_dict),
-                line=layer(self.config.line, line, LineAesthetic.from_dict),
-                text=layer(self.config.text, text, TextAesthetic.from_dict),
+                shape=glaze_kind(self.config.shape, shape, ShapeAesthetic.from_dict),
+                line=glaze_kind(self.config.line, line, LineAesthetic.from_dict),
+                text=glaze_kind(self.config.text, text, TextAesthetic.from_dict),
             )
         )
 
