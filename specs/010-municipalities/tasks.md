@@ -15,29 +15,30 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 **Files:** create `scripts/municipalities/build.sh`, `scripts/municipalities/finish.py`,
 `jp/src/shinymapjp/data/municipalities/` (`<PP>.json` ×47, `13_inset.json`,
 `46_inset.json`, `47_inset.json`, `index.csv`, `NOTICE.md`),
+`scripts/municipalities/SHA256SUMS`,
 `jp/LICENSES/CC-BY-4.0.txt`, `jp/tests/test_municipality_data.py`; modify `Makefile`
 (`municipalities` target), `.gitignore` (`scripts/municipalities/.cache/`),
 `jp/pyproject.toml` (`license = "MIT AND CC-BY-4.0"`, `license-files`, data in the
 wheel).
 
-- [ ] `build.sh` per plan decision 1: download the 47 zips into the cache, check the
+- [X] `build.sh` per plan decision 1: download the 47 zips into the cache, check the
   SHA-256 list committed in the script, one mapshaper run (merge, drop `*000`,
   dissolve, Japan LCC, `interval=100`, `svg-scale=1000`, 2 decimals), and `index.csv`
   from the attributes. mapshaper 0.8.13 through `npx`, as `scripts/sample_maps/`.
-- [ ] `finish.py`: split by prefecture into outlines with names and the contract's
+- [X] `finish.py`: split by prefecture into outlines with names and the contract's
   metadata (plan decisions 6, 8); build `13/46/47_inset.json` with the island groups of
   plan decision 4 (Tokyo inset clips Minamitorishima and Okinotorishima); validate
   (IDs vs `index.csv`, the frame-overlap rule) and fail loudly.
-- [ ] `NOTICE.md`: FR-005 credit, processing done, accuracy note (FR-006), island
+- [X] `NOTICE.md`: FR-005 credit, processing done, accuracy note (FR-006), island
   handling, CC BY 4.0. License text and `pyproject.toml` per plan decision 8.
-- [ ] Tests (unit): every file's IDs equal `index.csv` for its prefecture; the inset
+- [X] Tests (unit): every file's IDs equal `index.csv` for its prefecture; the inset
   files pass `finish.py`'s validation; neighboring files share border coordinates
   (Kinki: joined map has 245 regions, no gaps at a sampled shared border); data folder
   under 8 MB; built wheel lists NOTICE and the license text.
-- [ ] `make municipalities` twice gives identical files.
-- [ ] PR body pictures on pr-assets: Osaka, Hokkaido, Kinki together, Tokyo in three
+- [X] `make municipalities` twice gives identical files.
+- [X] PR body pictures on pr-assets: Osaka, Hokkaido, Kinki together, Tokyo in three
   placements, Kagoshima and Okinawa insets.
-- [ ] Commit `feat(shinymapjp): municipality data from N03 2026 (#76)`.
+- [X] Commit `feat(shinymapjp): municipality data from N03 2026 (#76)`.
 
 ## T002 [US1, US2, US3] `municipalities()`
 
