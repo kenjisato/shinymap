@@ -38,7 +38,7 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 | `jp/tests/test_prefectures.py`, `test_municipality_data.py`, `test_municipalities.py` | tests below; numbers tied to 100 m updated |
 | `jp/README.md` | `source="n03"` and its credit |
 | `docs/vignettes/japan.qmd`, `docs/_figures.py` | Kyushu by prefecture cropped like the municipality map; prefecture borders over Kinki's municipalities |
-| `docs/objects.json`, `CHANGELOG.md` | API entry regenerated; Unreleased: Added, Changed (200 m) |
+| `CHANGELOG.md` | Unreleased: Added |
 | `specs/010-municipalities/plan.md` | decision 1 amended (200 m, this spec) |
 | `dev/SPEC.md` | shinymapjp line: N03 prefecture outlines |
 
