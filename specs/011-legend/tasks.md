@@ -43,7 +43,7 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 - [X] Tests (unit), the color-scale half of the plan's Tests list: square looks equal
   the map's looks for each scale (SC-002); boxes outside the map's viewBox on the Japan
   sample map and a municipality map, same proportions (SC-003); default ticks;
-  `labels=`; "no data"; `side="bottom"`; errors (no scale, two scales); an
+  `labels=`; "no data"; `side="bottom"`; errors (no scale, two scales with a legend; two scales without one draw as before); an
   `output_map` legend following redraws with other scales; no warning from #169's checks;
   payload without `legend=` unchanged (SC-004); `Map(legend=)` replaces
   `output_map(legend=)`.

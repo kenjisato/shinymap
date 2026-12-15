@@ -344,16 +344,37 @@ def test_errors_when_drawn(fill_color, labels, message):
 
 
 @pytest.mark.unit
-def test_two_different_scales_raise_and_the_same_one_twice_does_not():
+def test_two_different_scales_raise_with_a_legend_and_the_same_one_twice_does_not():
     first = scale_qualitative({"a": "x"}, ["a"])
     second = scale_qualitative({"b": "y"}, ["b"])
+    two = Map(OUTLINE, fill_color=first, legend=Legend()).with_fill_color(second)
     with pytest.raises(ValueError, match="two different scale_\\* calls"):
-        Map(OUTLINE, fill_color=first).with_fill_color(second)
+        StillLife(two)
+    output_map("_leg_two", OUTLINE, legend=Legend())
+    with pytest.raises(ValueError, match="two different scale_\\* calls"):
+        _build_payload(
+            Map(fill_color=first).with_fill_color(second), _static_map_params["_leg_two"]
+        )
     builder = Map(OUTLINE, fill_color=first).with_fill_color(scale_qualitative({"a": "x"}, ["a"]))
     assert builder._scale == first.scale
     # A plain dict over the scale keeps the scale
     builder = Map(OUTLINE, fill_color=first).with_fill_color({"b": "red"})
     assert builder._scale == first.scale
+
+
+@pytest.mark.unit
+def test_two_different_scales_without_a_legend_draw_as_before():
+    first = scale_qualitative({"a": "x"}, ["a"])
+    second = scale_continuous({"b": 1.0, "c": 2.0}, ["b", "c"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        pic = StillLife(Map(OUTLINE, fill_color=first).with_fill_color(second))
+        output_map("_leg_two_none", OUTLINE)
+        payload = _build_payload(
+            Map(fill_color=first).with_fill_color(second), _static_map_params["_leg_two_none"]
+        )
+    assert [pic.aes(r)["fill_color"] for r in IDS] == [first["a"], second["b"], second["c"]]
+    assert not any(r.startswith("_legend") for r in payload["regions"])
 
 
 @pytest.mark.unit

@@ -89,6 +89,7 @@ class MapBuilder:
         self._legend: Legend | None = None
         # The scale the fill_color= colors came from, for Legend() (#124)
         self._scale: _Scale | None = None
+        self._two_scales = False  # fill_color= got colors from two different scales
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
@@ -135,10 +136,6 @@ class MapBuilder:
         Args:
             fill_color: Mapping of region ID to color.
 
-        Raises:
-            ValueError: If the colors come from a ``scale_*`` function and the map
-                already has colors from a different one: a legend shows one scale.
-
         Examples:
             ```pycon
             @render_map
@@ -153,17 +150,24 @@ class MapBuilder:
         from .uicore._wash import layer_user_aes
 
         if isinstance(fill_color, _ScaleColors):
-            if self._scale is not None and self._scale != fill_color.scale:
-                raise ValueError(
-                    "fill_color= got colors from two different scale_* calls, so a legend "
-                    "could not tell which one to show. Color the map with one scale_* call "
-                    "over all its regions."
-                )
-            self._scale = fill_color.scale
+            if self._scale is None:
+                self._scale = fill_color.scale
+            elif self._scale != fill_color.scale:
+                self._two_scales = True  # fine, unless a legend has to pick one
         self._fill_color = {**(self._fill_color or {}), **fill_color}
         fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
         self._aes = layer_user_aes(self._aes, fills)
         return self
+
+    def _legend_scale(self) -> _Scale | None:
+        """The scale a legend shows; ValueError if fill_color= had two."""
+        if self._two_scales:
+            raise ValueError(
+                "The legend cannot tell which scale to show: fill_color= got colors from "
+                "two different scale_* calls. Color the map with one scale_* call over all "
+                "its regions, or draw it without legend=."
+            )
+        return self._scale
 
     def with_legend(self, legend: Legend) -> MapBuilder:
         """Draw a legend beside the map (see ``Legend``).
