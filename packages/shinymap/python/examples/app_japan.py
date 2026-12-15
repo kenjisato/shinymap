@@ -91,11 +91,11 @@ _ui_single = ui.card(
             ui.h4("Output Example"),
             ui.div(
                 ui.help_text("Selected ID"),
-                ui.output_text_verbatim("selected_pref_raw", placeholder=True),
+                ui.output_code("selected_pref_raw"),
             ),
             ui.div(
                 ui.help_text("Selected prefecture:"),
-                ui.output_text_verbatim("selected_pref_display", placeholder=True),
+                ui.output_code("selected_pref_display"),
             )
         ),
     ),
@@ -103,12 +103,12 @@ _ui_single = ui.card(
 
 
 def _server_single(input, output, session):
-    @render.text
+    @render.code
     def selected_pref_raw():
         value = input.selected_pref()
         return  value if value is not None else "None"
     
-    @render.text
+    @render.code
     def selected_pref_display():
         code = input.selected_pref()
         if code:
@@ -155,11 +155,11 @@ _ui_multi = ui.card(
             ui.layout_columns(
                 ui.div(
                     ui.help_text("Selected IDs:"),
-                    ui.output_text_verbatim("multi_pref_raw", placeholder=True),
+                    ui.output_code("multi_pref_raw"),
                 ),
                 ui.div(
                     ui.help_text("Selected Prefectures:"),
-                    ui.output_text_verbatim("multi_pref_display", placeholder=True),
+                    ui.output_code("multi_pref_display"),
                 )
             )
             
@@ -170,11 +170,11 @@ _ui_multi = ui.card(
 
 def _server_multi(input, output, session):
 
-    @render.text
+    @render.code
     def multi_pref_raw():
         return pformat(input.multi_pref(), width=15)
     
-    @render.text
+    @render.code
     def multi_pref_display():
         pref_names = [PREF_NAMES_JA[p] for p in input.multi_pref()]
         return "\n".join(pref_names)
@@ -216,8 +216,8 @@ _ui_count = ui.card(
             ui.h4("Output Example"),
             ui.input_action_button("reset_counts", "Reset Counts"),
             ui.layout_columns(
-                ui.output_text_verbatim("count_raw"),
-                ui.output_text_verbatim("count_by_name", placeholder=True)
+                ui.output_code("count_raw", placeholder=False),
+                ui.output_code("count_by_name")
             )
         ),
     ),
@@ -226,11 +226,11 @@ _ui_count = ui.card(
 
 def _server_count(input, output, session):
     
-    @render.text
+    @render.code
     def count_raw():
         return pformat(input.visit_counts(), width=15)
     
-    @render.text
+    @render.code
     def count_by_name():
         _counts = input.visit_counts()
         _count_table = [f"{PREF_NAMES_JA[k]}: {v}" for k, v in _counts.items()]
@@ -273,7 +273,7 @@ _ui_regions = ui.card(
         ui.TagList(
             ui.h4("Input Example"),
             ui.input_action_button("shuffle_value", "Shuffle Values"),
-            ui.output_text_verbatim("pref_to_category", placeholder=True)
+            ui.output_code("pref_to_category")
         ),
         ui.TagList(
             ui.h4("Output Map"),
@@ -310,7 +310,7 @@ def _server_regions(input, output, session):
             {k: v for k, v in zip(PREF_NAMES_JA, random.choices(_colors, k=len(PREF_NAMES_JA)))}
         )
 
-    @render.text
+    @render.code
     def pref_to_category():
         return pformat(pref_categories(), width=30)
 

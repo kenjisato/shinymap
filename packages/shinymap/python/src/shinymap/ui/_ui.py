@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
 # The library's default look for input_map/output_map; the browser has no defaults of
 # its own beyond a neutral fallback (DEFAULT_AESTHETIC_VALUES in types.ts). A custom
-# Wash() falls back to these for hover, not for select.
+# Wash() starts blank; default_wash.glaze() starts from this look (#170).
 default_wash = Wash(
     shape=aes.ByState(
         base=aes.Shape(
@@ -58,9 +58,12 @@ default_wash = Wash(
             stroke_width=PARENT.stroke_width + 0.5,
         ),
     ),
-    line=aes.Line(
-        stroke_color="#94a3b8",  # slate-400
-        stroke_width=0.5,
+    line=aes.ByState(
+        base=aes.Line(
+            stroke_color="#94a3b8",  # slate-400
+            stroke_width=0.5,
+        ),
+        hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
     ),
     text=aes.Text(
         fill_color="#1e293b",  # slate-800

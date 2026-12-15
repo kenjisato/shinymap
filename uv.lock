@@ -1307,7 +1307,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "colour-science", marker = "extra == 'demo'", specifier = ">=0.4.7" },
-    { name = "shiny", specifier = ">=1.4.0" },
+    { name = "shiny", specifier = ">=1.7.0" },
     { name = "shiny-querynav", marker = "extra == 'demo'", specifier = ">=0.1.0" },
     { name = "svg-py", specifier = ">=1.9.0,<2.0.0" },
 ]

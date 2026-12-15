@@ -57,14 +57,14 @@ _ui_count_unlimited = ui.card(
         ui.div(
             ui.h4("Output Example"),
             ui.help_text("Click counts:"),
-            ui.output_text_verbatim("count_unlimited_output", placeholder=True),
+            ui.output_code("count_unlimited_output"),
         ),
     ),
 )
 
 
 def _server_count_unlimited(input, output, session):
-    @render.text
+    @render.code
     def count_unlimited_output():
         value = input.count_unlimited() or {}
         counts_str = ", ".join([f"{id}: {count}" for id, count in value.items() if count > 0])
@@ -111,14 +111,14 @@ _ui_hue_cycle = ui.card(
         ui.div(
             ui.h4("Output Example"),
             ui.help_text("Current states (0-3):"),
-            ui.output_text_verbatim("count_cycle_output", placeholder=True),
+            ui.output_code("count_cycle_output"),
         ),
     ),
 )
 
 
 def _server_hue_cycle(input, output, session):
-    @render.text
+    @render.code
     def count_cycle_output():
         value = input.count_cycle() or {}
         state_names = ["state 0", "state 1", "state 2", "state 3"]
@@ -165,14 +165,14 @@ _ui_max_selection = ui.card(
         ui.div(
             ui.h4("Output Example"),
             ui.help_text("Selected (max 2):"),
-            ui.output_text_verbatim("limited_output", placeholder=True),
+            ui.output_code("limited_output"),
         ),
     ),
 )
 
 
 def _server_max_selection(input, output, session):
-    @render.text
+    @render.code
     def limited_output():
         selected = input.limited()  # Returns list of strings
         if selected:

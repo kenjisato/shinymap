@@ -26,14 +26,14 @@ def input_map_module_ui():
             mode=Single(),
             tooltips=TOOLTIPS,
         ),
-        ui.output_text_verbatim("selection_info"),
+        ui.output_code("selection_info", placeholder=False),
     )
 
 
 @module.server
 def input_map_module_server(input, output, session):
     @output
-    @render.text
+    @render.code
     def selection_info():
         val = input.map()
         if not val:
@@ -56,7 +56,7 @@ def output_map_module_ui():
             mode=Display(clickable=True),
             tooltips=TOOLTIPS,
         ),
-        ui.output_text_verbatim("click_info"),
+        ui.output_code("click_info", placeholder=False),
     )
 
 
@@ -78,7 +78,7 @@ def output_map_module_server(input, output, session):
         last_clicked.set(clicked_id)
 
     @output
-    @render.text
+    @render.code
     def click_info():
         count = click_count()
         clicked = last_clicked()
