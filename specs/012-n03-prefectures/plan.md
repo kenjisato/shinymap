@@ -4,7 +4,7 @@
 
 **Architecture:** As spec 010: the maintainer build (`scripts/municipalities/`) makes every file once; the package ships JSON and a loader. mapshaper dissolves the simplified municipalities by prefecture, keeping each distant island group as its own part; `finish.py` moves those parts with the same transforms as the municipality insets. shinymap itself is not changed.
 
-**Status:** Draft 2026-12-15.
+**Status:** Approved 2026-12-15.
 
 **Spec:** [spec.md](spec.md). API: [contracts/api.md](contracts/api.md). Measurements: #223 comment of 2026-12-15 (sizes at 100/200/300 m, comparison pictures).
 
