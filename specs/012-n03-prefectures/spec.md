@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Clarified 2026-12-15 (API form: `prefectures(source="n03")`; all N03 data simplified at 200 m to stay within the size limit)
 
 **Input**: #223. Prefecture outlines dissolved from N03 2026 in the same run as the municipality maps (spec 010), so their borders and coordinates match `municipalities()` exactly. `prefectures()` from Natural Earth stays as it is. 0.5.0 if possible (user, 2026-12-15).
 
@@ -62,7 +62,8 @@ A teacher colors Kinki's municipalities and wants the prefecture borders drawn t
 - **FR-004**: `distant_islands` MUST take the same values and follow the same rules as in `municipalities()`.
 - **FR-005**: The metadata MUST carry the same credit, edition and accuracy note as the municipality maps (spec 010 FR-005, FR-006).
 - **FR-006**: `prefectures()` without the new option MUST stay unchanged (Natural Earth, no credit needed).
-- **FR-007**: The API form is [NEEDS CLARIFICATION: an option on `prefectures()`, as spec 009 FR-005 foresaw ("a later detailed version (N03) can be an option of the same function"), or a new function?].
+- **FR-007**: The outlines are an option of `prefectures()`: `prefectures(source="n03")`, as spec 009 FR-005 foresaw (user's decision, 2026-12-15). The default source stays Natural Earth.
+- **FR-009**: The municipality maps MUST be rebuilt at 200 m with every spec 010 requirement still met (IDs, borders shared between prefectures, insets, whole cities).
 - **FR-008**: The docs MUST show a runnable example of a regional prefecture map matched to a municipality map, and of prefecture borders over a municipality map, with pictures; the API reference lists the new API (constitution VII).
 
 ## Success Criteria *(mandatory)*
@@ -71,7 +72,7 @@ A teacher colors Kinki's municipalities and wants the prefecture borders drawn t
 
 - **SC-001**: For each of the 47 prefectures, the outline's view box equals its municipality map's view box.
 - **SC-002**: Every vertex of each prefecture's border is a vertex of its municipalities' outer border (checked by a test).
-- **SC-003**: The installed data stays within the size limit: [NEEDS CLARIFICATION: the outlines add about 1.6 MB (0.5 MB compressed); the data folder is 6.8 MB and spec 010 set its limit at 8 MB. Raise the limit to 10 MB, or find space elsewhere?].
+- **SC-003**: The data folder stays under spec 010's 8 MB limit. To make room, all N03 data, municipalities included, is simplified at 200 m instead of 100 m (user's decision, 2026-12-15, after comparing 100, 200 and 300 m on #223: borders at 100 m are finer than coloring needs).
 
 ## Assumptions
 
