@@ -35,14 +35,14 @@ create `jp/src/shinymapjp/data/municipalities/prefectures.json`,
 `prefectures_inset.json`, `prefectures_inset_list.json`; modify
 `jp/tests/test_municipality_data.py`.
 
-- [ ] Tests first: the three files exist; part IDs are `<code>` or `<code>:<group>`;
+- [X] Tests first: the three files exist; part IDs are `<code>` or `<code>:<group>`;
   every prefecture border vertex is among its municipalities' vertices (SC-002, a
   sample incl. 13 and 46); moved parts match the moved municipalities' boxes; frames
   equal the municipality files' frames; data folder under 8 MB.
-- [ ] `finish.py --groups-csv`, the join and prefecture dissolve in `build.sh` (plan
+- [X] `finish.py --groups-json` and the prefecture dissolve in `build.sh` (plan
   decision 2); moves, the Minamitorishima clip and the files in `finish.py` (plan
   decisions 3, 4); validation fails loudly.
-- [ ] `make municipalities` twice gives identical files.
+- [X] `make municipalities` twice gives identical files.
 
 ## T003 [US1, US2, US3] `prefectures(source="n03")`
 

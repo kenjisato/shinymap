@@ -26,6 +26,10 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
 - The `<PP>_wholes.json` files hold each designated city as one region, and Tokyo's 23
   special wards as one region (特別区部, `13100`), dissolved from the simplified wards. Their
   codes and names are e-Stat's.
+- `prefectures.json` holds each prefecture as one region, dissolved from the simplified
+  municipalities, with each distant island group as a separate part;
+  `prefectures_inset.json` and `prefectures_inset_list.json` hold those parts moved as in
+  the inset files. Prefecture names are `N03_001`; the English names are Natural Earth's.
 
 Built by `scripts/municipalities/build.sh` in the shinymap repository.
 
