@@ -21,7 +21,7 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 ## Design decisions
 
 1. **200 m for everything (FR-009, SC-003).** `build.sh` changes `interval=100` to `interval=200`; every municipality, wholes and inset file is regenerated. Measured on 2026-12-15: municipalities 5.9 → 3.4 MB of SVG, prefecture outlines 0.8 MB, so the data folder drops from 6.8 MB to about 4.8 MB. Spec 010 plan decision 1 and NOTICE ("100 m tolerance") are amended in the same task. The inset positions (`INSETS`, `INSETS_IN_A_LIST`) depend on boxes, not detail; `finish.py`'s frame checks confirm them on the new data.
-2. **Dissolve with island groups apart.** A prefecture region must not show borders between its municipalities, but its distant island groups must move like the municipality insets. So mapshaper dissolves by a key: the prefecture code, or `<code>:<group>` for a municipality in a distant island group. The group codes live once in `finish.py` (`ISLAND_GROUPS`); `build.sh` first runs `finish.py --groups-csv` to write them as a CSV that mapshaper joins. The dissolve runs after `-simplify`, as for the wholes, so prefecture borders reuse the municipalities' vertices (FR-003, SC-002).
+2. **Dissolve with island groups apart.** A prefecture region must not show borders between its municipalities, but its distant island groups must move like the municipality insets. So mapshaper dissolves by a key: the prefecture code, or `<code>:<group>` for a municipality in a distant island group. The group codes live once in `finish.py` (`ISLAND_GROUPS`); `build.sh` first runs `finish.py --groups-json` and uses the mapping in mapshaper's key expression. The dissolve runs after `-simplify`, as for the wholes, so prefecture borders reuse the municipalities' vertices (FR-003, SC-002).
 3. **Same moves, same frames.** `finish.py` moves each group part with the group's `INSETS` or `INSETS_IN_A_LIST` transform and applies the Minamitorishima clip (`INSET_DROP_EAST_OF`) to the Ogasawara part, exactly as it does for the municipalities. Frames are not recomputed: the prefecture variant reuses the `_inset_frames` overlay of the matching municipality file, so view boxes are equal by construction (SC-001).
 4. **Files.** `data/municipalities/prefectures.json` (all 47, in place; island-group parts as separate regions `13:伊豆諸島` etc.), `prefectures_inset.json` (the moved parts for 13, 46, 47 alone), `prefectures_inset_list.json` (Tokyo's moved parts for a list). The loader joins parts into one region per code; the part IDs never reach the user.
 5. **Loader rules.** `source="n03"` follows `municipalities()` exactly: one code with `"inset"` uses that prefecture's single-inset parts and frames; a list moves only Tokyo's groups; `"omit"` drops the group parts; `"in_place"` keeps them. The view box is computed the same way as `municipalities()` does for the same arguments; a test compares them for all 47 and all three values. Names: `"ja"` from N03, `"en"` from the Natural Earth map's names (same codes). Metadata: the municipality maps' credit, edition, accuracy note and license.
@@ -31,8 +31,8 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 
 | File | Change |
 |---|---|
-| `scripts/municipalities/build.sh` | `interval=200`; group CSV, join, prefecture dissolve, `prefs` output |
-| `scripts/municipalities/finish.py` | `--groups-csv`; prefecture parts, moves, validation, the three files |
+| `scripts/municipalities/build.sh` | `interval=200`; group mapping, prefecture dissolve, `prefs` output |
+| `scripts/municipalities/finish.py` | `--groups-json`; prefecture parts, moves, validation, the three files |
 | `jp/src/shinymapjp/data/municipalities/*` | regenerated at 200 m; three new files; NOTICE |
 | `jp/src/shinymapjp/_prefectures.py` | `pref`, `source`, `distant_islands`; N03 branch |
 | `jp/tests/test_prefectures.py`, `test_municipality_data.py`, `test_municipalities.py` | tests below; numbers tied to 100 m updated |
