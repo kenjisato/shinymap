@@ -82,6 +82,8 @@ class MapBuilder:
         self._view_box = view_box
         self._aes: AesType = None
         self._layers: Mapping[str, list[str] | None] | None = None
+        # Region IDs given to fill_color=, kept to check them by name (#169)
+        self._fill_color: dict[str, str] | None = None
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
@@ -139,6 +141,7 @@ class MapBuilder:
         from .aes._core import ByGroup, ShapeAesthetic
         from .uicore._wash import layer_user_aes
 
+        self._fill_color = {**(self._fill_color or {}), **fill_color}
         fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
         self._aes = layer_user_aes(self._aes, fills)
         return self
