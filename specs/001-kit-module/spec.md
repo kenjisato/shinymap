@@ -23,7 +23,7 @@ requires knowledge of the JSON format.
 | sketch | `python -m shinymap.kit.sketch [-f FILE]` | Interactive Shiny app: relabel, merge, assign layers, mark lines, export JSON + reproducible Python code |
 | review | `python -m shinymap.kit.review [-f FILE]` | Read-only Shiny app: validate a converted outline before use |
 
-Public API: `apply_mapping()`, `generate_code()`, `describe()`, `glaze()`.
+Public API: `apply_mapping()`, `generate_code()`, `describe()`, `trace()`.
 
 ## User Stories
 
