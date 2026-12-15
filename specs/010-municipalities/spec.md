@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Approved 2026-12-13 (island placement: all three, FR-011); amended 2026-12-14 (several prefectures in one map, US2, FR-012)
+**Status**: Approved 2026-12-13 (island placement: all three, FR-011); amended 2026-12-14 (several prefectures in one map, US2, FR-012); amended 2026-12-15 (whole cities, FR-013; insets in a list, FR-011)
 
 **Input**: Carved out of #76. Municipality maps for shinymapjp from 国土数値情報 行政区域 N03, 2026 edition (2026-01-01, approval R 7JHf 351, CC BY 4.0). Unblocked by #179's decision: no GSI inquiry; conditions are a credit with processing wording plus the N03 approval number, a note that the maps are not for surveying or positional accuracy, and the 2026 edition. One function per map style (009 FR-005: municipalities get their own function). Region IDs are 5-digit 地方公共団体コード (N03_007), wards for designated cities. Simplified, projected screen coordinates (no lat/long), SVG paths in shinymap's outline JSON. Target scale is at most a few hundred clickable regions per map.
 
@@ -88,7 +88,7 @@ A student app asks the user to click their home municipality.
   - **inset** (default): each distant group is drawn in a framed inset near the mainland, as Okinawa is in `prefectures()`;
   - **true positions**: everything where it is;
   - **leave out**: municipalities lying wholly in a distant group are not regions; the docs say which ones.
-  Which island groups count as distant is a fixed, documented list per prefecture, set in the plan. For prefectures with none, the three choices give the same map. Insets are for a single prefecture: when several prefectures are asked for and one of them has distant groups, inset is an error that names the other two choices (user's decision, 2026-12-14).
+  Which island groups count as distant is a fixed, documented list per prefecture, set in the plan. For prefectures with none, the three choices give the same map. Inset is the default for a map of several prefectures too: each inset frame stays clear of every other prefecture, so no list collides. Tokyo's groups, which beside Tokyo would lie over Chiba, are then placed south of the Boso Peninsula (user's decision, 2026-12-15, replacing the 2026-12-14 error).
 - **FR-013**: One choice MUST say which wards are regions, so a map matches a table at e-Stat's levels (user's decision, 2026-12-15):
   - **all wards** (default): designated cities as their wards, Tokyo's 23 special wards each;
   - **special wards only**: each designated city is one region with its city code (`"27100"` 大阪市); Tokyo's special wards stay separate, since each is a municipality;

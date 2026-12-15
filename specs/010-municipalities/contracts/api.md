@@ -17,7 +17,7 @@ def municipalities(
   - `"inset"`: each group moved next to the mainland, inside a frame (`_inset_frames` overlay).
   - `"in_place"`: true positions, no frames.
   - `"omit"`: municipalities wholly in a distant group are not regions.
-  - With a list: `"inset"` raises `ValueError` if the list includes 13, 46 or 47 (insets are single-prefecture); otherwise it equals `"in_place"`.
+  - With a list, `"inset"` also works: Kagoshima's and Okinawa's frames are where they are alone; Tokyo's move south of the Boso Peninsula, clear of Chiba. A list without 13, 46 or 47 gives the same map for all three values.
 - `wards`: which wards are regions (FR-013); codes match e-Stat's.
   - `"all"`: designated cities as their wards (`"27128"`), Tokyo's special wards each (`"13101"`).
   - `"special"`: each designated city one region (`"27100"` 大阪市); special wards each.
