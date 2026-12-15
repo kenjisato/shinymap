@@ -53,7 +53,7 @@ osaka.metadata["names"]["ja"]["27128"]          # '大阪市中央区'
 tokyo = municipalities("13", islands="omit")    # 23 wards, Tama, no Izu/Ogasawara
 kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # 245 regions
 osaka_view = osaka.viewbox()                    # view_box= that zooms kinki to Osaka
-municipalities("27", wards="special")          # 大阪市 27100 and 堺市 27140 whole, 49 regions
+municipalities("27", wards="special")          # 大阪市 27100 and 堺市 27140 whole, 43 regions
 municipalities("13", wards="none")             # 特別区部 13100 as one region
 app_ui = ui.page_fixed(output_map("pop_map", osaka))
 ```

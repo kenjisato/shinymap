@@ -36,6 +36,9 @@ done
 # All of Japan in one run, so every prefecture shares one projection and one simplification and
 # shared borders stay identical on both sides (plan decisions 1-3). Codes ending in 000 are
 # 所属未定地, not municipalities. 1 SVG unit = 1 km (svg-scale is metres per unit).
+# PARENT names the whole a ward belongs to: its designated city, or 特別区部 for Tokyo's 23
+# special wards. The wholes are dissolved from the simplified wards, so their borders match
+# their neighbors' (plan decision 11).
 mapshaper -i "${SHP[@]}" combine-files encoding=utf8 \
   -merge-layers force \
   -filter '!N03_007.endsWith("000")' \
@@ -44,9 +47,13 @@ mapshaper -i "${SHP[@]}" combine-files encoding=utf8 \
   -simplify interval=100 keep-shapes \
   -clean \
   -rename-layers japan \
-  -o "$WORK/japan.svg" id-field=N03_007 svg-scale=1000 precision=0.01 force \
-  -filter-fields N03_007,N03_001,N03_004,N03_005 \
-  -o "$WORK/japan_names.csv" force
+  -each 'PARENT = N03_005 ? N03_004 : (N03_001 == "東京都" && N03_004.endsWith("区") ? "特別区部" : "")' \
+  -filter 'PARENT != ""' + name=wholes \
+  -dissolve PARENT \
+  -each 'N03_007 = PARENT' \
+  -o "$WORK/japan.svg" target=japan,wholes id-field=N03_007 svg-scale=1000 precision=0.01 force \
+  -filter-fields N03_007,N03_001,N03_004,N03_005,PARENT target=japan \
+  -o "$WORK/japan_names.csv" target=japan force
 
 cd "$HERE/../.."  # repo root
 uv run --package shinymapjp python -I "$HERE/finish.py" "$WORK"

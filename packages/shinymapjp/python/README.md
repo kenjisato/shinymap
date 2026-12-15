@@ -9,9 +9,11 @@ one function per map style:
 - `prefectures()`: the prefectures at their true shapes, with Okinawa in an inset
   frame (shinymap's `japan` sample map).
 - `municipalities(pref)`: the municipalities (市区町村) of one prefecture, or of a list
-  of prefectures as one map, keyed by 5-digit 地方公共団体コード; designated cities by
-  ward. Tokyo, Kagoshima and Okinawa put their distant islands in framed insets by
-  default (`islands="in_place"` or `"omit"` for the other placements).
+  of prefectures as one map, keyed by 5-digit 地方公共団体コード. Designated cities are
+  drawn by ward; `wards="special"` draws each as one city, and `wards="none"` also
+  joins Tokyo's 23 special wards into 特別区部 (`"13100"`), matching e-Stat's levels.
+  Tokyo, Kagoshima and Okinawa put their distant islands in framed insets by default
+  (`islands="in_place"` or `"omit"` for the other placements).
 
 ```python
 from shinymap import input_map
@@ -24,6 +26,7 @@ from shinymapjp import municipalities
 
 input_map("city", municipalities("27"), mode="single")    # value: "27128" for 大阪市中央区
 kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # one map, 245 regions
+municipalities("27", wards="special")                     # 大阪市 "27100", 堺市 "27140"
 ```
 
 Region IDs are the JIS X 0401 prefecture codes `"01"` to `"47"` on both prefecture
