@@ -37,7 +37,7 @@ A student colors municipalities by the party of their mayor, or prefectures by r
 
 **Acceptance Scenarios**:
 
-1. **Given** a map colored by category, **When** the author asks for a legend from the same categories, **Then** each category has one square in its color and its name, in the order the author gave.
+1. **Given** a map colored by category, **When** the author asks for a legend from the same categories, **Then** each category has one square in its color and its name, in the order the colors were assigned.
 
 ### User Story 3 - Key for a Count or Cycle input (Priority: P2)
 
@@ -67,8 +67,8 @@ A survey map asks students to click prefectures they have visited once, twice, t
 - **FR-001**: An author MUST be able to add a legend to a map shown in an app, and to a static figure drawn by `StillLife`.
 - **FR-002**: The legend MUST be drawn outside the map's own area, by growing the drawing area on one side, so it never overlaps the map's regions, insets or frames. The author chooses the side: right (default) or bottom.
 - **FR-003**: Its squares MUST be drawn the way the map draws a region in that state or color, so the key matches the map.
-- **FR-004**: A value-scale legend MUST come from the same range and palette that colored the map; the author does not enter them twice. It shows the color strip, value labels (by default the range's ends and a few round values between; or labels the author gives), and a "no data" square when regions lack a value.
-- **FR-005**: A category legend MUST come from the same category-to-color mapping that colored the map, one entry per category, in the author's order.
+- **FR-004**: A value-scale legend (sequential, continuous or diverging) MUST come from the same range and palette that colored the map; the author does not enter them twice. It shows the color strip, value labels (by default the range's ends and a few round values between; or labels the author gives), and a "no data" square when regions lack a value.
+- **FR-005**: A category legend MUST come from the same category-to-color mapping that colored the map, one entry per category, in the order the colors were assigned.
 - **FR-006**: A Count or Cycle legend MUST come from the input's own mode and look: one entry per value the input can take, labeled with the value or with names the author gives.
 - **FR-007**: Text and squares MUST be sized relative to the map's size, so the same call gives a legend of the same proportion on any map.
 - **FR-008**: When the app redraws the map with new colors, the legend MUST change with them.
