@@ -63,9 +63,7 @@ def _list_maps(**override: str) -> dict[str, Outline]:
 
 
 def test_list_insets_clear_all_of_japan() -> None:
-    assert finish.LIST_INSET_FILES == {
-        "13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"
-    }  # fmt: skip
+    assert finish.LIST_INSET_FILES == {"13": "13_inset_list.json"}
     finish.check_list_frames(_list_maps())
 
 

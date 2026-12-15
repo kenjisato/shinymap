@@ -73,13 +73,14 @@ wheel).
 ## T004 [US2] Insets in a list
 
 Spec FR-011 (amended 2026-12-15), plan decisions 4 and 5. `islands="inset"` works with a
-list; Tokyo's groups get a second placement south of the Boso Peninsula.
+list; only Tokyo's groups move, to a second placement south of the Boso Peninsula.
+Kagoshima's and Okinawa's stay in place in a list.
 
-- [X] Tests first: Kanto (`08`–`14`) and Kyushu with Okinawa (`40`–`47`) with `"inset"`:
-  same IDs as `"in_place"`, one `_inset_frames` overlay with a frame per group, each frame
-  clear of the boxes of regions outside its group.
-- [X] `finish.py`: list placement for 13, `13_inset_list.json`; list frames checked against
-  all of Japan (46 and 47 inset files too).
+- [X] Tests first: Kanto (`08`–`14`) with `"inset"`: same IDs as `"in_place"`, one
+  `_inset_frames` overlay with a frame per Tokyo group, each frame clear of the boxes of
+  regions outside its group. Kyushu with Okinawa (`40`–`47`): `"inset"` equals `"in_place"`.
+- [X] `finish.py`: list placement for 13, `13_inset_list.json`; its frames checked against
+  all of Japan.
 - [X] Loader and docstring; README if it mentions the error.
 - [X] PR body picture on pr-assets: Kanto with `"inset"`.
 - [X] Commit `feat(shinymapjp): island insets in a map of several prefectures (#76)`.

@@ -101,14 +101,14 @@ def _overlaps(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-@pytest.mark.parametrize("prefs", [KANTO, KYUSHU_OKINAWA, ["13", "46", "47"]])
-def test_insets_in_a_list(prefs: list[str]) -> None:
+@pytest.mark.parametrize("prefs", [KANTO, ["13", "46", "47"]])
+def test_in_a_list_only_tokyos_groups_move(prefs: list[str]) -> None:
     inset = municipalities(prefs)
     in_place = municipalities(prefs, islands="in_place")
     assert _ids(inset) == _ids(in_place) == set().union(*(INDEX[p] for p in prefs))
     assert inset.overlay_ids() == ["_inset_frames"]
     assert "_inset_frames" in inset.metadata["lines_as_path"]
-    groups = list(inset.metadata["island_groups"].values())
+    groups = [c for c in inset.metadata["island_groups"].values() if c[0].startswith("13")]
     frames = _frames(inset)
     assert len(frames) == len(groups)
     for codes, frame in zip(groups, frames, strict=True):
@@ -120,10 +120,11 @@ def test_insets_in_a_list(prefs: list[str]) -> None:
                 assert not _overlaps(frame, box), (frame, rid)
 
 
-def test_a_list_without_island_prefectures_has_no_frames() -> None:
-    kinki = municipalities(KINKI)
-    assert kinki.overlay_ids() == []
-    assert kinki.to_dict() == municipalities(KINKI, islands="in_place").to_dict()
+@pytest.mark.parametrize("prefs", [KINKI, KYUSHU_OKINAWA])
+def test_a_list_without_tokyo_has_no_frames(prefs: list[str]) -> None:
+    inset = municipalities(prefs)
+    assert inset.overlay_ids() == []
+    assert inset.to_dict() == municipalities(prefs, islands="in_place").to_dict()
 
 
 def test_kanto_with_insets_is_compact() -> None:

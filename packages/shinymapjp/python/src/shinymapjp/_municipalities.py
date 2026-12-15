@@ -9,15 +9,14 @@ from typing import Any, Literal, get_args
 
 from shinymap.outline import Outline
 from shinymap.outline._regions import Regions
-from shinymap.svg import Path as SvgPath
 
 Islands = Literal["inset", "in_place", "omit"]
 Wards = Literal["all", "special", "none"]
 
 PREF_CODES = [f"{i:02d}" for i in range(1, 48)]
 _INSET_PREFS = ("13", "46", "47")  # the prefectures with distant island groups
-# Insets in a map of several prefectures: Tokyo's alone would lie over Chiba (plan decision 4).
-_LIST_INSETS = {"13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"}
+# In a map of several prefectures only Tokyo's groups move; alone they would lie over Chiba.
+_LIST_INSETS = {"13": "13_inset_list.json"}
 _FRAMES = "_inset_frames"
 _SPECIAL_WARDS = "13100"  # 特別区部, Tokyo's 23 special wards as one
 
@@ -101,8 +100,8 @@ def municipalities(
 
     - `"inset"`: each group moved near the mainland inside a frame. Tokyo's groups
       are drawn smaller, and its inset map leaves out Minamitorishima. In a list,
-      Tokyo's groups sit south of the Boso Peninsula instead, clear of Chiba; no
-      frame overlaps another prefecture.
+      only Tokyo's groups move, south of the Boso Peninsula and clear of Chiba;
+      Kagoshima's and Okinawa's stay where they are.
     - `"in_place"`: everything where it is.
     - `"omit"`: the municipalities of the island groups are not regions.
 
@@ -157,13 +156,11 @@ def municipalities(
     names: dict[str, str] = {}
     groups: dict[str, list[str]] = {}
     ward_lists: dict[str, list[str]] = {}
-    frames: list[str] = []
     metadata: dict[str, Any] = {}
     for code in codes:
         listed = _LIST_INSETS.get(code) if islands == "inset" else None
         part = Outline.from_dict(_load(listed or f"{code}.json"))
-        frames += [str(e.d) for e in part.regions.get(_FRAMES, [])]  # type: ignore[union-attr]
-        regions.update({k: v for k, v in part.regions.items() if k != _FRAMES})
+        regions.update(part.regions)
         names.update(part.metadata["names"]["ja"])
         groups.update(part.metadata.get("island_groups", {}))
         ward_lists.update(part.metadata.get("wards", {}))
@@ -182,10 +179,8 @@ def municipalities(
         metadata["wards"] = ward_lists
     else:
         metadata.pop("wards", None)
-    if frames:  # one overlay holding every prefecture's frames
-        regions[_FRAMES] = [SvgPath(d=" ".join(frames))]  # type: ignore[arg-type]  # str is accepted
     outline = Outline(regions=Regions(regions), metadata=metadata)
-    if frames:
+    if _FRAMES in regions:  # only Tokyo's groups move in a list
         outline = outline.set_overlays([_FRAMES]).path_as_line(_FRAMES)
     if wards != "all":
         outline = _merge_wards(outline, wards)

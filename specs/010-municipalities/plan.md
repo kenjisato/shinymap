@@ -28,8 +28,8 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
    - Okinawa: 先島 `47207 47214 47375 47381 47382`; 大東 `47357 47358`.
    - Shift (and, where needed, scale) values are chosen by looking at the renders, and checked by the frame-overlap rule (the sample maps' rule: a padded bounding-box rectangle per group as the `_inset_frames` overlay; the build fails if a frame overlaps another region's box).
    - Files: `<PP>.json` is true positions for every prefecture. `<PP>_inset.json` exists for 13, 46 and 47 only. `omit` needs no file: the loader drops the group codes.
-   - In a list (amended 2026-12-15), frames must also clear every other prefecture's regions and the other prefectures' frames. 46 and 47 already do; Tokyo's alone-placement lies over Chiba, so `13_inset_list.json` places the same groups at the same scales south of the Boso Peninsula. `finish.py` checks the list frames against all of Japan.
-5. **Several prefectures.** The loader joins the regions and names of the requested files; the viewBox comes from the joined coordinates (`Outline.viewbox()`), so `omit` also fits the mainland. With `islands="inset"` it loads `13_inset_list.json`, `46_inset.json` and `47_inset.json` for those prefectures and joins their `_inset_frames` into one overlay (FR-011).
+   - In a list (amended 2026-12-15), only Tokyo's groups move; 46 and 47 stay in place. Tokyo's alone-placement lies over Chiba, so `13_inset_list.json` places the same groups at the same scales south of the Boso Peninsula, and `finish.py` checks its frames against every region of Japan.
+5. **Several prefectures.** The loader joins the regions and names of the requested files; the viewBox comes from the joined coordinates (`Outline.viewbox()`), so `omit` also fits the mainland. With `islands="inset"` it loads `13_inset_list.json` for Tokyo and the true-position files for the rest (FR-011).
 6. **Names** are `N03_004` + `N03_005` (`大阪市中央区`). Hokkaido's two 泊村 keep the same name; codes are the IDs. No English names.
 7. **Index for tests.** The build also writes `data/municipalities/index.csv` (code, prefecture, name) straight from N03's attributes, independent of the geometry. The tests compare each map's region IDs against it (SC-001).
 8. **Credit and license (FR-005–FR-007).**
@@ -65,7 +65,7 @@ Unit (`-m unit`):
 
 - For all 47 prefectures, the map's region IDs equal `index.csv`'s codes for that prefecture; IDs are 5 digits starting with the prefecture code (SC-001).
 - A list joins: `municipalities(["25", …, "30"])` has the union of the six prefectures' IDs, 245 in all, and its viewBox contains each prefecture's own.
-- For 13, 46, 47: `in_place` has no overlay; `omit` lacks exactly the island-group codes; `inset` has the `_inset_frames` overlay and the same IDs as `in_place`. A list with one of them and `"inset"` has the moved groups, one frame per group, and frames clear of every other region's box.
+- For 13, 46, 47: `in_place` has no overlay; `omit` lacks exactly the island-group codes; `inset` has the `_inset_frames` overlay and the same IDs as `in_place`. A list with 13 and `"inset"` has Tokyo's groups moved, one frame per group, and frames clear of every other region's box; with 46 or 47 and not 13, it equals `"in_place"`.
 - For the other prefectures, every `islands` value returns the same map.
 - Metadata has every contract key; `credit` contains `R 7JHf 351` and `2026年1月1日時点`.
 - Bad `pref` (`"48"`, `"1"`, `27`, `[]`, `["27", "27"]`) raises `ValueError`.

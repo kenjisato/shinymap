@@ -77,10 +77,10 @@ INSETS: dict[str, dict[str, tuple[float, float, float]]] = {
     "46": {"奄美群島": (1.0, 782.0, 1748.0)},
     "47": {"先島諸島": (1.0, 137.0, 1985.0), "大東諸島": (1.0, 595.0, 2000.0)},
 }
-# In a map of several prefectures, frames must clear every prefecture: Tokyo's groups move
-# south of the Boso Peninsula, since beside Tokyo they lie over Chiba (plan decision 4).
+# In a map of several prefectures only Tokyo's groups move, south of the Boso Peninsula, since
+# beside Tokyo they lie over Chiba; Kagoshima's and Okinawa's stay in place (plan decision 4).
 INSETS_IN_A_LIST = {"13": {"伊豆諸島": (0.5, 1724.0, 1245.0), "小笠原諸島": (0.35, 1768.0, 1245.0)}}
-LIST_INSET_FILES = {"13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"}
+LIST_INSET_FILES = {"13": "13_inset_list.json"}
 # Parts left out of an inset map only: Minamitorishima, ~1,200 km east of Chichijima, would
 # make the Ogasawara frame as wide as the whole map.
 INSET_DROP_EAST_OF = {"13421": 2500.0}
