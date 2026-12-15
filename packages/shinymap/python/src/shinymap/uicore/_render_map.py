@@ -100,7 +100,7 @@ def _build_payload(
             view_box,
             merged_aes,
             mode=static_params.get("mode"),
-            scale=builder._scale,
+            scale=builder._legend_scale(),
         )
 
     # Format view_box as string
