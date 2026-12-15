@@ -194,7 +194,7 @@ class StillLife:
             from ._legend import apply_legend
 
             outline, view_box, resolved_aes = apply_legend(
-                legend, outline, view_box, resolved_aes, mode=mode, scale=builder._scale
+                legend, outline, view_box, resolved_aes, mode=mode, scale=builder._legend_scale()
             )
 
         self._outline: Outline = outline

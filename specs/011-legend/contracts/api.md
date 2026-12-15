@@ -48,7 +48,7 @@ input_map("plan", outline, Cycle(n=3, aes=aes.Indexed(fill_color=[...])),
 
 ## Errors (`ValueError`)
 
-- Colors from two different `scale_*` calls layered through `fill_color=` (the same scale twice, or a plain dict over it, is fine).
+- A legend on a map whose `fill_color=` layers colors from two different `scale_*` calls: the legend cannot tell which scale to show. Without `legend=`, such a map draws as before (no error, no warning); the same scale twice, or a plain dict over it, is fine either way.
 - `Legend()` on a map with neither a scale in `fill_color=` nor a mode with looks to show: "color the map with a `scale_*` function or give the mode an `aes.Indexed`".
 - `labels` of the wrong type for the source, or a mode label list longer than the values.
 - A region ID starting with `_legend` in the outline.
