@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unless you set `select=` or `hover=`. Any wash has `WashResult.glaze`, and the wash
   you start from is not changed (#170).
 
+- The docs site publishes `sitemap.xml`. The dev docs (`/dev/`) ask search engines not
+  to index them, so search results lead to the release docs.
+
 ### Changed
 
 - **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A

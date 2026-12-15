@@ -18,6 +18,8 @@ project:
 
 website:
   title: "shinymap"
+  # Quarto writes sitemap.xml only with site-url; the dev build overrides it (_quarto-dev.yml)
+  site-url: https://kenjisato.github.io/shinymap/
   description: "Clickable shapes as Shiny for Python inputs"
   llms-txt: true
   navbar:
