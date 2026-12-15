@@ -41,6 +41,7 @@ def test_n03_matches_the_municipality_map(pref: str, islands: str) -> None:
     assert outline.overlay_ids() == muni.overlay_ids()
     if FRAMES in muni.regions:
         assert outline.regions[FRAMES] == muni.regions[FRAMES]
+    assert outline.metadata.get("island_groups") == muni.metadata.get("island_groups")
 
 
 @pytest.mark.parametrize("islands", ISLANDS)
@@ -51,6 +52,26 @@ def test_n03_list_matches_the_municipality_map(prefs: list[str], islands: str) -
     assert outline.metadata["viewBox"] == muni.metadata["viewBox"]
     assert sorted(outline.main_regions()) == sorted(prefs)
     assert outline.overlay_ids() == muni.overlay_ids()
+    assert outline.metadata.get("island_groups") == muni.metadata.get("island_groups")
+    if FRAMES in muni.regions:
+        assert outline.regions[FRAMES] == muni.regions[FRAMES]
+
+
+def test_a_list_reads_no_municipality_file(monkeypatch) -> None:
+    from shinymapjp import _prefectures
+
+    loaded: list[str] = []
+    real = _prefectures._load
+    monkeypatch.setattr(_prefectures, "_load", lambda name: loaded.append(name) or real(name))
+    prefectures(KYUSHU_OKINAWA, source="n03")
+    assert loaded == ["prefectures.json"]
+    loaded.clear()
+    prefectures(KANTO, source="n03")  # Tokyo's insets: its list frames, one small file
+    assert sorted(loaded) == [
+        "13_inset_list.json",
+        "prefectures.json",
+        "prefectures_inset_list.json",
+    ]
 
 
 def test_n03_default_is_all_47_with_insets() -> None:

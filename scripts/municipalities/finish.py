@@ -101,6 +101,9 @@ PREFECTURE_FILES = {
 PREFECTURE_METADATA = {
     **METADATA,
     "id_scheme": "都道府県コード JIS X 0401 (2 digits); island groups as <code>:<group>",
+    # group -> its municipality codes, as municipalities() gives it, so a list of
+    # prefectures needs no municipality file
+    "island_groups": {g: codes for groups in ISLAND_GROUPS.values() for g, codes in groups.items()},
 }
 
 Box = tuple[float, float, float, float]
