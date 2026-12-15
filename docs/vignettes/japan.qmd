@@ -65,16 +65,20 @@ colors = scale_continuous(
     list(POPULATION),
     palette=SEQUENTIAL_BLUE[:5],
 )
-# Legend labels at 1, 3 and 10 million, placed on the same log scale
-LABELS = {math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]}
+# The legend shows the colors pop_map draws with; its labels sit at 1, 3 and
+# 10 million, placed on the same log scale
+LEGEND = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
-app_ui = ui.page_fixed(output_map("pop_map", tiles))
+app_ui = ui.page_fixed(output_map("pop_map", tiles, legend=LEGEND))
 
 
 def server(input, output, session):
     @render_map
     def pop_map():
-        return Map(fill_color=colors, legend=Legend(colors, title="Population", labels=LABELS))
+        return Map(fill_color=colors)
 
 
 app = App(app_ui, server)
@@ -90,7 +94,7 @@ inset frame. Only the outline changes:
 ```python
 from shinymapjp import prefectures
 
-app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+app_ui = ui.page_fixed(output_map("pop_map", prefectures(), legend=LEGEND))
 ```
 
 ![The same data at the prefectures' true shapes](../images/generated/prefectures.svg){fig-alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame" width="100%"}
@@ -105,7 +109,7 @@ it too.
 cell:
 
 ```python
-output_map("pop_map", tile_grid("hex"))
+output_map("pop_map", tile_grid("hex"), legend=LEGEND)
 ```
 
 ![The same data on the hexagon tile grid](../images/generated/tile-grid-hex.svg){fig-alt="The same choropleth drawn with hexagons" width="100%"}

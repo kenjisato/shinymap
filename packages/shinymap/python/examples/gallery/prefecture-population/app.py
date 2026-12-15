@@ -48,10 +48,9 @@ POPULATION = {
 colors = scale_continuous(
     {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
 )
-# The legend reads the palette and range from colors; its labels sit at 1, 3 and
-# 10 million, on the same log scale
+# The legend reads the palette and range from the colors pop_map draws with; its
+# labels sit at 1, 3 and 10 million, on the same log scale
 legend = Legend(
-    colors,
     title="Population",
     labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
 )

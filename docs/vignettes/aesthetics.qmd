@@ -232,23 +232,29 @@ Otherwise the map leaves out the names it does not have, and `StillLife` warns a
 
 ## Legends
 
-A map colored by value needs a key. Give the colors to `Legend` and pass it as
-`legend=`: the drawing grows to the right of the map and the key sits there, outside
-the map, so it never covers a region or an inset frame. The legend reads the palette,
-the range and the categories from the colors, so you do not type them again, and its
-squares are drawn the way the map draws a region of that color.
+A map colored by value needs a key. Pass `legend=Legend()` to `output_map`: the
+drawing grows to the right of the map and the key sits there, outside the map, so it
+never covers a region or an inset frame. The legend shows what the map is colored
+with: it reads the palette, the range and the categories from the colors of a
+`scale_*` function given to `fill_color=`, so you do not type them again, and its
+squares are drawn the way the map draws a region of that color. Each time the map is
+redrawn with new colors, the legend changes with them.
 
 ```python
 from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
 
-output_map("result", outline)
+output_map("result", outline, legend=Legend(title="Rate (%)"))
 
 @render_map
 def result():
     colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
-    return Map(fill_color=colors, legend=Legend(colors, title="Rate (%)"))
+    return Map(fill_color=colors)
 ```
+
+A map colored with a plain dict of colors has no scale to show: make the colors with
+a `scale_*` function. Use one `scale_*` call for all the regions; colors from two
+different calls on one map raise an error, since a legend shows one scale.
 
 For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest
 color at the bottom to the highest at the top. Its labels are the values at both ends
@@ -264,13 +270,13 @@ for colors from `math.log10(population)`, write
 strip running from left to right:
 
 ```python
-Legend(colors, title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
+Legend(title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
 ```
 
 ::: {layout-ncol=2}
-![`Legend(colors, title="Rate (%)")`](../images/generated/legend-continuous.svg){fig-alt="Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data" width="100%"}
+![`Legend(title="Rate (%)")`](../images/generated/legend-continuous.svg){fig-alt="Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data" width="100%"}
 
-![`Legend(colors, labels={...}, side="bottom")`](../images/generated/legend-continuous-labels.svg){fig-alt="The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all" width="100%"}
+![`Legend(labels={...}, side="bottom")`](../images/generated/legend-continuous-labels.svg){fig-alt="The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all" width="100%"}
 :::
 
 For `scale_qualitative`, the legend has one square per category, in the order the
@@ -279,12 +285,12 @@ name, give `labels={"A": "Party A"}`:
 
 ```python
 parties = scale_qualitative(party_of_region, region_ids)
-Map(fill_color=parties, legend=Legend(parties, title="Party"))
+Map(fill_color=parties, legend=Legend(title="Party"))
 ```
 
-![`Legend(parties, title="Party")`](../images/generated/legend-qualitative.svg){fig-alt="Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data" width="50%"}
+![`Legend(title="Party")`](../images/generated/legend-qualitative.svg){fig-alt="Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data" width="50%"}
 
-On an input map, `Legend()` without colors shows what a click does. It draws one
+On an input map, which has no `fill_color=`, `Legend()` shows what a click does. It draws one
 square per value the mode can take, each looking like a region with that value.
 For `Cycle(n=3)` the values are 0, 1 and 2. `labels=` gives them names, in order:
 
@@ -298,8 +304,9 @@ input_map("visited", outline, mode,
 
 For a `Count` input, the last square reads "≥ 3" when every count from 3 on looks the
 same. For `"single"` and `"multiple"` the squares are "not selected" and "selected". On
-an `output_map` with `mode=Display(aes=aes.Indexed(...))`, `Legend()` shows each
-look of the list. The legend is not clickable, and its squares never appear in
+an `output_map` with `mode=Display(aes=aes.Indexed(...))` and no `scale_*` colors,
+`Legend()` shows each look of the list. A map with neither raises an error saying to
+use a `scale_*` function or an `aes.Indexed`. The legend is not clickable, and its squares never appear in
 `input.<id>()`.
 
 The legend's size follows the map's, so the same call gives the same proportions on a

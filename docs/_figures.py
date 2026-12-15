@@ -117,6 +117,11 @@ def save(
     write(name, StillLife(builder, hovered=hovered))
 
 
+def save_map(name: str, outline: Outline = HEX, wash=WASH, **map_args) -> None:
+    """Draw ``Map(outline, **map_args)``, as ``@render_map`` returns it."""
+    write(name, StillLife(Map(outline, **map_args), wash=wash))
+
+
 def write(name: str, pic: StillLife) -> None:
     # fit=True: no fixed size in viewBox units, so the page decides the size
     pic.to_svg(OUT / f"{name}.svg", fit=True)
@@ -249,15 +254,15 @@ def aesthetics() -> None:
     write("still-from-map", StillLife(Map(fill_color=colors), map_id="result"))
 
     # Legends: a value scale, categories, an input's values
-    save("legend-continuous", aes=fills(colors), legend=Legend(colors, title="Rate (%)"))
+    save_map("legend-continuous", fill_color=colors, legend=Legend(title="Rate (%)"))
     labels = {0: "none", 50: "half", 100: "all"}
-    save(
+    save_map(
         "legend-continuous-labels",
-        aes=fills(colors),
-        legend=Legend(colors, title="Rate", labels=labels, side="bottom"),
+        fill_color=colors,
+        legend=Legend(title="Rate", labels=labels, side="bottom"),
     )
     parties = scale_qualitative(cats, IDS)
-    save("legend-qualitative", aes=fills(parties), legend=Legend(parties, title="Party"))
+    save_map("legend-qualitative", fill_color=parties, legend=Legend(title="Party"))
     cycle = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
     save(
         "legend-cycle",
@@ -373,10 +378,11 @@ def japan() -> None:
     logs = {code: math.log10(n) for code, n in population.items()}
     colors = scale_continuous(logs, list(population), palette=color.SEQUENTIAL_BLUE[:5])
     labels = {math.log10(n): t for n, t in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]}
-    legend = Legend(colors, title="Population", labels=labels)
+    legend = Legend(title="Population", labels=labels)
     for shape in ("square", "hex"):
-        save(f"tile-grid-{shape}", tile_grid(shape), default_wash, aes=fills(colors), legend=legend)
-    save("prefectures", prefectures(), default_wash, aes=fills(colors), legend=legend)
+        grid = tile_grid(shape)
+        save_map(f"tile-grid-{shape}", grid, default_wash, fill_color=colors, legend=legend)
+    save_map("prefectures", prefectures(), default_wash, fill_color=colors, legend=legend)
 
 
 def municipalities() -> None:
