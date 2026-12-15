@@ -1,17 +1,19 @@
 ---
-title: "Japan Prefecture Maps"
+title: "Japan Maps"
 ---
 
-The companion package `shinymapjp` has maps of Japan's 47 prefectures, one function
-per style:
+The companion package `shinymapjp` has maps of Japan's 47 prefectures and of its
+municipalities, one function per style:
 
 - `tile_grid()` draws a tile grid: one cell of the same size per prefecture, placed
   roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand
   apart, like islands on a map.
 - `prefectures()` draws the prefectures at their true shapes, the same map as
   shinymap's [`japan` sample map](maps.qmd#sample-maps).
+- `municipalities()` draws the cities, towns and villages (市区町村) of one prefecture
+  or several, from the national land data N03 ([Municipalities](#municipalities)).
 
-Both use the prefecture codes `"01"` to `"47"` as region IDs, so the same data and code
+`tile_grid()` and `prefectures()` use the prefecture codes `"01"` to `"47"` as region IDs, so the same data and code
 work on either.
 
 On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and
@@ -127,6 +129,128 @@ tiles.metadata["names"]["en"]["28"]   # 'Hyōgo'
 tiles.metadata["names"]["ja"]["28"]   # '兵庫県'
 ```
 
+## Municipalities
+
+`municipalities(pref)` returns the municipalities of a prefecture. Region IDs are the
+5-digit 地方公共団体コード, as in e-Stat tables, and the names are in the metadata.
+Boundaries are as of 2026-01-01.
+
+```python
+from shiny import App, render, ui
+from shinymap import input_map
+from shinymapjp import municipalities
+
+osaka = municipalities("27")
+names = osaka.metadata["names"]["ja"]  # "27128" -> "大阪市中央区"
+
+app_ui = ui.page_fixed(
+    input_map("city", osaka, mode="single"),
+    ui.output_text("picked"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def picked():
+        return names.get(input.city(), "Click a municipality")
+
+
+app = App(app_ui, server)
+```
+
+![Osaka's municipalities, 大阪市中央区 selected](../images/generated/municipalities-osaka.svg){fig-alt="Osaka Prefecture divided into its 72 municipalities, with one small ward in the center of Osaka city filled in blue" width="100%"}
+
+### Several prefectures
+
+A list of codes gives one map, joined along the borders:
+
+```python
+kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # 245 regions
+```
+
+All the maps share one coordinate system, so the viewBox of one prefecture zooms a
+larger map to it, for example `Map(view_box=municipalities("27").viewbox())` in a
+`@render_map`. Any viewBox works the same way. Units are kilometers, so this shows
+Kyushu's main island, without its distant islands:
+
+```python
+kyushu = municipalities(["40", "41", "42", "43", "44", "45", "46"])
+output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
+```
+
+![Kyushu's main island, colored by prefecture](../images/generated/municipalities-kyushu.svg){fig-alt="Kyushu's main island with its municipalities, each prefecture in its own color; the outlying islands to the south are cut off" width="100%"}
+
+### Prefecture, then municipalities
+
+Click a prefecture on the left to see its municipalities on the right:
+
+```python
+from shiny import App, req, ui
+from shinymap import Map, input_map, output_map, render_map
+from shinymapjp import municipalities, prefectures
+
+app_ui = ui.page_fixed(
+    ui.layout_columns(
+        input_map("pref", prefectures(), mode="single"),
+        output_map("cities"),
+    )
+)
+
+
+def server(input, output, session):
+    @render_map
+    def cities():
+        req(input.pref())
+        return Map(municipalities(input.pref()))
+
+
+app = App(app_ui, server)
+```
+
+`prefectures()` is a different, coarser map with its own coordinates, so its borders do
+not line up with the municipalities'.
+
+### Designated cities and Tokyo's wards
+
+By default each ward of a designated city (政令指定都市) is a region. `wards=` picks
+the level, to match the level of your table:
+
+| `wards=` | Regions | Example |
+|---|---|---|
+| `"all"` (default) | Wards of designated cities, Tokyo's special wards | `"27128"` 大阪市中央区 |
+| `"special"` | Designated cities whole, Tokyo's special wards | `"27100"` 大阪市 |
+| `"none"` | Designated cities whole, Tokyo's 23 wards as one | `"13100"` 特別区部 |
+
+Other cities, towns and villages are regions in all three. The codes and names are
+e-Stat's. `metadata["wards"]` lists the wards of each whole city, for summing ward data
+to the city:
+
+```python
+osaka = municipalities("27", wards="special")   # 43 regions
+osaka.metadata["wards"]["27100"]                # ['27102', '27103', ...]
+```
+
+![Osaka with designated cities whole](../images/generated/municipalities-osaka-special.svg){fig-alt="Osaka Prefecture with Osaka city and Sakai city each drawn as one region, without inner ward borders" width="100%"}
+
+### Distant islands
+
+Tokyo, Kagoshima and Okinawa have distant island groups: Izu and Ogasawara, Amami,
+Sakishima and Daito. `distant_islands=` places them:
+
+- `"inset"` (default): each group is moved near the mainland, inside a frame.
+- `"in_place"`: where they are. Tokyo's mainland then shrinks to a corner, since
+  Ogasawara is 1,000 km away.
+- `"omit"`: their municipalities are left out.
+
+`metadata["island_groups"]` lists the municipality codes in each group.
+
+![Tokyo with its islands in two frames](../images/generated/municipalities-tokyo.svg){fig-alt="Tokyo's 23 wards and Tama area, with the Izu islands and the Ogasawara islands drawn smaller in two frames to the right" width="100%"}
+
+In a map of several prefectures, only Tokyo's groups move, to frames south of the Boso
+Peninsula. Kagoshima's and Okinawa's stay in place, between and beside their
+neighbors. Other islands, such as Tsushima or Yakushima, are ordinary municipalities
+and always stay in place.
+
 ## Source and license
 
 The tile grid is drawn for `shinymapjp` from cell positions; it uses no survey or map
@@ -136,3 +260,12 @@ is no data source to credit in figures made with it.
 The true shapes of `prefectures()` come from
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 1 (public domain), as do
 shinymap's other sample maps.
+
+`municipalities()` comes from 国土数値情報（行政区域データ）, 2026 edition, by the
+Ministry of Land, Infrastructure, Transport and Tourism, under CC BY 4.0. When you
+publish a map made with it, show the credit line in `outline.metadata["credit"]`:
+
+> 「国土数値情報（行政区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）をもとに shinymapjp 作成（2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）
+
+The maps are simplified for drawing. Do not use them for surveying or anything that
+needs positional accuracy.
