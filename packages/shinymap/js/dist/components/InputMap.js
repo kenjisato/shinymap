@@ -102,8 +102,9 @@ export function InputMap(props) {
         const maxSel = Number.isFinite(effectiveMax) ? effectiveMax : Infinity;
         if (isActivating && activeCount >= maxSel) {
             if (maxSel === 1) {
-                // Replace the active region with the newly clicked one.
-                const next = Object.fromEntries(Object.keys(normalizedRegions).map((key) => [key, key === id ? nextCount : 0]));
+                // Replace the active region with the newly clicked one. Only the clickable
+                // regions: legend squares and other annotations are not values (#124).
+                const next = Object.fromEntries(Array.from(layerAssignment.base).map((key) => [key, key === id ? nextCount : 0]));
                 setCounts(next);
                 onChange === null || onChange === void 0 ? void 0 : onChange(next);
             }

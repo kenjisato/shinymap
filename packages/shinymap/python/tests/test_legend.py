@@ -3,8 +3,9 @@
 import warnings
 
 import pytest
+from shiny.pytest import create_app_fixture
 
-from shinymap import Legend, Map, StillLife, Wash, aes, default_wash, output_map
+from shinymap import Legend, Map, StillLife, Wash, aes, default_wash, input_map, output_map
 from shinymap.aes.color import (
     SEQUENTIAL_BLUE,
     scale_continuous,
@@ -12,7 +13,7 @@ from shinymap.aes.color import (
     scale_qualitative,
     scale_sequential,
 )
-from shinymap.mode import Display
+from shinymap.mode import Count, Cycle, Display, Multiple, Single
 from shinymap.outline import Outline, load_sample
 from shinymap.svg import Rect, Text
 from shinymap.uicore._registry import _static_map_params
@@ -334,3 +335,121 @@ def test_scale_results_are_still_dicts():
     colors = SCALES["continuous"]
     assert isinstance(colors, dict) and dict(colors) == {**colors}
     assert colors == {"a": SEQUENTIAL_BLUE[0], "b": SEQUENTIAL_BLUE[-1], "c": colors["c"]}
+
+
+# --- Input maps (T002) ---------------------------------------------------------
+
+app_legend_input = create_app_fixture("apps/app_legend_input.py")
+
+
+@pytest.mark.integration
+def test_legend_regions_never_reach_the_input_value(page, app_legend_input):
+    page.goto(app_legend_input.url)
+    for map_id in ("single", "count"):
+        page.wait_for_selector(f"#{map_id} svg text", state="attached", timeout=10000)
+    page.wait_for_timeout(1500)
+
+    def click(map_id, index):
+        page.evaluate(
+            f"() => document.querySelectorAll('#{map_id} svg > g')[1]"
+            f".querySelectorAll('path')[{index}]"
+            ".dispatchEvent(new MouseEvent('click', {bubbles: true}))"
+        )
+        page.wait_for_timeout(400)
+
+    for map_id in ("single", "count"):
+        click(map_id, 0)
+        click(map_id, 1)  # Single replaces a by b
+    assert page.locator("#values").inner_text() == (
+        "single=[('a', 0), ('b', 1)] count=[('a', 1), ('b', 1)]"
+    )
+    # the legend is drawn but not clickable
+    assert page.locator("#count svg rect").count() == 3
+
+
+# --- Mode legends (T002, US3) --------------------------------------------------
+
+INDEXED3 = aes.Indexed(fill_color=["white", "gold", "tomato"], stroke_width=[1, 2, 3])
+
+
+def mode_legend(mode, legend=None, look=None):
+    look = look if look is not None else aes.ByState(select=aes.Shape(fill_color="steelblue"))
+    pic = StillLife(default_wash.build(OUTLINE, mode=mode, aes=look, legend=legend or Legend()))
+    return pic, texts(pic)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("mode", "labels"),
+    [
+        (Count(aes=INDEXED3), ["0", "1", "≥ 2"]),
+        (Count(), ["0", "≥ 1"]),
+        (Count(max_count=2), ["0", "1", "2"]),
+        (Cycle(n=3, aes=INDEXED3), ["0", "1", "2"]),
+        (Multiple(), ["not selected", "selected"]),
+        (Single(), ["not selected", "selected"]),
+        (Display(aes=INDEXED3), ["0", "1", "2"]),
+    ],
+)
+def test_one_square_per_value_drawn_as_a_region_with_that_value(mode, labels):
+    pic, shown = mode_legend(mode)
+    assert shown == labels
+    # SC-002: each square looks like region "a" with that value (selection layered on)
+    for i, value in enumerate(range(len(labels))):
+        region = StillLife(
+            default_wash.build(
+                OUTLINE,
+                mode=mode,
+                aes=aes.ByState(select=aes.Shape(fill_color="steelblue")),
+                value={"a": value},
+            )
+        )
+        assert pic.aes(f"_legend_box_{i}") == region.aes("a")
+
+
+@pytest.mark.unit
+def test_cycle_names_replace_the_numbers():
+    mode = Cycle(n=3, aes=INDEXED3)
+    _, shown = mode_legend(mode, Legend(labels=["never", "want to", "been"]))
+    assert shown == ["never", "want to", "been"]
+    _, shown = mode_legend(mode, Legend(labels=["never"]))  # the rest keep their numbers
+    assert shown == ["never", "1", "2"]
+
+
+@pytest.mark.unit
+def test_input_map_with_a_legend_draws_it_in_the_annotation_layer():
+    import html
+    import json
+    import re
+
+    tags = input_map("_leg_in", OUTLINE, Cycle(n=3, aes=INDEXED3), legend=Legend())
+    props = json.loads(html.unescape(re.search(r'data-shinymap-props="([^"]*)"', str(tags))[1]))
+    assert props["layers"]["annotation"] == [
+        *(f"_legend_box_{i}" for i in range(3)),
+        *(f"_legend_label_{i}" for i in range(3)),
+    ]
+    assert props["view_box"] != "0 0 30 10"
+    assert props["aes"]["_legend_box_1"]["base"]["fill_color"] == "gold"
+    assert "_legend_box_0" not in (props.get("value") or {})
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("make", "message"),
+    [
+        (lambda: mode_legend(Display()), "Display\\(aes=aes.Indexed"),
+        (
+            lambda: mode_legend(Cycle(n=2), Legend(labels=["a", "b", "c"])),
+            "3 names, but the mode has 2",
+        ),
+        (lambda: Legend(labels="never"), "list of names"),
+        (lambda: Legend(labels={0: "never"}), "list of names"),
+        (
+            lambda: mode_legend(Count(aes=aes.ByGroup(a=INDEXED3))),
+            "differs by group",
+        ),
+    ],
+)
+def test_mode_legend_errors(make, message):
+    with pytest.raises(ValueError, match=message):
+        make()

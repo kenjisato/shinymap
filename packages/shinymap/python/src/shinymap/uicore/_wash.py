@@ -690,6 +690,7 @@ class WashResult:
         value: dict[str, int] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         raw: bool = False,
         width: str | None = "100%",
         height: str | None = "320px",
@@ -730,6 +731,8 @@ class WashResult:
             view_box: Override viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map, e.g. ``Legend()`` for a
+                square per value the mode can take
             raw: If True, return raw dict[str, int] value instead of transformed
                 types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
@@ -787,6 +790,7 @@ class WashResult:
             height,
             class_,
             style,
+            legend=legend,
         )
 
     def output_map(
