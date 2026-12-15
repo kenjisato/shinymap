@@ -3,7 +3,7 @@
 The map is the Japan sample map that comes with shinymap; its region IDs are the
 two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
-on a log scale. Display(clickable=True) makes the prefectures clickable:
+on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable:
 input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
 Japan, basic complete tabulation, Statistics Bureau of Japan
 (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
@@ -17,7 +17,7 @@ import math
 
 from shiny import App, reactive, render, ui
 
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
 from shinymap.mode import Display
 from shinymap.outline import load_sample
@@ -48,10 +48,17 @@ POPULATION = {
 colors = scale_continuous(
     {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
 )
+# The legend reads the palette and range from colors; its labels sit at 1, 3 and
+# 10 million, on the same log scale
+legend = Legend(
+    colors,
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
 app_ui = ui.page_fixed(
     ui.h3("Population of Japan's prefectures, 2020"),
-    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    output_map("pop_map", japan, mode=Display(clickable=True), legend=legend, height="480px"),
     ui.output_ui("about"),
 )
 

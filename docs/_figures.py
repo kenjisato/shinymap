@@ -10,7 +10,7 @@ always match the library's rendering. Output goes to `images/generated/`
 import math
 from pathlib import Path
 
-from shinymap import Map, Outline, StillLife, Wash, aes, swatches
+from shinymap import Legend, Map, Outline, StillLife, Wash, aes, swatches
 from shinymap.mode import Count, Cycle
 from shinymap.aes import color
 from shinymap.aes.color import (
@@ -248,6 +248,24 @@ def aesthetics() -> None:
     colors = scale_continuous(rates, IDS, vmin=0, vmax=100)
     write("still-from-map", StillLife(Map(fill_color=colors), map_id="result"))
 
+    # Legends: a value scale, categories, an input's values
+    save("legend-continuous", aes=fills(colors), legend=Legend(colors, title="Rate (%)"))
+    labels = {0: "none", 50: "half", 100: "all"}
+    save(
+        "legend-continuous-labels",
+        aes=fills(colors),
+        legend=Legend(colors, title="Rate", labels=labels, side="bottom"),
+    )
+    parties = scale_qualitative(cats, IDS)
+    save("legend-qualitative", aes=fills(parties), legend=Legend(parties, title="Party"))
+    cycle = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+    save(
+        "legend-cycle",
+        mode=cycle,
+        value={"r1": 1, "r7": 2, "r8": 2, "r12": 1},
+        legend=Legend(title="Visited?", labels=["never", "want to", "been"]),
+    )
+
 
 PALETTES = [
     "QUALITATIVE",
@@ -354,9 +372,11 @@ def japan() -> None:
     population = runpy.run_path(str(gallery / "prefecture-population" / "app.py"))["POPULATION"]
     logs = {code: math.log10(n) for code, n in population.items()}
     colors = scale_continuous(logs, list(population), palette=color.SEQUENTIAL_BLUE[:5])
+    labels = {math.log10(n): t for n, t in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]}
+    legend = Legend(colors, title="Population", labels=labels)
     for shape in ("square", "hex"):
-        save(f"tile-grid-{shape}", tile_grid(shape), default_wash, aes=fills(colors))
-    save("prefectures", prefectures(), default_wash, aes=fills(colors))
+        save(f"tile-grid-{shape}", tile_grid(shape), default_wash, aes=fills(colors), legend=legend)
+    save("prefectures", prefectures(), default_wash, aes=fills(colors), legend=legend)
 
 
 def municipalities() -> None:

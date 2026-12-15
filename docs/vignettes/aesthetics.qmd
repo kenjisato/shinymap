@@ -230,6 +230,84 @@ Otherwise the map leaves out the names it does not have, and `StillLife` warns a
 ![`scale_qualitative`: categories](../images/generated/scale-qualitative.svg){fig-alt="Hexagons in blue, green and orange" width="100%"}
 :::
 
+## Legends
+
+A map colored by value needs a key. Give the colors to `Legend` and pass it as
+`legend=`: the drawing grows to the right of the map and the key sits there, outside
+the map, so it never covers a region or an inset frame. The legend reads the palette,
+the range and the categories from the colors, so you do not type them again, and its
+squares are drawn the way the map draws a region of that color.
+
+```python
+from shinymap import Legend, Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+
+output_map("result", outline)
+
+@render_map
+def result():
+    colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+    return Map(fill_color=colors, legend=Legend(colors, title="Rate (%)"))
+```
+
+For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest
+color at the bottom to the highest at the top. Its labels are the values at both ends
+and a few round values between. A gray "no data" square appears when some region has
+no value; `no_data=False` leaves it out. For `scale_diverging`, the strip runs from
+the low color through the middle color to the high color, and the midpoint is
+labeled.
+
+To show your own labels, give `labels=` a dict from value to text; each label sits at
+its value on the strip. This is the way to label colors made from transformed data:
+for colors from `math.log10(population)`, write
+`labels={6: "1M", 7: "10M"}`. `side="bottom"` puts the legend below the map, with the
+strip running from left to right:
+
+```python
+Legend(colors, title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
+```
+
+::: {layout-ncol=2}
+![`Legend(colors, title="Rate (%)")`](../images/generated/legend-continuous.svg){fig-alt="Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data" width="100%"}
+
+![`Legend(colors, labels={...}, side="bottom")`](../images/generated/legend-continuous-labels.svg){fig-alt="The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all" width="100%"}
+:::
+
+For `scale_qualitative`, the legend has one square per category, in the order the
+categories got their colors, which is alphabetical. To show a category under another
+name, give `labels={"A": "Party A"}`:
+
+```python
+parties = scale_qualitative(party_of_region, region_ids)
+Map(fill_color=parties, legend=Legend(parties, title="Party"))
+```
+
+![`Legend(parties, title="Party")`](../images/generated/legend-qualitative.svg){fig-alt="Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data" width="50%"}
+
+On an input map, `Legend()` without colors shows what a click does. It draws one
+square per value the mode can take, each looking like a region with that value.
+For `Cycle(n=3)` the values are 0, 1 and 2. `labels=` gives them names, in order:
+
+```python
+mode = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+input_map("visited", outline, mode,
+          legend=Legend(title="Visited?", labels=["never", "want to", "been"]))
+```
+
+![A Cycle input with its legend](../images/generated/legend-cycle.svg){fig-alt="Hexagons in white, gold and tomato red; on the right, a legend titled Visited? with a white square labeled never, a gold one labeled want to and a red one labeled been" width="50%"}
+
+For a `Count` input, the last square reads "≥ 3" when every count from 3 on looks the
+same. For `"single"` and `"multiple"` the squares are "not selected" and "selected". On
+an `output_map` with `mode=Display(aes=aes.Indexed(...))`, `Legend()` shows each
+look of the list. The legend is not clickable, and its squares never appear in
+`input.<id>()`.
+
+The legend's size follows the map's, so the same call gives the same proportions on a
+map of a city and on a map of the world. Long labels make the added area wider. Its
+squares and labels are part of the drawing, named `_legend_box_0`, `_legend_label_0`
+and so on. An outline with region IDs that start with `_legend` cannot have a legend:
+rename those regions first.
+
 ## Bundled palettes
 
 `shinymap.aes.color` also has ready-made lists of colors. Pass one as `palette=` to a
