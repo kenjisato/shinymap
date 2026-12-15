@@ -242,6 +242,8 @@ Sakishima and Daito. `distant_islands=` places them:
   Ogasawara is 1,000 km away.
 - `"omit"`: their municipalities are left out.
 
+`metadata["island_groups"]` lists the municipality codes in each group.
+
 ![Tokyo with its islands in two frames](../images/generated/municipalities-tokyo.svg){fig-alt="Tokyo's 23 wards and Tama area, with the Izu islands and the Ogasawara islands drawn smaller in two frames to the right" width="100%"}
 
 In a map of several prefectures, only Tokyo's groups move, to frames south of the Boso

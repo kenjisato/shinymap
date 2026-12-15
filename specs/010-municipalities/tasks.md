@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Contract:
 [contracts/api.md](contracts/api.md). Research: [research.md](research.md). Each task is
 one `task/T00N-…` branch and one PR into `feature/010-municipalities`; each stacks on
 the one before. Gates before review: `make lint-python`, `make format-python`,
-`make test` (and `make docs` for T003).
+`make test` (and `make docs` for T005).
 
 Paths: `jp/` = `packages/shinymapjp/python/`.
 
@@ -27,14 +27,14 @@ wheel).
   from the attributes. mapshaper 0.8.13 through `npx`, as `scripts/sample_maps/`.
 - [X] `finish.py`: split by prefecture into outlines with names and the contract's
   metadata (plan decisions 6, 8); build `13/46/47_inset.json` with the island groups of
-  plan decision 4 (Tokyo inset clips Minamitorishima and Okinotorishima); validate
+  plan decision 4 (Tokyo inset clips Minamitorishima); validate
   (IDs vs `index.csv`, the frame-overlap rule) and fail loudly.
 - [X] `NOTICE.md`: FR-005 credit, processing done, accuracy note (FR-006), island
   handling, CC BY 4.0. License text and `pyproject.toml` per plan decision 8.
 - [X] Tests (unit): every file's IDs equal `index.csv` for its prefecture; the inset
   files pass `finish.py`'s validation; neighboring files share border coordinates
   (Kinki: joined map has 245 regions, no gaps at a sampled shared border); data folder
-  under 8 MB; built wheel lists NOTICE and the license text.
+  under 8 MB; `pyproject.toml`'s `license-files` name NOTICE and the license text.
 - [X] `make municipalities` twice gives identical files.
 - [X] PR body pictures on pr-assets: Osaka, Hokkaido, Kinki together, Tokyo in three
   placements, Kagoshima and Okinawa insets.
@@ -47,7 +47,7 @@ wheel).
 `jp/README.md`.
 
 - [X] Unit tests first, the plan's Tests list: single and list `pref`, `distant_islands`
-  values and the list-with-inset error, bad input, metadata keys and credit, distinct
+  values, bad input, metadata keys and credit, distinct
   objects, `municipalities("27").viewbox()` inside the Kinki map's viewBox.
 - [X] Run: fails. Implement per plan decisions 5 and 9 and the contract; docstring with
   a doctest (Osaka's count, `"27128"` name) and the credit and accuracy note.
@@ -90,11 +90,11 @@ Kagoshima's and Okinawa's stay in place in a list.
 **Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/_quarto.yml`,
 `docs/objects.json` (regenerated), `CHANGELOG.md`.
 
-- [X] "Municipalities" section: runnable Osaka example and picture; the Kinki map
-  with the zoom to one prefecture (`view_box=municipalities("27").viewbox()`); the
-  drill-down app (`prefectures()` → click → `municipalities(code)` in `@render_map`,
-  a Back button); Tokyo's three placements; `wards=` with an e-Stat table; the credit
-  line and the accuracy note.
+- [X] "Municipalities" section: runnable Osaka example and picture; several
+  prefectures, with Kyushu cropped by `view_box=`; the drill-down app (`prefectures()`
+  and `municipalities(code)` side by side, `@render_map`); `wards=` with a table of the
+  designated cities; Tokyo's inset picture and the list rule; the credit line and the
+  accuracy note.
 - [X] `_figures.py` draws the pictures; `_quarto.yml` lists `municipalities`.
 - [X] CHANGELOG Unreleased: Added.
 - [X] `make docs`: page, pictures and API entry render. PR body: pictures on pr-assets.

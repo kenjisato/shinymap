@@ -149,7 +149,7 @@ def municipalities(
         )
     if wards not in get_args(Wards):
         raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
-    if len(codes) == 1 and distant_islands != "omit":
+    if len(codes) == 1 and (distant_islands != "omit" or codes[0] not in _INSET_PREFS):
         name = (
             f"{codes[0]}_inset.json"
             if distant_islands == "inset" and codes[0] in _INSET_PREFS
