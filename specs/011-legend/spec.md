@@ -92,6 +92,7 @@ A survey map asks students to click prefectures they have visited once, twice, t
 ## Assumptions
 
 - "Outside the map" means inside the same drawing, in an area added beside the map, so the map and legend scale together; a separate page element is not needed.
+- The legend is part of the drawing, made of the same kinds of elements as any other annotation (squares and text), not a separate thing only the app knows. So the move-and-scale tool planned in #220 (0.6.0) can later move it, for example into an empty stretch of sea; this feature only places it outside.
 - Title: optional, one line above the entries.
 - Number format of default value labels: plain, with round values; authors who need units or other formats give the labels.
 - Fill patterns (#139) and legends for several looks at once (by group) are out of scope; a later spec can add them.
