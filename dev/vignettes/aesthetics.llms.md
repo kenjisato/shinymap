@@ -190,6 +190,14 @@ rates = {"r0": 12.5, "r1": 48.0, "r2": None}  # r2 and regions not listed: no da
 colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ```
 
+Both return colors only for the regions in `region_ids`. When you pass your own data to `value=` or `fill_color=`, keep only the map’s regions, for example national data on a map of one region:
+
+``` python
+data = {k: v for k, v in data.items() if k in outline.regions}
+```
+
+Otherwise the map leaves out the names it does not have, and `StillLife` warns about them.
+
 ![Hexagons in light to dark blue](../images/generated/scale-sequential.svg)
 
 `scale_sequential`: counts

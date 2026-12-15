@@ -8,4 +8,4 @@
 
 > `const` **qualitative**: `string`[]
 
-Defined in: [palette.ts:9](https://github.com/kenjisato/shinymap/blob/bda305521c6bc141a47575660cd5296a5217573f/packages/shinymap/js/src/palette.ts#L9)
+Defined in: [palette.ts:9](https://github.com/kenjisato/shinymap/blob/eb1ecd93cbb4cc2541aefd7dccb8c5b11adca0dd/packages/shinymap/js/src/palette.ts#L9)
