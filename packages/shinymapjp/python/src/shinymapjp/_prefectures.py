@@ -95,9 +95,20 @@ def prefectures(
         return load_sample("japan")
     codes = PREF_CODES if pref is None else _codes(pref)
     islands: DistantIslands = "inset" if distant_islands is None else distant_islands
-    # Same arguments, same frames and view box: take them from the municipality map
-    muni = municipalities(codes if len(codes) > 1 else codes[0], distant_islands=islands)
     in_place = Outline.from_dict(_load(_PARTS["in_place"]))
+    # Frames and view box as municipalities() gives them for the same arguments. One
+    # prefecture: from its municipality file. A list: computed from the parts, whose box
+    # is their municipalities' box (dissolved from the same lines), plus Tokyo's frames.
+    frames: list[Any] | None = None
+    view_box: str | None = None
+    if len(codes) == 1:
+        muni = municipalities(codes[0], distant_islands=islands)
+        frames = muni.regions.get(_FRAMES)
+        view_box = muni.metadata["viewBox"]
+    elif islands == "inset":
+        for code in codes:
+            if code in _LIST_INSETS:
+                frames = Outline.from_dict(_load(_LIST_INSETS[code])).regions[_FRAMES]
     moved: dict[str, Any] = {}
     if islands == "inset":
         if len(codes) == 1 and codes[0] in _INSET_PREFS:
@@ -112,13 +123,22 @@ def prefectures(
                 if part.startswith(f"{code}:"):
                     elements += moved.get(part, in_place.regions[part])
         regions[code] = elements
-    names = in_place.metadata["names"]
-    metadata = {k: v for k, v in muni.metadata.items() if k not in {"names", "wards", "overlay"}}
+    source_md = in_place.metadata
+    names = source_md["names"]
+    metadata = {
+        k: v for k, v in source_md.items() if k not in {"names", "viewBox", "island_groups"}
+    }
     metadata["id_scheme"] = _ID_SCHEME
     metadata["names"] = {lang: {c: names[lang][c] for c in codes} for lang in ("ja", "en")}
-    if _FRAMES in muni.regions:
-        regions[_FRAMES] = list(muni.regions[_FRAMES])
-        metadata.pop("lines_as_path", None)
+    groups = {g: c for g, c in source_md["island_groups"].items() if c[0][:2] in codes}
+    if groups:
+        metadata["island_groups"] = groups
+    outline = Outline(regions=Regions(regions), metadata=metadata)
+    if frames is not None:
+        regions[_FRAMES] = list(frames)
         outline = Outline(regions=Regions(regions), metadata=metadata)
-        return outline.set_overlays([_FRAMES]).path_as_line(_FRAMES)
-    return Outline(regions=Regions(regions), metadata=metadata)
+        outline = outline.set_overlays([_FRAMES]).path_as_line(_FRAMES)
+    if view_box is None:
+        x, y, w, h = outline.viewbox()
+        view_box = f"{x:g} {y:g} {w:g} {h:g}"
+    return outline.update_metadata({"viewBox": view_box})
