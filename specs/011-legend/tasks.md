@@ -23,11 +23,15 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
   midpoint, category-to-color mapping, neutral color, whether a region got it).
   Signatures and every dict use unchanged; `scale_sequential` and `scale_continuous`
   share one interpolation helper so the strip and the map use the same colors.
-- [X] `Legend` (contract): validation of `colors`, `labels`, `side`; entries per plan
+- [X] `Legend` (contract, revised 2026-12-16: no colors argument): validation of
+  `labels`, `side`; entries per plan
   decision 5 (7-square strip with default round ticks or `labels=`, diverging strip
   with the midpoint labeled, one entry per category in the scale's order, "no data"
   square); layout per plan decision 6 into `Rect`/`Text` regions `_legend*` in the
   `annotation` layer, a grown viewBox, and one aes entry per legend region.
+- [X] `MapBuilder.with_fill_color()` keeps the scale of a `scale_*` result; two
+  different scales raise `ValueError`; the legend is built from each draw's scale, so
+  an `output_map` legend follows every redraw. No scale raises `ValueError`.
 - [X] Wiring (plan decision 7): `Map(legend=)` / `MapBuilder.with_legend()`,
   `output_map(legend=)` (static, replaced by `Map(legend=)`), `Wash.build(legend=)`.
   One function lays the legend out for `_build_payload` and for `StillLife`. Legend
@@ -39,7 +43,8 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 - [X] Tests (unit), the color-scale half of the plan's Tests list: square looks equal
   the map's looks for each scale (SC-002); boxes outside the map's viewBox on the Japan
   sample map and a municipality map, same proportions (SC-003); default ticks;
-  `labels=`; "no data"; `side="bottom"`; errors; no warning from #169's checks;
+  `labels=`; "no data"; `side="bottom"`; errors (no scale, two scales); an
+  `output_map` legend following redraws with other scales; no warning from #169's checks;
   payload without `legend=` unchanged (SC-004); `Map(legend=)` replaces
   `output_map(legend=)`.
 - [X] dev/SPEC.md: Color Scaling Utilities (results carry the scale), new "Legend"

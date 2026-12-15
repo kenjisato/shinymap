@@ -94,7 +94,9 @@ def _build_payload(
     if legend is not None:
         if outline is None:
             raise ValueError("A legend needs the map's outline: give it to output_map() or Map().")
-        outline, view_box, merged_aes = apply_legend(legend, outline, view_box, merged_aes)
+        outline, view_box, merged_aes = apply_legend(
+            legend, outline, view_box, merged_aes, scale=builder._scale
+        )
 
     # Format view_box as string
     vb_str = None

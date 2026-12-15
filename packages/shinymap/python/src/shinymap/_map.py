@@ -15,6 +15,7 @@ from .uicore._util import _validate_value
 
 if TYPE_CHECKING:
     from ._legend import Legend
+    from .aes.color.scale import _Scale
     from .outline import Outline
 
 # Type alias for resolved aesthetics stored in MapBuilder
@@ -86,6 +87,8 @@ class MapBuilder:
         # Region IDs given to fill_color=, kept to check them by name (#169)
         self._fill_color: dict[str, str] | None = None
         self._legend: Legend | None = None
+        # The scale the fill_color= colors came from, for Legend() (#124)
+        self._scale: _Scale | None = None
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
@@ -127,9 +130,14 @@ class MapBuilder:
 
         Each entry becomes ``aes.Shape(fill_color=...)`` for that region, layered
         over any aes already set: other properties of the region are kept.
+        Colors from a ``scale_*`` function also give ``Legend()`` its scale.
 
         Args:
             fill_color: Mapping of region ID to color.
+
+        Raises:
+            ValueError: If the colors come from a ``scale_*`` function and the map
+                already has colors from a different one: a legend shows one scale.
 
         Examples:
             ```pycon
@@ -141,8 +149,17 @@ class MapBuilder:
             ```
         """
         from .aes._core import ByGroup, ShapeAesthetic
+        from .aes.color.scale import _ScaleColors
         from .uicore._wash import layer_user_aes
 
+        if isinstance(fill_color, _ScaleColors):
+            if self._scale is not None and self._scale != fill_color.scale:
+                raise ValueError(
+                    "fill_color= got colors from two different scale_* calls, so a legend "
+                    "could not tell which one to show. Color the map with one scale_* call "
+                    "over all its regions."
+                )
+            self._scale = fill_color.scale
         self._fill_color = {**(self._fill_color or {}), **fill_color}
         fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
         self._aes = layer_user_aes(self._aes, fills)
@@ -202,8 +219,8 @@ def Map(
             ``aes.color.scale_sequential``. Layered over ``aes``.
         layers: Region or group IDs per layer (keys: underlay, overlay, annotation,
             hidden)
-        legend: A ``Legend`` drawn beside the map, e.g. ``Legend(colors)`` for the
-            colors given to ``fill_color``. Replaces ``output_map(legend=...)``.
+        legend: A ``Legend`` drawn beside the map, showing the scale of the
+            ``fill_color`` colors. Replaces ``output_map(legend=...)``.
 
     Examples:
         ```pycon

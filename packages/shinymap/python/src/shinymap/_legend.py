@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 from .aes._core import BaseAesthetic, ByGroup, ByState
-from .aes.color.scale import _along, _Scale, _ScaleColors, lerp_hex
+from .aes.color.scale import _along, _Scale, lerp_hex
 from .outline._regions import Regions
 from .svg import Rect, Text
 
@@ -47,8 +47,10 @@ class Legend:
     way the map draws a region of that color, and its size follows the map's,
     so it looks the same on any map.
 
-    Give it the colors you colored the map with, the result of a ``scale_*``
-    function; the legend reads the palette, range and categories from them:
+    The legend shows what the map is colored with. Color the map with a
+    ``scale_*`` function, ``fill_color=scale_continuous(...)``, and the legend
+    reads the palette, range and categories from those colors, at every
+    redraw:
 
     - ``scale_continuous``, ``scale_sequential``: a strip of the palette, low at
       the bottom (on the left with ``side="bottom"``), with the values at its
@@ -62,7 +64,6 @@ class Legend:
     shows its color.
 
     Args:
-        colors: The colors the map is colored with, from a ``scale_*`` function.
         title: A line above the legend.
         labels: Your own labels. For a strip, ``{value: text}``: the labels go
             at those values in place of the default ones, for example
@@ -73,9 +74,9 @@ class Legend:
         side: Where the legend goes: ``"right"`` of the map, or ``"bottom"``.
 
     Raises:
-        ValueError: If ``colors`` is not the result of a ``scale_*`` function,
-            ``labels`` does not fit the colors, or ``side`` is neither
-            ``"right"`` nor ``"bottom"``.
+        ValueError: If ``side`` is neither ``"right"`` nor ``"bottom"``; when
+            the map is drawn, if it is not colored with a ``scale_*`` function
+            or ``labels`` does not fit its colors.
 
     Examples:
         ```pycon
@@ -86,7 +87,7 @@ class Legend:
         ...     "b": "M 0 0 L 0 10 L 10 10 Z",
         ... })
         >>> colors = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b"])
-        >>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(colors, title="Rate")))
+        >>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(title="Rate")))
         >>> pic.aes("_legend_box_0")["fill_color"] == colors["b"]  # top square: the highest
         True
 
@@ -95,7 +96,6 @@ class Legend:
 
     def __init__(
         self,
-        colors: Mapping[str, str] | None = None,
         *,
         title: str | None = None,
         labels: Mapping[Any, str] | Sequence[str] | None = None,
@@ -104,24 +104,20 @@ class Legend:
     ) -> None:
         if side not in ("right", "bottom"):
             raise ValueError(f'Legend(side=) is "right" or "bottom", got {side!r}.')
-        if colors is not None and not isinstance(colors, _ScaleColors):
+        if labels is not None and (
+            isinstance(labels, str) or not isinstance(labels, Mapping | Sequence)
+        ):
             raise ValueError(
-                "Legend(colors) takes the colors made by a scale_* function "
-                "(scale_continuous, scale_sequential, scale_diverging, scale_qualitative), "
-                "which remember their palette and range: colors = scale_continuous(...), "
-                "then Map(fill_color=colors, legend=Legend(colors))."
+                "Legend(labels=) is a dict ({value: text} or {category: text}) "
+                f"or a list of texts, got {labels!r}."
             )
-        if colors is not None and labels is not None:
-            _check_labels(colors.scale, labels)
-        self.colors = colors
         self.title = title
         self.labels = labels
         self.no_data = no_data
         self.side = side
 
     def __repr__(self) -> str:
-        source = f"{self.colors.scale.kind} scale" if self.colors is not None else "mode"
-        return f"Legend({source}, side={self.side!r})"
+        return f"Legend(title={self.title!r}, side={self.side!r})"
 
 
 def _check_labels(scale: _Scale, labels: Any) -> None:
@@ -261,14 +257,15 @@ def _fmt(value: float, decimals: int) -> str:
     return text[1:] if text.startswith("-") and float(text.replace(",", "")) == 0 else text
 
 
-def _content(legend: Legend) -> tuple[_Strip | _Items, str | None]:
+def _content(legend: Legend, scale: _Scale | None) -> tuple[_Strip | _Items, str | None]:
     """The strip or the squares the legend shows, and the "no data" color if shown."""
-    if legend.colors is None:
+    if scale is None:
         raise ValueError(
-            "Legend() without colors draws the values of an input map's mode; "
-            "give it the colors of a scale_* function: Legend(colors)."
+            "Legend() shows the colors the map is colored with: color the map with a "
+            "scale_* function, e.g. Map(fill_color=scale_continuous(...))."
         )
-    scale = legend.colors.scale
+    if legend.labels is not None:
+        _check_labels(scale, legend.labels)
     no_data = scale.neutral if legend.no_data and scale.neutral_used else None
     if scale.kind == "qualitative":
         names: Mapping[str, str] = legend.labels if isinstance(legend.labels, Mapping) else {}
@@ -314,8 +311,8 @@ class _Drawing:
         self.left = min(self.left, left)
 
 
-def _draw(legend: Legend, u: float, map_width: float) -> _Drawing:
-    content, no_data = _content(legend)
+def _draw(legend: Legend, u: float, map_width: float, scale: _Scale | None) -> _Drawing:
+    content, no_data = _content(legend, scale)
     d = _Drawing(u)
     gap, font = _GAP * u, _FONT * u
     y = 0.0
@@ -378,9 +375,15 @@ def _r(v: float) -> float:
 
 
 def apply_legend(
-    legend: Legend, outline: Outline, view_box: Any, resolved_aes: ByGroup
+    legend: Legend,
+    outline: Outline,
+    view_box: Any,
+    resolved_aes: ByGroup,
+    scale: _Scale | None = None,
 ) -> tuple[Outline, tuple[float, float, float, float], ByGroup]:
     """The outline, viewBox and aes with the legend added beside the map.
+
+    ``scale`` is the one the map's ``fill_color=`` colors came from, if any.
 
     Called after the map's names were checked (#169) and its aes resolved, so
     the legend's regions are never mistaken for the author's.
@@ -396,7 +399,7 @@ def apply_legend(
         )
     vx, vy, vw, vh = _parse_view_box(view_box if view_box is not None else outline.viewbox())
     u = max(vw, vh) / _UNITS
-    d = _draw(legend, u, vw)
+    d = _draw(legend, u, vw, scale)
     left = d.left
     lw, lh = d.width - left, d.height
     margin, pad = _MARGIN * u, _PAD * u

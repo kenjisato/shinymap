@@ -193,7 +193,9 @@ class StillLife:
         if legend is not None:
             from ._legend import apply_legend
 
-            outline, view_box, resolved_aes = apply_legend(legend, outline, view_box, resolved_aes)
+            outline, view_box, resolved_aes = apply_legend(
+                legend, outline, view_box, resolved_aes, scale=builder._scale
+            )
 
         self._outline: Outline = outline
         self._view_box: Any = view_box
