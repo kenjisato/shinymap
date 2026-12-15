@@ -13,7 +13,7 @@ one function per map style:
   drawn by ward; `wards="special"` draws each as one city, and `wards="none"` also
   joins Tokyo's 23 special wards into 特別区部 (`"13100"`), matching e-Stat's levels.
   Tokyo, Kagoshima and Okinawa put their distant islands in framed insets by default
-  (`islands="in_place"` or `"omit"` for the other placements).
+  (`distant_islands="in_place"` or `"omit"` for the other placements).
 
 ```python
 from shinymap import input_map

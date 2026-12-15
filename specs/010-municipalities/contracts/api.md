@@ -7,17 +7,17 @@ from shinymapjp import municipalities
 def municipalities(
     pref: str | Sequence[str],
     *,
-    islands: Literal["inset", "in_place", "omit"] = "inset",
+    distant_islands: Literal["inset", "in_place", "omit"] = "inset",
     wards: Literal["all", "special", "none"] = "all",
 ) -> Outline: ...
 ```
 
 - `pref`: JIS X 0401 code, `"01"`–`"47"`, or a list of them (order does not matter). Anything else, an empty list, or a repeated code raises `ValueError` naming the valid codes.
-- `islands`: placement of distant island groups (FR-011). Only Tokyo (`"13"`), Kagoshima (`"46"`) and Okinawa (`"47"`) have them; for the other prefectures all three values return the same map.
+- `distant_islands`: placement of distant island groups (FR-011). Other islands, such as Tsushima, are ordinary municipalities and always stay in place; the name says so (user's decision, 2026-12-15, replacing `islands`). Only Tokyo (`"13"`), Kagoshima (`"46"`) and Okinawa (`"47"`) have them; for the other prefectures all three values return the same map.
   - `"inset"`: each group moved next to the mainland, inside a frame (`_inset_frames` overlay).
   - `"in_place"`: true positions, no frames.
   - `"omit"`: municipalities wholly in a distant group are not regions.
-  - With a list: `"inset"` raises `ValueError` if the list includes 13, 46 or 47 (insets are single-prefecture); otherwise it equals `"in_place"`.
+  - With a list, `"inset"` moves Tokyo's groups only, south of the Boso Peninsula and clear of Chiba; Kagoshima's and Okinawa's stay in place. A list without 13 gives the same map for `"inset"` and `"in_place"`.
 - `wards`: which wards are regions (FR-013); codes match e-Stat's.
   - `"all"`: designated cities as their wards (`"27128"`), Tokyo's special wards each (`"13101"`).
   - `"special"`: each designated city one region (`"27100"` 大阪市); special wards each.
@@ -50,7 +50,7 @@ from shinymapjp import municipalities
 
 osaka = municipalities("27")
 osaka.metadata["names"]["ja"]["27128"]          # '大阪市中央区'
-tokyo = municipalities("13", islands="omit")    # 23 wards, Tama, no Izu/Ogasawara
+tokyo = municipalities("13", distant_islands="omit")    # 23 wards, Tama, no Izu/Ogasawara
 kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # 245 regions
 osaka_view = osaka.viewbox()                    # view_box= that zooms kinki to Osaka
 municipalities("27", wards="special")          # 大阪市 27100 and 堺市 27140 whole, 43 regions

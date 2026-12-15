@@ -46,7 +46,7 @@ wheel).
 `jp/tests/test_municipalities.py`; modify `jp/src/shinymapjp/__init__.py` (export),
 `jp/README.md`.
 
-- [X] Unit tests first, the plan's Tests list: single and list `pref`, `islands`
+- [X] Unit tests first, the plan's Tests list: single and list `pref`, `distant_islands`
   values and the list-with-inset error, bad input, metadata keys and credit, distinct
   objects, `municipalities("27").viewbox()` inside the Kinki map's viewBox.
 - [X] Run: fails. Implement per plan decisions 5 and 9 and the contract; docstring with
@@ -70,7 +70,22 @@ wheel).
   `"none"`.
 - [X] Commit `feat(shinymapjp): whole designated cities and 特別区部 (#76)`.
 
-## T004 [US4] Docs
+## T004 [US2] Insets in a list
+
+Spec FR-011 (amended 2026-12-15), plan decisions 4 and 5. `distant_islands="inset"` works with a
+list; only Tokyo's groups move, to a second placement south of the Boso Peninsula.
+Kagoshima's and Okinawa's stay in place in a list.
+
+- [X] Tests first: Kanto (`08`–`14`) with `"inset"`: same IDs as `"in_place"`, one
+  `_inset_frames` overlay with a frame per Tokyo group, each frame clear of the boxes of
+  regions outside its group. Kyushu with Okinawa (`40`–`47`): `"inset"` equals `"in_place"`.
+- [X] `finish.py`: list placement for 13, `13_inset_list.json`; its frames checked against
+  all of Japan.
+- [X] Loader and docstring; README if it mentions the error.
+- [X] PR body picture on pr-assets: Kanto with `"inset"`.
+- [X] Commit `feat(shinymapjp): island insets in a map of several prefectures (#76)`.
+
+## T005 [US4] Docs
 
 **Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/_quarto.yml`,
 `docs/objects.json` (regenerated), `CHANGELOG.md`.

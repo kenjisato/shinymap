@@ -69,8 +69,8 @@ def test_a_one_item_list_is_the_single_map() -> None:
 @pytest.mark.parametrize("pref", ISLAND_PREFS)
 def test_island_placements(pref: str) -> None:
     inset = municipalities(pref)
-    in_place = municipalities(pref, islands="in_place")
-    omit = municipalities(pref, islands="omit")
+    in_place = municipalities(pref, distant_islands="in_place")
+    omit = municipalities(pref, distant_islands="omit")
     groups = {c for codes in in_place.metadata["island_groups"].values() for c in codes}
     assert inset.overlay_ids() == ["_inset_frames"]
     assert in_place.overlay_ids() == [] and omit.overlay_ids() == []
@@ -83,18 +83,54 @@ def test_island_placements(pref: str) -> None:
 @pytest.mark.parametrize("pref", ["01", "27", "42"])
 def test_islands_change_nothing_elsewhere(pref: str) -> None:
     first = municipalities(pref).to_dict()
-    assert municipalities(pref, islands="in_place").to_dict() == first
-    assert _ids(municipalities(pref, islands="omit")) == INDEX[pref]
+    assert municipalities(pref, distant_islands="in_place").to_dict() == first
+    assert _ids(municipalities(pref, distant_islands="omit")) == INDEX[pref]
 
 
-def test_inset_with_a_list_is_an_error_only_with_island_prefectures() -> None:
-    with pytest.raises(ValueError, match="single prefecture"):
-        municipalities(["13", "14"])
-    kanto = municipalities(["13", "14"], islands="omit")
-    assert _ids(kanto) == (INDEX["13"] | INDEX["14"]) - set(
-        c for codes in kanto.metadata["island_groups"].values() for c in codes
-    )
-    assert _ids(municipalities(KINKI, islands="in_place")) == _ids(municipalities(KINKI))
+KANTO = ["08", "09", "10", "11", "12", "13", "14"]
+KYUSHU_OKINAWA = ["40", "41", "42", "43", "44", "45", "46", "47"]
+
+
+def _frames(outline) -> list[tuple[float, float, float, float]]:
+    (frames,) = outline.regions["_inset_frames"]
+    nums = [float(n) for n in str(frames.d).replace("M", " ").replace("Z", " ").split()]
+    return [(nums[i], nums[i + 1], nums[i + 4], nums[i + 5]) for i in range(0, len(nums), 8)]
+
+
+def _overlaps(a, b) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+@pytest.mark.parametrize("prefs", [KANTO, ["13", "46", "47"]])
+def test_in_a_list_only_tokyos_groups_move(prefs: list[str]) -> None:
+    inset = municipalities(prefs)
+    in_place = municipalities(prefs, distant_islands="in_place")
+    assert _ids(inset) == _ids(in_place) == set().union(*(INDEX[p] for p in prefs))
+    assert inset.overlay_ids() == ["_inset_frames"]
+    assert "_inset_frames" in inset.metadata["lines_as_path"]
+    groups = [c for c in inset.metadata["island_groups"].values() if c[0].startswith("13")]
+    frames = _frames(inset)
+    assert len(frames) == len(groups)
+    for codes, frame in zip(groups, frames, strict=True):
+        for rid in inset.main_regions():
+            box = inset.regions[rid][0].bounds()
+            if rid in codes:
+                assert frame[0] <= box[0] and box[2] <= frame[2]
+            else:
+                assert not _overlaps(frame, box), (frame, rid)
+
+
+@pytest.mark.parametrize("prefs", [KINKI, KYUSHU_OKINAWA])
+def test_a_list_without_tokyo_has_no_frames(prefs: list[str]) -> None:
+    inset = municipalities(prefs)
+    assert inset.overlay_ids() == []
+    assert inset.to_dict() == municipalities(prefs, distant_islands="in_place").to_dict()
+
+
+def test_kanto_with_insets_is_compact() -> None:
+    _, _, w, h = municipalities(KANTO).viewbox()
+    _, _, w_true, h_true = municipalities(KANTO, distant_islands="in_place").viewbox()
+    assert w < w_true / 4 and h < h_true / 3
 
 
 def test_credit_and_edition() -> None:
@@ -112,7 +148,7 @@ def test_bad_pref_is_an_error(bad) -> None:
 
 def test_bad_islands_is_an_error() -> None:
     with pytest.raises(ValueError, match="islands"):
-        municipalities("27", islands="drop")  # type: ignore[arg-type]
+        municipalities("27", distant_islands="drop")  # type: ignore[arg-type]
 
 
 def test_new_outline_on_each_call() -> None:
@@ -173,7 +209,7 @@ def test_wards_with_a_list() -> None:
     assert {"26100", "27100", "27140", "28100"} <= _ids(kinki)
     assert len(_ids(kinki)) == 198
     assert set(kinki.metadata["wards"]) == {"26100", "27100", "27140", "28100"}
-    kanto = municipalities(["11", "12", "13", "14"], islands="omit", wards="none")
+    kanto = municipalities(["11", "12", "13", "14"], distant_islands="omit", wards="none")
     assert {"11100", "12100", "13100", "14100", "14130", "14150"} <= _ids(kanto)
 
 

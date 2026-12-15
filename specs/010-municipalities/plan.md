@@ -1,10 +1,10 @@
 # Municipality Maps Implementation Plan
 
-**Goal:** `shinymapjp.municipalities(pref, *, islands="inset", wards="all")` returns the municipalities of one prefecture, or of a list of prefectures, from N03 2026 as a shinymap Outline, with the credit, accuracy note and license that #179 requires.
+**Goal:** `shinymapjp.municipalities(pref, *, distant_islands="inset", wards="all")` returns the municipalities of one prefecture, or of a list of prefectures, from N03 2026 as a shinymap Outline, with the credit, accuracy note and license that #179 requires.
 
 **Architecture:** A maintainer script builds the data once from the N03 download, like `scripts/sample_maps/` does for the sample maps: all of Japan in one projection and one simplification, split into one file per prefecture. The package ships those outline JSON files and a loader that joins the files asked for. Nothing is downloaded at run time. shinymap itself is not changed.
 
-**Status:** Approved 2026-12-14. Amended 2026-12-15: whole cities (decision 11, FR-013).
+**Status:** Approved 2026-12-14. Amended 2026-12-15: whole cities (decision 11, FR-013); insets in a list (decisions 4 and 5, FR-011).
 
 **Spec:** [spec.md](spec.md). Measurements: [research.md](research.md). API: [contracts/api.md](contracts/api.md).
 
@@ -28,7 +28,8 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
    - Okinawa: 先島 `47207 47214 47375 47381 47382`; 大東 `47357 47358`.
    - Shift (and, where needed, scale) values are chosen by looking at the renders, and checked by the frame-overlap rule (the sample maps' rule: a padded bounding-box rectangle per group as the `_inset_frames` overlay; the build fails if a frame overlaps another region's box).
    - Files: `<PP>.json` is true positions for every prefecture. `<PP>_inset.json` exists for 13, 46 and 47 only. `omit` needs no file: the loader drops the group codes.
-5. **Several prefectures.** The loader joins the regions and names of the requested files; the viewBox comes from the joined coordinates (`Outline.viewbox()`), so `omit` also fits the mainland. Insets are single-prefecture only (FR-011): `islands="inset"` with a list that includes 13, 46 or 47 raises `ValueError`; with other lists it is the same as `"in_place"`.
+   - In a list (amended 2026-12-15), only Tokyo's groups move; 46 and 47 stay in place. Tokyo's alone-placement lies over Chiba, so `13_inset_list.json` places the same groups at the same scales south of the Boso Peninsula, and `finish.py` checks its frames against every region of Japan.
+5. **Several prefectures.** The loader joins the regions and names of the requested files; the viewBox comes from the joined coordinates (`Outline.viewbox()`), so `omit` also fits the mainland. With `distant_islands="inset"` it loads `13_inset_list.json` for Tokyo and the true-position files for the rest (FR-011).
 6. **Names** are `N03_004` + `N03_005` (`大阪市中央区`). Hokkaido's two 泊村 keep the same name; codes are the IDs. No English names.
 7. **Index for tests.** The build also writes `data/municipalities/index.csv` (code, prefecture, name) straight from N03's attributes, independent of the geometry. The tests compare each map's region IDs against it (SC-001).
 8. **Credit and license (FR-005–FR-007).**
@@ -64,8 +65,8 @@ Unit (`-m unit`):
 
 - For all 47 prefectures, the map's region IDs equal `index.csv`'s codes for that prefecture; IDs are 5 digits starting with the prefecture code (SC-001).
 - A list joins: `municipalities(["25", …, "30"])` has the union of the six prefectures' IDs, 245 in all, and its viewBox contains each prefecture's own.
-- For 13, 46, 47: `in_place` has no overlay; `omit` lacks exactly the island-group codes; `inset` has the `_inset_frames` overlay and the same IDs as `in_place`. A list with one of them and `"inset"` raises `ValueError`.
-- For the other prefectures, every `islands` value returns the same map.
+- For 13, 46, 47: `in_place` has no overlay; `omit` lacks exactly the island-group codes; `inset` has the `_inset_frames` overlay and the same IDs as `in_place`. A list with 13 and `"inset"` has Tokyo's groups moved, one frame per group, and frames clear of every other region's box; with 46 or 47 and not 13, it equals `"in_place"`.
+- For the other prefectures, every `distant_islands` value returns the same map.
 - Metadata has every contract key; `credit` contains `R 7JHf 351` and `2026年1月1日時点`.
 - Bad `pref` (`"48"`, `"1"`, `27`, `[]`, `["27", "27"]`) raises `ValueError`.
 - Two calls return different objects.
@@ -78,7 +79,8 @@ Unit (`-m unit`):
 1. **T001**: build script, data, NOTICE, license files, `index.csv`, validation test. A large data PR; the review looks at the pictures and the script, not the JSON.
 2. **T002**: `municipalities()`, its tests, README.
 3. **T003**: whole cities: build, `<PP>_wholes.json`, `wards=`, tests.
-4. **T004**: docs page section, pictures, API reference, CHANGELOG.
+4. **T004**: insets in a list: `13_inset_list.json`, the loader, tests.
+5. **T005**: docs page section, pictures, API reference, CHANGELOG.
 
 The 0.5.0 decision (2026-12-20) is the user's, after T002.
 
