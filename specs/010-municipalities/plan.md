@@ -23,7 +23,7 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 2. **One coordinate system (FR-012).** Because every file comes from the same run, any set of prefectures joins along shared borders, and `municipalities("27").viewbox()` is the view that zooms the Kinki map to Osaka. Simplifying all of Japan together keeps the shared borders identical on both sides.
 3. **Simplify to 100 m** (research): as detailed as the earlier 800-wide-per-prefecture setting for small prefectures such as Osaka, finer for large ones, and small enough in total.
 4. **Island groups**, fixed in `finish.py`. Each group is moved and framed together.
-   - Tokyo: 伊豆諸島 `13361 13362 13363 13364 13381 13382 13401 13402`; 小笠原 `13421`. In the inset map, Minamitorishima and Okinotorishima (parts of 小笠原村) are clipped, as the sample map clips them, so the Ogasawara frame stays small. The in-place map keeps them.
+   - Tokyo: 伊豆諸島 `13361 13362 13363 13364 13381 13382 13401 13402`; 小笠原 `13421`. In the inset map, Minamitorishima (part of 小笠原村) is clipped, as the sample map clips them, so the Ogasawara frame stays small. The in-place map keeps them.
    - Kagoshima: 奄美群島 `46222 46523 46524 46525 46527 46529 46530 46531 46532 46533 46534 46535`. 十島村 stays in place.
    - Okinawa: 先島 `47207 47214 47375 47381 47382`; 大東 `47357 47358`.
    - Shift (and, where needed, scale) values are chosen by looking at the renders, and checked by the frame-overlap rule (the sample maps' rule: a padded bounding-box rectangle per group as the `_inset_frames` overlay; the build fails if a frame overlaps another region's box).
@@ -38,7 +38,7 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
    - `pyproject.toml`: `license = "MIT AND CC-BY-4.0"`.
    - Each JSON carries the credit in `metadata["credit"]` (contract).
 9. **Loader.** `municipalities()` validates `pref`, reads the files with `importlib.resources`, and builds a new `Outline` on each call (FR-008).
-10. **Size (SC-004).** About 6.4 MB of JSON (6.0 MB for Japan plus the three inset files), about 1.8 MB compressed in the wheel. A test keeps the data folder under 8 MB.
+10. **Size (SC-004).** About 6.8 MB of JSON (Japan, the wholes files and the four inset files), about 2.0 MB compressed in the wheel. A test keeps the data folder under 8 MB.
 11. **Whole cities (FR-013).** The same mapshaper run, after simplify, dissolves a copy of the wards by parent: each designated city's wards by city, Tokyo's 23 special wards into one. Dissolving the simplified shapes keeps each whole's border identical to its neighbors'. `finish.py` maps each parent to its code and e-Stat name with a committed 21-row table (the 20 designated cities and 13100; codes such as 27140 堺市 do not follow a pattern), fails if a parent is missing from the table or a table row finds no wards, and writes `<PP>_wholes.json` for the 16 prefectures that have one (the parent regions only) and `metadata["wards"]` (`{parent code: [ward codes]}`) into each file. The loader drops the merged ward codes and adds the parents for `"special"` (designated cities) and `"none"` (also 13100). 13100 lies on the mainland, so insets are unaffected.
 
 ## Files
@@ -54,7 +54,7 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 | `jp/src/shinymapjp/_municipalities.py`, `__init__.py` | new function, export |
 | `jp/tests/test_municipalities.py` | new: tests below |
 | `jp/README.md` | the function, the credit, the license note |
-| `docs/vignettes/japan.qmd` | "Municipalities" section: runnable example, Osaka picture, a Kinki map, the prefecture-to-municipality drill-down app, Tokyo's three island placements, credit, accuracy note |
+| `docs/vignettes/japan.qmd` | "Municipalities" section: runnable example, Osaka picture, Kyushu cropped from several prefectures, the prefecture-to-municipality drill-down app, the designated-city table, Tokyo's inset picture, credit, accuracy note |
 | `docs/_figures.py` | pictures for that section |
 | `docs/_quarto.yml`, `docs/objects.json` | API reference entry |
 | `CHANGELOG.md` | Unreleased: Added |

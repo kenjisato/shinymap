@@ -84,7 +84,7 @@ def test_island_placements(pref: str) -> None:
 def test_islands_change_nothing_elsewhere(pref: str) -> None:
     first = municipalities(pref).to_dict()
     assert municipalities(pref, distant_islands="in_place").to_dict() == first
-    assert _ids(municipalities(pref, distant_islands="omit")) == INDEX[pref]
+    assert municipalities(pref, distant_islands="omit").to_dict() == first
 
 
 KANTO = ["08", "09", "10", "11", "12", "13", "14"]
