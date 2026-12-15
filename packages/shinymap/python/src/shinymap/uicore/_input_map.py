@@ -84,7 +84,7 @@ def _input_map(
     # The legend adds regions beside the map and grows the viewBox
     if legend is not None:
         outline, vb_tuple, resolved_aes = apply_legend(
-            legend, outline, vb_tuple, resolved_aes, mode_obj
+            legend, outline, vb_tuple, resolved_aes, mode=mode_obj
         )
         vb_str = f"{vb_tuple[0]} {vb_tuple[1]} {vb_tuple[2]} {vb_tuple[3]}"
 

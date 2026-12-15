@@ -1,10 +1,10 @@
 # Map Legend Implementation Plan
 
-**Goal:** `legend=Legend(...)` on `input_map`, `output_map`, `Map` and `Wash.build` draws a key beside the map: squares drawn as the map draws them, and text labels. Three sources: a color scale's result (`Legend(colors)`), and, with no source, the map's own Count/Cycle mode.
+**Goal:** `legend=Legend(...)` on `input_map`, `output_map`, `Map` and `Wash.build` draws a key beside the map: squares drawn as the map draws them, and text labels. `Legend()` shows what the map is colored with: the scale of the `scale_*` colors given to `fill_color=`, otherwise the map's own Count/Cycle mode.
 
 **Architecture:** Python only. The legend becomes ordinary regions (a `Rect` per square, a `Text` per label) in the `annotation` layer, placed in an area added to the right of or below the map's viewBox, with one aes entry per legend region. The JS components and `StillLife` already draw annotation regions, look each region up by its own ID in the aes payload, and ignore pointer events there, so no JS change is needed (see [research.md](research.md)).
 
-**Status:** Draft 2026-12-15.
+**Status:** Draft 2026-12-15; revised 2026-12-16 (`Legend` takes no colors, #124).
 
 **Spec:** [spec.md](spec.md). API: [contracts/api.md](contracts/api.md).
 
@@ -22,13 +22,13 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`.
 
 ## Design decisions
 
-1. **One public name, `Legend`.** `Legend(colors, *, title=None, labels=None, no_data=True, side="right")` for a color scale's result; `Legend(*, title=None, labels=None, side="right")` for the map's own mode. The author passes it as `legend=`. One name for every case keeps it easy to find and to predict.
-2. **The scale's result carries the scale.** `scale_sequential`, `scale_continuous`, `scale_diverging` and `scale_qualitative` return a `dict` subclass that also stores what made the colors (palette, range or midpoint, category-to-color mapping, neutral color, and whether any region got it). Every use of the result as a dict is unchanged. `Legend(colors)` reads the stored scale, so the author never types the range or palette twice (FR-004, FR-005). A plain dict raises `ValueError` saying to make the colors with a `scale_*` function.
+1. **One public name, `Legend`, with no source argument.** `Legend(*, title=None, labels=None, no_data=True, side="right")`, passed as `legend=`. It shows what the map is colored with: the scale in `fill_color=` if any, else the mode's looks. The author never names the colors twice, so the legend cannot show other colors than the map's.
+2. **The scale's result carries the scale.** `scale_sequential`, `scale_continuous`, `scale_diverging` and `scale_qualitative` return a `dict` subclass that also stores what made the colors (palette, range or midpoint, category-to-color mapping, neutral color, and whether any region got it). Every use of the result as a dict is unchanged. `MapBuilder.with_fill_color()` keeps the stored scale (`MapBuilder._scale`), and the legend reads it, so the author never types the range or palette twice (FR-004, FR-005). Two different scales layered through `fill_color=` raise `ValueError` (a legend shows one). A legend on a map with neither a scale nor a mode with looks raises `ValueError` saying to color the map with a `scale_*` function or give the mode an `aes.Indexed`.
 3. **Regions in the annotation layer.** Legend region IDs start with `_legend` (`_legend_box_0`, `_legend_label_0`, `_legend_title`), so they never meet the author's IDs (a collision raises `ValueError`). They are added to the outline the map is built from, assigned to `annotation`, and each gets an explicit aes entry (`aes.Shape` for squares, `aes.Text` for text). The legend never appears in `input.<id>()`, tooltips or `main_regions()`.
 4. **Looks.** Color-scale squares: the scale's color as fill, the map's base stroke (from the resolved wash), so a square looks like a region of that color. Mode squares (Count, Cycle, Multiple, Single): the resolved look of a region with that value, taken from `StillLife(...).aes(...)` on a one-region sample as `_swatches.py` does (#143), including the select look layered on top for modes that use it. So legend and map come from the same lookup (FR-003, SC-002).
 5. **Entries.** Continuous and sequential: 7 squares sampled evenly along the palette, stacked from high (top) to low; labels at tick values placed by position along the strip. Default ticks: both ends and the "nice" values between (1, 2, 2.5 or 5 × 10^k, at most 5 in all), formatted with `:g`; `labels={value: text}` replaces them. Diverging: the same strip from low through mid to high, the midpoint always labeled. Qualitative: one square per category in the scale's color order (sorted, as `scale_qualitative` assigns colors). Mode: one square per value from `_swatches._columns` (0, 1, …, "≥ n"); `labels=[...]` renames them in order. `no_data=True` adds a "no data" square in the neutral color when some region got it.
 6. **Size and place.** One unit `u = max(width, height) / 25` of the map's viewBox (the `view_box` the author gives, if any). Square `u`, gap `u / 4`, font `0.7 u`, title font `0.8 u`. Label widths are estimated (0.6 × font per Latin character, 1.0 × font per CJK character) since Python has no font metrics; the added area is that wide plus a margin, so labels are not cut (spec edge case). `side="right"` grows the viewBox to the right and centers the legend vertically; `side="bottom"` grows it downward and lays entries in a row.
-7. **Where it is attached.** `MapBuilder.with_legend()` stores the `Legend`; the payload step lays it out after the outline and view box are known (also when `Map()` has no outline and takes it from `output_map`). A `Map(legend=...)` from `render_map` replaces the `output_map`'s, as `aes` does; so a legend follows the colors when the app redraws (FR-008). `Wash.build(..., legend=)` makes it reach `StillLife` (FR-001).
+7. **Where it is attached.** `MapBuilder.with_legend()` stores the `Legend`; the payload step lays it out after the outline and view box are known (also when `Map()` has no outline and takes it from `output_map`). The legend is laid out from each draw's own scale, so `output_map(..., legend=Legend(...))` written once follows every redraw (FR-008); a `Map(legend=...)` from `render_map` replaces it, as `aes` does. `Wash.build(..., legend=)` makes it reach `StillLife` (FR-001).
 
 ## Files
 
@@ -58,9 +58,9 @@ Unit (`-m unit`):
 - Default ticks for some ranges (0–100, 5.9–7.2, −3–3); `labels=` replaces them; a "no data" square appears only when a region got the neutral color and `no_data=True`.
 - Cycle with `labels=["never", "want to", "been"]`; Count with unlimited counts ends with "≥ n".
 - `side="bottom"` grows the height, not the width.
-- `Legend(plain_dict)`, a source-less `Legend` on a `Display` map without an Indexed look, and a `_legend` ID collision raise `ValueError`.
+- A legend on a map colored by a plain dict, on a `Display` map without an Indexed look, two different scales in `fill_color=`, and a `_legend` ID collision raise `ValueError`.
 - Legend regions are absent from the input value, `main_regions()` and tooltips; maps without `legend=` produce the same payload as before (SC-004).
-- A `Map(legend=...)` in `render_map` replaces the static `output_map` legend.
+- An `output_map` legend follows each redraw's scale; a `Map(legend=...)` in `render_map` replaces it.
 
 Integration: the renderer-parity test gets a legend case (JS and `StillLife` draw the same squares and text).
 

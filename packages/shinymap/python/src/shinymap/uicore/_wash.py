@@ -831,8 +831,9 @@ class WashResult:
             view_box: Optional viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
-            legend: A ``Legend`` drawn beside the map. ``Map(legend=...)`` in
-                ``@render_map`` replaces it.
+            legend: A ``Legend`` drawn beside the map. Each ``@render_map``
+                draw shows the scale of that draw's ``Map(fill_color=...)``;
+                ``Map(legend=...)`` replaces it.
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes
