@@ -90,15 +90,15 @@ Kagoshima's and Okinawa's stay in place in a list.
 **Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/_quarto.yml`,
 `docs/objects.json` (regenerated), `CHANGELOG.md`.
 
-- [ ] "Municipalities" section: runnable Osaka example and picture; the Kinki map
+- [X] "Municipalities" section: runnable Osaka example and picture; the Kinki map
   with the zoom to one prefecture (`view_box=municipalities("27").viewbox()`); the
   drill-down app (`prefectures()` → click → `municipalities(code)` in `@render_map`,
   a Back button); Tokyo's three placements; `wards=` with an e-Stat table; the credit
   line and the accuracy note.
-- [ ] `_figures.py` draws the pictures; `_quarto.yml` lists `municipalities`.
-- [ ] CHANGELOG Unreleased: Added.
-- [ ] `make docs`: page, pictures and API entry render. PR body: pictures on pr-assets.
-- [ ] Commit `docs: municipality maps on the Japan maps page (#76)`.
+- [X] `_figures.py` draws the pictures; `_quarto.yml` lists `municipalities`.
+- [X] CHANGELOG Unreleased: Added.
+- [X] `make docs`: page, pictures and API entry render. PR body: pictures on pr-assets.
+- [X] Commit `docs: municipality maps on the Japan maps page (#76)`.
 
 ## Parking Lot
 

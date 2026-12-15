@@ -31,7 +31,7 @@ municipalities("27", wards="special")                     # 大阪市 "27100", �
 
 Region IDs are the JIS X 0401 prefecture codes `"01"` to `"47"` on both prefecture
 maps, so data keyed by code works on either; a clicked prefecture's code is also the
-argument to `municipalities()`. See [Japan Prefecture Maps](https://kenjisato.github.io/shinymap/vignettes/japan.html)
+argument to `municipalities()`. See [Japan Maps](https://kenjisato.github.io/shinymap/vignettes/japan.html)
 in the shinymap docs.
 
 The tile grid is drawn for this package from cell positions and uses no survey or map
