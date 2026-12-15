@@ -10,7 +10,7 @@ from typing import Any, Literal, get_args
 from shinymap.outline import Outline
 from shinymap.outline._regions import Regions
 
-Islands = Literal["inset", "in_place", "omit"]
+DistantIslands = Literal["inset", "in_place", "omit"]
 Wards = Literal["all", "special", "none"]
 
 PREF_CODES = [f"{i:02d}" for i in range(1, 48)]
@@ -70,7 +70,7 @@ def _merge_wards(outline: Outline, wards: Wards) -> Outline:
 def municipalities(
     pref: str | Sequence[str],
     *,
-    islands: Islands = "inset",
+    distant_islands: DistantIslands = "inset",
     wards: Wards = "all",
 ) -> Outline:
     """The municipalities (市区町村) of one prefecture, or of several, as one map.
@@ -96,7 +96,7 @@ def municipalities(
     zooms a larger map containing Osaka to Osaka.
 
     Tokyo, Kagoshima and Okinawa have distant island groups (listed in
-    `outline.metadata["island_groups"]`), placed by `islands`:
+    `outline.metadata["island_groups"]`), placed by `distant_islands`:
 
     - `"inset"`: each group moved near the mainland inside a frame. Tokyo's groups
       are drawn smaller, and its inset map leaves out Minamitorishima. In a list,
@@ -115,7 +115,7 @@ def municipalities(
 
     Args:
         pref: A JIS X 0401 prefecture code, `"01"` to `"47"`, or a list of them.
-        islands: Placement of distant island groups.
+        distant_islands: Placement of distant island groups.
         wards: Which wards are regions.
 
     Returns:
@@ -123,7 +123,7 @@ def municipalities(
 
     Raises:
         ValueError: For an unknown code, an empty list, a repeated code, an unknown
-            `islands` or `wards`.
+            `distant_islands` or `wards`.
 
     Examples:
         ```pycon
@@ -143,12 +143,18 @@ def municipalities(
         ```
     """
     codes = _codes(pref)
-    if islands not in get_args(Islands):
-        raise ValueError(f"islands must be one of {get_args(Islands)}, got {islands!r}")
+    if distant_islands not in get_args(DistantIslands):
+        raise ValueError(
+            f"distant_islands must be one of {get_args(DistantIslands)}, got {distant_islands!r}"
+        )
     if wards not in get_args(Wards):
         raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
-    if len(codes) == 1 and islands != "omit":
-        name = f"{codes[0]}_inset.json" if islands == "inset" and codes[0] in _INSET_PREFS else ""
+    if len(codes) == 1 and distant_islands != "omit":
+        name = (
+            f"{codes[0]}_inset.json"
+            if distant_islands == "inset" and codes[0] in _INSET_PREFS
+            else ""
+        )
         single = Outline.from_dict(_load(name or f"{codes[0]}.json"))
         return single if wards == "all" else _merge_wards(single, wards)
 
@@ -158,7 +164,7 @@ def municipalities(
     ward_lists: dict[str, list[str]] = {}
     metadata: dict[str, Any] = {}
     for code in codes:
-        listed = _LIST_INSETS.get(code) if islands == "inset" else None
+        listed = _LIST_INSETS.get(code) if distant_islands == "inset" else None
         part = Outline.from_dict(_load(listed or f"{code}.json"))
         regions.update(part.regions)
         names.update(part.metadata["names"]["ja"])
@@ -166,7 +172,7 @@ def municipalities(
         ward_lists.update(part.metadata.get("wards", {}))
         drop = {"viewBox", "overlay", "lines_as_path"}
         metadata = {k: v for k, v in part.metadata.items() if k not in drop}
-    if islands == "omit":
+    if distant_islands == "omit":
         dropped = {c for group in groups.values() for c in group}
         regions = {k: v for k, v in regions.items() if k not in dropped}
         names = {k: v for k, v in names.items() if k not in dropped}
