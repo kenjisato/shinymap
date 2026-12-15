@@ -3,6 +3,7 @@
 Run through ``build.sh`` (``make municipalities``): ``python finish.py <work-dir>`` reads
 ``japan.svg`` and ``japan_names.csv`` there and writes ``data/municipalities/<PP>.json``
 (true positions, every prefecture), ``<PP>_inset.json`` (Tokyo, Kagoshima, Okinawa),
+``13_inset_list.json`` (Tokyo's insets in a map of several prefectures),
 ``<PP>_wholes.json`` (whole designated cities and 特別区部) and ``index.csv``. The
 validators are also used by the tests on the committed JSON, so they need no network.
 Spec and plan: ``specs/010-municipalities/``.
@@ -76,6 +77,10 @@ INSETS: dict[str, dict[str, tuple[float, float, float]]] = {
     "46": {"奄美群島": (1.0, 782.0, 1748.0)},
     "47": {"先島諸島": (1.0, 137.0, 1985.0), "大東諸島": (1.0, 595.0, 2000.0)},
 }
+# In a map of several prefectures, frames must clear every prefecture: Tokyo's groups move
+# south of the Boso Peninsula, since beside Tokyo they lie over Chiba (plan decision 4).
+INSETS_IN_A_LIST = {"13": {"伊豆諸島": (0.5, 1724.0, 1245.0), "小笠原諸島": (0.35, 1768.0, 1245.0)}}
+LIST_INSET_FILES = {"13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"}
 # Parts left out of an inset map only: Minamitorishima, ~1,200 km east of Chichijima, would
 # make the Ogasawara frame as wide as the whole map.
 INSET_DROP_EAST_OF = {"13421": 2500.0}
@@ -185,12 +190,29 @@ def _check_frames(pref: str, outline: Outline) -> None:
                 raise ValueError(f"{pref}: inset frame {frame} overlaps the box of {rid}")
 
 
-def inset(pref: str, outline: Outline) -> Outline:
+def check_list_frames(maps: dict[str, Outline]) -> None:
+    """In the maps a list joins, no frame may touch another frame or a region outside its group."""
+    boxes = {rid: _box(o, rid) for o in maps.values() for rid in o.main_regions()}
+    frames = []
+    for outline in maps.values():
+        if FRAMES in outline.regions:
+            groups = outline.metadata["island_groups"].values()
+            frames += zip(groups, _frame_boxes(outline), strict=True)
+    for i, (codes, frame) in enumerate(frames):
+        for _, other in frames[i + 1 :]:
+            if _intersects(frame, other):
+                raise ValueError(f"inset frame {frame} overlaps the frame {other}")
+        for rid, box in boxes.items():
+            if rid not in codes and _intersects(frame, box):
+                raise ValueError(f"inset frame {frame} overlaps the box of {rid}")
+
+
+def inset(pref: str, outline: Outline, placement: dict[str, tuple[float, float, float]]) -> Outline:
     regions = dict(outline.regions)
     parts = []
     p = FRAME_PADDING[pref]
     for group, codes in ISLAND_GROUPS[pref].items():
-        scale, tx, ty = INSETS[pref][group]
+        scale, tx, ty = placement[group]
         gx0, gy0, gx1, gy1 = _group_box(outline, codes)
         for rid in codes:
             regions[rid] = [_move(e, rid, (gx0, gy0), scale, (tx, ty)) for e in regions[rid]]  # type: ignore[arg-type]
@@ -313,7 +335,17 @@ def main(work: Path) -> None:
         outline = _with_viewbox({c: japan.regions[c] for c in codes}, md)
         maps = [(f"{pref}.json", lambda o=outline: o, False)]
         if pref in ISLAND_GROUPS:
-            maps.append((f"{pref}_inset.json", lambda o=outline, p=pref: inset(p, o), True))
+            maps.append(
+                (f"{pref}_inset.json", lambda o=outline, p=pref: inset(p, o, INSETS[p]), True)
+            )
+        if pref in INSETS_IN_A_LIST:
+            maps.append(
+                (
+                    LIST_INSET_FILES[pref],
+                    lambda o=outline, p=pref: inset(p, o, INSETS_IN_A_LIST[p]),
+                    True,
+                )
+            )
         for filename, make, is_inset in maps:
             o = make()
             out = DATA_DIR / filename
@@ -328,6 +360,8 @@ def main(work: Path) -> None:
             _with_viewbox(regions, md).to_json(out)
             validate_wholes(pref, Outline.from_json(out), outline, wards)
             print(f"{out.name}: {len(names)} wholes, {out.stat().st_size} bytes")
+    files = {p: f"{p}.json" for p in index} | LIST_INSET_FILES
+    check_list_frames({p: Outline.from_json(DATA_DIR / f) for p, f in files.items()})
 
 
 if __name__ == "__main__":

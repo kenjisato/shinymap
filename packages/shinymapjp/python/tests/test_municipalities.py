@@ -87,14 +87,49 @@ def test_islands_change_nothing_elsewhere(pref: str) -> None:
     assert _ids(municipalities(pref, islands="omit")) == INDEX[pref]
 
 
-def test_inset_with_a_list_is_an_error_only_with_island_prefectures() -> None:
-    with pytest.raises(ValueError, match="single prefecture"):
-        municipalities(["13", "14"])
-    kanto = municipalities(["13", "14"], islands="omit")
-    assert _ids(kanto) == (INDEX["13"] | INDEX["14"]) - set(
-        c for codes in kanto.metadata["island_groups"].values() for c in codes
-    )
-    assert _ids(municipalities(KINKI, islands="in_place")) == _ids(municipalities(KINKI))
+KANTO = ["08", "09", "10", "11", "12", "13", "14"]
+KYUSHU_OKINAWA = ["40", "41", "42", "43", "44", "45", "46", "47"]
+
+
+def _frames(outline) -> list[tuple[float, float, float, float]]:
+    (frames,) = outline.regions["_inset_frames"]
+    nums = [float(n) for n in str(frames.d).replace("M", " ").replace("Z", " ").split()]
+    return [(nums[i], nums[i + 1], nums[i + 4], nums[i + 5]) for i in range(0, len(nums), 8)]
+
+
+def _overlaps(a, b) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+@pytest.mark.parametrize("prefs", [KANTO, KYUSHU_OKINAWA, ["13", "46", "47"]])
+def test_insets_in_a_list(prefs: list[str]) -> None:
+    inset = municipalities(prefs)
+    in_place = municipalities(prefs, islands="in_place")
+    assert _ids(inset) == _ids(in_place) == set().union(*(INDEX[p] for p in prefs))
+    assert inset.overlay_ids() == ["_inset_frames"]
+    assert "_inset_frames" in inset.metadata["lines_as_path"]
+    groups = list(inset.metadata["island_groups"].values())
+    frames = _frames(inset)
+    assert len(frames) == len(groups)
+    for codes, frame in zip(groups, frames, strict=True):
+        for rid in inset.main_regions():
+            box = inset.regions[rid][0].bounds()
+            if rid in codes:
+                assert frame[0] <= box[0] and box[2] <= frame[2]
+            else:
+                assert not _overlaps(frame, box), (frame, rid)
+
+
+def test_a_list_without_island_prefectures_has_no_frames() -> None:
+    kinki = municipalities(KINKI)
+    assert kinki.overlay_ids() == []
+    assert kinki.to_dict() == municipalities(KINKI, islands="in_place").to_dict()
+
+
+def test_kanto_with_insets_is_compact() -> None:
+    _, _, w, h = municipalities(KANTO).viewbox()
+    _, _, w_true, h_true = municipalities(KANTO, islands="in_place").viewbox()
+    assert w < w_true / 4 and h < h_true / 3
 
 
 def test_credit_and_edition() -> None:

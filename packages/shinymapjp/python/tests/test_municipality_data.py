@@ -47,10 +47,31 @@ def test_each_prefecture_file_is_valid(pref: str, index, wards) -> None:
     finish.validate(pref, outline, index, wards, inset_map=False)
 
 
-@pytest.mark.parametrize("pref", sorted(finish.ISLAND_GROUPS))
-def test_each_inset_file_is_valid(pref: str, index, wards) -> None:
-    outline = Outline.from_json(_DATA / f"{pref}_inset.json")
+INSET_FILES = [(p, f"{p}_inset.json") for p in sorted(finish.ISLAND_GROUPS)]
+INSET_FILES += [(p, f) for p, f in finish.LIST_INSET_FILES.items() if (p, f) not in INSET_FILES]
+
+
+@pytest.mark.parametrize(("pref", "filename"), INSET_FILES)
+def test_each_inset_file_is_valid(pref: str, filename: str, index, wards) -> None:
+    outline = Outline.from_json(_DATA / filename)
     finish.validate(pref, outline, index, wards, inset_map=True)
+
+
+def _list_maps(**override: str) -> dict[str, Outline]:
+    files = {p: f"{p}.json" for p in PREFS} | finish.LIST_INSET_FILES | override
+    return {p: Outline.from_json(_DATA / f) for p, f in files.items()}
+
+
+def test_list_insets_clear_all_of_japan() -> None:
+    assert finish.LIST_INSET_FILES == {
+        "13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"
+    }  # fmt: skip
+    finish.check_list_frames(_list_maps())
+
+
+def test_tokyos_single_inset_lies_over_chiba_and_ibaraki() -> None:
+    with pytest.raises(ValueError, match=r"overlaps the box of (08|12)"):
+        finish.check_list_frames(_list_maps(**{"13": "13_inset.json"}))
 
 
 @pytest.mark.parametrize("pref", WHOLE_PREFS)
@@ -64,6 +85,7 @@ def test_only_the_expected_files() -> None:
         {f"{p}.json" for p in PREFS}
         | {f"{p}_inset.json" for p in finish.ISLAND_GROUPS}
         | {f"{p}_wholes.json" for p in WHOLE_PREFS}
+        | {"13_inset_list.json"}
     )
     assert {p.name for p in _DATA.glob("*.json")} == expected
     assert len(WHOLE_PREFS) == 16

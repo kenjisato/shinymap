@@ -9,12 +9,16 @@ from typing import Any, Literal, get_args
 
 from shinymap.outline import Outline
 from shinymap.outline._regions import Regions
+from shinymap.svg import Path as SvgPath
 
 Islands = Literal["inset", "in_place", "omit"]
 Wards = Literal["all", "special", "none"]
 
 PREF_CODES = [f"{i:02d}" for i in range(1, 48)]
 _INSET_PREFS = ("13", "46", "47")  # the prefectures with distant island groups
+# Insets in a map of several prefectures: Tokyo's alone would lie over Chiba (plan decision 4).
+_LIST_INSETS = {"13": "13_inset_list.json", "46": "46_inset.json", "47": "47_inset.json"}
+_FRAMES = "_inset_frames"
 _SPECIAL_WARDS = "13100"  # 特別区部, Tokyo's 23 special wards as one
 
 
@@ -96,9 +100,9 @@ def municipalities(
     `outline.metadata["island_groups"]`), placed by `islands`:
 
     - `"inset"`: each group moved near the mainland inside a frame. Tokyo's groups
-      are drawn smaller, and its inset map leaves out Minamitorishima. For a single
-      prefecture only: with a list that includes `"13"`, `"46"` or `"47"` it is an
-      error.
+      are drawn smaller, and its inset map leaves out Minamitorishima. In a list,
+      Tokyo's groups sit south of the Boso Peninsula instead, clear of Chiba; no
+      frame overlaps another prefecture.
     - `"in_place"`: everything where it is.
     - `"omit"`: the municipalities of the island groups are not regions.
 
@@ -120,8 +124,7 @@ def municipalities(
 
     Raises:
         ValueError: For an unknown code, an empty list, a repeated code, an unknown
-            `islands` or `wards`, or `islands="inset"` with a list that includes a
-            prefecture with island groups.
+            `islands` or `wards`.
 
     Examples:
         ```pycon
@@ -145,12 +148,6 @@ def municipalities(
         raise ValueError(f"islands must be one of {get_args(Islands)}, got {islands!r}")
     if wards not in get_args(Wards):
         raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
-    if len(codes) > 1 and islands == "inset" and set(codes) & set(_INSET_PREFS):
-        raise ValueError(
-            'islands="inset" is for a single prefecture; for a list that includes '
-            f"{sorted(set(codes) & set(_INSET_PREFS))}, use islands='in_place' or 'omit'"
-        )
-
     if len(codes) == 1 and islands != "omit":
         name = f"{codes[0]}_inset.json" if islands == "inset" and codes[0] in _INSET_PREFS else ""
         single = Outline.from_dict(_load(name or f"{codes[0]}.json"))
@@ -160,14 +157,18 @@ def municipalities(
     names: dict[str, str] = {}
     groups: dict[str, list[str]] = {}
     ward_lists: dict[str, list[str]] = {}
+    frames: list[str] = []
     metadata: dict[str, Any] = {}
     for code in codes:
-        part = Outline.from_dict(_load(f"{code}.json"))
-        regions.update(part.regions)
+        listed = _LIST_INSETS.get(code) if islands == "inset" else None
+        part = Outline.from_dict(_load(listed or f"{code}.json"))
+        frames += [str(e.d) for e in part.regions.get(_FRAMES, [])]  # type: ignore[union-attr]
+        regions.update({k: v for k, v in part.regions.items() if k != _FRAMES})
         names.update(part.metadata["names"]["ja"])
         groups.update(part.metadata.get("island_groups", {}))
         ward_lists.update(part.metadata.get("wards", {}))
-        metadata = {k: v for k, v in part.metadata.items() if k != "viewBox"}
+        drop = {"viewBox", "overlay", "lines_as_path"}
+        metadata = {k: v for k, v in part.metadata.items() if k not in drop}
     if islands == "omit":
         dropped = {c for group in groups.values() for c in group}
         regions = {k: v for k, v in regions.items() if k not in dropped}
@@ -181,7 +182,11 @@ def municipalities(
         metadata["wards"] = ward_lists
     else:
         metadata.pop("wards", None)
+    if frames:  # one overlay holding every prefecture's frames
+        regions[_FRAMES] = [SvgPath(d=" ".join(frames))]  # type: ignore[arg-type]  # str is accepted
     outline = Outline(regions=Regions(regions), metadata=metadata)
+    if frames:
+        outline = outline.set_overlays([_FRAMES]).path_as_line(_FRAMES)
     if wards != "all":
         outline = _merge_wards(outline, wards)
     x, y, w, h = outline.viewbox()

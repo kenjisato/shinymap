@@ -19,8 +19,9 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
   latitude or longitude.
 - `13_inset.json`, `46_inset.json` and `47_inset.json` move distant island groups into
   framed insets, scaled down for Tokyo; the groups are listed in each file's metadata
-  (`island_groups`). In `13_inset.json`, Minamitorishima (part of 小笠原村) is left out. The
-  other files keep every island where it is.
+  (`island_groups`). `13_inset_list.json` places Tokyo's insets south of the Boso Peninsula,
+  for maps of several prefectures. In both Tokyo inset files, Minamitorishima (part of
+  小笠原村) is left out. The other files keep every island where it is.
 - Region names join `N03_004` and `N03_005` (e.g. 大阪市中央区).
 - The `<PP>_wholes.json` files hold each designated city as one region, and Tokyo's 23
   special wards as one region (特別区部, `13100`), dissolved from the simplified wards. Their
