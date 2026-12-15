@@ -70,13 +70,17 @@ SCALES = {
 def test_square_looks_like_a_region_of_its_color(kind):
     colors = SCALES[kind]
     wash = Wash(shape=aes.Shape(fill_color="white", stroke_color="dimgray", stroke_width=0.7))
-    pic = StillLife(wash.build(OUTLINE, legend=Legend()).with_fill_color(colors))
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend()), wash=wash)
     by_color = {pic.aes(r)["fill_color"]: pic.aes(r) for r in IDS}
+    assert set(by_color) == set(colors.values())
     assert pic.aes("_legend_box_0")["stroke_color"] == "dimgray"
+    matched = 0
     for box in legend_ids(pic, "box"):
         look = pic.aes(box)
         if look["fill_color"] in by_color:  # a color some region has
             assert look == by_color[look["fill_color"]]
+            matched += 1
+    assert matched >= 2
 
 
 @pytest.mark.unit
@@ -288,9 +292,8 @@ def test_legend_regions_stay_out_of_the_map_regions_and_checks():
     colors = scale_qualitative({"a": "x"}, IDS)
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # #169's checks must not see the legend
-        builder = default_wash.build(OUTLINE, value={"a": 1}, legend=Legend())
-        builder = builder.with_fill_color(colors)
-        pic = StillLife(builder)
+        builder = Map(OUTLINE, value={"a": 1}, fill_color=colors, legend=Legend())
+        pic = StillLife(builder, wash=default_wash)
     assert not any(r.startswith("_legend") for r in builder._regions)
     assert pic._value == {"a": 1}
 
