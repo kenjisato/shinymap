@@ -140,6 +140,7 @@ class StillLife:
                 "the output already has its wash."
             )
 
+        static: Mapping[str, Any] = {}
         if builder._resolved_aes is not None:
             if map_id is not None or wash is not None:
                 raise ValueError(
@@ -153,7 +154,6 @@ class StillLife:
         else:
             from .uicore._render_map import _resolve_map_aes, _resolve_map_geometry
 
-            static: Mapping[str, Any]
             if map_id is not None:
                 from shiny.module import resolve_id
 
@@ -188,12 +188,23 @@ class StillLife:
 
             _warn_unknown_names(outline, "StillLife", _name_checks(value=value))
 
+        # The legend's regions come after the names were checked (#169)
+        legend = builder._legend if builder._legend is not None else static.get("legend")
+        if legend is not None:
+            from ._legend import apply_legend
+
+            outline, view_box, resolved_aes = apply_legend(legend, outline, view_box, resolved_aes)
+
         self._outline: Outline = outline
         self._view_box: Any = view_box
         self._resolved_aes: ByGroup = resolved_aes
         self._value: Mapping[str, int] = value if value is not None else (builder._value or {})
         self._hovered: str | None = hovered
         self._mode: Any = mode
+        # As in the JS components, these layers draw the base look only
+        self._non_interactive = (
+            set(outline.underlay_ids()) | set(outline.overlay_ids()) | set(outline.annotation_ids())
+        )
 
     def _region_group(self, region_id: str) -> str | None:
         for group_name, region_ids in self._outline.groups().items():
@@ -207,6 +218,8 @@ class StillLife:
         ``mode.aes`` is either one ``aes.Indexed`` for every region, or an
         ``aes.ByGroup`` of them keyed by region ID or group name.
         """
+        if region_id in self._non_interactive:
+            return None
         mode_aes = getattr(self._mode, "aes", None)
         if isinstance(mode_aes, IndexedAesthetic):
             return mode_aes

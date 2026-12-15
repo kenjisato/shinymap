@@ -1,0 +1,336 @@
+"""Legend: a key beside the map (#124, spec 011)."""
+
+import warnings
+
+import pytest
+
+from shinymap import Legend, Map, StillLife, Wash, aes, default_wash, output_map
+from shinymap.aes.color import (
+    SEQUENTIAL_BLUE,
+    scale_continuous,
+    scale_diverging,
+    scale_qualitative,
+    scale_sequential,
+)
+from shinymap.mode import Display
+from shinymap.outline import Outline, load_sample
+from shinymap.svg import Rect, Text
+from shinymap.uicore._registry import _static_map_params
+from shinymap.uicore._render_map import _build_payload
+
+OUTLINE = Outline.from_dict(
+    {
+        "a": "M 0 0 L 10 0 L 10 10 Z",
+        "b": "M 0 0 L 0 10 L 10 10 Z",
+        "c": "M 20 0 L 30 0 L 30 10 Z",
+        "_metadata": {"viewBox": "0 0 30 10"},
+    }
+)
+IDS = ["a", "b", "c"]
+JAPAN = load_sample("japan")
+
+
+@pytest.fixture(autouse=True)
+def _clear_registry():
+    yield
+    for key in [k for k in _static_map_params if k.startswith("_leg_")]:
+        del _static_map_params[key]
+
+
+def legend_ids(pic, kind):
+    return [r for r in pic._outline.regions if r.startswith(f"_legend_{kind}")]
+
+
+def texts(pic):
+    return [pic._outline.regions[r][0].text for r in legend_ids(pic, "label")]
+
+
+def squares(pic):
+    return [pic.aes(r)["fill_color"] for r in legend_ids(pic, "box")]
+
+
+def bounds(elements):
+    xs0, ys0, xs1, ys1 = zip(*(e.bounds() for e in elements), strict=True)
+    return min(xs0), min(ys0), max(xs1), max(ys1)
+
+
+# --- Squares look as the map draws that color (SC-002) -----------------------
+
+SCALES = {
+    "continuous": scale_continuous({"a": 1.0, "b": 4.0}, IDS),
+    "sequential": scale_sequential({"a": 1, "b": 3}, IDS),
+    "diverging": scale_diverging({"a": -2.0, "b": 3.0, "c": 0.5}, IDS),
+    "qualitative": scale_qualitative({"a": "x", "b": "y"}, IDS),
+}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("kind", SCALES)
+def test_square_looks_like_a_region_of_its_color(kind):
+    colors = SCALES[kind]
+    wash = Wash(shape=aes.Shape(fill_color="white", stroke_color="dimgray", stroke_width=0.7))
+    pic = StillLife(
+        wash.build(
+            OUTLINE,
+            aes=aes.ByGroup(**{r: aes.Shape(fill_color=c) for r, c in colors.items()}),
+            legend=Legend(colors),
+        )
+    )
+    by_color = {pic.aes(r)["fill_color"]: pic.aes(r) for r in IDS}
+    assert pic.aes("_legend_box_0")["stroke_color"] == "dimgray"
+    for box in legend_ids(pic, "box"):
+        look = pic.aes(box)
+        if look["fill_color"] in by_color:  # a color some region has
+            assert look == by_color[look["fill_color"]]
+
+
+@pytest.mark.unit
+def test_qualitative_squares_in_color_order_with_names():
+    colors = scale_qualitative({"a": "west", "b": "east", "c": "north"}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors, labels={"east": "East"})))
+    assert texts(pic) == ["East", "north", "west"]  # sorted, as the colors were given
+    assert squares(pic) == [colors["b"], colors["c"], colors["a"]]
+
+
+@pytest.mark.unit
+def test_strip_runs_from_high_on_top_to_low():
+    colors = scale_continuous({"a": 0.0, "b": 100.0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors)))
+    strip = squares(pic)
+    assert len(strip) == 7 + 1  # and "no data" for c
+    assert strip[0] == SEQUENTIAL_BLUE[-1] and strip[6] == SEQUENTIAL_BLUE[0]
+    assert strip[7] == colors["c"]
+
+
+@pytest.mark.unit
+def test_diverging_strip_labels_the_midpoint():
+    colors = scale_diverging({"a": -3.0, "b": 3.0, "c": 0.0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors)))
+    assert texts(pic) == ["3", "0", "-3"]
+    strip = squares(pic)
+    assert strip[0] == colors["b"] and strip[3] == colors["c"] and strip[6] == colors["a"]
+
+
+# --- Labels ------------------------------------------------------------------
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("lo", "hi", "expected"),
+    [
+        (0, 100, ["100", "75", "50", "25", "0"]),
+        (5.9, 7.2, ["7.2", "7.0", "6.5", "5.9"]),  # 6.0 would crowd 5.9
+        (-3, 3, ["3", "2", "0", "-2", "-3"]),
+        (553_000, 14_048_000, ["14,048,000", "10,000,000", "7,500,000", "5,000,000", "553,000"]),
+    ],
+)
+def test_default_ticks(lo, hi, expected):
+    colors = scale_continuous({"a": lo, "b": hi, "c": lo}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors)))
+    assert texts(pic) == expected  # top (high) to bottom (low)
+
+
+@pytest.mark.unit
+def test_labels_replace_the_default_ticks_at_their_values():
+    colors = scale_continuous({"a": 0.0, "b": 10.0, "c": 5.0}, IDS)
+    pic = StillLife(
+        Map(OUTLINE, fill_color=colors, legend=Legend(colors, labels={0: "none", 10: "all"}))
+    )
+    assert texts(pic) == ["all", "none"]
+    top, bottom = (pic._outline.regions[r][0] for r in legend_ids(pic, "label"))
+    first, last = pic._outline.regions["_legend_box_0"][0], pic._outline.regions["_legend_box_6"][0]
+    assert top.y == pytest.approx(first.y + first.height / 2)
+    assert bottom.y == pytest.approx(last.y + last.height / 2)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("no_data", [True, False])
+def test_no_data_square_only_when_a_region_has_no_value(no_data):
+    colors = scale_continuous({"a": 1.0, "b": 2.0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors, no_data=no_data)))
+    assert ("no data" in texts(pic)) is no_data
+    full = scale_continuous({"a": 1.0, "b": 2.0, "c": 3.0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=full, legend=Legend(full)))
+    assert "no data" not in texts(pic)
+
+
+@pytest.mark.unit
+def test_title_is_drawn_above_the_entries():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors, title="Kind")))
+    title = pic._outline.regions["_legend_title"][0]
+    assert title.text == "Kind" and title.font_weight == "bold"
+    assert title.y < pic._outline.regions["_legend_box_0"][0].y
+
+
+# --- Placement (SC-003, FR-002, FR-007) ---------------------------------------
+
+
+def _japan_population():
+    import math
+
+    pop = {r: 1_000_000.0 * (1 + int(r) % 7) for r in JAPAN.main_regions()}
+    return scale_continuous({r: math.log10(v) for r, v in pop.items()}, list(JAPAN.main_regions()))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("side", ["right", "bottom"])
+def test_legend_is_outside_the_map_and_inside_the_drawing(side):
+    colors = _japan_population()
+    pic = StillLife(
+        Map(JAPAN, fill_color=colors, legend=Legend(colors, title="Population", side=side))
+    )
+    vx, vy, vw, vh = JAPAN.viewbox()
+    nx, ny, nw, nh = pic._view_box
+    legend = [
+        e for r in pic._outline.regions if r.startswith("_legend") for e in pic._outline.regions[r]
+    ]
+    x0, y0, x1, y1 = bounds([e for e in legend if isinstance(e, Rect)])
+    # Squares and labels' anchors lie beyond the map's own area, and inside the drawing
+    if side == "right":
+        assert x0 > vx + vw and nh >= vh
+        # labels (start-anchored) fit, at the estimated 0.6 em per character
+        for e in legend:
+            if isinstance(e, Text):
+                assert e.x + len(e.text) * 0.6 * e.font_size <= nx + nw
+    else:
+        assert y0 > vy + vh and nw >= vw
+        assert ny + nh >= y1
+    # Nothing of the map (regions, Okinawa's frame) reaches the legend
+    mx, my, mw, mh = JAPAN.viewbox(padding=0)  # every region and frame
+    mx1, my1 = mx + mw, my + mh
+    assert (x0 > mx1) if side == "right" else (y0 > my1)
+
+
+@pytest.mark.unit
+def test_same_proportions_on_a_municipality_map():
+    jp = pytest.importorskip("shinymapjp")
+    osaka = jp.municipalities("27")
+    colors_jp = _japan_population()
+    colors_osaka = scale_qualitative({r: "x" for r in osaka.main_regions()}, list(osaka.regions))
+
+    def share(outline, colors):
+        pic = StillLife(Map(outline, fill_color=colors, legend=Legend(colors)))
+        size = pic._outline.regions["_legend_box_0"][0].width
+        return size / max(outline.viewbox()[2:])
+
+    assert share(osaka, colors_osaka) == pytest.approx(share(JAPAN, colors_jp), rel=1e-3)
+
+
+@pytest.mark.unit
+def test_bottom_grows_the_height_not_the_width():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    vw, vh = 30, 10
+    right = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(colors)))._view_box
+    bottom = StillLife(
+        Map(OUTLINE, fill_color=colors, legend=Legend(colors, side="bottom"))
+    )._view_box
+    assert right[2] > vw and right[3] == vh
+    assert bottom[2] == vw and bottom[3] > vh
+
+
+# --- Where it is given (FR-001, FR-008) ----------------------------------------
+
+
+@pytest.mark.unit
+def test_output_map_legend_reaches_the_payload_and_map_legend_replaces_it():
+    first = scale_qualitative({"a": "x"}, IDS)
+    second = scale_qualitative({"a": "x", "b": "y"}, IDS)
+    output_map("_leg_out", OUTLINE, legend=Legend(first))
+    static = _static_map_params["_leg_out"]
+    payload = _build_payload(Map(fill_color=first), static)
+    assert set(payload["layers"]["annotation"]) == {
+        "_legend_box_0",
+        "_legend_label_0",
+        "_legend_box_1",
+        "_legend_label_1",
+    }
+    assert payload["aes"]["_legend_box_0"]["base"]["fill_color"] == first["a"]
+    assert payload["regions"]["_legend_box_0"][0]["type"] == "rect"
+    payload = _build_payload(Map(fill_color=second, legend=Legend(second, no_data=False)), static)
+    labels = [
+        payload["regions"][r][0]["text"]
+        for r in payload["regions"]
+        if r.startswith("_legend_label")
+    ]
+    assert labels == ["x", "y"]
+
+
+@pytest.mark.unit
+def test_stilllife_follows_output_map_legend():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    output_map("_leg_follow", OUTLINE, legend=Legend(colors))
+    pic = StillLife(Map(fill_color=colors), map_id="_leg_follow")
+    assert squares(pic)[0] == colors["a"]
+
+
+@pytest.mark.unit
+def test_maps_without_a_legend_are_unchanged():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    output_map("_leg_none", OUTLINE)
+    payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_none"])
+    assert not any(r.startswith("_legend") for r in payload["regions"])
+    assert "layers" not in payload
+    assert payload["view_box"] == "0.0 0.0 30.0 10.0"
+
+
+@pytest.mark.unit
+def test_legend_regions_stay_out_of_the_map_regions_and_checks():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # #169's checks must not see the legend
+        builder = default_wash.build(OUTLINE, value={"a": 1}, legend=Legend(colors))
+        pic = StillLife(builder)
+    assert not any(r.startswith("_legend") for r in builder._regions)
+    assert pic._value == {"a": 1}
+
+
+@pytest.mark.unit
+def test_indexed_display_does_not_recolor_squares():
+    colors = scale_qualitative({"a": "x"}, IDS)
+    output_map(
+        "_leg_idx",
+        OUTLINE,
+        mode=Display(aes=aes.Indexed(fill_color=["black", "red"])),
+        legend=Legend(colors),
+    )
+    pic = StillLife(Map(fill_color=colors), map_id="_leg_idx")
+    assert squares(pic)[0] == colors["a"]
+
+
+# --- Errors ------------------------------------------------------------------
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("make", "message"),
+    [
+        (lambda: Legend({"a": "red"}), "made by a scale_\\* function"),
+        (lambda: Legend(SCALES["continuous"], side="left"), '"right" or "bottom"'),
+        (lambda: Legend(SCALES["continuous"], labels=["low", "high"]), "dict from value"),
+        (lambda: Legend(SCALES["continuous"], labels={99: "far"}), "outside the colors' range"),
+        (
+            lambda: Legend(SCALES["qualitative"], labels={"z": "Z"}),
+            "categories the colors do not have",
+        ),
+        (lambda: Legend(SCALES["qualitative"], labels={1: "Z"}), "dict from category"),
+    ],
+)
+def test_errors(make, message):
+    with pytest.raises(ValueError, match=message):
+        make()
+
+
+@pytest.mark.unit
+def test_region_ids_starting_with_legend_raise():
+    taken = Outline.from_dict({"a": "M 0 0 L 1 1 Z", "_legend_x": "M 0 0 L 1 0 Z"})
+    colors = scale_qualitative({"a": "x"}, ["a"])
+    with pytest.raises(ValueError, match="'_legend_x'"):
+        StillLife(Map(taken, fill_color=colors, legend=Legend(colors)))
+
+
+@pytest.mark.unit
+def test_scale_results_are_still_dicts():
+    colors = SCALES["continuous"]
+    assert isinstance(colors, dict) and dict(colors) == {**colors}
+    assert colors == {"a": SEQUENTIAL_BLUE[0], "b": SEQUENTIAL_BLUE[-1], "c": colors["c"]}

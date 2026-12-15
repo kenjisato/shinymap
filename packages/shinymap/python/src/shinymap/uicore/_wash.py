@@ -27,6 +27,7 @@ from ._util import _name_checks, _raise_unknown_names, _warn_unknown_names
 if TYPE_CHECKING:
     from htmltools import TagList
 
+    from .._legend import Legend
     from .._map import MapBuilder
     from .._swatches import Swatches
     from ..outline import Outline
@@ -546,6 +547,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
     ) -> "MapBuilder":  # noqa: UP037
         """Create a MapBuilder with wash aesthetics applied.
 
@@ -564,6 +566,7 @@ class WashResult:
             tooltips: Region tooltips
             view_box: Override viewBox tuple
             layers: Layer configuration
+            legend: A ``Legend`` drawn beside the map
 
         Returns:
             MapBuilder with _outline and _resolved_aes populated for StillLife
@@ -583,7 +586,7 @@ class WashResult:
             "Wash.build",
             _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
         )
-        return self._build(
+        builder = self._build(
             outline,
             mode=mode,
             aes=aes,
@@ -592,6 +595,9 @@ class WashResult:
             view_box=view_box,
             layers=layers,
         )
+        if legend is not None:
+            builder = builder.with_legend(legend)
+        return builder
 
     def _build(
         self,
@@ -793,6 +799,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         width: str | None = "100%",
         height: str | None = "320px",
         class_: str | None = None,
@@ -820,6 +827,8 @@ class WashResult:
             view_box: Optional viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map. ``Map(legend=...)`` in
+                ``@render_map`` replaces it.
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes
@@ -879,6 +888,7 @@ class WashResult:
             style,
             wash_config=self.config,
             user_aes=aes,
+            legend=legend,
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:

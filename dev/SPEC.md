@@ -422,7 +422,21 @@ Provide built-in color scaling functions for common statistical visualization pa
 
 - **`scale_qualitative(categories, region_ids, palette=QUALITATIVE)`**: Maps categorical data to distinct colors, cycling through the palette if needed.
 
-Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
+Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters). The result is a `dict` subclass that also records what made the colors (palette or low/mid/high colors, range or midpoint, category-to-color mapping, neutral color, and whether a region got it), so `Legend(colors)` draws the key without the author typing the range or palette again (#124). Every use as a dict is unchanged.
+
+### Legend (#124)
+
+`Legend(colors, *, title=None, labels=None, no_data=True, side="right")`, passed as `legend=` to `output_map`, `Map` or `Wash.build`, draws a key beside the map. The drawing grows on one side (right, or bottom) and the legend sits in the added area, so it never overlaps a region, an inset or a frame. A `Map(legend=...)` replaces the `output_map`'s, as `aes` does, so the legend follows the colors when the app redraws.
+
+- Value scales (`scale_continuous`, `scale_sequential`, `scale_diverging`): a strip of 7 squares sampled along the palette (low at the bottom, or on the left), labeled at both ends and at up to 3 round values between (1, 2, 2.5 or 5 × 10^k, none within 15% of an end); a diverging strip runs low → mid → high and labels the midpoint. `labels={value: text}` replaces the default labels.
+- `scale_qualitative`: one square per category in the scale's (sorted) order; `labels={category: text}` renames.
+- A "no data" square in the neutral color when some region got it, unless `no_data=False`.
+
+The legend is part of the drawing, not a separate element: its squares (`Rect`) and labels (`Text`) are regions with IDs starting `_legend`, in the `annotation` layer (drawn on top, not clickable), each with its own aes entry. A square takes the map's shape base look (stroke) with the scale's color as fill, so it matches a region of that color; labels take the text base look. They are added after the #169 name checks and never appear in `main_regions()`, tooltips or input values. An outline region whose ID starts with `_legend` raises `ValueError`.
+
+Sizes follow the map's viewBox: unit `u = max(width, height) / 25`, square `u`, font `0.7 u`, title `0.8 u`, so the same call gives the same proportions on any map. Label widths are estimated (0.6 em per Latin character, 1 em per CJK character), since Python has no font metrics.
+
+`StillLife` draws the non-interactive layers (underlay, overlay, annotation) with the base look only, as the JS components do, so an `aes.Indexed` mode does not recolor them.
 
 All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (QUALITATIVE, SEQUENTIAL_*, BINARY_*, HUE_CYCLE_4, SENTIMENT_3, PRIORITY_5, LIKERT_5) are provided but customizable. Every bundled palette follows Color Universal Design (CUD): it stays distinguishable under protanopia, deuteranopia and tritanopia, no two colors differ only by red versus green, and ordered palettes get darker at every step. Values come from established sources: Okabe–Ito for qualitative and R's `hcl.colors()` for sequential and diverging palettes (design rules: Zeileis & Murrell 2023, "Coloring in R's Blind Spot", The R Journal). A palette is used from index 0 and its index → color mapping must read naturally; which state a region starts in belongs to each study's design (`value=`), not to the palette.
 

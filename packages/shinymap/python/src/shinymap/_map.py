@@ -14,6 +14,7 @@ from .types import CountMap, TooltipMap
 from .uicore._util import _validate_value
 
 if TYPE_CHECKING:
+    from ._legend import Legend
     from .outline import Outline
 
 # Type alias for resolved aesthetics stored in MapBuilder
@@ -84,6 +85,7 @@ class MapBuilder:
         self._layers: Mapping[str, list[str] | None] | None = None
         # Region IDs given to fill_color=, kept to check them by name (#169)
         self._fill_color: dict[str, str] | None = None
+        self._legend: Legend | None = None
         # Private fields for StillLife static analysis
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
@@ -146,6 +148,14 @@ class MapBuilder:
         self._aes = layer_user_aes(self._aes, fills)
         return self
 
+    def with_legend(self, legend: Legend) -> MapBuilder:
+        """Draw a legend beside the map (see ``Legend``).
+
+        Replaces the legend given to ``output_map(legend=...)``.
+        """
+        self._legend = legend
+        return self
+
     def with_layers(self, layers: Mapping[str, list[str] | None]) -> MapBuilder:
         """Set layer configuration.
 
@@ -169,6 +179,7 @@ def Map(
     aes: AesType = None,
     fill_color: Mapping[str, str] | None = None,
     layers: Mapping[str, list[str] | None] | None = None,
+    legend: Legend | None = None,
 ) -> MapBuilder:
     """Create map from Outline object.
 
@@ -191,6 +202,8 @@ def Map(
             ``aes.color.scale_sequential``. Layered over ``aes``.
         layers: Region or group IDs per layer (keys: underlay, overlay, annotation,
             hidden)
+        legend: A ``Legend`` drawn beside the map, e.g. ``Legend(colors)`` for the
+            colors given to ``fill_color``. Replaces ``output_map(legend=...)``.
 
     Examples:
         ```pycon
@@ -245,5 +258,7 @@ def Map(
         builder = builder.with_fill_color(fill_color)
     if layers is not None:
         builder = builder.with_layers(layers)
+    if legend is not None:
+        builder = builder.with_legend(legend)
 
     return builder
