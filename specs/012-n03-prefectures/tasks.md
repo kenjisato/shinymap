@@ -49,14 +49,14 @@ create `jp/src/shinymapjp/data/municipalities/prefectures.json`,
 **Files:** modify `jp/src/shinymapjp/_prefectures.py`, `jp/README.md`; create or
 modify `jp/tests/test_prefectures.py`.
 
-- [ ] Tests first (plan Tests): view boxes equal `municipalities()` for all 47 codes ×
+- [X] Tests first (plan Tests): view boxes equal `municipalities()` for all 47 codes ×
   three `distant_islands` values and for the lists (Kinki, Kyushu+Okinawa, Kanto, all
   47); one region per code, no part IDs; `"omit"` keeps 13 without its islands;
   metadata keys and credit; `"en"`/`"ja"` names; NE default unchanged; NE with `pref` or
   `distant_islands` raises; bad codes raise as `municipalities()`; distinct objects.
-- [ ] Implement per plan decisions 5, 6 and the contract; docstring with a runnable
+- [X] Implement per plan decisions 5, 6 and the contract; docstring with a runnable
   example.
-- [ ] README: `source="n03"`, its credit and license.
+- [X] README: `source="n03"`, its credit and license.
 
 ## T004 [US1, US2] Docs
 
