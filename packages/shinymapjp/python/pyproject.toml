@@ -5,16 +5,20 @@ build-backend = "hatchling.build"
 [project]
 name = "shinymapjp"
 version = "0.1.0"
-description = "Japan prefecture maps for shinymap."
+description = "Japan prefecture and municipality maps for shinymap."
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
-license = "MIT"
-license-files = ["LICENSE"]  # a copy of the repository's LICENSE, inside the package root
+license = "MIT AND CC-BY-4.0"  # code MIT; municipality data CC BY 4.0 (N03, see its NOTICE)
+license-files = [
+  "LICENSE",  # a copy of the repository's LICENSE, inside the package root
+  "LICENSES/CC-BY-4.0.txt",
+  "src/shinymapjp/data/municipalities/NOTICE.md",
+]
 requires-python = ">=3.12"
 dependencies = [
   "shinymap>=0.4"
 ]
-keywords = ["shiny", "shinymap", "japan", "prefectures", "maps"]
+keywords = ["shiny", "shinymap", "japan", "prefectures", "municipalities", "maps"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -34,7 +38,7 @@ Documentation = "https://kenjisato.github.io/shinymap/vignettes/japan.html"
 packages = ["src/shinymapjp"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/README.md"]  # anchored, as in shinymap's pyproject.toml
+include = ["/src", "/README.md", "/LICENSES"]  # anchored, as in shinymap's pyproject.toml
 
 [tool.ruff]
 line-length = 100
