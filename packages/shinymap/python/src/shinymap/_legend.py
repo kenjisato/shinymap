@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 from .aes._core import BaseAesthetic, ByGroup, ByState
-from .aes.color.scale import _along, _Scale, _ScaleColors, lerp_hex
+from .aes.color.scale import _along, _Scale, lerp_hex
 from .outline._regions import Regions
 from .svg import Rect, Text
 
@@ -42,14 +42,15 @@ class Legend:
     """A key beside the map: a square for each color, with its label.
 
     Pass it as ``legend=`` to ``input_map``, ``output_map``, ``Map`` or
-    ``Wash.build``. The
-    drawing grows on one side, and the legend sits there, outside the map, so
-    it never covers a region, an inset or a frame. Its squares are drawn the
+    ``Wash.build``. The drawing grows on one side, and the legend sits there,
+    outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the
     way the map draws a region of that color, and its size follows the map's,
     so it looks the same on any map.
 
-    Give it the colors you colored the map with, the result of a ``scale_*``
-    function; the legend reads the palette, range and categories from them:
+    The legend shows what the map is colored with. Color the map with a
+    ``scale_*`` function, ``fill_color=scale_continuous(...)``, and the legend
+    reads the palette, range and categories from those colors, at every
+    redraw:
 
     - ``scale_continuous``, ``scale_sequential``: a strip of the palette, low at
       the bottom (on the left with ``side="bottom"``), with the values at its
@@ -62,30 +63,30 @@ class Legend:
     When some region has no value or category, a separate "no data" square
     shows its color.
 
-    Without colors, ``Legend()`` shows what a click does on an input map: one
-    square per value the mode can take, each drawn as a region with that value.
-    For ``Cycle(n=3)``: 0, 1, 2. For ``Count``: 0, 1, ... up to the last look,
-    labeled "≥ k" because every higher count looks the same. For ``"single"``
-    and ``"multiple"``: not selected, selected. On ``output_map`` it needs a
+    When the map has no ``scale_*`` colors, ``Legend()`` shows what a click
+    does on an input map instead: one square per value the mode can take,
+    each drawn as a region with that value. For ``Cycle(n=3)``: 0, 1, 2. For
+    ``Count``: 0, 1, ... up to the last look, labeled "≥ k" because every
+    higher count looks the same. For ``"single"`` and ``"multiple"``: not
+    selected, selected. On ``output_map`` it needs a
     ``Display(aes=aes.Indexed(...))`` mode, and shows each of its looks.
 
     Args:
-        colors: The colors the map is colored with, from a ``scale_*`` function.
         title: A line above the legend.
         labels: Your own labels. For a strip, ``{value: text}``: the labels go
             at those values in place of the default ones, for example
             ``{6: "1M", 7: "10M"}`` when the colors come from the log of the
             values. For categories, ``{category: text}``: a name to show for a
-            category. Without colors, a list of names for the values in order,
+            category. For a mode, a list of names for the values in order,
             e.g. ``["never", "want to", "been"]`` for ``Cycle(n=3)``.
         no_data: Show the "no data" square when some region has no value.
         side: Where the legend goes: ``"right"`` of the map, or ``"bottom"``.
 
     Raises:
-        ValueError: If ``colors`` is not the result of a ``scale_*`` function,
-            ``labels`` does not fit the colors or the mode, ``side`` is
-            neither ``"right"`` nor ``"bottom"``, or, without colors, the map's
-            mode has no looks to show (``Display`` without ``aes.Indexed``).
+        ValueError: If ``side`` is neither ``"right"`` nor ``"bottom"``. When
+            the map is drawn: if it has neither colors from a ``scale_*``
+            function nor a mode with looks to show (``Display`` without
+            ``aes.Indexed``), or ``labels`` does not fit what it shows.
 
     Examples:
         ```pycon
@@ -96,7 +97,7 @@ class Legend:
         ...     "b": "M 0 0 L 0 10 L 10 10 Z",
         ... })
         >>> colors = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b"])
-        >>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(colors, title="Rate")))
+        >>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(title="Rate")))
         >>> pic.aes("_legend_box_0")["fill_color"] == colors["b"]  # top square: the highest
         True
 
@@ -112,7 +113,6 @@ class Legend:
 
     def __init__(
         self,
-        colors: Mapping[str, str] | None = None,
         *,
         title: str | None = None,
         labels: Mapping[Any, str] | Sequence[str] | None = None,
@@ -121,37 +121,20 @@ class Legend:
     ) -> None:
         if side not in ("right", "bottom"):
             raise ValueError(f'Legend(side=) is "right" or "bottom", got {side!r}.')
-        if colors is not None and not isinstance(colors, _ScaleColors):
-            raise ValueError(
-                "Legend(colors) takes the colors made by a scale_* function "
-                "(scale_continuous, scale_sequential, scale_diverging, scale_qualitative), "
-                "which remember their palette and range: colors = scale_continuous(...), "
-                "then Map(fill_color=colors, legend=Legend(colors))."
-            )
-        if colors is not None and labels is not None:
-            _check_labels(colors.scale, labels)
-        if (
-            colors is None
-            and labels is not None
-            and (
-                isinstance(labels, (str, Mapping))
-                or not isinstance(labels, Sequence)
-                or not all(isinstance(v, str) for v in labels)
-            )
+        if labels is not None and (
+            isinstance(labels, str) or not isinstance(labels, Mapping | Sequence)
         ):
             raise ValueError(
-                "Legend(labels=) without colors is a list of names for the values in "
-                'order (0, 1, ...), e.g. ["never", "want to", "been"].'
+                "Legend(labels=) is a dict ({value: text} or {category: text}) "
+                f"or a list of texts, got {labels!r}."
             )
-        self.colors = colors
         self.title = title
         self.labels = labels
         self.no_data = no_data
         self.side = side
 
     def __repr__(self) -> str:
-        source = f"{self.colors.scale.kind} scale" if self.colors is not None else "mode"
-        return f"Legend({source}, side={self.side!r})"
+        return f"Legend(title={self.title!r}, side={self.side!r})"
 
 
 def _check_labels(scale: _Scale, labels: Any) -> None:
@@ -291,11 +274,32 @@ def _fmt(value: float, decimals: int) -> str:
     return text[1:] if text.startswith("-") and float(text.replace(",", "")) == 0 else text
 
 
+_NOTHING_TO_SHOW = (
+    "Legend() shows what the map is colored with, and this map has nothing to show: "
+    "color the map with a scale_* function, e.g. Map(fill_color=scale_continuous(...)), "
+    "or give the mode an aes.Indexed, e.g. Display(aes=aes.Indexed(fill_color=[...]))."
+)
+
+
+def _mode_labels(labels: Any) -> list[str]:
+    """``labels=`` for a mode: a list of names, in order."""
+    if labels is None:
+        return []
+    if isinstance(labels, Mapping) or not all(isinstance(v, str) for v in labels):
+        raise ValueError(
+            "Legend(labels=) for a mode is a list of names for the values in "
+            'order (0, 1, ...), e.g. ["never", "want to", "been"].'
+        )
+    return list(labels)
+
+
 def _mode_values(mode: Any) -> list[tuple[int, str]]:
     """The values a mode's regions can take, as (value, label), in order."""
     from ._swatches import _indexed_length
     from .mode import Count, Cycle, Display, normalize_mode
 
+    if mode is None:
+        raise ValueError(_NOTHING_TO_SHOW)
     if isinstance(mode, str):
         mode = normalize_mode(mode)  # type: ignore[arg-type]
     mode_aes = getattr(mode, "aes", None)
@@ -315,11 +319,7 @@ def _mode_values(mode: Any) -> list[tuple[int, str]]:
         return [(i, str(i)) for i in range(last)] + [(last, f"≥ {last}")]
     if isinstance(mode, Display):
         if n is None:
-            raise ValueError(
-                "Legend() without colors shows the looks of the mode's values, and this "
-                "Display mode has none: give it Display(aes=aes.Indexed(...)), or give the "
-                "legend the colors of a scale_* function: Legend(colors)."
-            )
+            raise ValueError(_NOTHING_TO_SHOW)
         return [(i, str(i)) for i in range(n)]
     return [(0, "not selected"), (1, "selected")]
 
@@ -347,12 +347,12 @@ def _mode_looks(mode: Any, resolved_aes: ByGroup, values: list[int]) -> list[Bas
 
 
 def _content(
-    legend: Legend, resolved_aes: ByGroup, mode: Any
+    legend: Legend, scale: _Scale | None, resolved_aes: ByGroup, mode: Any
 ) -> tuple[_Strip | _Items, str | None]:
     """The strip or the squares the legend shows, and the "no data" color if shown."""
-    if legend.colors is None:
+    if scale is None:
         values = _mode_values(mode)
-        given = list(legend.labels or [])
+        given = _mode_labels(legend.labels)
         if len(given) > len(values):
             raise ValueError(
                 f"Legend(labels=) has {len(given)} names, but the mode has "
@@ -362,7 +362,8 @@ def _content(
         shown = given + [label for _, label in values[len(given) :]]
         items: list[tuple[str | BaseAesthetic, str]] = list(zip(looks, shown, strict=True))
         return _Items(items), None
-    scale = legend.colors.scale
+    if legend.labels is not None:
+        _check_labels(scale, legend.labels)
     no_data = scale.neutral if legend.no_data and scale.neutral_used else None
     if scale.kind == "qualitative":
         names: Mapping[str, str] = legend.labels if isinstance(legend.labels, Mapping) else {}
@@ -410,8 +411,15 @@ class _Drawing:
         self.left = min(self.left, left)
 
 
-def _draw(legend: Legend, u: float, map_width: float, resolved_aes: ByGroup, mode: Any) -> _Drawing:
-    content, no_data = _content(legend, resolved_aes, mode)
+def _draw(
+    legend: Legend,
+    u: float,
+    map_width: float,
+    scale: _Scale | None,
+    resolved_aes: ByGroup,
+    mode: Any,
+) -> _Drawing:
+    content, no_data = _content(legend, scale, resolved_aes, mode)
     entries: list[tuple[str | BaseAesthetic, str]]
     d = _Drawing(u)
     gap, font = _GAP * u, _FONT * u
@@ -475,9 +483,17 @@ def _r(v: float) -> float:
 
 
 def apply_legend(
-    legend: Legend, outline: Outline, view_box: Any, resolved_aes: ByGroup, mode: Any = None
+    legend: Legend,
+    outline: Outline,
+    view_box: Any,
+    resolved_aes: ByGroup,
+    mode: Any = None,
+    scale: _Scale | None = None,
 ) -> tuple[Outline, tuple[float, float, float, float], ByGroup]:
     """The outline, viewBox and aes with the legend added beside the map.
+
+    ``scale`` is the one the map's ``fill_color=`` colors came from, if any;
+    without one the legend shows ``mode``'s looks.
 
     Called after the map's names were checked (#169) and its aes resolved, so
     the legend's regions are never mistaken for the author's.
@@ -493,7 +509,7 @@ def apply_legend(
         )
     vx, vy, vw, vh = _parse_view_box(view_box if view_box is not None else outline.viewbox())
     u = max(vw, vh) / _UNITS
-    d = _draw(legend, u, vw, resolved_aes, mode)
+    d = _draw(legend, u, vw, scale, resolved_aes, mode)
     left = d.left
     lw, lh = d.width - left, d.height
     margin, pad = _MARGIN * u, _PAD * u

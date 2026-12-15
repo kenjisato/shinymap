@@ -23,11 +23,15 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
   midpoint, category-to-color mapping, neutral color, whether a region got it).
   Signatures and every dict use unchanged; `scale_sequential` and `scale_continuous`
   share one interpolation helper so the strip and the map use the same colors.
-- [X] `Legend` (contract): validation of `colors`, `labels`, `side`; entries per plan
+- [X] `Legend` (contract, revised 2026-12-16: no colors argument): validation of
+  `labels`, `side`; entries per plan
   decision 5 (7-square strip with default round ticks or `labels=`, diverging strip
   with the midpoint labeled, one entry per category in the scale's order, "no data"
   square); layout per plan decision 6 into `Rect`/`Text` regions `_legend*` in the
   `annotation` layer, a grown viewBox, and one aes entry per legend region.
+- [X] `MapBuilder.with_fill_color()` keeps the scale of a `scale_*` result; two
+  different scales raise `ValueError`; the legend is built from each draw's scale, so
+  an `output_map` legend follows every redraw. No scale raises `ValueError`.
 - [X] Wiring (plan decision 7): `Map(legend=)` / `MapBuilder.with_legend()`,
   `output_map(legend=)` (static, replaced by `Map(legend=)`), `Wash.build(legend=)`.
   One function lays the legend out for `_build_payload` and for `StillLife`. Legend
@@ -39,7 +43,8 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 - [X] Tests (unit), the color-scale half of the plan's Tests list: square looks equal
   the map's looks for each scale (SC-002); boxes outside the map's viewBox on the Japan
   sample map and a municipality map, same proportions (SC-003); default ticks;
-  `labels=`; "no data"; `side="bottom"`; errors; no warning from #169's checks;
+  `labels=`; "no data"; `side="bottom"`; errors (no scale, two scales); an
+  `output_map` legend following redraws with other scales; no warning from #169's checks;
   payload without `legend=` unchanged (SC-004); `Map(legend=)` replaces
   `output_map(legend=)`.
 - [X] dev/SPEC.md: Color Scaling Utilities (results carry the scale), new "Legend"
@@ -55,12 +60,13 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 (`input_map(legend=)`), `py/uicore/_input_map.py`, `tests/test_legend.py`,
 `tests/apps/app_renderer_parity.py`, `tests/test_renderer_parity.py`, `dev/SPEC.md`.
 
-- [X] Source-less `Legend()`: one square per value from `_swatches._columns` (0, 1, …,
+- [X] `Legend()` on a map with no scale in `fill_color=`: one square per value from `_swatches._columns` (0, 1, …,
   "≥ n"), each with the resolved look of a region with that value (plan decision 4),
   `labels=[...]` renames them in order. On `input_map` and on `output_map` with a
   `Display(aes=aes.Indexed(...))` mode.
-- [X] Errors: `Display` without an Indexed look; a label list longer than the values;
-  labels of the wrong type.
+- [X] Errors: neither a scale nor a mode with looks (`Display` without an Indexed
+  look, or no mode), with one message naming both ways out; a label list longer than
+  the values; labels of the wrong type.
 - [X] Legend regions never appear in `input.<id>()`, also with `raw=True` in Single
   mode (the JS replaces the whole count map on a click there: check, and fix if the
   legend's keys appear).

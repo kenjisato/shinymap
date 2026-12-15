@@ -60,7 +60,8 @@ def _output_map(
         wash_config: WashConfig that resolved ``resolved_aes``.
         user_aes: The unresolved aes given to output_map(). @render_map layers
             Map(aes=...) over it and resolves the result with ``wash_config``.
-        legend: The ``Legend`` @render_map draws, unless ``Map(legend=...)`` replaces it.
+        legend: The ``Legend`` each @render_map draw shows, from that draw's
+            ``fill_color``, unless ``Map(legend=...)`` replaces it.
 
     Returns:
         TagList with the output container.
