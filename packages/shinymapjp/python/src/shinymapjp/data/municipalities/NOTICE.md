@@ -15,7 +15,7 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
 - Polygons were dissolved by 地方公共団体コード (`N03_007`), one region per municipality; a
   designated city's wards are separate regions.
 - All of Japan was projected with one Lambert conformal conic projection and simplified to a
-  100 m tolerance; coordinates are screen units of 1 km, rounded to 10 m. The files hold no
+  200 m tolerance; coordinates are screen units of 1 km, rounded to 10 m. The files hold no
   latitude or longitude.
 - `13_inset.json`, `46_inset.json` and `47_inset.json` move distant island groups into
   framed insets, scaled down for Tokyo; the groups are listed in each file's metadata

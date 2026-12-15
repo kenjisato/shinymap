@@ -15,17 +15,18 @@ Paths: `jp/` = `packages/shinymapjp/python/`.
 `jp/src/shinymapjp/data/municipalities/*` (regenerated), `NOTICE.md`,
 `jp/tests/test_municipality_data.py`, `jp/tests/test_municipalities.py`,
 `jp/src/shinymapjp/_municipalities.py` (doctest numbers only),
-`docs/images/generated/municipalities-*.svg` (regenerated),
-`specs/010-municipalities/plan.md`.
+`specs/010-municipalities/plan.md`. The docs pictures are git-ignored; `make docs`
+redraws them.
 
-- [ ] `interval=200` in `build.sh` (plan decision 1); `make municipalities`; `finish.py`
+- [X] `interval=200` in `build.sh` (plan decision 1); `make municipalities`; `finish.py`
   validation passes (insets and frames clear), or adjust `INSETS` and say why.
-- [ ] Update numbers tied to 100 m in tests and doctests; IDs, wards and groups unchanged.
-- [ ] NOTICE: "200 m tolerance"; spec 010 plan decision 1 and decision 10 (size) amended,
+- [X] Update numbers tied to 100 m in tests and doctests; IDs, wards and groups unchanged.
+- [X] NOTICE: "200 m tolerance"; spec 010 plan decision 1 and decision 10 (size) amended,
   pointing to this spec.
-- [ ] Data folder size measured and stated in the PR; `make municipalities` twice gives
+- [X] Data folder size measured and stated in the PR; `make municipalities` twice gives
   identical files; `make docs` regenerates the pictures.
-- [ ] PR pictures on pr-assets: Osaka, Tokyo inset, Kinki, before and after.
+- [X] PR pictures on pr-assets: the docs' Osaka, Tokyo inset and Kyushu pictures, before
+  and after.
 
 ## T002 [US1, US2, US3] Prefecture parts in the build
 

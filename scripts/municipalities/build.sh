@@ -44,7 +44,7 @@ mapshaper -i "${SHP[@]}" combine-files encoding=utf8 \
   -filter '!N03_007.endsWith("000")' \
   -dissolve N03_007 copy-fields=N03_001,N03_004,N03_005 \
   -proj '+proj=lcc +lat_1=33 +lat_2=43 +lat_0=37 +lon_0=137 +datum=WGS84' \
-  -simplify interval=100 keep-shapes \
+  -simplify interval=200 keep-shapes \
   -clean \
   -rename-layers japan \
   -each 'PARENT = N03_005 ? N03_004 : (N03_001 == "東京都" && N03_004.endsWith("区") ? "特別区部" : "")' \
