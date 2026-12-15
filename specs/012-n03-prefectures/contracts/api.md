@@ -20,5 +20,5 @@ Unchanged: `load_sample("japan")`. Giving `pref` or `distant_islands` raises `Va
 - Regions: one per prefecture, ID = code. An island group is part of its prefecture's region.
 - Coordinates and view box: equal to `municipalities(pref, distant_islands=...)` for the same arguments.
 - Overlay `_inset_frames` when groups are moved, the same frames as the municipality map.
-- Metadata: `names` (`"ja"`, `"en"`), and the municipality maps' `source`, `source_url`, `edition`, `credit`, `license`, `note`; `island_groups` when relevant.
+- Metadata: `names` (`"ja"`, `"en"`), and the municipality maps' `source`, `source_url`, `edition`, `license`, `credit`, `generated_by`; `id_scheme` says JIS X 0401; `island_groups` when relevant.
 - A new Outline on each call.
