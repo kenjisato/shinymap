@@ -253,8 +253,8 @@ def result():
 ```
 
 A map colored with a plain dict of colors has no scale to show: make the colors with
-a `scale_*` function. Use one `scale_*` call for all the regions; colors from two
-different calls on one map raise an error, since a legend shows one scale.
+a `scale_*` function. Use one `scale_*` call for all the regions: a legend shows one
+scale, so a map with a legend and colors from two different calls raises an error.
 
 For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest
 color at the bottom to the highest at the top. Its labels are the values at both ends

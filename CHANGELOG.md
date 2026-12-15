@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one square per value a click can give (Count, Cycle, selected / not selected), and
   `labels=["never", ...]` names them. The drawing grows to make room, so the legend
   never covers the map. The `scale_*` functions still return a dict of colors, which
-  now also remembers its scale; `fill_color=` with colors from two different
-  `scale_*` calls raises `ValueError` (#124).
+  now also remembers its scale. A map with a legend whose `fill_color=` layers
+  colors from two different `scale_*` calls raises `ValueError`; without a legend
+  such a map draws as before (#124).
 
 - `default_wash.glaze(...)` makes a wash that starts from the default look and
   changes only what you pass: hovered and selected regions keep the default look
