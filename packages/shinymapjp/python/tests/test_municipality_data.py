@@ -69,13 +69,27 @@ def test_only_the_expected_files() -> None:
     assert len(WHOLE_PREFS) == 16
 
 
-def test_wards_are_the_twenty_designated_cities_and_tokyos_special_wards(wards) -> None:
+def test_wards_are_the_twenty_designated_cities_and_tokyos_special_wards(index, wards) -> None:
     parents = {code: members for by_pref in wards.values() for code, members in by_pref.items()}
     assert sorted(parents) == sorted(finish.PARENTS.values())
-    assert len(parents) == 21
-    assert len(parents["13100"]) == 23
-    assert len(parents["27100"]) == 24 and len(parents["27140"]) == 7
-    assert all(w[:2] == code[:2] for code, members in parents.items() for w in members)
+    # Ward counts as of 2026-01-01, independent of the build (浜松市: 3 wards since 2024).
+    assert {code: len(members) for code, members in parents.items()} == {
+        "01100": 10, "04100": 5, "11100": 10, "12100": 6, "13100": 23, "14100": 18,
+        "14130": 7, "14150": 3, "15100": 8, "22100": 3, "22130": 3, "23100": 16,
+        "26100": 11, "27100": 24, "27140": 7, "28100": 9, "33100": 4, "34100": 8,
+        "40100": 7, "40130": 7, "43100": 5,
+    }  # fmt: skip
+    # A ward's code follows its city's (27141-27147 for 堺市 27140); its name starts with
+    # the city's name, and Tokyo's are its special wards.
+    names = {c: n for by_pref in index.values() for c, n in by_pref}
+    cities = {code: name for name, code in finish.PARENTS.items()}
+    for code, members in parents.items():
+        for ward in members:
+            assert int(code) < int(ward) < int(code) + 30
+            if code == "13100":
+                assert names[ward].endswith("区") and ward <= "13123"
+            else:
+                assert names[ward].startswith(cities[code]) and names[ward].endswith("区")
 
 
 def test_index_has_every_municipality_once() -> None:
