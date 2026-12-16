@@ -124,6 +124,8 @@ def test_natural_earth_takes_no_pref_or_islands(kwargs) -> None:
         {"pref": [], "source": "n03"},
         {"pref": ["27", "27"], "source": "n03"},
         {"pref": "27", "source": "n03", "distant_islands": "far"},
+        {"pref": ["25", "26"], "source": "n03", "distant_islands": "far"},
+        {"source": "n03", "distant_islands": "far"},
     ],
 )
 def test_bad_input_is_an_error(kwargs) -> None:

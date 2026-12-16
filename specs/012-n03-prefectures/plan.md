@@ -1,6 +1,6 @@
 # N03 Prefecture Outlines Implementation Plan
 
-**Goal:** `shinymapjp.prefectures(pref=None, *, source="n03", distant_islands="inset")` returns prefecture outlines dissolved from N03 in the same run as the municipality maps, so borders and view boxes match `municipalities()` for the same codes. All N03 data moves from 100 m to 200 m simplification to stay under 8 MB.
+**Goal:** `shinymapjp.prefectures(..., source="n03")` (default stays `"natural_earth"`) returns prefecture outlines dissolved from N03 in the same run as the municipality maps, so borders and view boxes match `municipalities()` for the same codes. All N03 data moves from 100 m to 200 m simplification to stay under 8 MB.
 
 **Architecture:** As spec 010: the maintainer build (`scripts/municipalities/`) makes every file once; the package ships JSON and a loader. mapshaper dissolves the simplified municipalities by prefecture, keeping each distant island group as its own part; `finish.py` moves those parts with the same transforms as the municipality insets. shinymap itself is not changed.
 

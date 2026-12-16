@@ -5,8 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, get_args
 
-from shinymap.outline import Outline, load_sample
-from shinymap.outline._regions import Regions
+from shinymap.outline import Outline, Regions, load_sample
 
 from ._municipalities import (
     _FRAMES,
@@ -94,6 +93,10 @@ def prefectures(
             )
         return load_sample("japan")
     codes = PREF_CODES if pref is None else _codes(pref)
+    if distant_islands is not None and distant_islands not in get_args(DistantIslands):
+        raise ValueError(
+            f"distant_islands must be one of {get_args(DistantIslands)}, got {distant_islands!r}"
+        )
     islands: DistantIslands = "inset" if distant_islands is None else distant_islands
     in_place = Outline.from_dict(_load(_PARTS["in_place"]))
     # Frames and view box as municipalities() gives them for the same arguments. One
