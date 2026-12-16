@@ -35,8 +35,9 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 - [X] Wiring (plan decision 7): `Map(legend=)` / `MapBuilder.with_legend()`,
   `output_map(legend=)` (static, replaced by `Map(legend=)`), `Wash.build(legend=)`.
   One function lays the legend out for `_build_payload` and for `StillLife`. Legend
-  regions are added after the #169 name checks, so they never warn or raise. An outline
-  region whose ID starts with `_legend` raises `ValueError`.
+  regions are added after the #169 name checks, so they never warn or raise. A map that
+  draws a legend raises `ValueError` if its outline has a region ID starting with
+  `_legend`; maps without `legend=` are unaffected.
 - [X] `StillLife` draws non-interactive layers (underlay, overlay, annotation) with the
   base look only, as the JS components do, so an `aes.Indexed` mode never recolors a
   legend square.

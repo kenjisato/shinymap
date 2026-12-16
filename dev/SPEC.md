@@ -434,7 +434,7 @@ Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes direc
 - `scale_qualitative`: one square per category in the scale's (sorted) order; `labels={category: text}` renames.
 - A "no data" square in the neutral color when some region got it, unless `no_data=False`.
 
-The legend is part of the drawing, not a separate element: its squares (`Rect`) and labels (`Text`) are regions with IDs starting `_legend`, in the `annotation` layer (drawn on top, not clickable), each with its own aes entry. A square takes the map's shape base look (stroke) with the scale's color as fill, so it matches a region of that color; labels take the text base look. They are added after the #169 name checks and never appear in `main_regions()`, tooltips or input values. An outline region whose ID starts with `_legend` raises `ValueError`.
+The legend is part of the drawing, not a separate element: its squares (`Rect`) and labels (`Text`) are regions with IDs starting `_legend`, in the `annotation` layer (drawn on top, not clickable), each with its own aes entry. A square takes the map's shape base look (stroke) with the scale's color as fill, so it matches a region of that color; labels take the text base look. They are added after the #169 name checks and never appear in `main_regions()`, tooltips or input values. A map that draws a legend raises `ValueError` if its outline has a region ID starting with `_legend`; maps without `legend=` are unaffected.
 
 Sizes follow the map's viewBox: unit `u = max(width, height) / 25`, square `u`, font `0.7 u`, title `0.8 u`, so the same call gives the same proportions on any map. Label widths are estimated (0.6 em per Latin character, 1 em per CJK character), since Python has no font metrics.
 
