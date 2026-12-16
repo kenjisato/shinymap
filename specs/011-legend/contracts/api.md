@@ -51,9 +51,8 @@ input_map("plan", outline, Cycle(n=3, aes=aes.Indexed(fill_color=[...])),
 - A legend on a map whose `fill_color=` layers colors from two different `scale_*` calls: the legend cannot tell which scale to show. Without `legend=`, such a map draws as before (no error, no warning); the same scale twice, or a plain dict over it, is fine either way.
 - `Legend()` on a map with neither a scale in `fill_color=` nor a mode with looks to show: "color the map with a `scale_*` function or give the mode an `aes.Indexed`".
 - `labels` of the wrong type for the source, or a mode label list longer than the values.
-- A legend on a map whose outline has a region ID starting with `_legend`. Maps without `legend=` are unaffected.
 - `side` not `"right"` or `"bottom"`.
 
 ## Unchanged
 
-Maps without `legend=` give the same payload as before. Legend regions never appear in input values, `main_regions()`, or tooltips.
+Maps without `legend=` give the same payload as before. Legend regions never appear in input values, `main_regions()`, or tooltips. If an outline region ID already starts with `_legend`, the legend's IDs take one more `_` in front (`__legend…`, `___legend…`) until none does, so they never collide with the author's regions and the legend never raises for an ID.
