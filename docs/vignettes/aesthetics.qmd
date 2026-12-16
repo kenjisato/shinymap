@@ -312,8 +312,8 @@ use a `scale_*` function or an `aes.Indexed`. The legend is not clickable, and i
 The legend's size follows the map's, so the same call gives the same proportions on a
 map of a city and on a map of the world. Long labels make the added area wider. Its
 squares and labels are part of the drawing, named `_legend_box_0`, `_legend_label_0`
-and so on. An outline with region IDs that start with `_legend` cannot have a legend:
-rename those regions first.
+and so on (with more `_` in front if your outline already uses such IDs, so yours stay
+as they are).
 
 ## Bundled palettes
 
