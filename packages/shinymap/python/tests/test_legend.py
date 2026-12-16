@@ -379,18 +379,37 @@ def test_two_different_scales_without_a_legend_draw_as_before():
 
 
 @pytest.mark.unit
-def test_region_ids_starting_with_legend_raise_only_with_a_legend():
+def test_legend_ids_never_collide_with_the_outlines():
+    taken = Outline.from_dict(
+        {"a": "M 0 0 L 1 1 Z", "_legend_x": "M 0 0 L 1 0 Z", "__legend_y": "M 1 0 L 1 1 Z"}
+    )
+    colors = scale_qualitative({"a": "x"}, ["a"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        pic = StillLife(Map(taken, fill_color=colors, legend=Legend(title="Kind")))
+        output_map("_leg_taken", taken, legend=Legend(title="Kind"))
+        payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_taken"])
+    for regions in (pic._outline.regions, payload["regions"]):
+        added = set(regions) - {"a", "_legend_x", "__legend_y"}
+        assert "___legend_box_0" in added and "___legend_title" in added
+        assert all(r.startswith("___legend_") for r in added)
+    for rid in ("a", "_legend_x", "__legend_y"):
+        assert pic._outline.regions[rid] == taken.regions[rid]
+    assert pic.aes("a")["fill_color"] == colors["a"]
+    assert pic.aes("___legend_box_0")["fill_color"] == colors["a"]
+
+
+@pytest.mark.unit
+def test_outline_with_legend_ids_draws_as_before_without_a_legend():
     taken = Outline.from_dict({"a": "M 0 0 L 1 1 Z", "_legend_x": "M 0 0 L 1 0 Z"})
     colors = scale_qualitative({"a": "x"}, ["a"])
-    with pytest.raises(ValueError, match="'_legend_x'"):
-        StillLife(Map(taken, fill_color=colors, legend=Legend()))
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         pic = StillLife(Map(taken, fill_color=colors))
         output_map("_leg_taken_none", taken)
         payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_taken_none"])
+    assert set(pic._outline.regions) == set(payload["regions"]) == {"a", "_legend_x"}
     assert pic.aes("a")["fill_color"] == colors["a"]
-    assert set(payload["regions"]) == {"a", "_legend_x"}
 
 
 @pytest.mark.unit
