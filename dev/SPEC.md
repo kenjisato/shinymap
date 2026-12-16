@@ -190,7 +190,7 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 ## Geometry & Assets
 - The core package ships three sample maps, loaded with `shinymap.outline.load_sample("world" | "us_states" | "japan")` (Natural Earth, public domain; built by `scripts/sample_maps/` with mapshaper). They are plain shape data; the core has no geographic logic.
 - Own maps: GeoJSON → mapshaper (project, simplify, set the ID field) → SVG with ids → `Outline.from_svg()`. See [docs/vignettes/maps.qmd](../docs/vignettes/maps.qmd).
-- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76). Keep the core generic.
+- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76), and prefecture outlines from the same N03 data in the same coordinates (`prefectures(source="n03")`, #223). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
 ### Geometry Utilities (`shinymap.geometry`)

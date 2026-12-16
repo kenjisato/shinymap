@@ -376,6 +376,25 @@ def municipalities() -> None:
 
     save("municipalities-tokyo", load("13"), default_wash)
 
+    from shinymap.outline import Regions
+    from shinymapjp import prefectures
+
+    kyushu_prefs = prefectures(list(by_pref), source="n03")
+    kyushu_prefs = kyushu_prefs.update_metadata({"viewBox": "735 1290 270 350"})
+    save("municipalities-prefectures-kyushu", kyushu_prefs, default_wash, aes=fills(by_pref))
+
+    kinki = ["25", "26", "27", "28", "29", "30"]
+    cities = load(kinki)
+    borders = prefectures(kinki, source="n03")
+    lines = {f"_pref_{code}": borders.regions[code] for code in kinki}
+    with_borders = (
+        Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
+        .set_overlays(list(lines))
+        .path_as_line(*lines)
+    )
+    look = aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5))
+    save("municipalities-borders-kinki", with_borders, default_wash, aes=look)
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)

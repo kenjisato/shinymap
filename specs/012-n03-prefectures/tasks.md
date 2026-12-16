@@ -63,9 +63,10 @@ modify `jp/tests/test_prefectures.py`.
 **Files:** modify `docs/vignettes/japan.qmd`, `docs/_figures.py`, `docs/objects.json`
 (regenerated), `CHANGELOG.md`, `dev/SPEC.md`.
 
-- [ ] Japan page: Kyushu by prefecture cropped as the Kyushu municipality map;
+- [X] Japan page: Kyushu by prefecture cropped as the Kyushu municipality map;
   prefecture borders drawn over Kinki's municipalities; when to use which `source`;
   credit. Runnable examples and pictures.
-- [ ] CHANGELOG Unreleased: Added (`source="n03"`), Changed (200 m).
-- [ ] dev/SPEC.md shinymapjp line mentions the N03 prefecture outlines.
-- [ ] `make docs`; PR pictures on pr-assets.
+- [X] CHANGELOG Unreleased: Added (`source="n03"`). No Changed entry for 200 m:
+  `municipalities()` is itself unreleased.
+- [X] dev/SPEC.md shinymapjp line mentions the N03 prefecture outlines.
+- [X] `make docs`; PR pictures on pr-assets.
