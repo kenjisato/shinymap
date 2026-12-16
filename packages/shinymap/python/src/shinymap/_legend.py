@@ -24,7 +24,7 @@ from .svg import Rect, Text
 if TYPE_CHECKING:
     from .outline import Outline
 
-PREFIX = "_legend"
+PREFIX = "_legend"  # one more "_" in front while an outline ID starts with it
 
 # Sizes in units of u = max(viewBox width, height) / _UNITS (plan decision 6)
 _UNITS = 25
@@ -386,17 +386,15 @@ def apply_legend(
     ``scale`` is the one the map's ``fill_color=`` colors came from, if any.
 
     Called after the map's names were checked (#169) and its aes resolved, so
-    the legend's regions are never mistaken for the author's.
+    the legend's regions are never mistaken for the author's. Their IDs start
+    with ``_legend``, or with more ``_`` in front if an outline ID already
+    starts with that, so they never collide with the author's.
     """
     from .outline import Outline
 
-    taken = [r for r in outline.regions if r.startswith(PREFIX)]
-    if taken:
-        raise ValueError(
-            f"The outline has regions whose IDs start with {PREFIX!r}, which the legend "
-            f"uses: {', '.join(repr(r) for r in taken[:5])}. Rename them, e.g. with "
-            "outline.relabel(...)."
-        )
+    prefix = PREFIX
+    while any(r.startswith(prefix) for r in outline.regions):
+        prefix = "_" + prefix
     vx, vy, vw, vh = _parse_view_box(view_box if view_box is not None else outline.viewbox())
     u = max(vw, vh) / _UNITS
     d = _draw(legend, u, vw, scale)
@@ -422,13 +420,13 @@ def apply_legend(
     regions: dict[str, list[Any]] = {}
     entries: dict[str, ByState] = {}
     for i, (color, x, y) in enumerate(d.boxes):
-        rid = f"{PREFIX}_box_{i}"
+        rid = f"{prefix}_box_{i}"
         regions[rid] = [Rect(x=_r(ox + x), y=_r(oy + y), width=_r(u), height=_r(u))]
         look = dataclasses.replace(shape_base, fill_color=color)  # type: ignore[call-arg]
         entries[rid] = ByState(base=look, select=None, hover=None)
     labels = 0
     for text, x, y, anchor, title in d.texts:
-        rid = f"{PREFIX}_title" if title else f"{PREFIX}_label_{labels}"
+        rid = f"{prefix}_title" if title else f"{prefix}_label_{labels}"
         labels += 0 if title else 1
         regions[rid] = [
             Text(
