@@ -39,19 +39,27 @@ done
 # PARENT names the whole a ward belongs to: its designated city, or 特別区部 for Tokyo's 23
 # special wards. The wholes are dissolved from the simplified wards, so their borders match
 # their neighbors' (plan decision 11).
+# Spec 012: prefectures dissolved from the same simplified municipalities, each distant island
+# group kept as its own part "<code>:<group>" (finish.py's ISLAND_GROUPS) so it can move.
+ISLAND_PARTS="$(cd "$HERE/../.." && uv run --package shinymapjp python -I "$HERE/finish.py" --groups-json)"
+PKEY="PKEY = ($ISLAND_PARTS)[N03_007] || N03_007.slice(0, 2)"
+
 mapshaper -i "${SHP[@]}" combine-files encoding=utf8 \
   -merge-layers force \
   -filter '!N03_007.endsWith("000")' \
   -dissolve N03_007 copy-fields=N03_001,N03_004,N03_005 \
   -proj '+proj=lcc +lat_1=33 +lat_2=43 +lat_0=37 +lon_0=137 +datum=WGS84' \
-  -simplify interval=100 keep-shapes \
+  -simplify interval=200 keep-shapes \
   -clean \
   -rename-layers japan \
   -each 'PARENT = N03_005 ? N03_004 : (N03_001 == "東京都" && N03_004.endsWith("区") ? "特別区部" : "")' \
   -filter 'PARENT != ""' + name=wholes \
   -dissolve PARENT \
   -each 'N03_007 = PARENT' \
-  -o "$WORK/japan.svg" target=japan,wholes id-field=N03_007 svg-scale=1000 precision=0.01 force \
+  -each "$PKEY" target=japan \
+  -dissolve PKEY target=japan + name=prefs \
+  -each 'N03_007 = PKEY' target=prefs \
+  -o "$WORK/japan.svg" target=japan,wholes,prefs id-field=N03_007 svg-scale=1000 precision=0.01 force \
   -filter-fields N03_007,N03_001,N03_004,N03_005,PARENT target=japan \
   -o "$WORK/japan_names.csv" target=japan force
 

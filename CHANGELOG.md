@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `distant_islands=` puts Tokyo's, Kagoshima's and Okinawa's distant islands in insets,
   in place, or leaves them out. The docs page is now "Japan Maps" (#76).
 
+- `shinymapjp.prefectures(pref, source="n03")`: the prefectures made from the same
+  N03 data, in the municipality maps' coordinates, so their borders and view box match
+  `municipalities(pref)` and one view fits both. `pref` and `distant_islands=` work as
+  in `municipalities()`. The default stays the Natural Earth map (#223).
+
 ### Changed
 
 - **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A

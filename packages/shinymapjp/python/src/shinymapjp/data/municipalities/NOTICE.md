@@ -15,7 +15,7 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
 - Polygons were dissolved by 地方公共団体コード (`N03_007`), one region per municipality; a
   designated city's wards are separate regions.
 - All of Japan was projected with one Lambert conformal conic projection and simplified to a
-  100 m tolerance; coordinates are screen units of 1 km, rounded to 10 m. The files hold no
+  200 m tolerance; coordinates are screen units of 1 km, rounded to 10 m. The files hold no
   latitude or longitude.
 - `13_inset.json`, `46_inset.json` and `47_inset.json` move distant island groups into
   framed insets, scaled down for Tokyo; the groups are listed in each file's metadata
@@ -26,6 +26,10 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
 - The `<PP>_wholes.json` files hold each designated city as one region, and Tokyo's 23
   special wards as one region (特別区部, `13100`), dissolved from the simplified wards. Their
   codes and names are e-Stat's.
+- `prefectures.json` holds each prefecture as one region, dissolved from the simplified
+  municipalities, with each distant island group as a separate part;
+  `prefectures_inset.json` and `prefectures_inset_list.json` hold those parts moved as in
+  the inset files. Prefecture names are `N03_001`; the English names are Natural Earth's.
 
 Built by `scripts/municipalities/build.sh` in the shinymap repository.
 

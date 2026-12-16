@@ -84,6 +84,7 @@ def test_only_the_expected_files() -> None:
         | {f"{p}_inset.json" for p in finish.ISLAND_GROUPS}
         | {f"{p}_wholes.json" for p in WHOLE_PREFS}
         | {"13_inset_list.json"}
+        | set(finish.PREFECTURE_FILES.values())
     )
     assert {p.name for p in _DATA.glob("*.json")} == expected
     assert len(WHOLE_PREFS) == 16
@@ -181,3 +182,56 @@ def test_frame_check_rejects_a_frame_over_the_mainland(index, wards) -> None:
     ]
     with pytest.raises(ValueError, match="inset frame"):
         finish.validate("47", Outline.from_dict(bad), index, wards, inset_map=True)
+
+
+# Spec 012: prefecture outlines dissolved from the same simplified municipalities
+
+
+def _group_part(pref: str, group: str) -> str:
+    return f"{pref}:{group}"
+
+
+PARTS = PREFS + [_group_part(p, g) for p, groups in finish.ISLAND_GROUPS.items() for g in groups]
+
+
+@pytest.mark.parametrize("kind", sorted(finish.PREFECTURE_FILES))
+def test_each_prefecture_parts_file_is_valid(kind: str, index) -> None:
+    outline = Outline.from_json(_DATA / finish.PREFECTURE_FILES[kind])
+    finish.validate_prefectures(kind, outline, index)
+
+
+def test_prefecture_parts_are_every_prefecture_and_group() -> None:
+    in_place = Outline.from_json(_DATA / finish.PREFECTURE_FILES["in_place"])
+    assert sorted(in_place.main_regions()) == sorted(PARTS)
+    moved = Outline.from_json(_DATA / finish.PREFECTURE_FILES["inset"])
+    assert sorted(moved.main_regions()) == sorted(p for p in PARTS if ":" in p)
+    listed = Outline.from_json(_DATA / finish.PREFECTURE_FILES["inset_list"])
+    assert sorted(listed.main_regions()) == [
+        _group_part("13", g) for g in sorted(finish.ISLAND_GROUPS["13"])
+    ]
+
+
+def _part_vertices(kind: str, part: str) -> set[tuple[str, str]]:
+    return _vertices("", file=finish.PREFECTURE_FILES[kind], ids=[part])
+
+
+@pytest.mark.parametrize("pref", PREFS)
+def test_a_prefecture_is_drawn_from_its_municipalities_lines(pref: str) -> None:
+    """Dissolved after simplifying: every border vertex is one of its municipalities'."""
+    parts = [pref] + [_group_part(pref, g) for g in finish.ISLAND_GROUPS.get(pref, {})]
+    drawn = set().union(*(_part_vertices("in_place", p) for p in parts))
+    assert drawn <= _vertices(pref)
+    assert len(drawn) > 20
+
+
+@pytest.mark.parametrize(
+    ("kind", "pref", "group"),
+    [("inset", p, g) for p, groups in finish.ISLAND_GROUPS.items() for g in groups]
+    + [("inset_list", "13", g) for g in finish.ISLAND_GROUPS["13"]],
+)
+def test_moved_groups_match_the_moved_municipalities(kind: str, pref: str, group: str) -> None:
+    file = "{}_inset.json" if kind == "inset" else finish.LIST_INSET_FILES[pref]
+    codes = finish.ISLAND_GROUPS[pref][group]
+    moved = _part_vertices(kind, _group_part(pref, group))
+    assert moved
+    assert moved <= _vertices(pref, file=file, ids=codes)

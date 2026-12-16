@@ -9,7 +9,8 @@ municipalities, one function per style:
   roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand
   apart, like islands on a map.
 - `prefectures()` draws the prefectures at their true shapes, the same map as
-  shinymap's [`japan` sample map](maps.qmd#sample-maps).
+  shinymap's [`japan` sample map](maps.qmd#sample-maps). With `source="n03"` it draws
+  them from the municipality data instead ([Prefectures in the same coordinates](#prefectures-in-the-same-coordinates)).
 - `municipalities()` draws the cities, towns and villages (市区町村) of one prefecture
   or several, from the national land data N03 ([Municipalities](#municipalities)).
 
@@ -180,6 +181,66 @@ output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
 
 ![Kyushu's main island, colored by prefecture](../images/generated/municipalities-kyushu.svg){fig-alt="Kyushu's main island with its municipalities, each prefecture in its own color; the outlying islands to the south are cut off" width="100%"}
 
+### Prefectures in the same coordinates
+
+`prefectures(pref, source="n03")` gives the prefectures themselves, made from the
+municipality data: one region per prefecture, keyed `"01"` to `"47"`. Its coordinates
+and borders are those of `municipalities(pref)`, so the same `view_box=` fits both, and
+switching between the two maps keeps everything in place:
+
+```python
+KYUSHU = ["40", "41", "42", "43", "44", "45", "46"]
+output_map("kyushu", prefectures(KYUSHU, source="n03"), view_box=(735, 1290, 270, 350))
+```
+
+![Kyushu's main island by prefecture](../images/generated/municipalities-prefectures-kyushu.svg){fig-alt="Kyushu's main island divided into its seven prefectures, each in its own color, cropped exactly like the municipality map above" width="100%"}
+
+`pref` and `distant_islands=` work as in `municipalities()`; `pref` left out means all
+47. Without `source="n03"`, `prefectures()` is the lighter Natural Earth map, with
+other coordinates and no credit to show.
+
+The prefecture borders can also be drawn over a municipality map, as thick lines. Add
+them to the municipality map as overlay lines, which are not clickable:
+
+```python
+from shiny import App, render, ui
+from shinymap import aes, input_map
+from shinymap.outline import Outline, Regions
+from shinymapjp import municipalities, prefectures
+
+KINKI = ["25", "26", "27", "28", "29", "30"]
+cities = municipalities(KINKI)
+borders = prefectures(KINKI, source="n03")
+lines = {f"_pref_{code}": borders.regions[code] for code in KINKI}
+kinki = (
+    Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
+    .set_overlays(list(lines))
+    .path_as_line(*lines)
+)
+
+app_ui = ui.page_fixed(
+    input_map(
+        "city",
+        kinki,
+        mode="single",
+        aes=aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5)),
+        height="600px",
+    ),
+    ui.output_text("picked"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def picked():
+        return cities.metadata["names"]["ja"].get(input.city() or "", "")
+
+
+app = App(app_ui, server)
+```
+
+![Kinki's municipalities with prefecture borders](../images/generated/municipalities-borders-kinki.svg){fig-alt="The 245 municipalities of the six Kinki prefectures with thin gray borders, and the prefecture borders drawn over them as thick black lines that follow the municipal borders exactly" width="100%"}
+
 ### Prefecture, then municipalities
 
 Click a prefecture on the left to see its municipalities on the right:
@@ -208,7 +269,8 @@ app = App(app_ui, server)
 ```
 
 `prefectures()` is a different, coarser map with its own coordinates, so its borders do
-not line up with the municipalities'.
+not line up with the municipalities'. Here that does not matter, since the two maps are
+shown apart; `prefectures(source="n03")` would make them line up.
 
 ### Designated cities and Tokyo's wards
 
@@ -261,11 +323,11 @@ The true shapes of `prefectures()` come from
 [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 1 (public domain), as do
 shinymap's other sample maps.
 
-`municipalities()` comes from 国土数値情報（行政区域データ）, 2026 edition, by the
+`municipalities()` and `prefectures(source="n03")` come from 国土数値情報（行政区域データ）, 2026 edition, by the
 Ministry of Land, Infrastructure, Transport and Tourism, under CC BY 4.0. When you
 publish a map made with it, show the credit line in `outline.metadata["credit"]`:
 
 > 「国土数値情報（行政区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）をもとに shinymapjp 作成（2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）
 
-The maps are simplified for drawing. Do not use them for surveying or anything that
+The maps are simplified for drawing, to a 200 m tolerance. Do not use them for surveying or anything that
 needs positional accuracy.

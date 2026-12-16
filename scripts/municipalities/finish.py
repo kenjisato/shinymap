@@ -4,20 +4,23 @@ Run through ``build.sh`` (``make municipalities``): ``python finish.py <work-dir
 ``japan.svg`` and ``japan_names.csv`` there and writes ``data/municipalities/<PP>.json``
 (true positions, every prefecture), ``<PP>_inset.json`` (Tokyo, Kagoshima, Okinawa),
 ``13_inset_list.json`` (Tokyo's insets in a map of several prefectures),
-``<PP>_wholes.json`` (whole designated cities and 特別区部) and ``index.csv``. The
-validators are also used by the tests on the committed JSON, so they need no network.
-Spec and plan: ``specs/010-municipalities/``.
+``<PP>_wholes.json`` (whole designated cities and 特別区部), ``index.csv``, and the
+prefecture parts ``prefectures*.json`` (spec 012). The validators are also used by the
+tests on the committed JSON, so they need no network. ``python finish.py --groups-json``
+prints the island groups for ``build.sh``. Specs and plans: ``specs/010-municipalities/``,
+``specs/012-n03-prefectures/``.
 """
 
 from __future__ import annotations
 
 import csv
 import dataclasses
+import json
 import re
 import sys
 from pathlib import Path
 
-from shinymap.outline import Outline
+from shinymap.outline import Outline, load_sample
 from shinymap.outline._regions import Regions
 from shinymap.svg import Path as SvgPath
 
@@ -85,6 +88,23 @@ LIST_INSET_FILES = {"13": "13_inset_list.json"}
 # make the Ogasawara frame as wide as the whole map.
 INSET_DROP_EAST_OF = {"13421": 2500.0}
 FRAME_PADDING = {"13": 2.0, "46": 6.0, "47": 6.0}
+
+# Prefecture parts (spec 012 plan decisions 2-4): one region per prefecture, dissolved from
+# the simplified municipalities, with each distant island group as its own part
+# "<code>:<group>", so the groups move exactly as their municipalities do. The loader joins
+# the parts; their IDs never reach the user.
+PREFECTURE_FILES = {
+    "in_place": "prefectures.json",  # all 47 and every group part, in place
+    "inset": "prefectures_inset.json",  # group parts moved as in <PP>_inset.json
+    "inset_list": "prefectures_inset_list.json",  # Tokyo's parts moved as in a list
+}
+PREFECTURE_METADATA = {
+    **METADATA,
+    "id_scheme": "都道府県コード JIS X 0401 (2 digits); island groups as <code>:<group>",
+    # group -> its municipality codes, as municipalities() gives it, so a list of
+    # prefectures needs no municipality file
+    "island_groups": {g: codes for groups in ISLAND_GROUPS.values() for g, codes in groups.items()},
+}
 
 Box = tuple[float, float, float, float]
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -160,6 +180,20 @@ def _move(
     return dataclasses.replace(elem, d=" ".join(out))
 
 
+def part_id(pref: str, group: str) -> str:
+    return f"{pref}:{group}"
+
+
+def groups_by_code() -> dict[str, str]:
+    """Municipality code -> its island group's part ID, for build.sh's prefecture dissolve."""
+    return {
+        code: part_id(pref, group)
+        for pref, groups in ISLAND_GROUPS.items()
+        for group, codes in groups.items()
+        for code in codes
+    }
+
+
 def _group_box(outline: Outline, codes: list[str]) -> Box:
     boxes = []
     for rid in codes:
@@ -225,6 +259,65 @@ def inset(pref: str, outline: Outline, placement: dict[str, tuple[float, float, 
     framed = framed.set_overlays([FRAMES]).path_as_line(FRAMES)
     _check_frames(pref, framed)
     return framed
+
+
+def move_parts(
+    pref: str,
+    parts: Outline,
+    municipalities: Outline,
+    placement: dict[str, tuple[float, float, float]],
+) -> dict:
+    """``pref``'s group parts moved as ``inset`` moves the group's municipalities (same origin)."""
+    moved = {}
+    for group, codes in ISLAND_GROUPS[pref].items():
+        scale, tx, ty = placement[group]
+        gx0, gy0, _, _ = _group_box(municipalities, codes)
+        drop = next((c for c in codes if c in INSET_DROP_EAST_OF), "")
+        pid = part_id(pref, group)
+        moved[pid] = [_move(e, drop, (gx0, gy0), scale, (tx, ty)) for e in parts.regions[pid]]  # type: ignore[arg-type]
+    return moved
+
+
+def _parts_of(kind: str) -> list[str]:
+    groups = [(p, g) for p, gs in ISLAND_GROUPS.items() for g in gs]
+    if kind == "in_place":
+        return [f"{i:02d}" for i in range(1, 48)] + [part_id(p, g) for p, g in groups]
+    if kind == "inset":
+        return [part_id(p, g) for p, g in groups]
+    return [part_id(p, g) for p in INSETS_IN_A_LIST for g in ISLAND_GROUPS[p]]
+
+
+def validate_prefectures(
+    kind: str, outline: Outline, index: dict[str, list[tuple[str, str]]]
+) -> None:
+    """Fail loudly if a prefecture parts file lacks a part, has an extra one or wrong metadata."""
+    md = outline.metadata
+    for key, value in PREFECTURE_METADATA.items():
+        if md.get(key) != value:
+            raise ValueError(f"{kind}: metadata[{key!r}] is {md.get(key)!r}")
+    if sorted(outline.main_regions()) != sorted(_parts_of(kind)) or outline.overlay_ids():
+        raise ValueError(f"{kind}: parts differ from the prefectures and island groups")
+    names = md.get("names", {})
+    if sorted(names.get("ja", {})) != sorted(index) or sorted(names.get("en", {})) != sorted(index):
+        raise ValueError(f"{kind}: names must cover the 47 prefectures in ja and en")
+
+
+def _vertex_set(outline: Outline, ids: list[str]) -> set[tuple[str, str]]:
+    out: set[tuple[str, str]] = set()
+    for rid in ids:
+        for e in outline.regions[rid]:
+            nums = _NUM.findall(str(e.d))  # type: ignore[union-attr]
+            out.update(zip(nums[0::2], nums[1::2], strict=True))
+    return out
+
+
+def check_parts_on_lines(
+    parts: Outline, ids: list[str], municipalities: Outline, codes: list[str]
+) -> None:
+    """Every vertex of the parts ``ids`` is a vertex of the municipalities ``codes``."""
+    extra = _vertex_set(parts, ids) - _vertex_set(municipalities, codes)
+    if extra:
+        raise ValueError(f"{ids}: {len(extra)} vertices not on the municipalities' lines")
 
 
 def read_index(path: Path) -> dict[str, list[tuple[str, str]]]:
@@ -300,6 +393,7 @@ def validate(
 def main(work: Path) -> None:
     japan = Outline.from_svg(work / "japan.svg")
     rows = []
+    pref_names: dict[str, str] = {}
     with open(work / "japan_names.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             if r["PARENT"] and r["PARENT"] not in PARENTS:
@@ -312,6 +406,7 @@ def main(work: Path) -> None:
                     "parent": PARENTS.get(r["PARENT"], ""),
                 }
             )
+            pref_names[r["N03_007"][:2]] = r["N03_001"]
     unused = set(PARENTS.values()) - {r["parent"] for r in rows}
     if unused:
         raise ValueError(f"PARENTS rows with no wards: {sorted(unused)}")
@@ -362,7 +457,49 @@ def main(work: Path) -> None:
             print(f"{out.name}: {len(names)} wholes, {out.stat().st_size} bytes")
     files = {p: f"{p}.json" for p in index} | LIST_INSET_FILES
     check_list_frames({p: Outline.from_json(DATA_DIR / f) for p, f in files.items()})
+    write_prefectures(japan, index, dict(sorted(pref_names.items())))
+
+
+def write_prefectures(
+    japan: Outline, index: dict[str, list[tuple[str, str]]], pref_names: dict[str, str]
+) -> None:
+    """The three prefecture parts files, each checked against the municipality files."""
+    en = load_sample("japan").metadata["names"]["en"]
+    md = {**PREFECTURE_METADATA, "names": {"ja": pref_names, "en": {c: en[c] for c in pref_names}}}
+    in_place = Outline(regions=Regions({p: japan.regions[p] for p in _parts_of("in_place")}))
+    muni = {p: Outline.from_json(DATA_DIR / f"{p}.json") for p in index}
+    for pref, munis in muni.items():
+        ids = [p for p in _parts_of("in_place") if p.split(":")[0] == pref]
+        check_parts_on_lines(in_place, ids, munis, list(munis.main_regions()))
+    moved = {
+        "in_place": dict(in_place.regions),
+        "inset": {
+            k: v
+            for p in ISLAND_GROUPS
+            for k, v in move_parts(p, in_place, muni[p], INSETS[p]).items()
+        },
+        "inset_list": {
+            k: v
+            for p in INSETS_IN_A_LIST
+            for k, v in move_parts(p, in_place, muni[p], INSETS_IN_A_LIST[p]).items()
+        },
+    }
+    for kind, regions in moved.items():
+        out = DATA_DIR / PREFECTURE_FILES[kind]
+        _with_viewbox(regions, md).to_json(out)
+        written = Outline.from_json(out)
+        validate_prefectures(kind, written, index)
+        if kind != "in_place":
+            for pid in written.main_regions():
+                pref, group = pid.split(":")
+                file = f"{pref}_inset.json" if kind == "inset" else LIST_INSET_FILES[pref]
+                codes = ISLAND_GROUPS[pref][group]
+                check_parts_on_lines(written, [pid], Outline.from_json(DATA_DIR / file), codes)
+        print(f"{out.name}: {len(written.main_regions())} parts, {out.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--groups-json":
+        print(json.dumps(groups_by_code(), ensure_ascii=False))
+    else:
+        main(Path(sys.argv[1]))
