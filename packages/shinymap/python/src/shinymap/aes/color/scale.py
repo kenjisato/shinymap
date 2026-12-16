@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Literal
 
 from .neutral import NEUTRALS
 from .qualitative import QUALITATIVE
@@ -30,6 +32,44 @@ def lerp_hex(start: str, end: str, t: float) -> str:
     e_rgb = tuple(int(end[i : i + 2], 16) for i in (1, 3, 5))
     mix = tuple(int(s + (e - s) * t) for s, e in zip(s_rgb, e_rgb, strict=True))
     return f"#{mix[0]:02x}{mix[1]:02x}{mix[2]:02x}"
+
+
+def _along(palette: list[str] | tuple[str, ...], t: float) -> str:
+    """The color at ``t`` (0 to 1) along a palette, blending neighboring entries."""
+    t = max(0.0, min(1.0, t))
+    palette_pos = t * (len(palette) - 1)
+    lower_idx = int(palette_pos)
+    upper_idx = min(lower_idx + 1, len(palette) - 1)
+    return lerp_hex(palette[lower_idx], palette[upper_idx], palette_pos - lower_idx)
+
+
+@dataclass(frozen=True)
+class _Scale:
+    """What made a scale's colors, kept for ``Legend`` (#124).
+
+    ``colors``: the palette (``low, mid, high`` for a diverging scale).
+    ``vmin``/``vmax``: the values at the ends of the palette (for a diverging
+    scale, at the ends of the parts in use). ``categories``: category and color,
+    in the order the colors were assigned. ``neutral_used``: whether some region
+    got ``neutral`` because it had no value or category.
+    """
+
+    kind: Literal["sequential", "continuous", "diverging", "qualitative"]
+    colors: tuple[str, ...]
+    neutral: str
+    neutral_used: bool = False
+    vmin: float = 0.0
+    vmax: float = 0.0
+    midpoint: float = 0.0
+    categories: tuple[tuple[str, str], ...] = ()
+
+
+class _ScaleColors(dict[str, str]):
+    """A ``scale_*`` result: region ID to color, as a plain dict, plus its scale."""
+
+    def __init__(self, fills: dict[str, str], scale: _Scale) -> None:
+        super().__init__(fills)
+        self.scale = scale
 
 
 def scale_sequential(
@@ -63,7 +103,10 @@ def scale_sequential(
         max_count = max(counts.values(), default=0)
 
     if max_count <= 0:
-        return {region_id: neutral_color for region_id in region_ids}
+        return _ScaleColors(
+            {region_id: neutral_color for region_id in region_ids},
+            _Scale("sequential", tuple(palette), neutral_color, neutral_used=bool(region_ids)),
+        )
 
     fills = {}
     for region_id in region_ids:
@@ -75,18 +118,11 @@ def scale_sequential(
         elif count >= max_count:
             fills[region_id] = palette[-1]
         else:
-            # Map count to continuous position in palette
-            t = count / max_count  # Normalize to [0, 1]
-            palette_pos = t * (len(palette) - 1)  # Map to [0, palette_size-1]
+            fills[region_id] = _along(palette, count / max_count)
 
-            # Interpolate between adjacent palette colors
-            lower_idx = int(palette_pos)
-            upper_idx = min(lower_idx + 1, len(palette) - 1)
-            blend_factor = palette_pos - lower_idx  # Fraction between colors
-
-            fills[region_id] = lerp_hex(palette[lower_idx], palette[upper_idx], blend_factor)
-
-    return fills
+    return _ScaleColors(
+        fills, _Scale("sequential", tuple(palette), neutral_color, vmax=float(max_count))
+    )
 
 
 def scale_continuous(
@@ -148,12 +184,19 @@ def scale_continuous(
         if vmax <= vmin:
             t = 1.0 if present[region_id] >= vmax else 0.0
         else:
-            t = max(0.0, min(1.0, (present[region_id] - vmin) / (vmax - vmin)))
-        palette_pos = t * (len(palette) - 1)
-        lower_idx = int(palette_pos)
-        upper_idx = min(lower_idx + 1, len(palette) - 1)
-        fills[region_id] = lerp_hex(palette[lower_idx], palette[upper_idx], palette_pos - lower_idx)
-    return fills
+            t = (present[region_id] - vmin) / (vmax - vmin)
+        fills[region_id] = _along(palette, t)
+    return _ScaleColors(
+        fills,
+        _Scale(
+            "continuous",
+            tuple(palette),
+            neutral_color,
+            neutral_used=any(r not in present for r in region_ids),
+            vmin=float(vmin),
+            vmax=float(vmax),
+        ),
+    )
 
 
 def scale_diverging(
@@ -179,8 +222,20 @@ def scale_diverging(
     """
     fills = {}
     val_list = [v for v in values.values() if v is not None]
+    colors = (low_color, mid_color, high_color)
     if not val_list:
-        return {region_id: mid_color for region_id in region_ids}
+        return _ScaleColors(
+            {region_id: mid_color for region_id in region_ids},
+            _Scale(
+                "diverging",
+                colors,
+                mid_color,
+                neutral_used=bool(region_ids),
+                vmin=midpoint,
+                vmax=midpoint,
+                midpoint=midpoint,
+            ),
+        )
 
     min_val, max_val = min(val_list), max(val_list)
 
@@ -203,7 +258,18 @@ def scale_diverging(
                 t = 0.0
             fills[region_id] = lerp_hex(mid_color, high_color, t)
 
-    return fills
+    return _ScaleColors(
+        fills,
+        _Scale(
+            "diverging",
+            colors,
+            mid_color,
+            neutral_used=any(values.get(r) is None for r in region_ids),
+            vmin=float(min(min_val, midpoint)),
+            vmax=float(max(max_val, midpoint)),
+            midpoint=float(midpoint),
+        ),
+    )
 
 
 def scale_qualitative(
@@ -235,7 +301,16 @@ def scale_qualitative(
         else:
             fills[region_id] = cat_colors[cat]
 
-    return fills
+    return _ScaleColors(
+        fills,
+        _Scale(
+            "qualitative",
+            tuple(palette),
+            neutral_color,
+            neutral_used=any(categories.get(r) is None for r in region_ids),
+            categories=tuple(cat_colors.items()),
+        ),
+    )
 
 
 __all__ = ["lerp_hex", "scale_sequential", "scale_diverging", "scale_qualitative"]

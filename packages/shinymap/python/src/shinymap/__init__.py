@@ -5,6 +5,7 @@ from __future__ import annotations
 __version__ = "0.5.0-dev"
 
 from . import aes, outline, svg, types, ui, utils
+from ._legend import Legend
 from ._map import Map
 from ._stilllife import StillLife
 from .outline import Outline
@@ -34,6 +35,7 @@ __all__ = [
     "__version__",
     "Outline",
     "Map",
+    "Legend",
     "StillLife",
     "render_map",
     "swatches",

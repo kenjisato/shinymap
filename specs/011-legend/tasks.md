@@ -18,36 +18,42 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 `py/uicore/_render_map.py`, `py/_stilllife.py`, `py/__init__.py`, `py/ui/__init__.py`,
 `dev/SPEC.md`, `docs/_quarto.yml`, `docs/objects.json`.
 
-- [ ] Scale results (plan decision 2): the four `scale_*` return a private `dict`
+- [X] Scale results (plan decision 2): the four `scale_*` return a private `dict`
   subclass that also holds the scale (kind, palette or low/mid/high colors, range or
   midpoint, category-to-color mapping, neutral color, whether a region got it).
   Signatures and every dict use unchanged; `scale_sequential` and `scale_continuous`
   share one interpolation helper so the strip and the map use the same colors.
-- [ ] `Legend` (contract): validation of `colors`, `labels`, `side`; entries per plan
+- [X] `Legend` (contract, revised 2026-12-16: no colors argument): validation of
+  `labels`, `side`; entries per plan
   decision 5 (7-square strip with default round ticks or `labels=`, diverging strip
   with the midpoint labeled, one entry per category in the scale's order, "no data"
   square); layout per plan decision 6 into `Rect`/`Text` regions `_legend*` in the
   `annotation` layer, a grown viewBox, and one aes entry per legend region.
-- [ ] Wiring (plan decision 7): `Map(legend=)` / `MapBuilder.with_legend()`,
+- [X] `MapBuilder.with_fill_color()` keeps the scale of a `scale_*` result; two
+  different scales raise `ValueError`; the legend is built from each draw's scale, so
+  an `output_map` legend follows every redraw. No scale raises `ValueError`.
+- [X] Wiring (plan decision 7): `Map(legend=)` / `MapBuilder.with_legend()`,
   `output_map(legend=)` (static, replaced by `Map(legend=)`), `Wash.build(legend=)`.
   One function lays the legend out for `_build_payload` and for `StillLife`. Legend
-  regions are added after the #169 name checks, so they never warn or raise. An outline
-  region whose ID starts with `_legend` raises `ValueError`.
-- [ ] `StillLife` draws non-interactive layers (underlay, overlay, annotation) with the
+  regions are added after the #169 name checks, so they never warn or raise. Legend IDs
+  take one more `_` in front while an outline ID starts with the prefix, so they never
+  collide with the author's and never raise.
+- [X] `StillLife` draws non-interactive layers (underlay, overlay, annotation) with the
   base look only, as the JS components do, so an `aes.Indexed` mode never recolors a
   legend square.
-- [ ] Tests (unit), the color-scale half of the plan's Tests list: square looks equal
+- [X] Tests (unit), the color-scale half of the plan's Tests list: square looks equal
   the map's looks for each scale (SC-002); boxes outside the map's viewBox on the Japan
   sample map and a municipality map, same proportions (SC-003); default ticks;
-  `labels=`; "no data"; `side="bottom"`; errors; no warning from #169's checks;
+  `labels=`; "no data"; `side="bottom"`; errors (no scale, two scales with a legend; two scales without one draw as before); an
+  `output_map` legend following redraws with other scales; no warning from #169's checks;
   payload without `legend=` unchanged (SC-004); `Map(legend=)` replaces
   `output_map(legend=)`.
-- [ ] dev/SPEC.md: Color Scaling Utilities (results carry the scale), new "Legend"
+- [X] dev/SPEC.md: Color Scaling Utilities (results carry the scale), new "Legend"
   subsection for color scales. API reference lists `Legend` (docstring with a doctest);
   `make docs-python` regenerates `objects.json` (constitution VII; the vignette is T003).
-- [ ] PR body pictures on pr-assets (`124/`): population map with its legend (right
+- [X] PR body pictures on pr-assets (`124/`): population map with its legend (right
   and bottom), a category map, a municipality map with the same call.
-- [ ] Commit `feat: Legend for color scales (#124)`.
+- [X] Commit `feat: Legend for color scales (#124)`.
 
 ## T002 [US3] `Legend` for modes
 
