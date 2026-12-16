@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-3260f784de257d671f2602003f17079b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -175,7 +175,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#shinymapjp.prefectures" id="toc-shinymapjp.prefectures" class="nav-link active" data-scroll-target="#shinymapjp.prefectures">prefectures</a>
   <ul class="collapse">
+  <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#raises" id="toc-raises" class="nav-link" data-scroll-target="#raises">Raises</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
@@ -189,18 +191,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="shinymapjp.prefectures" class="level1">
 <h1>prefectures</h1>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>prefectures()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Japan’s 47 prefectures at their true shapes.</p>
-<p>This is shinymap’s <code>japan</code> sample map, offered here next to <code>tile_grid()</code> so that every Japan map is in shinymapjp: shapes from Natural Earth 1:10m (public domain), with Okinawa in an inset frame. Region IDs are JIS X 0401 codes (<code>"01"</code> to <code>"47"</code>) and <code>outline.metadata["names"]</code> maps each ID to its name in <code>"en"</code> and <code>"ja"</code>, as in <code>tile_grid()</code>, so data keyed by code works on both.</p>
-<p>The map has no labels: Tokyo or Kagawa are too small for text. Use <code>tile_grid()</code> for labels, or for equal areas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>prefectures(pref<span class="op">=</span><span class="va">None</span>, <span class="op">*</span>, source<span class="op">=</span><span class="st">'natural_earth'</span>, distant_islands<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Japan’s prefectures at their true shapes.</p>
+<p>Region IDs are JIS X 0401 codes (<code>"01"</code> to <code>"47"</code>), and <code>outline.metadata["names"]</code> maps each ID to its name in <code>"en"</code> and <code>"ja"</code>, as in <code>tile_grid()</code> and <code>municipalities()</code>, so data keyed by code works on all of them. The map has no labels: Tokyo or Kagawa are too small for text. Use <code>tile_grid()</code> for labels, or for equal areas.</p>
+<p>Two sources:</p>
+<ul>
+<li><code>"natural_earth"</code> (default): shinymap’s <code>japan</code> sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa in an inset frame. Light, and needs no credit. It takes no <code>pref</code> or <code>distant_islands</code>.</li>
+<li><code>"n03"</code>: the prefectures dissolved from the municipality maps (国土数値情報 N03, 2026 edition, CC BY 4.0), in the same coordinates. Borders lie exactly on the municipalities’ outer borders, and for the same <code>pref</code> and <code>distant_islands</code> the view box equals <code>municipalities()</code>’s, so one view fits both, and the prefecture lines can be drawn over a municipality map. Show the credit in <code>outline.metadata["credit"]</code> when you publish the map (see <code>municipalities()</code>).</li>
+</ul>
+<section id="parameters" class="level2 doc-section doc-section-parameters">
+<h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 11%">
+<col style="width: 76%">
+<col style="width: 6%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pref</td>
+<td>str | Sequence[str] | None</td>
+<td>For <code>source="n03"</code>: a prefecture code, or a list of codes; <code>None</code> (the default) means all 47.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>source</td>
+<td>Source</td>
+<td><code>"natural_earth"</code> or <code>"n03"</code>, as above.</td>
+<td><code>'natural_earth'</code></td>
+</tr>
+<tr class="odd">
+<td>distant_islands</td>
+<td>DistantIslands | None</td>
+<td>For <code>source="n03"</code>: where Tokyo’s, Kagoshima’s and Okinawa’s distant island groups go, as in <code>municipalities()</code>: <code>"inset"</code> (the default), <code>"in_place"</code> or <code>"omit"</code>. The groups stay part of their prefecture’s region.</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 9%">
-<col style="width: 10%">
-<col style="width: 79%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -212,19 +252,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td></td>
 <td>Outline</td>
-<td>A new Outline on each call, the same as <code>load_sample("japan")</code>.</td>
+<td>A new Outline on each call.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises" class="level2 doc-section doc-section-raises">
+<h2 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 8%">
+<col style="width: 85%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>ValueError</td>
+<td>An unknown source; <code>pref</code> or <code>distant_islands</code> with the Natural Earth source; or input <code>municipalities()</code> would refuse.</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<pre class="pycon"><code>&gt;&gt;&gt; from shinymapjp import prefectures
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymapjp import municipalities, prefectures
 &gt;&gt;&gt; outline = prefectures()
-&gt;&gt;&gt; len(outline.main_regions())
-47
-&gt;&gt;&gt; outline.metadata["names"]["ja"]["13"]
-'東京都'
+&gt;&gt;&gt; len(outline.main_regions()), outline.metadata["names"]["ja"]["13"]
+(47, '東京都')
+&gt;&gt;&gt; kyushu = prefectures(["40", "41", "42", "43", "44", "45", "46"], source="n03")
+&gt;&gt;&gt; kyushu.metadata["names"]["ja"]["40"], len(kyushu.main_regions())
+('福岡県', 7)
+&gt;&gt;&gt; kyushu.viewbox() == municipalities(["40", "41", "42", "43", "44", "45", "46"]).viewbox()
+True
 </code></pre>
 
 
