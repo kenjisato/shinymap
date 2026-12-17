@@ -25,8 +25,7 @@ FRAMES = "_inset_frames"
 FRAME_PADDING = 6.0  # SVG units around a relocated area
 WORLD_RENAMES = {"ESH": "SAH", "PSE": "PSX", "SSD": "SDS", "XKX": "KOS"}  # new -> Natural Earth
 
-# name -> metadata, ID pattern, expected region count, ids of relocated areas; the frames of
-# the ids in "frame_to_right_edge" are stretched to the map's right edge
+# name -> metadata, ID pattern, expected region count, ids of relocated areas
 MAPS: dict[str, dict] = {
     "world": {
         "source": "Natural Earth 1:110m Admin 0 – Countries, v5.1.1",
@@ -55,7 +54,6 @@ MAPS: dict[str, dict] = {
         "id_pattern": r"\d{2}",
         "count": 47,
         "relocated": ["47"],
-        "frame_to_right_edge": ["47"],
         "names": {"en": "name", "ja": "name_ja"},
         "id_column": "code",
     },
@@ -116,15 +114,11 @@ def add_inset_frames(name: str, outline: Outline) -> Outline:
     if not ids:
         return outline
     p = FRAME_PADDING
-    m = 2.0  # room for the frame's stroke inside the viewBox
-    vx, vy, vw, vh = outline.viewbox()
     parts = []
     boxes = []
     for rid in ids:
         x0, y0, x1, y1 = _box(outline, rid)
         x0, y0, x1, y1 = x0 - p, y0 - p, x1 + p, y1 + p
-        if rid in MAPS[name].get("frame_to_right_edge", []):
-            x1 = max(x1, vx + vw - m)
         boxes.append((x0, y0, x1, y1))
         parts.append(f"M {x0:.2f} {y0:.2f} {x1:.2f} {y0:.2f} {x1:.2f} {y1:.2f} {x0:.2f} {y1:.2f} Z")
     framed = Outline(
@@ -134,6 +128,7 @@ def add_inset_frames(name: str, outline: Outline) -> Outline:
     framed = framed.set_overlays([FRAMES]).path_as_line(FRAMES)
     # Widen the viewBox if a frame (plus its stroke) pokes out of it.
     vx, vy, vw, vh = framed.viewbox()
+    m = 2.0
     x0 = min(vx, *(b[0] - m for b in boxes))
     y0 = min(vy, *(b[1] - m for b in boxes))
     x1 = max(vx + vw, *(b[2] + m for b in boxes))
