@@ -555,25 +555,30 @@ from, and rows for groups or regions with their own rules.
 
 ### Partial Update API
 
-**`update_map(id, tooltips=, fills=, counts=, active_ids=, session=)`** provides selective property updates following Shiny's `update_*()` pattern (like `ui.update_slider`, `ui.update_select`).
+**`update_map(id, *, aes=None, value=None, tooltips=None, session=None)`** sends a change to
+a map that is already drawn, following Shiny's `update_*()` pattern (like
+`ui.update_slider`). Only the arguments given are sent.
 
-**Use cases**:
-- Highlighting active regions without re-executing expensive `@render_map` computations
-- Updating tooltips dynamically (if hover events are added later)
-- Changing fills based on fast computations while deferring full map re-render
+**Supported updates**:
+- `value=` sets an `input_map`'s selection, in the form `input_map(value=)` takes
+  (a count per region); `{}` clears it.
+- `tooltips=` replaces the region tooltips of an `input_map` or an `output_map`. On an
+  `output_map`, the next `@render_map` run redraws the map with the tooltips it gives.
+
+On an `input_map`, an update without `value=` keeps the current selection; only an
+update that gives `value=` sets it.
+
+**Not supported yet**: `aes=` does not update the look. Resolving it through the map's
+wash and outline is tracked in #155 (milestone 0.5.1). To change a map's colors as data
+changes, use `output_map` with `@render_map`.
 
 **Example**:
 ```python
 @reactive.effect
-@reactive.event(input.selected)
+@reactive.event(input.clear)
 def _():
-    ui.update_map("my_map", active_ids=input.selected())
+    update_map("my_map", value={})  # clear the selection
 ```
-
-On an `input_map`, an update without `value=` keeps the current selection; only an
-update that gives `value=` sets it (#155).
-
-This complements rather than replaces `@render_map` for performance-critical scenarios. Tooltip updates are very cheap (lightweight SVG `<title>` elements); React reconciliation handles DOM updates efficiently.
 
 ### SVG Rendering and Layered Overlays
 
