@@ -21,14 +21,14 @@ Usage:
     >>> # Multiple with selection limit
     >>> _ = input_map("regions", outline, mode=Multiple(max_selection=3))
     >>>
-    >>> # Cycle mode with custom palette (e.g., traffic light survey)
+    >>> # Cycle mode with custom palette (e.g., a four-level rating)
     >>> _ = input_map(
     ...     "rating",
     ...     outline,
     ...     mode=Cycle(
     ...         n=4,
     ...         aes=aes.Indexed(
-    ...             fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"],
+    ...             fill_color=["gainsboro", "orangered", "gold", "royalblue"],
     ...         ),
     ...     ),
     ... )
@@ -168,7 +168,7 @@ class Multiple:
 
 @dataclass
 class Cycle:
-    """Cycle mode - finite state cycling (e.g., traffic light survey).
+    """Cycle mode - finite state cycling (e.g., a four-level rating).
 
     Each click cycles through n states: 0 -> 1 -> 2 -> ... -> n-1 -> 0.
     Use with aes.Indexed to define visual appearance for each state.
@@ -308,21 +308,22 @@ class Display:
         input_id: Custom input ID for click events. If None (default),
                   uses "{output_map_id}_click". Only used when clickable=True.
 
-    Example::
+    Examples:
+        ```python
         from shinymap.mode import Display
-        from shinymap import aes, output_map, render_map, Outline
+        from shinymap import Map, Outline, aes, output_map, render_map
 
         outline = Outline.from_dict({
             "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
             "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
         })
 
-        # Traffic light colors for status values
+        # Colors for status values
         _ = output_map(
             "status_map",
             outline,
             mode=Display(aes=aes.Indexed(
-                fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+                fill_color=["whitesmoke", "lightskyblue", "gold", "orangered"]
             ))
         )
 
@@ -350,6 +351,7 @@ class Display:
             outline,
             mode=Display(clickable=True, input_id="region_clicked")
         )
+        ```
     """
 
     aes: IndexedAesthetic | ByGroup | None = None
