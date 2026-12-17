@@ -1,0 +1,266 @@
+"""output_map()'s settings stay with their session or page (#71).
+
+Two sessions served by one process must never draw with each other's output_map()
+settings. Session tests run real Shiny sessions in process (shiny.testserver).
+"""
+
+import concurrent.futures
+import functools
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from shinymap import Map, Outline, StillLife, Wash, aes, output_map
+from shinymap.mode import Display
+from shinymap.uicore import _registry
+from shinymap.uicore._registry import key_input_id, settings_key
+
+pytestmark = pytest.mark.unit
+
+testserver = pytest.importorskip("shiny.testserver")
+TestServerSession = testserver.TestServerSession
+
+
+def in_own_thread(test):
+    """Run a test on a fresh thread.
+
+    shiny.testserver drives its own event loop and refuses to start inside a running
+    one, which Playwright's sync API leaves on the main thread when other tests use it.
+    """
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(test, *args, **kwargs).result()
+
+    return run
+
+
+APPS = Path(__file__).parent / "apps"
+OUTLINE = Outline.from_dict({"a": "M 0 0 L 40 0 L 40 40 L 0 40 Z"})
+
+
+def region_fill(ts) -> str:
+    """Fill color of region "a" in the map the session's `result` output shows."""
+    value = ts.get_output("result").value
+    content = value["html"] if isinstance(value, dict) else str(value)
+    raw = re.search(r'data-shinymap-payload="([^"]*)"', content).group(1)
+    payload = json.loads(html.unescape(raw))
+    return payload["aes"]["a"]["base"]["fill_color"]
+
+
+# --- the page key -------------------------------------------------------------
+
+# One case per setting output_map() records; each differs from "base" in that setting
+# only. Sets inside the settings exercise PYTHONHASHSEED-dependent order.
+KEY_CASES = """
+from shinymap import Outline, Wash, aes, output_map
+from shinymap.mode import Display
+from shinymap.uicore import _registry
+
+O = Outline.from_dict({"a": "M 0 0 L 4 0 L 4 4 Z", "b": "M 5 0 L 9 0 L 9 4 Z",
+                       "_metadata": {"viewBox": "0 0 10 5", "tags": {"x", "y", "z", "w"}}})
+O2 = Outline.from_dict({"a": "M 0 0 L 4 0 L 4 5 Z", "b": "M 5 0 L 9 0 L 9 4 Z",
+                        "_metadata": {"viewBox": "0 0 10 5", "tags": {"x", "y", "z", "w"}}})
+WC = Wash(shape=aes.ByState(base=aes.Shape(fill_color="lavender")))
+WC2 = Wash(shape=aes.ByState(base=aes.Shape(fill_color="honeydew")))
+IX = aes.Indexed
+CASES = {
+    "base": lambda: output_map("r", O),
+    "id": lambda: output_map("r2", O),
+    "outline": lambda: output_map("r", O2),
+    "tooltips": lambda: output_map("r", O, tooltips={"a": "A"}),
+    "tooltips text": lambda: output_map("r", O, tooltips={"a": "A!"}),
+    "view_box": lambda: output_map("r", O, view_box=(0, 0, 10, 6)),
+    "clickable": lambda: output_map("r", O, mode=Display(clickable=True)),
+    "input_id": lambda: output_map("r", O, mode=Display(clickable=True, input_id="c")),
+    "mode aes": lambda: output_map("r", O, mode=Display(aes=IX(fill_color=["white", "red"]))),
+    "mode aes 2": lambda: output_map("r", O, mode=Display(aes=IX(fill_color=["white", "blue"]))),
+    "aes": lambda: output_map("r", O, aes=aes.ByGroup(a=aes.Shape(fill_color="plum"))),
+    "hover None": lambda: output_map("r", O, aes=aes.ByGroup(__all=aes.ByState(hover=None))),
+    "hover unset": lambda: output_map("r", O, aes=aes.ByGroup(__all=aes.ByState())),
+    "layers": lambda: output_map("r", O, layers={"overlay": ["b"]}),
+    "wash": lambda: WC.output_map("r", O),
+    "wash color": lambda: WC2.output_map("r", O),
+}
+
+def keys():
+    out = {}
+    for name, make in CASES.items():
+        make()
+        rid = "r2" if name == "id" else "r"
+        out[name] = next(reversed(_registry._page[rid]))
+        _registry._page.clear()
+    return out
+"""
+
+
+def _keys_in_process(hash_seed: str) -> dict[str, str]:
+    code = KEY_CASES + "\nimport json; print(json.dumps(keys()))"
+    env = {**os.environ, "PYTHONHASHSEED": hash_seed}
+    out = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    return json.loads(out.stdout)
+
+
+class TestPageKey:
+    def test_same_settings_same_key_in_other_processes(self):
+        """Static UI's GET and websocket may reach different workers."""
+        first = _keys_in_process("0")
+        assert _keys_in_process("12345") == first
+
+    def test_each_setting_changes_the_key(self):
+        keys = _keys_in_process("0")
+        assert len(set(keys.values())) == len(keys)
+
+    def test_key_ignores_dict_and_set_order(self):
+        assert settings_key("r", {"a": 1, "b": {1, 2, 3}}) == settings_key(
+            "r", {"b": {3, 2, 1}, "a": 1}
+        )
+
+    def test_key_keeps_types_apart(self):
+        assert settings_key("r", {"a": 1}) != settings_key("r", {"a": True})
+        assert settings_key("r", {"a": [1]}) != settings_key("r", {"a": (1,)})
+        assert settings_key("r", {"a": None}) != settings_key("r", {"a": 0})
+
+    def test_every_field_reaches_the_key(self):
+        """A field the canonical form skipped would let two settings share a key."""
+        state = aes.ByState(base=aes.Shape(fill_color="red"), hover=None)
+        canonical = json.dumps(_registry._canonical(state))
+        for slot in ("base", "select", "hover"):
+            assert f'"{slot}"' in canonical
+        group = json.dumps(_registry._canonical(aes.ByGroup(a=state)))
+        assert '"_groups"' in group
+
+    def test_unknown_values_raise(self):
+        with pytest.raises(TypeError, match="callable"):
+            settings_key("r", {"tooltips": {"a": lambda: "x"}})
+        with pytest.raises(TypeError, match="bytes"):
+            settings_key("r", {"tooltips": {"a": b"x"}})
+
+    def test_page_scope_entry_is_embedded_as_key(self):
+        tags = str(output_map("_reg_embed", OUTLINE))
+        key = next(reversed(_registry._page["_reg_embed"]))
+        assert f'data-shinymap-key="{key}"' in tags
+        assert f'data-shinymap-key-input="{key_input_id("_reg_embed")}"' in tags
+        _registry._page.pop("_reg_embed")
+
+    def test_page_entries_are_capped_per_id(self, monkeypatch):
+        monkeypatch.setattr(_registry, "PAGE_ENTRIES_PER_ID", 3)
+        for color in ["red", "green", "blue", "gold"]:
+            output_map("_reg_cap", OUTLINE, aes=aes.ByGroup(a=aes.Shape(fill_color=color)))
+        output_map("_reg_other", OUTLINE)
+        assert len(_registry._page["_reg_cap"]) == 3
+        assert len(_registry._page["_reg_other"]) == 1
+        _registry._page.pop("_reg_cap")
+        _registry._page.pop("_reg_other")
+
+    def test_without_session_latest_entry_is_read(self):
+        output_map("_reg_latest", OUTLINE, aes=aes.ByGroup(a=aes.Shape(fill_color="red")))
+        output_map("_reg_latest", OUTLINE, aes=aes.ByGroup(a=aes.Shape(fill_color="blue")))
+        pic = StillLife(Map(), map_id="_reg_latest")
+        assert pic.aes("a")["fill_color"] == "blue"
+        _registry._page.pop("_reg_latest")
+
+
+# --- sessions -----------------------------------------------------------------
+
+
+class TestSessionScope:
+    @in_own_thread
+    def test_dynamic_output_map_stays_with_its_session(self):
+        """output_map() from @render.ui: B's settings never reach A's map."""
+        app = APPS / "registry_dynamic.py"
+        with TestServerSession(app) as a:
+            a.set_inputs(color="plum", again=0)
+            assert region_fill(a) == "plum"
+            with TestServerSession(app) as b:
+                b.set_inputs(color="tomato", again=0)
+                assert region_fill(b) == "tomato"
+                a.set_inputs(again=1)
+                assert region_fill(a) == "plum"
+                assert a.get_output("still") == "plum"
+                assert b.get_output("still") == "tomato"
+
+    @in_own_thread
+    def test_rebuilt_output_map_redraws(self):
+        app = APPS / "registry_dynamic.py"
+        with TestServerSession(app) as a:
+            a.set_inputs(color="plum", again=0)
+            assert region_fill(a) == "plum"
+            a.set_inputs(color="gold")
+            assert region_fill(a) == "gold"
+
+    @in_own_thread
+    def test_express_hold_stays_with_its_session(self):
+        """Row H of #177: each session run's settings stay with that session."""
+        app = APPS / "registry_express_hold.py"
+        with TestServerSession(app) as a:
+            a.set_inputs(again=0)
+            first = region_fill(a)
+            assert first == a.get_output("run_color")
+            with TestServerSession(app) as b:
+                b.set_inputs(again=0)
+                assert region_fill(b) == b.get_output("run_color") != first
+                a.set_inputs(again=1)
+                assert region_fill(a) == first
+
+    @in_own_thread
+    def test_session_entries_are_freed_when_session_ends(self):
+        app = APPS / "registry_dynamic.py"
+        before = set(_registry._session)
+        with TestServerSession(app) as a:
+            a.set_inputs(color="plum", again=0)
+            assert len(set(_registry._session) - before) == 1
+        assert set(_registry._session) == before
+
+
+class TestPageScopeInSession:
+    APP = APPS / "registry_static.py"
+
+    def _key(self) -> str:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("_reg_static_app", self.APP)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return re.search(r'data-shinymap-key="([0-9a-f]+)"', str(module.app_ui)).group(1)
+
+    @in_own_thread
+    def test_waits_silently_for_the_key(self):
+        with TestServerSession(self.APP) as a:
+            assert a.get_output("result").status == "silent"
+
+    @in_own_thread
+    def test_draws_with_the_page_entry_named_by_the_key(self):
+        key = self._key()
+        with TestServerSession(self.APP) as a:
+            a.set_inputs(**{key_input_id("result"): key})
+            assert region_fill(a) == "plum"
+
+    @in_own_thread
+    def test_unknown_key_asks_for_a_reload(self):
+        with TestServerSession(self.APP) as a:
+            a.set_inputs(**{key_input_id("result"): "0" * 64})
+            assert "Reload the page" in a.get_output("result").error
+
+    @in_own_thread
+    def test_key_input_is_excluded_from_bookmarks(self):
+        key = self._key()
+        with TestServerSession(self.APP) as a:
+            a.set_inputs(**{key_input_id("result"): key})
+            region_fill(a)
+            assert key_input_id("result") in a._async_session._session.bookmark.exclude
+
+
+def test_wash_output_map_records_its_wash():
+    wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="lavender")))
+    wc.output_map("_reg_wash", OUTLINE, mode=Display())
+    assert _registry._pop_page_settings("_reg_wash")["wash_config"] is wc.config

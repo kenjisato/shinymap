@@ -879,11 +879,11 @@ class TestStillLifeFromMap:
 
     @pytest.fixture(autouse=True)
     def _clean_registry(self):
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore import _registry
 
         yield
-        for key in [k for k in _static_map_params if k.startswith("_still_")]:
-            del _static_map_params[key]
+        for key in [k for k in _registry._page if k.startswith("_still_")]:
+            del _registry._page[key]
 
     @pytest.mark.unit
     def test_map_defaults_to_default_wash(self):
@@ -917,13 +917,13 @@ class TestStillLifeFromMap:
 
     @pytest.mark.unit
     def test_map_id_matches_render_map_payload(self):
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore import _registry
         from shinymap.uicore._render_map import _build_payload
 
         wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="#eeeeee", stroke_width=1)))
         wc.output_map("_still_b", self.OUTLINE, aes=aes.ByGroup(b=aes.Shape(stroke_width=4)))
         builder = Map(fill_color={"a": "#ff0000"})
-        payload = _build_payload(builder, _static_map_params["_still_b"])["aes"]
+        payload = _build_payload(builder, _registry.settings_for("_still_b"))["aes"]
         pic = StillLife(builder, map_id="_still_b")
         for rid in ("a", "b"):
             base = payload.get(rid, payload["__shape"])["base"]
@@ -974,19 +974,19 @@ class TestStillLifeGeometryMatchesRenderMap:
 
     @pytest.fixture(autouse=True)
     def _clean_registry(self):
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore import _registry
 
         yield
-        for key in [k for k in _static_map_params if k.startswith("_geom_")]:
-            del _static_map_params[key]
+        for key in [k for k in _registry._page if k.startswith("_geom_")]:
+            del _registry._page[key]
 
     def _both(self, builder, map_id, **om_kwargs):
         from shinymap import output_map
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore import _registry
         from shinymap.uicore._render_map import _build_payload
 
         output_map(map_id, **om_kwargs)
-        payload = _build_payload(builder, _static_map_params[map_id])
+        payload = _build_payload(builder, _registry.settings_for(map_id))
         return payload, StillLife(builder, map_id=map_id)
 
     @staticmethod

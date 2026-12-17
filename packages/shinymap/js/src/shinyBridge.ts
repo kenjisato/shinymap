@@ -55,6 +55,31 @@ declare global {
   var shinymap: ShinyMapAPI | undefined;
 }
 
+/**
+ * Report each output_map's page key (#71) as a hidden input.
+ *
+ * output_map() records its settings on the server under a key derived from them and
+ * puts the key in a hidden element of its container; @render_map looks the settings up
+ * by it. An input binding (not setInputValue) makes the key part of Shiny's initial
+ * input values, so the first render needs no extra round trip. Registered right away,
+ * outside bootstrap(), so it exists before Shiny binds the page's inputs.
+ */
+function registerPageKeyBinding(): void {
+  const shiny = (window as unknown as { Shiny?: { InputBinding?: new () => object; inputBindings?: { register: (b: object, name: string) => void } } }).Shiny;
+  const $ = (window as unknown as { jQuery?: (x: unknown) => { find: (sel: string) => unknown } }).jQuery;
+  if (!shiny?.InputBinding || !shiny.inputBindings || !$) return;
+  const binding = Object.assign(new shiny.InputBinding(), {
+    find: (scope: unknown) => $(scope).find(".shinymap-page-key"),
+    getId: (el: HTMLElement) => el.dataset.shinymapKeyInput ?? null,
+    getValue: (el: HTMLElement) => el.dataset.shinymapKey ?? null,
+    subscribe: () => {},
+    unsubscribe: () => {},
+  });
+  shiny.inputBindings.register(binding, "shinymap.pageKey");
+}
+
+registerPageKeyBinding();
+
 const RETRY_MS = 50;
 const MAX_WAIT_MS = 5000;
 

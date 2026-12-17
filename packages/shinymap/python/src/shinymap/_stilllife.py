@@ -74,7 +74,8 @@ class StillLife:
             map_id: ID of an ``output_map()``. The picture then uses that
                 output's outline, mode, wash and ``aes``, with the map layered over
                 them exactly as ``@render_map`` does, so ``Map()`` needs no outline.
-                Like ``@render_map``, it looks the ID up in a process-wide registry.
+                In a session it uses the ``output_map()`` that this session shows,
+                as ``@render_map`` does; outside a session, the latest one created.
             wash: Wash to draw a ``Map(...)`` with, when there is no
                 ``output_map()`` to follow. Default: ``shinymap.default_wash``.
 
@@ -120,15 +121,15 @@ class StillLife:
             if map_id is not None:
                 from shiny.module import resolve_id
 
-                from .uicore._registry import _static_map_params
+                from .uicore._registry import settings_for
 
-                key = resolve_id(map_id)
-                if key not in _static_map_params:
+                found = settings_for(resolve_id(map_id))
+                if found is None:
                     raise ValueError(
                         f"No output_map({map_id!r}) found. Call output_map() first, "
                         "or pass wash= to draw the map on its own."
                     )
-                static = _static_map_params[key]
+                static = found
             elif wash is not None:
                 static = {"wash_config": wash.config}
             else:

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On a server that runs several sessions in one process (such as Posit Connect or
+  Posit Cloud), a map could be drawn, once it redrew, with the settings (outline, mode,
+  colors) of whoever opened the app last. This happened when `output_map()` was built in
+  `@render.ui`, in an `app_ui` that is a function of the request, or in Shiny Express. As
+  a consequence, data one user supplied to `output_map()` (such as tooltips) could appear
+  on another user's map. Each session and each page now keeps its own `output_map()`
+  settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
+- A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
+  it again with new settings, such as another outline (#71).
+
+### Added
+
+- Docs: "Switching the map" on the Maps page, and the example
+  `examples/app_switch_outline.py`: change the outline while the app runs by building
+  `output_map()` in `@render.ui` (#71).
+
 ### Changed
 
 - shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with

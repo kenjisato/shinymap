@@ -11,6 +11,30 @@
  * Built separately from the main bundle and loaded after shinymap.global.js.
  */
 import { snakeToCamelDeep } from "./utils/caseConvert";
+/**
+ * Report each output_map's page key (#71) as a hidden input.
+ *
+ * output_map() records its settings on the server under a key derived from them and
+ * puts the key in a hidden element of its container; @render_map looks the settings up
+ * by it. An input binding (not setInputValue) makes the key part of Shiny's initial
+ * input values, so the first render needs no extra round trip. Registered right away,
+ * outside bootstrap(), so it exists before Shiny binds the page's inputs.
+ */
+function registerPageKeyBinding() {
+    const shiny = window.Shiny;
+    const $ = window.jQuery;
+    if (!(shiny === null || shiny === void 0 ? void 0 : shiny.InputBinding) || !shiny.inputBindings || !$)
+        return;
+    const binding = Object.assign(new shiny.InputBinding(), {
+        find: (scope) => $(scope).find(".shinymap-page-key"),
+        getId: (el) => { var _a; return (_a = el.dataset.shinymapKeyInput) !== null && _a !== void 0 ? _a : null; },
+        getValue: (el) => { var _a; return (_a = el.dataset.shinymapKey) !== null && _a !== void 0 ? _a : null; },
+        subscribe: () => { },
+        unsubscribe: () => { },
+    });
+    shiny.inputBindings.register(binding, "shinymap.pageKey");
+}
+registerPageKeyBinding();
 const RETRY_MS = 50;
 const MAX_WAIT_MS = 5000;
 function bootstrap(start = performance.now()) {

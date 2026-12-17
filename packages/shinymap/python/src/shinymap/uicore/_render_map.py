@@ -15,7 +15,7 @@ from shiny.module import resolve_id
 
 from ..payload import build_aes_payload
 from ..types import MapBuilder
-from ._registry import _static_map_params
+from ._registry import settings_for
 from ._util import _normalize_outline
 from ._wash import layer_user_aes
 
@@ -195,7 +195,7 @@ def _render_map(fn=None):
             builder = val
 
             output_id = resolve_id(func.__name__)
-            static_params = _static_map_params.get(output_id, {})
+            static_params = settings_for(output_id) or {}
 
             # Build payload with merged params
             payload_dict = _build_payload(builder, static_params)
