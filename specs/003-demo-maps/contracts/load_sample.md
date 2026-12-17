@@ -1,7 +1,7 @@
-# Contract: `shinymap.outline.load_demo`
+# Contract: `shinymap.outline.load_sample`
 
 ```python
-def load_demo(name: Literal["world", "us_states", "japan"]) -> Outline
+def load_sample(name: Literal["world", "us_states", "japan"]) -> Outline
 ```
 
 - Returns a new `Outline` each call (callers may transform it freely).
@@ -14,9 +14,9 @@ Usage the docs must show (SC-001):
 
 ```python
 from shinymap import input_map
-from shinymap.outline import load_demo
+from shinymap.outline import load_sample
 
-input_map("state", load_demo("us_states"), mode="single")
+input_map("state", load_sample("us_states"), mode="single")
 ```
 
 # Contract change: `Outline.from_svg`
