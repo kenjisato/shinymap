@@ -466,7 +466,7 @@ def mode_legend(mode, legend=None, look=None):
     [
         (Count(aes=INDEXED3), ["0", "1", "≥ 2"]),
         (Count(), ["0", "≥ 1"]),
-        (Count(max_count=2), ["0", "1", "2"]),
+        (Count(max_count=2), ["0", "1", "≥ 2"]),
         (Cycle(n=3, aes=INDEXED3), ["0", "1", "2"]),
         (Multiple(), ["not selected", "selected"]),
         (Single(), ["not selected", "selected"]),

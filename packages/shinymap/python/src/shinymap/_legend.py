@@ -294,34 +294,21 @@ def _mode_labels(labels: Any) -> list[str]:
 
 
 def _mode_values(mode: Any) -> list[tuple[int, str]]:
-    """The values a mode's regions can take, as (value, label), in order."""
-    from ._swatches import _indexed_length
-    from .mode import Count, Cycle, Display, normalize_mode
+    """The mode's values (``mode._values``), or why a legend cannot show them."""
+    from .aes._core import _indexed_length
+    from .mode import Display, _values
 
     if mode is None:
         raise ValueError(_NOTHING_TO_SHOW)
-    if isinstance(mode, str):
-        mode = normalize_mode(mode)  # type: ignore[arg-type]
     mode_aes = getattr(mode, "aes", None)
     if isinstance(mode_aes, ByGroup):
         raise ValueError(
             "Legend() shows one look per value, but this mode's aes.Indexed differs by "
             "group (aes.ByGroup): give the mode one aes.Indexed to draw a legend."
         )
-    n = _indexed_length(mode_aes)
-    if isinstance(mode, Cycle):
-        return [(i, str(i)) for i in range(mode.n)]
-    if isinstance(mode, Count):
-        if isinstance(mode.max_count, int):
-            return [(i, str(i)) for i in range(mode.max_count + 1)]
-        # Unlimited: from the last look on, every count looks the same
-        last = max(n - 1, 1) if n else 1
-        return [(i, str(i)) for i in range(last)] + [(last, f"≥ {last}")]
-    if isinstance(mode, Display):
-        if n is None:
-            raise ValueError(_NOTHING_TO_SHOW)
-        return [(i, str(i)) for i in range(n)]
-    return [(0, "not selected"), (1, "selected")]
+    if isinstance(mode, Display) and _indexed_length(mode_aes) is None:
+        raise ValueError(_NOTHING_TO_SHOW)
+    return _values(mode)
 
 
 def _mode_looks(mode: Any, resolved_aes: ByGroup, values: list[int]) -> list[BaseAesthetic]:

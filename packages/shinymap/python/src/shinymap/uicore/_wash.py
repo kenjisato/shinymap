@@ -652,9 +652,10 @@ class WashResult:
         ``aes`` to the map.
 
         Args:
-            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
-                (or ``max_count``) and one more column, "≥ k", showing that the
-                look stops changing there.
+            mode: The map's mode. ``Count`` shows 0 … k−1 and "≥ k", where k
+                is ``max_count`` or the last ``Indexed`` entry (1 without one):
+                from k on, every count looks the same. A legend shows the same
+                values.
             aes: The map's ``aes``.
 
         Returns:
