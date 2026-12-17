@@ -85,11 +85,11 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 `docs/vignettes/japan.qmd`, `docs/_figures.py`,
 `CHANGELOG.md`.
 
-- [ ] "Legends" section on the aesthetics page: the three cases, runnable, each with a
+- [X] "Legends" section on the aesthetics page: the three cases, runnable, each with a
   picture (FR-011); what the reader sees, not how it is built.
-- [ ] Gallery population app and the Japan page's population example get a legend by
+- [X] Gallery population app and the Japan page's population example get a legend by
   one added argument (SC-001).
-- [ ] CHANGELOG: Unreleased, Added.
-- [ ] Commit `docs: map legends (#124)`.
+- [X] CHANGELOG: Unreleased, Added.
+- [X] Commit `docs: map legends (#124)`.
 
 ## Parking Lot
