@@ -22,7 +22,13 @@ from .outline._regions import Regions
 from .svg import Rect, Text
 
 if TYPE_CHECKING:
+    from .mode import Display, ModeType
     from .outline import Outline
+    from .svg import Element
+
+# Legend(labels=): {value or category: text} for a scale, [text, ...] for a mode.
+# Which shape is right is known only when the map is drawn.
+LegendLabels = Mapping[Any, str] | Sequence[str]
 
 PREFIX = "_legend"  # one more "_" in front while an outline ID starts with it
 
@@ -115,7 +121,7 @@ class Legend:
         self,
         *,
         title: str | None = None,
-        labels: Mapping[Any, str] | Sequence[str] | None = None,
+        labels: LegendLabels | None = None,
         no_data: bool = True,
         side: Literal["right", "bottom"] = "right",
     ) -> None:
@@ -137,7 +143,7 @@ class Legend:
         return f"Legend(title={self.title!r}, side={self.side!r})"
 
 
-def _check_labels(scale: _Scale, labels: Any) -> None:
+def _check_labels(scale: _Scale, labels: LegendLabels) -> None:
     """Raise ValueError when ``labels`` does not fit the scale."""
     if scale.kind == "qualitative":
         if not isinstance(labels, Mapping) or not all(
@@ -281,7 +287,7 @@ _NOTHING_TO_SHOW = (
 )
 
 
-def _mode_labels(labels: Any) -> list[str]:
+def _mode_labels(labels: LegendLabels | None) -> list[str]:
     """``labels=`` for a mode: a list of names, in order."""
     if labels is None:
         return []
@@ -293,7 +299,7 @@ def _mode_labels(labels: Any) -> list[str]:
     return list(labels)
 
 
-def _mode_values(mode: Any) -> list[tuple[int, str]]:
+def _mode_values(mode: ModeType | Display | None) -> list[tuple[int, str]]:
     """The mode's values (``mode._values``), or why a legend cannot show them."""
     from .aes._core import _indexed_length
     from .mode import Display, _values
@@ -311,7 +317,9 @@ def _mode_values(mode: Any) -> list[tuple[int, str]]:
     return _values(mode)
 
 
-def _mode_looks(mode: Any, resolved_aes: ByGroup, values: list[int]) -> list[BaseAesthetic]:
+def _mode_looks(
+    mode: ModeType | Display | None, resolved_aes: ByGroup, values: list[int]
+) -> list[BaseAesthetic]:
     """The look of a shape region with each value, as StillLife resolves it (#143)."""
     from ._map import MapBuilder
     from ._stilllife import StillLife
@@ -334,7 +342,7 @@ def _mode_looks(mode: Any, resolved_aes: ByGroup, values: list[int]) -> list[Bas
 
 
 def _content(
-    legend: Legend, scale: _Scale | None, resolved_aes: ByGroup, mode: Any
+    legend: Legend, scale: _Scale | None, resolved_aes: ByGroup, mode: ModeType | Display | None
 ) -> tuple[_Strip | _Items, str | None]:
     """The strip or the squares the legend shows, and the "no data" color if shown."""
     if scale is None:
@@ -404,7 +412,7 @@ def _draw(
     map_width: float,
     scale: _Scale | None,
     resolved_aes: ByGroup,
-    mode: Any,
+    mode: ModeType | Display | None,
 ) -> _Drawing:
     content, no_data = _content(legend, scale, resolved_aes, mode)
     entries: list[tuple[str | BaseAesthetic, str]]
@@ -457,7 +465,9 @@ def _draw(
     return d
 
 
-def _parse_view_box(view_box: Any) -> tuple[float, float, float, float]:
+def _parse_view_box(
+    view_box: tuple[float, float, float, float] | str,
+) -> tuple[float, float, float, float]:
     if isinstance(view_box, str):
         x, y, w, h = (float(v) for v in view_box.replace(",", " ").split())
         return x, y, w, h
@@ -472,9 +482,9 @@ def _r(v: float) -> float:
 def apply_legend(
     legend: Legend,
     outline: Outline,
-    view_box: Any,
+    view_box: tuple[float, float, float, float] | str | None,
     resolved_aes: ByGroup,
-    mode: Any = None,
+    mode: ModeType | Display | None = None,
     scale: _Scale | None = None,
 ) -> tuple[Outline, tuple[float, float, float, float], ByGroup]:
     """The outline, viewBox and aes with the legend added beside the map.
@@ -514,7 +524,7 @@ def apply_legend(
     text_base = text_entry.base if isinstance(text_entry, ByState) else None
     assert isinstance(shape_base, BaseAesthetic) and isinstance(text_base, BaseAesthetic)
 
-    regions: dict[str, list[Any]] = {}
+    regions: dict[str, list[str | Element]] = {}
     entries: dict[str, ByState] = {}
     for i, (color, x, y) in enumerate(d.boxes):
         rid = f"{prefix}_box_{i}"
