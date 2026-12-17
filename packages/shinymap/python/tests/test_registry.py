@@ -232,8 +232,9 @@ class TestSessionScope:
                 a.set_inputs(again=1)
                 assert "Alpha" in map_html(a) and "Bravo" not in map_html(a)
                 assert "Bravo" in map_html(b)
-                assert "Alpha" in a.get_output("still").value and "Bravo" not in a.get_output("still").value
-                assert "Bravo" in b.get_output("still").value
+                still_a, still_b = a.get_output("still").value, b.get_output("still").value
+                assert "Alpha" in still_a and "Bravo" not in still_a
+                assert "Bravo" in still_b
 
     @in_own_thread
     def test_express_legend_stays_with_its_session(self):
