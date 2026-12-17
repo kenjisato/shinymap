@@ -184,6 +184,13 @@ def aesthetics() -> None:
     save("state-hover", hovered="r7")
     save("state-select", value={"r7": 1})
 
+    # Your own wash: Wash() starts blank; default_wash.glaze() keeps the default look
+    one_color = aes.Shape(fill_color="aliceblue")
+    blank = Wash(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-blank.svg").write_text(blank.to_svg())
+    glazed = default_wash.glaze(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-glaze.svg").write_text(glazed.to_svg())
+
     # ByGroup: groups come from the outline's metadata
     save(
         "bygroup",
@@ -352,6 +359,43 @@ def japan() -> None:
     save("prefectures", prefectures(), default_wash, aes=fills(colors))
 
 
+def municipalities() -> None:
+    from shinymapjp import municipalities as load
+
+    save("municipalities-osaka", load("27"), default_wash, value={"27128": 1})
+
+    kyushu = load(["40", "41", "42", "43", "44", "45", "46"])
+    kyushu = kyushu.update_metadata({"viewBox": "735 1290 270 350"})
+    by_pref = dict(zip(["40", "41", "42", "43", "44", "45", "46"], color.QUALITATIVE))
+    colors = {rid: by_pref[rid[:2]] for rid in kyushu.main_regions()}
+    save("municipalities-kyushu", kyushu, default_wash, aes=fills(colors))
+
+    osaka = load("27", wards="special")
+    wholes = {rid: "orange" for rid in osaka.metadata["wards"]}
+    save("municipalities-osaka-special", osaka, default_wash, aes=fills(wholes))
+
+    save("municipalities-tokyo", load("13"), default_wash)
+
+    from shinymap.outline import Regions
+    from shinymapjp import prefectures
+
+    kyushu_prefs = prefectures(list(by_pref), source="n03")
+    kyushu_prefs = kyushu_prefs.update_metadata({"viewBox": "735 1290 270 350"})
+    save("municipalities-prefectures-kyushu", kyushu_prefs, default_wash, aes=fills(by_pref))
+
+    kinki = ["25", "26", "27", "28", "29", "30"]
+    cities = load(kinki)
+    borders = prefectures(kinki, source="n03")
+    lines = {f"_pref_{code}": borders.regions[code] for code in kinki}
+    with_borders = (
+        Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
+        .set_overlays(list(lines))
+        .path_as_line(*lines)
+    )
+    look = aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5))
+    save("municipalities-borders-kinki", with_borders, default_wash, aes=look)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     home()
@@ -362,6 +406,7 @@ def main() -> None:
     layers()
     maps()
     japan()
+    municipalities()
 
 
 if __name__ == "__main__":

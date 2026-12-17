@@ -7,6 +7,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `default_wash.glaze(...)` makes a wash that starts from the default look and
+  changes only what you pass: hovered and selected regions keep the default look
+  unless you set `select=` or `hover=`. Any wash has `WashResult.glaze`, and the wash
+  you start from is not changed (#170).
+
+- The docs site publishes `sitemap.xml`. The dev docs (`/dev/`) ask search engines not
+  to index them, so search results lead to the release docs.
+
+- `StillLife(Map(...))` and `Wash.build()` warn when `value=`, `fill_color=`,
+  `tooltips=`, `aes=` or `layers=` name regions the map does not have. The picture is
+  still drawn and those names are ignored. To pass only the map's regions:
+  `{k: v for k, v in data.items() if k in outline.regions}` (#169).
+
+- `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
+  several as one map, keyed by 5-digit 地方公共団体コード, from 国土数値情報 N03 2026
+  (CC BY 4.0; show the credit line in `outline.metadata["credit"]`). `wards=` matches
+  e-Stat's levels (designated cities by ward or whole, Tokyo's 23 wards as 特別区部), and
+  `distant_islands=` puts Tokyo's, Kagoshima's and Okinawa's distant islands in insets,
+  in place, or leaves them out. The docs page is now "Japan Maps" (#76).
+
+- `shinymapjp.prefectures(pref, source="n03")`: the prefectures made from the same
+  N03 data, in the municipality maps' coordinates, so their borders and view box match
+  `municipalities(pref)` and one view fits both. `pref` and `distant_islands=` work as
+  in `municipalities()`. The default stays the Natural Earth map (#223).
+
+- Docs: "Switching the map" on the Maps page, and the example
+  `examples/app_switch_outline.py`: change the outline while the app runs by building
+  `output_map()` in `@render.ui` (#71).
+
+### Changed
+
+- **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A
+  wash that leaves out `hover=` no longer thickens the border on hover, as a wash that
+  left out `select=` already showed no selection. To change a few colors and keep the
+  default hover and selection looks, start from the default wash (#170):
+
+  ```python
+  # Before: hover showed, a selected region looked like the others
+  wc = Wash(shape=aes.Shape(fill_color="aliceblue"))
+
+  # After: hover and selection keep the default look
+  wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+  ```
+
+  A `Wash` that sets `select=` and `hover=` looks the same as before.
+
+- **Breaking:** `input_map()` and `output_map()` raise `ValueError` when `tooltips=`,
+  `value=`, `layers=`, `Single(selected=)` / `Multiple(selected=)`, or an `aes.ByGroup`
+  (in `aes=` or in the mode's `aes=`) names a region, group or layer the map does not
+  have. Before, the name was ignored, so a typo went unnoticed. The message names the
+  map, the argument and the unknown names: fix the spelling, or leave out the names the
+  map does not have (`outline.regions` lists its region IDs, `outline.groups()` its
+  group names). With `output_map(id)` given no outline, the check happens when the map
+  is first drawn (#169).
+
+- `shinymap.kit.glaze` is renamed to `shinymap.kit.trace`, with the same arguments: it
+  adds regions to an outline, like tracing extra lines onto a drawing. The old name
+  still works but warns (`DeprecationWarning`) and will be removed in 0.6.0.
+
+- shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
+  `@render.download_button` and `@render.download_link`. The examples and the sketch kit
+  no longer use APIs deprecated in shiny 1.9.0: `ui.output_text_verbatim()` became
+  `ui.output_code()` with `@render.code`, and `@render.download` became
+  `@render.download_button` / `@render.download_link`, so they emit no
+  `ShinyDeprecationWarning` (#187).
+
 ### Fixed
 
 - On a server that runs several sessions in one process (such as Posit Connect or
@@ -18,21 +86,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
 - A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
   it again with new settings, such as another outline (#71).
-
-### Added
-
-- Docs: "Switching the map" on the Maps page, and the example
-  `examples/app_switch_outline.py`: change the outline while the app runs by building
-  `output_map()` in `@render.ui` (#71).
-
-### Changed
-
-- shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
-  `@render.download_button` and `@render.download_link`. The examples and the sketch kit
-  no longer use APIs deprecated in shiny 1.9.0: `ui.output_text_verbatim()` became
-  `ui.output_code()` with `@render.code`, and `@render.download` became
-  `@render.download_button` / `@render.download_link`, so they emit no
-  `ShinyDeprecationWarning` (#187).
 
 ## [0.4.1] - 2026-12-12
 

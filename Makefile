@@ -1,4 +1,4 @@
-.PHONY: help sample-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
+.PHONY: help sample-maps municipalities build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
 
 # Default target
 help:
@@ -12,6 +12,7 @@ help:
 	@echo "  make test         - Run tests"
 	@echo "  make install      - Install dependencies"
 	@echo "  make sample-maps    - Rebuild the bundled sample maps (maintainers; needs network and npx)"
+	@echo "  make municipalities - Rebuild shinymapjp's municipality maps from N03 (maintainers; needs network and npx)"
 	@echo ""
 	@echo "Code Quality Commands"
 	@echo ""
@@ -118,6 +119,12 @@ sample-maps:
 	@echo "Building sample maps..."
 	scripts/sample_maps/build.sh
 	@echo "✓ Sample maps built"
+
+# Rebuild shinymapjp's municipality maps from N03 2026 (maintainer only)
+municipalities:
+	@echo "Building municipality maps..."
+	scripts/municipalities/build.sh
+	@echo "✓ Municipality maps built"
 
 # Install dependencies
 install:

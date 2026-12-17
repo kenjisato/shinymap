@@ -190,7 +190,7 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 ## Geometry & Assets
 - The core package ships three sample maps, loaded with `shinymap.outline.load_sample("world" | "us_states" | "japan")` (Natural Earth, public domain; built by `scripts/sample_maps/` with mapshaper). They are plain shape data; the core has no geographic logic.
 - Own maps: GeoJSON → mapshaper (project, simplify, set the ID field) → SVG with ids → `Outline.from_svg()`. See [docs/vignettes/maps.qmd](../docs/vignettes/maps.qmd).
-- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76). Keep the core generic.
+- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76), and prefecture outlines from the same N03 data in the same coordinates (`prefectures(source="n03")`, #223). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
 ### Geometry Utilities (`shinymap.geometry`)
@@ -447,12 +447,21 @@ wc.output_map("display", outline)
 # wc.render_map decorates the server function; wc.build() feeds StillLife
 ```
 
-A `Wash` replaces the library defaults rather than extending them: a state it does
-not set (e.g. `select`) has no look, and a property it does not set falls back to a
-plain built-in value, not to the library default. The library defaults are themselves
-a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map` and
-`render_map` are its methods, and `default_wash.build()` gives a static picture with
+A `Wash` starts blank (#170): a state it does not set (`select`, `hover`) has no look,
+the same as one set to `None`, and a property it does not set falls back to a plain
+built-in value (`aes/_defaults.py`), not to the library default. The library defaults
+are themselves a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map`
+and `render_map` are its methods, and `default_wash.build()` gives a static picture with
 the default look.
+
+`wash.glaze(shape=, line=, text=)` returns a new wash that starts from `wash` (which is
+not changed), for users who change a few colors and keep the rest of the default look.
+It takes the same values as `Wash()` and lays them over the wash state by state,
+property by property, with the same rule as `Map(aes=)` over `output_map(aes=)`: a
+property it sets replaces the wash's, the others are kept; a state it leaves out keeps
+the wash's look; a state set to `None` has no look; a kind it leaves out is kept.
+`default_wash.glaze(shape=aes.Shape(fill_color=...))` keeps the default select and
+hover looks.
 
 **Benefits**:
 - Consistent styling across multiple map components
@@ -814,6 +823,26 @@ region's other properties are kept:
 def my_map():
     return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
 ```
+
+**Unknown names** (#169): the app passes names that match the map; trimming data to
+the map is the app's job. What happens to a name the map does not have depends on when
+the name is fixed:
+- Fixed at startup, in `input_map()` / `output_map()`: `tooltips=`, `value=`, `layers=`
+  (keys and members), `Single/Multiple(selected=)`, and the keys of an `aes.ByGroup` in
+  `aes=` or the mode's `aes=`. An unknown name raises `ValueError` naming the map, the
+  argument and the names (at most 5, then "and N more"). `output_map(id)` given no
+  outline checks these when the map is first drawn, and raises there.
+- Arriving with each draw, in `Map()` (drawn by `@render_map` or `StillLife`) and in
+  `Wash.build()`: the same arguments plus `fill_color=` only warn (`UserWarning`), and the
+  map ignores those names and still draws, so new data (an upload, a refresh) never turns
+  the user's map into an error. The warning shows how to trim:
+  `{k: v for k, v in data.items() if k in outline.regions}`.
+
+Valid names: region IDs are all of `outline.regions` (overlay regions included); layer
+members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
+`__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
+`annotation`, `hidden` (the plural keys keep their own error). `update_map()` does not
+check names.
 
 ## Shiny for R (Future Work)
 

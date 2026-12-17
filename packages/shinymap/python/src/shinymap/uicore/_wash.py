@@ -22,6 +22,7 @@ from ..aes._core import (
 )
 from ..mode import Display, ModeType, normalize_mode
 from ..types import MISSING, MissingType
+from ._util import _name_checks, _raise_unknown_names, _warn_unknown_names
 
 if TYPE_CHECKING:
     from htmltools import TagList
@@ -184,11 +185,11 @@ class WashConfig:
     text: ByState[TextAesthetic] | None | MissingType
 
     def get_by_state_for_kind(self, kind: str) -> ByState:
-        """Get the ByState for a given element kind, with library defaults.
+        """Get the ByState for a given element kind.
 
-        Returns a complete ByState with base/select/hover filled from:
-        1. This wash config's settings for the element kind
-        2. Library defaults where wash config is MISSING
+        The base is this wash's base for the kind, or the library's built-in base
+        when the wash sets none. Select and hover are this wash's, or None (no look)
+        when the wash does not set them: a wash starts blank (#170).
 
         Args:
             kind: Element kind ("shape", "line", or "text")
@@ -231,18 +232,13 @@ class WashConfig:
                 # the text base leaves unset from its shape defaults, giving text
                 # a stroke (#131). Send the text base complete.
                 base = _fill_unset(base, lib_base)
+            # A state the wash does not set has no look, like one set to None
             select = wash_state.select if isinstance(wash_state.select, BaseAesthetic) else None
-            # hover: use wash if set, else library default
-            if isinstance(wash_state.hover, BaseAesthetic):
-                hover = wash_state.hover
-            elif wash_state.hover is None:
-                hover = None  # Explicit disable
-            else:
-                hover = aes_defaults.hover
+            hover = wash_state.hover if isinstance(wash_state.hover, BaseAesthetic) else None
         else:
             base = lib_base
             select = None
-            hover = aes_defaults.hover
+            hover = None
 
         return ByState(base=base, select=select, hover=hover)
 
@@ -481,6 +477,65 @@ class WashResult:
     def __init__(self, config: WashConfig) -> None:
         self.config = config
 
+    def glaze(
+        self,
+        *,
+        shape: WashAestheticParam = MISSING,
+        line: WashAestheticParam = MISSING,
+        text: WashAestheticParam = MISSING,
+    ) -> WashResult:
+        """Make a new wash from this one, changing only what you pass.
+
+        In watercolor, a glaze is a transparent layer painted over a dried wash:
+        what you paint changes, and the wash shows through everywhere else.
+
+        Use it to change a few colors and keep the rest of a look, for example
+        ``default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))``: hovered
+        and selected regions keep the default look. ``Wash()`` instead starts
+        blank, with no hover or selection look unless you set one.
+
+        What you pass is laid over this wash property by property, in each
+        state: a property you set replaces this wash's, the others are kept.
+        A state you leave out (``select``, ``hover``) keeps this wash's look,
+        and one set to ``None`` has no look. A kind you leave out (``shape``,
+        ``line``, ``text``) is kept as it is. This wash is not changed.
+
+        Parameters
+        ----------
+        shape, line, text
+            The same values as in ``Wash()``: an ``aes.ByState``, one aesthetic
+            (the base look), a dict shorthand for the base look, or None.
+
+        Returns
+        -------
+        WashResult
+            A new wash, with the same methods (``input_map``, ``output_map``,
+            ``render_map``, ``build``, ``swatches``).
+
+        Examples
+        --------
+        >>> from shinymap import aes, default_wash
+        >>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+        >>> wc.config.shape.base.fill_color
+        'aliceblue'
+        >>> wc.config.shape.select == default_wash.config.shape.select
+        True
+        """
+
+        def glaze_kind(current: Any, new: Any, from_dict: Callable[[dict[str, Any]], Any]) -> Any:
+            new = _normalize_to_by_state(new, from_dict)
+            if isinstance(new, MissingType):
+                return current
+            return _layer_by_state(current, new)
+
+        return WashResult(
+            WashConfig(
+                shape=glaze_kind(self.config.shape, shape, ShapeAesthetic.from_dict),
+                line=glaze_kind(self.config.line, line, LineAesthetic.from_dict),
+                text=glaze_kind(self.config.text, text, TextAesthetic.from_dict),
+            )
+        )
+
     def build(
         self,
         outline: Outline,
@@ -522,6 +577,34 @@ class WashResult:
             >>> pic.aes("a")  # doctest: +SKIP
             {'fill_color': 'gainsboro', ...}
         """
+        # Draws a picture, like Map(): unknown names warn and are ignored (#169)
+        _warn_unknown_names(
+            outline,
+            "Wash.build",
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+        return self._build(
+            outline,
+            mode=mode,
+            aes=aes,
+            value=value,
+            tooltips=tooltips,
+            view_box=view_box,
+            layers=layers,
+        )
+
+    def _build(
+        self,
+        outline: Outline,
+        *,
+        mode: ModeType | Display | None = None,
+        aes: AesParam = MISSING,
+        value: dict[str, int] | None = None,
+        tooltips: dict[str, str] | None = None,
+        view_box: tuple[float, float, float, float] | None = None,
+        layers: dict[str, list[str]] | None = None,
+    ) -> MapBuilder:
+        """``build`` without checking names (swatches draw the user's aes on samples)."""
         from .._map import MapBuilder
 
         # Resolve aes against wash config
@@ -674,6 +757,13 @@ class WashResult:
         """
         from ._input_map import _input_map
 
+        # Names fixed at startup must be in the map (#169)
+        _raise_unknown_names(
+            outline,
+            f'input_map("{id}")',
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+
         # Resolve aes against wash config
         resolved_aes = self.config.apply(aes, outline)
 
@@ -763,6 +853,13 @@ class WashResult:
 
         # Resolve aes against wash config (outline required for resolution)
         if outline is not None:
+            # Names fixed at startup must be in the map (#169); without an
+            # outline they are checked at the first draw
+            _raise_unknown_names(
+                outline,
+                f'output_map("{id}")',
+                _name_checks(tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+            )
             resolved_aes = self.config.apply(aes, outline)
         else:
             # No outline - create empty ByGroup (will be populated later)
@@ -834,6 +931,11 @@ def Wash(
     Wash() is like preparing a watercolor canvas - it sets the foundational
     layer that all maps in your app will build upon.
 
+    A wash starts blank: only the states you set have a look. If you leave out
+    ``select`` or ``hover``, selected or hovered regions look like the others. To
+    change a few colors and keep the default hover and selection looks, start
+    from the default wash instead: ``default_wash.glaze(shape=...)``.
+
     Parameters
     ----------
     shape
@@ -843,7 +945,7 @@ def Wash(
         - ShapeAesthetic: Base state only (via aes.Shape())
         - dict: Shorthand for base state (e.g., {"fill_color": "aliceblue"})
         - None: Shapes invisible/disabled
-        - MISSING: Inherit library defaults
+        - MISSING (left out): the built-in base look, no select or hover look
     line
         Aesthetics for line elements. Same value types as shape.
     text

@@ -68,6 +68,9 @@ jobs:
 
       - name: Build Quarto site
         run: cd docs && uv run quarto render
+        env:
+          # The dev branch builds with docs/_quarto-dev.yml (site URL under /dev/, noindex)
+          QUARTO_PROFILE: ${{ github.ref_name == 'dev' && 'dev' || '' }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
