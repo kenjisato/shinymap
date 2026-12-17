@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from .neutral import NEUTRALS
@@ -51,17 +51,34 @@ class _Scale:
     ``vmin``/``vmax``: the values at the ends of the palette (for a diverging
     scale, at the ends of the parts in use). ``categories``: category and color,
     in the order the colors were assigned. ``neutral_used``: whether some region
-    got ``neutral`` because it had no value or category.
+    got ``neutral`` because it had no value or category. It is left out of ``==``,
+    so one scale call split over several ``fill_color=`` calls is still one scale.
     """
 
     kind: Literal["sequential", "continuous", "diverging", "qualitative"]
     colors: tuple[str, ...]
-    neutral: str
-    neutral_used: bool = False
+    neutral: str = ""  # none for scale_sequential: counts have no "no data"
+    neutral_used: bool = field(default=False, compare=False)
     vmin: float = 0.0
     vmax: float = 0.0
     midpoint: float = 0.0
     categories: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def flat_color(self) -> str:
+        """The color every value takes when the range has zero width.
+
+        The value the scale is built around keeps its color however narrow the
+        range: count 0 takes the first palette color (``scale_sequential``), the
+        midpoint the middle color (``scale_diverging``). Equal values in
+        ``scale_continuous`` have nothing to compare with and take the last
+        palette color. The map and its legend both use this color.
+        """
+        if self.kind == "sequential":
+            return self.colors[0]
+        if self.kind == "diverging":
+            return self.colors[1]
+        return self.colors[-1]
 
 
 class _ScaleColors(dict[str, str]):
@@ -76,20 +93,20 @@ def scale_sequential(
     counts: Mapping[str, int],
     region_ids: list[str],
     palette: list[str] = SEQUENTIAL_BLUE,
-    neutral_color: str = NEUTRALS["fill"],
     max_count: int | None = None,
 ) -> dict[str, str]:
-    """Create a sequential color scale based on counts.
+    """Color counts (clicks, tallies) along a sequential palette.
 
-    Regions with count=0 get the neutral color.
-    Regions with counts are colored from palette[0] (low) to palette[-1] (high).
+    Count 0 is ``palette[0]`` and ``max_count`` is ``palette[-1]``. A region
+    missing from ``counts`` counts as 0 (as ``value_counts()`` leaves out
+    zeros), so every region gets a palette color and there is no "no data"
+    color. For data that can be unknown, use ``scale_continuous``.
 
     Args:
         counts: Mapping of region_id to count
         region_ids: All region IDs to include
         palette: Color palette to use (default:
             ``shinymap.aes.color.SEQUENTIAL_BLUE``)
-        neutral_color: Color for regions with count=0
         max_count: Fixed maximum for scaling. If None, uses dynamic max from counts.
                    For interactive visualizations, use a fixed value to prevent
                    other regions from changing color when one region is clicked.
@@ -103,10 +120,9 @@ def scale_sequential(
         max_count = max(counts.values(), default=0)
 
     if max_count <= 0:
-        return _ScaleColors(
-            {region_id: neutral_color for region_id in region_ids},
-            _Scale("sequential", tuple(palette), neutral_color, neutral_used=bool(region_ids)),
-        )
+        # Every count is 0: the color of count 0, as the legend shows it
+        scale = _Scale("sequential", tuple(palette))
+        return _ScaleColors({region_id: scale.flat_color for region_id in region_ids}, scale)
 
     fills = {}
     for region_id in region_ids:
@@ -121,7 +137,7 @@ def scale_sequential(
             fills[region_id] = _along(palette, count / max_count)
 
     return _ScaleColors(
-        fills, _Scale("sequential", tuple(palette), neutral_color, vmax=float(max_count))
+        fills, _Scale("sequential", tuple(palette), vmax=float(max_count))
     )
 
 
@@ -243,19 +259,16 @@ def scale_diverging(
         value = values.get(region_id)
         if value is None:
             fills[region_id] = mid_color
-        elif value <= midpoint:
+        elif value == midpoint:
+            # The midpoint keeps the middle color, also when no value is below it
+            fills[region_id] = mid_color
+        elif value < midpoint:
             # Interpolate from low_color to mid_color
-            if min_val < midpoint:
-                t = (value - min_val) / (midpoint - min_val)
-            else:
-                t = 0.0
+            t = (value - min_val) / (midpoint - min_val)
             fills[region_id] = lerp_hex(low_color, mid_color, t)
         else:
             # Interpolate from mid_color to high_color
-            if max_val > midpoint:
-                t = (value - midpoint) / (max_val - midpoint)
-            else:
-                t = 0.0
+            t = (value - midpoint) / (max_val - midpoint)
             fills[region_id] = lerp_hex(mid_color, high_color, t)
 
     return _ScaleColors(

@@ -84,6 +84,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@render.download_button` / `@render.download_link`, so they emit no
   `ShinyDeprecationWarning` (#187).
 
+### Removed
+
+- **Breaking:** `scale_sequential` no longer takes `neutral_color`; passing it raises
+  `TypeError`. `scale_sequential` is the count scale: a region missing from `counts`
+  counts as 0, so no region is "no data" and a "no data" color does not belong there.
+  Before, it colored a map whose counts were all 0 (see Fixed). For data with missing
+  values, use `scale_continuous`, whose `neutral_color` marks "no data" (#124).
+
 ### Fixed
 
 - With `raw=True`, a Single input's value lists only the clickable regions: a click
@@ -92,6 +100,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `StillLife` draws underlay, overlay and annotation regions with their base look, as
   the browser does: a `Count`, `Cycle` or `Display` look from `aes.Indexed` no longer
   recolors them in static pictures (#124).
+
+- `scale_sequential` with every count 0 colors each region with the palette's first
+  color, the color of count 0, instead of a neutral gray. Map and legend now show the
+  same color, and the legend shows no "no data" square, as for any count (#124).
+
+- `scale_diverging` gives a value at the midpoint the middle color also when no value
+  lies below the midpoint; it used to get the low color, unlike the legend (#124).
+
+- `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
+  after `Wash.build()`, as it does for `Map()`; they used to be left out (#236).
 
 ## [0.4.1] - 2026-12-12
 

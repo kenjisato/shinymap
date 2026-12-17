@@ -6,6 +6,7 @@ map payloads that can be rendered by UI components.
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from ._legend import Legend
     from .aes.color.scale import _Scale
     from .outline import Outline
+    from .uicore._wash import WashConfig
 
 # Type alias for resolved aesthetics stored in MapBuilder
 ResolvedAesType = ByGroup | None
@@ -94,6 +96,8 @@ class MapBuilder:
         self._outline: Outline | None = _outline
         self._resolved_aes: ResolvedAesType = _resolved_aes
         self._mode: Any = _mode
+        # The wash of a Wash.build() builder, which resolved _resolved_aes (#236)
+        self._wash_config: WashConfig | None = None
 
     def with_tooltips(self, tooltips: TooltipMap) -> MapBuilder:
         """Set region tooltips."""
@@ -123,7 +127,7 @@ class MapBuilder:
         Args:
             aes: Aesthetic config (ByGroup, ByState, or BaseAesthetic)
         """
-        self._aes = aes
+        self._set_aes(aes)
         return self
 
     def with_fill_color(self, fill_color: Mapping[str, str]) -> MapBuilder:
@@ -150,14 +154,29 @@ class MapBuilder:
         from .uicore._wash import layer_user_aes
 
         if isinstance(fill_color, _ScaleColors):
+            new = fill_color.scale
             if self._scale is None:
-                self._scale = fill_color.scale
-            elif self._scale != fill_color.scale:
+                self._scale = new
+            elif self._scale == new:
+                # One scale over parts of the map: "no data" if any part has it
+                used = self._scale.neutral_used or new.neutral_used
+                self._scale = dataclasses.replace(self._scale, neutral_used=used)
+            else:
                 self._two_scales = True  # fine, unless a legend has to pick one
         self._fill_color = {**(self._fill_color or {}), **fill_color}
         fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
-        self._aes = layer_user_aes(self._aes, fills)
+        self._set_aes(layer_user_aes(self._aes, fills))
         return self
+
+    def _set_aes(self, aes: AesType) -> None:
+        """Set the aes; a ``Wash.build()`` builder resolves it again through its wash.
+
+        ``StillLife`` draws such a builder from its resolved aes, so aes layered
+        after ``Wash.build()`` must reach it (#236).
+        """
+        self._aes = aes
+        if self._wash_config is not None and self._outline is not None:
+            self._resolved_aes = self._wash_config.apply(aes, self._outline)
 
     def _legend_scale(self) -> _Scale | None:
         """The scale a legend shows; ValueError if fill_color= had two."""

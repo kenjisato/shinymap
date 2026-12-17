@@ -629,6 +629,10 @@ class WashResult:
             _mode=normalize_mode(mode) if isinstance(mode, str) else mode,
         )
 
+        # Aes added later (with_fill_color, with_aes) is layered over this aes and
+        # resolved through the same wash, as Map() does (#236)
+        builder._aes = None if isinstance(aes, MissingType) else aes
+        builder._wash_config = self.config
         if value is not None:
             builder = builder.with_value(value)
 

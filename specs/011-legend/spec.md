@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Approved 2026-12-15 (API in contracts/api.md); amended 2026-12-16 (`Legend` takes no colors argument)
 
 **Input**: A slice of #124 for 0.5.0. A legend drawn outside the map: the map's drawing area grows and the legend sits beside the map, so it never collides with insets such as Okinawa's frame (user's decision, 2026-12-15). Squares drawn as the map draws its regions, and text labels, as many as needed. Three cases: Count/Cycle inputs, colors by category, colors by value. The legend comes from the same information as the map's coloring, so the two cannot disagree. Out of scope: fill patterns (#139), clicking legend entries.
 
