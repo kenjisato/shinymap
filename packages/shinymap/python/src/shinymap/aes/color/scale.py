@@ -57,7 +57,7 @@ class _Scale:
 
     kind: Literal["sequential", "continuous", "diverging", "qualitative"]
     colors: tuple[str, ...]
-    neutral: str
+    neutral: str = ""  # none for scale_sequential: counts have no "no data"
     neutral_used: bool = field(default=False, compare=False)
     vmin: float = 0.0
     vmax: float = 0.0
@@ -93,22 +93,20 @@ def scale_sequential(
     counts: Mapping[str, int],
     region_ids: list[str],
     palette: list[str] = SEQUENTIAL_BLUE,
-    neutral_color: str = NEUTRALS["fill"],
     max_count: int | None = None,
 ) -> dict[str, str]:
-    """Create a sequential color scale based on counts.
+    """Color counts (clicks, tallies) along a sequential palette.
 
-    Counts are colored from palette[0] (count 0) to palette[-1] (``max_count``).
-    A region missing from ``counts`` counts as 0, so every region gets a
-    palette color, also when every count is 0.
+    Count 0 is ``palette[0]`` and ``max_count`` is ``palette[-1]``. A region
+    missing from ``counts`` counts as 0 (as ``value_counts()`` leaves out
+    zeros), so every region gets a palette color and there is no "no data"
+    color. For data that can be unknown, use ``scale_continuous``.
 
     Args:
         counts: Mapping of region_id to count
         region_ids: All region IDs to include
         palette: Color palette to use (default:
             ``shinymap.aes.color.SEQUENTIAL_BLUE``)
-        neutral_color: Not used for any region: counts have no "no data", so
-            every region gets a palette color. Accepted so existing calls work.
         max_count: Fixed maximum for scaling. If None, uses dynamic max from counts.
                    For interactive visualizations, use a fixed value to prevent
                    other regions from changing color when one region is clicked.
@@ -123,7 +121,7 @@ def scale_sequential(
 
     if max_count <= 0:
         # Every count is 0: the color of count 0, as the legend shows it
-        scale = _Scale("sequential", tuple(palette), neutral_color)
+        scale = _Scale("sequential", tuple(palette))
         return _ScaleColors({region_id: scale.flat_color for region_id in region_ids}, scale)
 
     fills = {}
@@ -139,7 +137,7 @@ def scale_sequential(
             fills[region_id] = _along(palette, count / max_count)
 
     return _ScaleColors(
-        fills, _Scale("sequential", tuple(palette), neutral_color, vmax=float(max_count))
+        fills, _Scale("sequential", tuple(palette), vmax=float(max_count))
     )
 
 

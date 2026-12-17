@@ -414,7 +414,7 @@ def my_output():
 
 Provide built-in color scaling functions for common statistical visualization patterns:
 
-- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0, also when every count is 0 (then every region is `palette[0]`; `neutral_color` colors no region). Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
+- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0, also when every count is 0 (then every region is `palette[0]`). Counts have no logical null (a missing key is 0, as `value_counts()` leaves out zeros, and `input_map` values are always ints), so it takes no `neutral_color` and its legend never shows "no data"; data with unknown values uses `scale_continuous`. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
 
 - **`scale_continuous(values, region_ids, palette=SEQUENTIAL_BLUE, vmin=None, vmax=None)`**: Maps data values (floats, e.g. populations or ratios) to the same sequential palettes. `vmin` / `vmax` set the range (values outside are clamped). Regions without a value (missing, `None`, NaN) get `neutral_color`, keeping "no data" distinct from the lowest value. Kept separate from `scale_sequential` because counts treat "missing" as zero while data treats it as unknown.
 
@@ -422,7 +422,7 @@ Provide built-in color scaling functions for common statistical visualization pa
 
 - **`scale_qualitative(categories, region_ids, palette=QUALITATIVE)`**: Maps categorical data to distinct colors, cycling through the palette if needed.
 
-Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters). The result is a `dict` subclass that also records what made the colors (palette or low/mid/high colors, range or midpoint, category-to-color mapping, neutral color, and whether a region got it), so `Legend()` draws the key without the author typing the range or palette again (#124). Every use as a dict is unchanged; a dict built from it (`{**colors}`) is a plain dict and does not carry the scale.
+Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters). The result is a `dict` subclass that also records what made the colors (palette or low/mid/high colors, range or midpoint, category-to-color mapping, neutral color, and whether a region got it; `scale_sequential` has none), so `Legend()` draws the key without the author typing the range or palette again (#124). Every use as a dict is unchanged; a dict built from it (`{**colors}`) is a plain dict and does not carry the scale.
 
 ### Legend (#124)
 
