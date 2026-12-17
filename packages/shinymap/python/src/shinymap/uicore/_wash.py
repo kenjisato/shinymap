@@ -27,6 +27,7 @@ from ._util import _name_checks, _raise_unknown_names, _warn_unknown_names
 if TYPE_CHECKING:
     from htmltools import TagList
 
+    from .._legend import Legend
     from .._map import MapBuilder
     from .._swatches import Swatches
     from ..outline import Outline
@@ -546,6 +547,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
     ) -> "MapBuilder":  # noqa: UP037
         """Create a MapBuilder with wash aesthetics applied.
 
@@ -564,6 +566,7 @@ class WashResult:
             tooltips: Region tooltips
             view_box: Override viewBox tuple
             layers: Layer configuration
+            legend: A ``Legend`` drawn beside the map
 
         Returns:
             MapBuilder with _outline and _resolved_aes populated for StillLife
@@ -583,7 +586,7 @@ class WashResult:
             "Wash.build",
             _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
         )
-        return self._build(
+        builder = self._build(
             outline,
             mode=mode,
             aes=aes,
@@ -592,6 +595,9 @@ class WashResult:
             view_box=view_box,
             layers=layers,
         )
+        if legend is not None:
+            builder = builder.with_legend(legend)
+        return builder
 
     def _build(
         self,
@@ -623,6 +629,10 @@ class WashResult:
             _mode=normalize_mode(mode) if isinstance(mode, str) else mode,
         )
 
+        # Aes added later (with_fill_color, with_aes) is layered over this aes and
+        # resolved through the same wash, as Map() does (#236)
+        builder._aes = None if isinstance(aes, MissingType) else aes
+        builder._wash_config = self.config
         if value is not None:
             builder = builder.with_value(value)
 
@@ -646,9 +656,10 @@ class WashResult:
         ``aes`` to the map.
 
         Args:
-            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
-                (or ``max_count``) and one more column, "≥ k", showing that the
-                look stops changing there.
+            mode: The map's mode. ``Count`` shows 0 … k−1 and "≥ k", where k
+                is ``max_count`` or the last ``Indexed`` entry (1 without one):
+                from k on, every count looks the same. A legend shows the same
+                values.
             aes: The map's ``aes``.
 
         Returns:
@@ -684,6 +695,7 @@ class WashResult:
         value: dict[str, int] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         raw: bool = False,
         width: str | None = "100%",
         height: str | None = "320px",
@@ -724,6 +736,8 @@ class WashResult:
             view_box: Override viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map, e.g. ``Legend()`` for a
+                square per value the mode can take
             raw: If True, return raw dict[str, int] value instead of transformed
                 types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
@@ -781,6 +795,7 @@ class WashResult:
             height,
             class_,
             style,
+            legend=legend,
         )
 
     def output_map(
@@ -793,6 +808,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         width: str | None = "100%",
         height: str | None = "320px",
         class_: str | None = None,
@@ -820,6 +836,9 @@ class WashResult:
             view_box: Optional viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map. Each ``@render_map``
+                draw shows the scale of that draw's ``Map(fill_color=...)``;
+                ``Map(legend=...)`` replaces it.
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes
@@ -879,6 +898,7 @@ class WashResult:
             style,
             wash_config=self.config,
             user_aes=aes,
+            legend=legend,
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:

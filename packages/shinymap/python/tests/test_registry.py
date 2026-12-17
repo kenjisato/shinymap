@@ -46,6 +46,12 @@ APPS = Path(__file__).parent / "apps"
 OUTLINE = Outline.from_dict({"a": "M 0 0 L 40 0 L 40 40 L 0 40 Z"})
 
 
+def map_html(ts) -> str:
+    """The HTML of the session's `result` output, payload included."""
+    value = ts.get_output("result").value
+    return html.unescape(value["html"] if isinstance(value, dict) else str(value))
+
+
 def region_fill(ts) -> str:
     """Fill color of region "a" in the map the session's `result` output shows."""
     value = ts.get_output("result").value
@@ -60,7 +66,7 @@ def region_fill(ts) -> str:
 # One case per setting output_map() records; each differs from "base" in that setting
 # only. Sets inside the settings exercise PYTHONHASHSEED-dependent order.
 KEY_CASES = """
-from shinymap import Outline, Wash, aes, output_map
+from shinymap import Legend, Outline, Wash, aes, output_map
 from shinymap.mode import Display
 from shinymap.uicore import _registry
 
@@ -88,6 +94,9 @@ CASES = {
     "layers": lambda: output_map("r", O, layers={"overlay": ["b"]}),
     "wash": lambda: WC.output_map("r", O),
     "wash color": lambda: WC2.output_map("r", O),
+    "legend": lambda: output_map("r", O, legend=Legend(title="A")),
+    "legend title": lambda: output_map("r", O, legend=Legend(title="B")),
+    "legend labels": lambda: output_map("r", O, legend=Legend(title="A", labels={6: "1M"})),
 }
 
 def keys():
@@ -211,6 +220,33 @@ class TestSessionScope:
                 assert region_fill(b) == b.get_output("run_color") != first
                 a.set_inputs(again=1)
                 assert region_fill(a) == first
+
+    @in_own_thread
+    def test_legend_stays_with_its_session(self):
+        """output_map(legend=) in @render.ui, and StillLife(map_id=) drawing it."""
+        app = APPS / "registry_legend.py"
+        with TestServerSession(app) as a:
+            a.set_inputs(title="Alpha", again=0)
+            with TestServerSession(app) as b:
+                b.set_inputs(title="Bravo", again=0)
+                a.set_inputs(again=1)
+                assert "Alpha" in map_html(a) and "Bravo" not in map_html(a)
+                assert "Bravo" in map_html(b)
+                assert "Alpha" in a.get_output("still").value and "Bravo" not in a.get_output("still").value
+                assert "Bravo" in b.get_output("still").value
+
+    @in_own_thread
+    def test_express_legend_stays_with_its_session(self):
+        app = APPS / "registry_express_legend.py"
+        with TestServerSession(app) as a:
+            a.set_inputs(again=0)
+            mine = a.get_output("run_title").value
+            with TestServerSession(app) as b:
+                b.set_inputs(again=0)
+                other = b.get_output("run_title").value
+                assert other != mine and other in map_html(b)
+                a.set_inputs(again=1)
+                assert mine in map_html(a) and other not in map_html(a)
 
     @in_own_thread
     def test_session_entries_are_freed_when_session_ends(self):

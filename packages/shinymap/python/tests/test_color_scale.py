@@ -23,6 +23,19 @@ class TestScaleSequentialCounts:
         assert fills["b"] == SEQUENTIAL_BLUE[-1]
         assert fills["a"] not in (SEQUENTIAL_BLUE[0], SEQUENTIAL_BLUE[-1])
 
+    @pytest.mark.unit
+    def test_counts_have_no_no_data(self):
+        # A missing key is 0, so no region is "no data", even with every count 0
+        for counts in ({"b": 10}, {}, {"a": 0}):
+            scale = scale_sequential(counts, ["a", "b"]).scale
+            assert not scale.neutral_used
+            assert scale.flat_color == SEQUENTIAL_BLUE[0]
+
+    @pytest.mark.unit
+    def test_neutral_color_is_not_a_parameter(self):
+        with pytest.raises(TypeError, match="neutral_color"):
+            scale_sequential({"a": 1}, ["a"], neutral_color="gray")  # type: ignore[call-arg]
+
 
 class TestScaleContinuous:
     """scale_continuous colors data values; missing data stays neutral."""

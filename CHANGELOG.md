@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Legend`: a key beside the map, given as `legend=` to `input_map`, `output_map`,
+  `Map` or `Wash.build`. `Legend()` shows what the map is colored with: for colors
+  from a `scale_*` function given to `fill_color=`, a strip of the palette with value
+  labels, or one square per category, plus a "no data" square. Given once to
+  `output_map`, it follows every `@render_map` redraw. `labels=` sets your own
+  labels, `side="bottom"` puts it below the map. On an input map, `Legend()` shows
+  one square per value a click can give (Count, Cycle, selected / not selected), and
+  `labels=["never", ...]` names them. The drawing grows to make room, so the legend
+  never covers the map. The `scale_*` functions still return a dict of colors, which
+  now also remembers its scale. A map with a legend whose `fill_color=` layers
+  colors from two different `scale_*` calls raises `ValueError`; without a legend
+  such a map draws as before (#124).
+
 - `default_wash.glaze(...)` makes a wash that starts from the default look and
   changes only what you pass: hovered and selected regions keep the default look
   unless you set `select=` or `hover=`. Any wash has `WashResult.glaze`, and the wash
@@ -39,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `output_map()` in `@render.ui` (#71).
 
 ### Changed
+
+- `swatches()` for a `Count` mode shows the same values as a legend: 0, 1, … and a
+  last column "≥ k" from which every count looks the same, where k is `max_count` or
+  the last `aes.Indexed` entry. The extra column that looked like the one before it
+  is gone (#124).
 
 - **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A
   wash that leaves out `hover=` no longer thickens the border on hover, as a wash that
@@ -75,7 +93,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@render.download_button` / `@render.download_link`, so they emit no
   `ShinyDeprecationWarning` (#187).
 
+### Removed
+
+- **Breaking:** `scale_sequential` no longer takes `neutral_color`; passing it raises
+  `TypeError`. `scale_sequential` is the count scale: a region missing from `counts`
+  counts as 0, so no region is "no data" and a "no data" color does not belong there.
+  Before, it colored a map whose counts were all 0 (see Fixed). For data with missing
+  values, use `scale_continuous`, whose `neutral_color` marks "no data" (#124).
+
 ### Fixed
+
+- With `raw=True`, a Single input's value lists only the clickable regions: a click
+  no longer adds a 0 for every annotation or overlay region (#124).
+
+- `StillLife` draws underlay, overlay and annotation regions with their base look, as
+  the browser does: a `Count`, `Cycle` or `Display` look from `aes.Indexed` no longer
+  recolors them in static pictures (#124).
+
+- `scale_sequential` with every count 0 colors each region with the palette's first
+  color, the color of count 0, instead of a neutral gray. Map and legend now show the
+  same color, and the legend shows no "no data" square, as for any count (#124).
+
+- `scale_diverging` gives a value at the midpoint the middle color also when no value
+  lies below the midpoint; it used to get the low color, unlike the legend (#124).
+
+- `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
+  after `Wash.build()`, as it does for `Map()`; they used to be left out (#236).
 
 - On a server that runs several sessions in one process (such as Posit Connect or
   Posit Cloud), a map could be drawn, once it redrew, with the settings (outline, mode,
@@ -84,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a consequence, data one user supplied to `output_map()` (such as tooltips) could appear
   on another user's map. Each session and each page now keeps its own `output_map()`
   settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
+
 - A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
   it again with new settings, such as another outline (#71).
 
