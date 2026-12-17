@@ -95,7 +95,12 @@ def _build_payload(
         if outline is None:
             raise ValueError("A legend needs the map's outline: give it to output_map() or Map().")
         outline, view_box, merged_aes = apply_legend(
-            legend, outline, view_box, merged_aes, scale=builder._legend_scale()
+            legend,
+            outline,
+            view_box,
+            merged_aes,
+            mode=static_params.get("mode"),
+            scale=builder._legend_scale(),
         )
 
     # Format view_box as string

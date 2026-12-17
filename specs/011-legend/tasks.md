@@ -57,25 +57,26 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 
 ## T002 [US3] `Legend` for modes
 
-**Files:** modify `py/_legend.py`, `py/_swatches.py`, `py/uicore/_wash.py`
+**Files:** modify `py/_legend.py`, `py/_swatches.py`, `py/mode.py`, `py/aes/_core.py`, `py/uicore/_wash.py`
 (`input_map(legend=)`), `py/uicore/_input_map.py`, `tests/test_legend.py`,
 `tests/apps/app_renderer_parity.py`, `tests/test_renderer_parity.py`, `dev/SPEC.md`.
 
-- [ ] Source-less `Legend()`: one square per value from `_swatches._columns` (0, 1, …,
-  "≥ n"), each with the resolved look of a region with that value (plan decision 4),
+- [X] `Legend()` on a map with no scale in `fill_color=`: one square per value from `mode._values`, shared with swatches (0, 1, …,
+  "≥ k", k = `max_count` or the last Indexed entry), each with the resolved look of a region with that value (plan decision 4),
   `labels=[...]` renames them in order. On `input_map` and on `output_map` with a
   `Display(aes=aes.Indexed(...))` mode.
-- [ ] Errors: `Display` without an Indexed look; a label list longer than the values;
-  labels of the wrong type.
-- [ ] Legend regions never appear in `input.<id>()`, also with `raw=True` in Single
+- [X] Errors: neither a scale nor a mode with looks (`Display` without an Indexed
+  look, or no mode), with one message naming both ways out; a label list longer than
+  the values; labels of the wrong type.
+- [X] Legend regions never appear in `input.<id>()`, also with `raw=True` in Single
   mode (the JS replaces the whole count map on a click there: check, and fix if the
   legend's keys appear).
-- [ ] Tests (unit): Count (unlimited, ends with "≥ n"), Cycle with names, Multiple;
+- [X] Tests (unit): Count (unlimited, ends with "≥ n"), Cycle with names, Multiple;
   square looks equal `StillLife` looks of a region with that value (SC-002).
   Renderer-parity scenario with a legend (JS and `StillLife` draw the same).
-- [ ] dev/SPEC.md "Legend": the mode case.
-- [ ] PR body pictures: a Count input and a Cycle input with names.
-- [ ] Commit `feat: Legend for Count and Cycle inputs (#124)`.
+- [X] dev/SPEC.md "Legend": the mode case.
+- [X] PR body pictures: a Count input and a Cycle input with names.
+- [X] Commit `feat: Legend for Count and Cycle inputs (#124)`.
 
 ## T003 Docs, gallery, CHANGELOG
 

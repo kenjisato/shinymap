@@ -47,7 +47,7 @@ A survey map asks students to click prefectures they have visited once, twice, t
 
 **Acceptance Scenarios**:
 
-1. **Given** a Count or Cycle input, **When** the author asks for a legend, **Then** it shows one square per value the input can take (0, 1, 2, …, and "≥ n" for the last when counts are unlimited), each drawn as a region with that value is drawn.
+1. **Given** a Count or Cycle input, **When** the author asks for a legend, **Then** it shows one square per value the input can take (0, 1, 2, …, and "≥ k" for the last, where every higher count looks the same), each drawn as a region with that value is drawn.
 2. **Given** a Cycle input, **When** the author gives a name for each state (for example "never", "want to", "been"), **Then** the legend shows those names instead of the numbers.
 
 ### Edge Cases

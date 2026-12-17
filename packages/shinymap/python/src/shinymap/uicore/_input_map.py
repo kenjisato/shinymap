@@ -6,10 +6,12 @@ interactive map input components.
 
 import json
 from collections.abc import MutableMapping
+from typing import Any
 
 from htmltools import TagList, css, div
 from shiny.module import resolve_id
 
+from .._legend import apply_legend
 from ..aes._core import ByGroup
 from ..mode import ModeType, initial_value_from_mode, normalize_mode
 from ..outline._core import Outline
@@ -39,6 +41,7 @@ def _input_map(
     height: str | None,
     class_: str | None,
     style: MutableMapping[str, str] | None,
+    legend: Any = None,
 ) -> TagList:
     """Create an interactive map input component.
 
@@ -59,6 +62,7 @@ def _input_map(
         height: CSS height.
         class_: Additional CSS classes.
         style: Additional inline styles.
+        legend: A ``Legend`` drawn beside the map.
 
     Returns:
         TagList containing the input component.
@@ -76,6 +80,13 @@ def _input_map(
     # Geometry
     vb_tuple = view_box if view_box else outline.viewbox()
     vb_str = f"{vb_tuple[0]} {vb_tuple[1]} {vb_tuple[2]} {vb_tuple[3]}"
+
+    # The legend adds regions beside the map and grows the viewBox
+    if legend is not None:
+        outline, vb_tuple, resolved_aes = apply_legend(
+            legend, outline, vb_tuple, resolved_aes, mode=mode_obj
+        )
+        vb_str = f"{vb_tuple[0]} {vb_tuple[1]} {vb_tuple[2]} {vb_tuple[3]}"
 
     # Build aes payload from pre-resolved ByGroup
     aes_dict = build_aes_payload(resolved_aes, outline)

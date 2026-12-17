@@ -194,7 +194,7 @@ class StillLife:
             from ._legend import apply_legend
 
             outline, view_box, resolved_aes = apply_legend(
-                legend, outline, view_box, resolved_aes, scale=builder._legend_scale()
+                legend, outline, view_box, resolved_aes, mode=mode, scale=builder._legend_scale()
             )
 
         self._outline: Outline = outline
@@ -384,6 +384,10 @@ class StillLife:
 
     def _resolve(self, region: str, value: int, hovered: bool) -> dict[str, Any]:
         """Resolved look of a region with the given value and hover state."""
+        return self._aesthetic_to_dict(self._resolve_look(region, value, hovered))
+
+    def _resolve_look(self, region: str, value: int, hovered: bool) -> BaseAesthetic:
+        """``_resolve`` as an aesthetic (the legend draws a square with it, #124)."""
         # Look up ByState for region
         by_state = self._lookup_by_state(region)
 
@@ -399,12 +403,12 @@ class StillLife:
             base: BaseAesthetic = resolve_region(base_state, config)
             base = self._apply_indexed(base, indexed, value)
             if not hovered:
-                return self._aesthetic_to_dict(base)
+                return base
             hover_config = AestheticConfig(
                 aes_base=base, aes_select=None, aes_hover=config.aes_hover
             )
             hover_state = RegionState(region_id=region, value=0, is_hovered=True)
-            return self._aesthetic_to_dict(resolve_region(hover_state, hover_config))
+            return resolve_region(hover_state, hover_config)
 
         # Build state
         state = RegionState(
@@ -417,8 +421,7 @@ class StillLife:
         #       This means Line/Text elements get fill_color/fill_opacity which don't apply.
         #       Consider adding element type awareness to return LineAesthetic/TextAesthetic.
         #       See: https://github.com/kenjisato/shinymap/issues/3
-        resolved = resolve_region(state, config)
-        return self._aesthetic_to_dict(resolved)
+        return resolve_region(state, config)
 
     def _aesthetic_to_dict(self, aes: BaseAesthetic) -> dict[str, Any]:
         """Convert a resolved aesthetic to a dict.
