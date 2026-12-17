@@ -57,12 +57,12 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 
 ## T002 [US3] `Legend` for modes
 
-**Files:** modify `py/_legend.py`, `py/_swatches.py`, `py/uicore/_wash.py`
+**Files:** modify `py/_legend.py`, `py/_swatches.py`, `py/mode.py`, `py/aes/_core.py`, `py/uicore/_wash.py`
 (`input_map(legend=)`), `py/uicore/_input_map.py`, `tests/test_legend.py`,
 `tests/apps/app_renderer_parity.py`, `tests/test_renderer_parity.py`, `dev/SPEC.md`.
 
-- [X] `Legend()` on a map with no scale in `fill_color=`: one square per value from `_swatches._columns` (0, 1, …,
-  "≥ n"), each with the resolved look of a region with that value (plan decision 4),
+- [X] `Legend()` on a map with no scale in `fill_color=`: one square per value from `mode._values`, shared with swatches (0, 1, …,
+  "≥ k", k = `max_count` or the last Indexed entry), each with the resolved look of a region with that value (plan decision 4),
   `labels=[...]` renames them in order. On `input_map` and on `output_map` with a
   `Display(aes=aes.Indexed(...))` mode.
 - [X] Errors: neither a scale nor a mode with looks (`Display` without an Indexed
