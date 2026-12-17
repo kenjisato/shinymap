@@ -5,14 +5,13 @@ aes.color.scale_sequential(
     counts,
     region_ids,
     palette=SEQUENTIAL_BLUE,
-    neutral_color=NEUTRALS['fill'],
     max_count=None,
 )
 ```
 
-Create a sequential color scale based on counts.
+Color counts (clicks, tallies) along a sequential palette.
 
-Regions with count=0 get the neutral color. Regions with counts are colored from palette\[0\] (low) to palette\[-1\] (high).
+Count 0 is `palette[0]` and `max_count` is `palette[-1]`. A region missing from `counts` counts as 0 (as `value_counts()` leaves out zeros), so every region gets a palette color and there is no “no data” color. For data that can be unknown, use `scale_continuous`.
 
 ## Parameters
 
@@ -21,7 +20,6 @@ Regions with count=0 get the neutral color. Regions with counts are colored from
 | counts | Mapping\[str, int\] | Mapping of region_id to count | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`) | `SEQUENTIAL_BLUE` |
-| neutral_color | str | Color for regions with count=0 | `NEUTRALS['fill']` |
 | max_count | int \| None | Fixed maximum for scaling. If None, uses dynamic max from counts. For interactive visualizations, use a fixed value to prevent other regions from changing color when one region is clicked. | `None` |
 
 ## Returns

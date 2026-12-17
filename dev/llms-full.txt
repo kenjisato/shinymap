@@ -474,6 +474,67 @@ Otherwise the map leaves out the names it does not have, and `StillLife` warns a
 
 `scale_qualitative`: categories
 
+## Legends
+
+A map colored by value needs a key. Pass `legend=Legend()` to `output_map`: the drawing grows to the right of the map and the key sits there, outside the map, so it never covers a region or an inset frame. The legend shows what the map is colored with: it reads the palette, the range and the categories from the colors of a `scale_*` function given to `fill_color=`, so you do not type them again, and its squares are drawn the way the map draws a region of that color. Each time the map is redrawn with new colors, the legend changes with them.
+
+``` python
+from shinymap import Legend, Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+
+output_map("result", outline, legend=Legend(title="Rate (%)"))
+
+@render_map
+def result():
+    colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+    return Map(fill_color=colors)
+```
+
+A map colored with a plain dict of colors has no scale to show: make the colors with a `scale_*` function. Use one `scale_*` call for all the regions: a legend shows one scale, so a map with a legend and colors from two different calls raises an error.
+
+For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest color at the bottom to the highest at the top. Its labels are the values at both ends and a few round values between. A gray “no data” square appears when some region has no value; `no_data=False` leaves it out. For `scale_diverging`, the strip runs from the low color through the middle color to the high color, and the midpoint is labeled.
+
+To show your own labels, give `labels=` a dict from value to text; each label sits at its value on the strip. This is the way to label colors made from transformed data: for colors from `math.log10(population)`, write `labels={6: "1M", 7: "10M"}`. `side="bottom"` puts the legend below the map, with the strip running from left to right:
+
+``` python
+Legend(title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
+```
+
+![Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data](../images/generated/legend-continuous.svg)
+
+`Legend(title="Rate (%)")`
+
+![The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all](../images/generated/legend-continuous-labels.svg)
+
+`Legend(labels={...}, side="bottom")`
+
+For `scale_qualitative`, the legend has one square per category, in the order the categories got their colors, which is alphabetical. To show a category under another name, give `labels={"A": "Party A"}`:
+
+``` python
+parties = scale_qualitative(party_of_region, region_ids)
+Map(fill_color=parties, legend=Legend(title="Party"))
+```
+
+![Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data](../images/generated/legend-qualitative.svg)
+
+`Legend(title="Party")`
+
+On an input map, which has no `fill_color=`, `Legend()` shows what a click does. It draws one square per value the mode can take, each looking like a region with that value. For `Cycle(n=3)` the values are 0, 1 and 2. `labels=` gives them names, in order:
+
+``` python
+mode = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+input_map("visited", outline, mode,
+          legend=Legend(title="Visited?", labels=["never", "want to", "been"]))
+```
+
+![Hexagons in white, gold and tomato red; on the right, a legend titled Visited? with a white square labeled never, a gold one labeled want to and a red one labeled been](../images/generated/legend-cycle.svg)
+
+A Cycle input with its legend
+
+For a `Count` input, the last square reads “≥ 3” when every count from 3 on looks the same. For `"single"` and `"multiple"` the squares are “not selected” and “selected”. On an `output_map` with `mode=Display(aes=aes.Indexed(...))` and no `scale_*` colors, `Legend()` shows each look of the list. A map with neither raises an error saying to use a `scale_*` function or an `aes.Indexed`. The legend is not clickable, and its squares never appear in `input.<id>()`.
+
+The legend’s size follows the map’s, so the same call gives the same proportions on a map of a city and on a map of the world. Long labels make the added area wider. Its squares and labels are part of the drawing, named `_legend_box_0`, `_legend_label_0` and so on (with more `_` in front if your outline already uses such IDs, so yours stay as they are).
+
 ## Bundled palettes
 
 `shinymap.aes.color` also has ready-made lists of colors. Pass one as `palette=` to a scale, or as `fill_color=` to `aes.Indexed` for a Cycle or Count input:
@@ -883,13 +944,13 @@ pip install shinymapjp
 
 ## Color prefectures by value
 
-`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues:
+`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues. The legend beside the map shows which blue means how many people; its labels sit at 1, 3 and 10 million on the log scale:
 
 ``` python
 import math
 
 from shiny import App, ui
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous
 from shinymapjp import tile_grid
 
@@ -916,8 +977,14 @@ colors = scale_continuous(
     list(POPULATION),
     palette=SEQUENTIAL_BLUE[:5],
 )
+# The legend shows the colors pop_map draws with; its labels sit at 1, 3 and
+# 10 million, placed on the same log scale
+LEGEND = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
-app_ui = ui.page_fixed(output_map("pop_map", tiles))
+app_ui = ui.page_fixed(output_map("pop_map", tiles, legend=LEGEND))
 
 
 def server(input, output, session):
@@ -929,7 +996,7 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable](../images/generated/tile-grid-square.svg)
+![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M](../images/generated/tile-grid-square.svg)
 
 Population by prefecture on the square tile grid
 
@@ -940,10 +1007,10 @@ Population by prefecture on the square tile grid
 ``` python
 from shinymapjp import prefectures
 
-app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+app_ui = ui.page_fixed(output_map("pop_map", prefectures(), legend=LEGEND))
 ```
 
-![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame](../images/generated/prefectures.svg)
+![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame](../images/generated/prefectures.svg)
 
 The same data at the prefectures’ true shapes
 
@@ -954,7 +1021,7 @@ The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is 
 `tile_grid("hex")` draws hexagons at the same positions, every other row shifted half a cell:
 
 ``` python
-output_map("pop_map", tile_grid("hex"))
+output_map("pop_map", tile_grid("hex"), legend=LEGEND)
 ```
 
 ![The same choropleth drawn with hexagons](../images/generated/tile-grid-hex.svg)
@@ -1624,11 +1691,11 @@ app = App(app_ui, server)
 
 ## Prefecture population
 
-A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
+A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
 
 ![Prefecture population](images/generated/gallery-prefecture-population.svg)
 
-[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population)
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84ER4ok8XA8tQtn1JLsqq5sMgSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPFyeXyBXBELZUiIKDhhI9Qs9ubz2ZKPOFuqRdspzUoIN0jWt9LdmOZxFIZMgAEwDb3IADC1HcnyUHFs6nQmiIRig7h5URgQTgVC8-Is7ogRAAyhRLO4pMRPAAhLpQXgh3wRuwQdmOCgUdDuRAAeibsTbWDzEiweVIWD26CbSxzTZWpBWnzgkib3u9I7gKz5TY4qQeWFrMFE4qy9PQcs6lX5wU1uTgu7Bm1xrVr9cbLbbsSwMEcogfPb7A5OvDWU4CkhWqSbRxYibSd3EnacBkHUQmwCCBR09HB9A4GwIAAJQ+CBekMcFvA+WD9HcFDbFQ3gIBQZJUlMUUtAwbA8FsJhGEYKtJATPRWgUbwGIgDhWGiJIUjSbI2NYVoAEFMCIdgoB4SQADdiWQdhMOBIheEkbjeP4ii0lCYShFE5AABkKSpIgAFkMCID5614Ch9SspSqWBBz0FsLSYAEyjQiwKA+iwHQkVYgzWnce4nheKR-jw9y+M8nT0gwR9LRcYL2KZFlxFwWLtMExLsBs7k7X09LdCgfRHgCBMjyrPY-GQQVkDKiqqsTdkGDqysGHFWwADkxPMgBRTNHkG3qGv2PxHyTcrlmABhoBiBgAF15rAagVuQZAAGIJjAIYAGZRnqAA+Pb7DHXBSCYCB+qGkbVDEibOs0aacyHKA1sWvoVrWurNp2vbDuOs6mF4AA2aZphGXhJjgGS6F4ABOAYOH0G7bF2thOHlLodhcU6zBEN0rCIGcBn9QNPlsZgAHlmAAVSMsT7CKWnxsakBbC2rbBhGWgAFZHk9T0hYGcWiEGT0GBQIZhYOgAOR5xYGSWwAGI7aDlz0hjllW1YGSYZa9R4Dp9ZWJe5nnBgF42kfBgYLdVvaBnB429fBpX9Zd2YtceBWDoOp2DYV43PX9yHg6t3n1aR93HiRwPg6BgZ48TpHk4YXXjemU3JjFiWgel2hweFhXJijrRrf2zXZYrw2vcLrOjdoDPPQO3Pvaz23aHD709ab-a3b9jWC9V6Ogd92XHkOoOu-20PaGmSP56GOPaAVoZHfn70w+VyZG-HquY51tPpgznfi5QIPwaTnfa+QXOBcmcOd5b6eoe3y3j720X48mIY9dB6emHigcOAtpiHzVp6KeyAlYBygb-ReKAhaTHBmPLEP8GCenXtPA6nogHOwYGbO27dM5gAOvzFBAs56D3wcbSGA8j48z2oHeOCsOHkIOu-E2CtxZcJ7ngl+XDQGP29JXFhxDYFIwFl-IhFDkHIDloHDBrDcHIHBkjV+g9Jip0FjPA6GCJ5TCoXA3W5CX7x0odo+RkwH5y2mIrCxPC5ZDAIRI6u+d44DGmHItWaD44C04fPGY-8V7fwAL5bV2hwGAFByL-jclWLGe4FQWl2ITZcohRAQj0NuHwgUQTIDtApeExAIgQEpPMcYZAEx2RcFUTy5BiBwBQrtP0pBITGFMPiLe5YdyuksB6C6KwrrIAiJ4UWXhWJ9FxJ4BQQk0QYhcDGZAF06x6EkJg3aCxbS4iaqkeG8IwpEmQHAUpphdw433C4Iwdl9lcFiMgOoYhqQ2iqqiU5AoxQoUKZ4RqJyIrkCiu8T47Uf4gB6OqVw3gsC9IGOyCAkpERlJSkQLQqRkB00ZszVm7MsAJDgDAdwJoIlEG5HmdkL1rAKFSI8fIVgSXih6kizGayfDBEpJhJy5UZSCCJHWFZ3LWCaEpAiOKNo-lE1csgfQIrYhxASI4LIOQ2XiCBKITwsZWiRCGEQA6uJuV9JgJIbJpM9n0g+U1UgBJAXVAgJyqkE0TJcv0OClhUgKBChYIM9McwJ7qrgJqwUIBOKODhTareiLxQoCoAAD1aCi4pRB42tExcAdkQw4DgzVkMcy3UiDsgOtmtWB181gHFIWrN0xc0DHLeKZaZLbAstsLRR46kJrqRwFASkjxlxxs2O6nmXbHAHXamAF0xMhlaGtOGTQAByTwVyOhpPcGTH0ejK0TxstqVy46hDoFcnMSalYiAwBSoKZk7hWQcmVLyQ8cBhSiglOS0ymFBSOswkQZwzRayCimHw9AcaC0Ty7Tuuy7bJDjv5DZEDrKqznE4EkYEpT2RajstZOy2p5h9FjOQGNE8AACyleisCPT-XoKgD17oIz-Fh7AFRaEsugdkWTRDPE6XoQUfyW0-12uhnU1GDR3pWCacZqyIDjDkg8MUyBSJSByfSZcIJWgieqcgNYp4bTiDzLae1LCRMXkatJWSCksDSdEGKdkvVyASm4iw4j8NTOtM4CuojJmpBmfOdQCgaGIDal1Ie4TDoWUsMo8gR4JoNR0Z5oZp0YFfMCcC65Q0KoTS8YcyR4EWB1IT3CzBuyUWJ4GZShNOLJpis80kCoKF2RPA2btNFlhzWeYMe+HJyQOBx1+gdPs5duNKjjDAqlCgS7fVWBsBWyrW02usC0F2ljoYwAgDusNUavVgBQsbcgdkK2BprceptlKjaY3IBANipmLM2Yba24gAgETurcVbZgCaEkWNtvUjh1gpSWWEFQBQXAaJaBgFTWAMlZ3ICwAQCgMA7AACO6l2DwEoIRCgCa-tgEij54HCVQi2AxwDoHMPQcROWkAA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population)
 
 ``` python
 """Prefecture population: a map of Japan colored by population.
@@ -1636,7 +1703,7 @@ A map of Japan colored by population. The map is the Japan sample map that comes
 The map is the Japan sample map that comes with shinymap; its region IDs are the
 two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
-on a log scale. Display(clickable=True) makes the prefectures clickable:
+on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable:
 input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
 Japan, basic complete tabulation, Statistics Bureau of Japan
 (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
@@ -1650,7 +1717,7 @@ import math
 
 from shiny import App, reactive, render, ui
 
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
 from shinymap.mode import Display
 from shinymap.outline import load_sample
@@ -1681,10 +1748,16 @@ POPULATION = {
 colors = scale_continuous(
     {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
 )
+# The legend reads the palette and range from the colors pop_map draws with; its
+# labels sit at 1, 3 and 10 million, on the same log scale
+legend = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
 app_ui = ui.page_fixed(
     ui.h3("Population of Japan's prefectures, 2020"),
-    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    output_map("pop_map", japan, mode=Display(clickable=True), legend=legend, height="480px"),
     ui.output_ui("about"),
 )
 
@@ -1727,6 +1800,7 @@ Main UI components for creating interactive maps
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
@@ -1764,7 +1838,7 @@ Functions for generating fill colors
 
 |  |  |
 |----|----|
-| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Color counts (clicks, tallies) along a sequential palette. |
 | [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
 | [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
 | [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
@@ -1869,6 +1943,7 @@ input_map(
     value=None,
     view_box=None,
     layers=None,
+    legend=None,
     raw=False,
     width='100%',
     height='320px',
@@ -1903,6 +1978,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, e.g. `Legend()` for a square per value the mode can take | `None` |
 | raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
@@ -1947,6 +2023,7 @@ output_map(
     tooltips=None,
     view_box=None,
     layers=None,
+    legend=None,
     width='100%',
     height='320px',
     class_=None,
@@ -1971,6 +2048,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | tooltips | dict\[str, str\] \| None | Optional static tooltips | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Optional viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map. Each `@render_map` draw shows the scale of that draw’s `Map(fill_color=...)`; `Map(legend=...)` replaces it. | `None` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
 | class\_ | str \| None | Additional CSS classes | `None` |
@@ -2091,6 +2169,7 @@ Map(
     aes=None,
     fill_color=None,
     layers=None,
+    legend=None,
 )
 ```
 
@@ -2109,6 +2188,7 @@ When used with output_map() that provides static outline, you can call Map() wit
 | aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
 | fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
 | layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, showing the scale of the `fill_color` colors. Replaces `output_map(legend=...)`. | `None` |
 
 ## Examples
 
@@ -2130,6 +2210,64 @@ def my_map():
 ```
 
 Returns: MapBuilder instance for method chaining
+
+<!-- python/Legend.llms.md -->
+# Legend
+
+``` python
+Legend(title=None, labels=None, no_data=True, side='right')
+```
+
+A key beside the map: a square for each color, with its label.
+
+Pass it as `legend=` to `input_map`, `output_map`, `Map` or `Wash.build`. The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
+
+The legend shows what the map is colored with. Color the map with a `scale_*` function, `fill_color=scale_continuous(...)`, and the legend reads the palette, range and categories from those colors, at every redraw:
+
+- `scale_continuous`, `scale_sequential`: a strip of the palette, low at the bottom (on the left with `side="bottom"`), with the values at its ends and a few round values between.
+- `scale_diverging`: the same strip from the low color through the middle color to the high color, with the midpoint labeled.
+- `scale_qualitative`: one square per category, sorted by name, as `scale_qualitative` assigns the colors.
+
+When some region has no value or category, a separate “no data” square shows its color.
+
+When the map has no `scale_*` colors, `Legend()` shows what a click does on an input map instead: one square per value the mode can take, each drawn as a region with that value. For `Cycle(n=3)`: 0, 1, 2. For `Count`: 0, 1, … up to the last look, labeled “≥ k” because every higher count looks the same. For `"single"` and `"multiple"`: not selected, selected. On `output_map` it needs a `Display(aes=aes.Indexed(...))` mode, and shows each of its looks.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| title | str \| None | A line above the legend. | `None` |
+| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category. For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
+| no_data | bool | Show the “no data” square when some region has no value. | `True` |
+| side | Literal\['right', 'bottom'\] | Where the legend goes: `"right"` of the map, or `"bottom"`. | `'right'` |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | If `side` is neither `"right"` nor `"bottom"`. When the map is drawn: if it has neither colors from a `scale_*` function nor a mode with looks to show (`Display` without `aes.Indexed`), or `labels` does not fit what it shows. |
+
+## Examples
+
+``` pycon
+>>> from shinymap import Legend, Map, Outline, StillLife
+>>> from shinymap.aes.color import scale_continuous
+>>> outline = Outline.from_dict({
+...     "a": "M 0 0 L 10 0 L 10 10 Z",
+...     "b": "M 0 0 L 0 10 L 10 10 Z",
+... })
+>>> colors = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b"])
+>>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(title="Rate")))
+>>> pic.aes("_legend_box_0")["fill_color"] == colors["b"]  # top square: the highest
+True
+
+A key for a Cycle input:
+
+>>> from shinymap import aes, input_map
+>>> from shinymap.mode import Cycle
+>>> mode = Cycle(n=3, aes=aes.Indexed(fill_color=["white", "gold", "tomato"]))
+>>> _ = input_map("plan", outline, mode, legend=Legend(labels=["never", "want to", "been"]))
+```
 
 <!-- python/types.MapBuilder.llms.md -->
 # types.MapBuilder
@@ -2166,6 +2304,7 @@ Example (with static params in output_map()): \# UI layer output_map(“my_map�
 | [with_aes](#shinymap.types.MapBuilder.with_aes) | Set aesthetic configuration. |
 | [with_fill_color](#shinymap.types.MapBuilder.with_fill_color) | Color regions by ID, e.g. with the output of `aes.color.scale_sequential`. |
 | [with_layers](#shinymap.types.MapBuilder.with_layers) | Set layer configuration. |
+| [with_legend](#shinymap.types.MapBuilder.with_legend) | Draw a legend beside the map (see `Legend`). |
 | [with_tooltips](#shinymap.types.MapBuilder.with_tooltips) | Set region tooltips. |
 | [with_value](#shinymap.types.MapBuilder.with_value) | Set region values (counts, selection state). |
 | [with_view_box](#shinymap.types.MapBuilder.with_view_box) | Set the SVG viewBox as tuple (x, y, width, height). |
@@ -2192,7 +2331,7 @@ types.MapBuilder.with_fill_color(fill_color)
 
 Color regions by ID, e.g. with the output of `aes.color.scale_sequential`.
 
-Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept.
+Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept. Colors from a `scale_*` function also give `Legend()` its scale.
 
 #### Parameters
 
@@ -2222,6 +2361,16 @@ Set layer configuration.
 | Name | Type | Description | Default |
 |----|----|----|----|
 | layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
+
+### with_legend
+
+``` python
+types.MapBuilder.with_legend(legend)
+```
+
+Draw a legend beside the map (see `Legend`).
+
+Replaces the legend given to `output_map(legend=...)`.
 
 ### with_tooltips
 
@@ -3869,14 +4018,13 @@ aes.color.scale_sequential(
     counts,
     region_ids,
     palette=SEQUENTIAL_BLUE,
-    neutral_color=NEUTRALS['fill'],
     max_count=None,
 )
 ```
 
-Create a sequential color scale based on counts.
+Color counts (clicks, tallies) along a sequential palette.
 
-Regions with count=0 get the neutral color. Regions with counts are colored from palette\[0\] (low) to palette\[-1\] (high).
+Count 0 is `palette[0]` and `max_count` is `palette[-1]`. A region missing from `counts` counts as 0 (as `value_counts()` leaves out zeros), so every region gets a palette color and there is no “no data” color. For data that can be unknown, use `scale_continuous`.
 
 ## Parameters
 
@@ -3885,7 +4033,6 @@ Regions with count=0 get the neutral color. Regions with counts are colored from
 | counts | Mapping\[str, int\] | Mapping of region_id to count | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`) | `SEQUENTIAL_BLUE` |
-| neutral_color | str | Color for regions with count=0 | `NEUTRALS['fill']` |
 | max_count | int \| None | Fixed maximum for scaling. If None, uses dynamic max from counts. For interactive visualizations, use a fixed value to prevent other regions from changing color when one region is clicked. | `None` |
 
 ## Returns
@@ -4850,7 +4997,7 @@ Takes the `mode=` and `aes=` you are about to give `input_map` / `output_map` an
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| mode | ModeType \| Display | The map’s mode. `Count` shows 0 to its last `Indexed` entry (or `max_count`) and one more column, “≥ k”, showing that the look stops changing there. | `'multiple'` |
+| mode | ModeType \| Display | The map’s mode. `Count` shows 0 … k−1 and “≥ k”, where k is `max_count` or the last `Indexed` entry (1 without one): from k on, every count looks the same. A legend shows the same values. | `'multiple'` |
 | aes | AesParam | The map’s `aes`. | `MISSING` |
 
 ## Returns

@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-3260f784de257d671f2602003f17079b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -222,11 +222,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install shinymapjp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="color-prefectures-by-value" class="level2">
 <h2 class="anchored" data-anchor-id="color-prefectures-by-value">Color prefectures by value</h2>
-<p><code>tile_grid()</code> returns an <code>Outline</code>. Its region IDs are the prefecture codes <code>"01"</code> to <code>"47"</code> (JIS X 0401), the same as the <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>, so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the <a href="../gallery.html">gallery</a> app. The labels are black, so the palette stops before its darkest blues:</p>
+<p><code>tile_grid()</code> returns an <code>Outline</code>. Its region IDs are the prefecture codes <code>"01"</code> to <code>"47"</code> (JIS X 0401), the same as the <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>, so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the <a href="../gallery.html">gallery</a> app. The labels are black, so the palette stops before its darkest blues. The legend beside the map shows which blue means how many people; its labels sit at 1, 3 and 10 million on the log scale:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Legend, Map, output_map, render_map</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> SEQUENTIAL_BLUE, scale_continuous</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> tile_grid</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
@@ -253,20 +253,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(POPULATION),</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>SEQUENTIAL_BLUE[:<span class="dv">5</span>],</span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, tiles))</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co"># The legend shows the colors pop_map draws with; its labels sit at 1, 3 and</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 10 million, placed on the same log scale</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>LEGEND <span class="op">=</span> Legend(</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Population"</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    labels<span class="op">=</span>{math.log10(n): text <span class="cf">for</span> n, text <span class="kw">in</span> [(<span class="fl">1e6</span>, <span class="st">"1M"</span>), (<span class="fl">3e6</span>, <span class="st">"3M"</span>), (<span class="fl">1e7</span>, <span class="st">"10M"</span>)]},</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, tiles, legend<span class="op">=</span>LEGEND))</span>
 <span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/tile-grid-square.svg" class="img-fluid figure-img" style="width:100.0%" alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable"></p>
+<p><img src="../images/generated/tile-grid-square.svg" class="img-fluid figure-img" style="width:100.0%" alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M"></p>
 <figcaption>Population by prefecture on the square tile grid</figcaption>
 </figure>
 </div>
@@ -276,10 +282,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>prefectures()</code> draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> prefectures</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, prefectures()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, prefectures(), legend<span class="op">=</span>LEGEND))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/prefectures.svg" class="img-fluid figure-img" style="width:100.0%" alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame"></p>
+<p><img src="../images/generated/prefectures.svg" class="img-fluid figure-img" style="width:100.0%" alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame"></p>
 <figcaption>The same data at the prefectures’ true shapes</figcaption>
 </figure>
 </div>
@@ -288,7 +294,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="hexagons" class="level2">
 <h2 class="anchored" data-anchor-id="hexagons">Hexagons</h2>
 <p><code>tile_grid("hex")</code> draws hexagons at the same positions, every other row shifted half a cell:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"pop_map"</span>, tile_grid(<span class="st">"hex"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"pop_map"</span>, tile_grid(<span class="st">"hex"</span>), legend<span class="op">=</span>LEGEND)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/generated/tile-grid-hex.svg" class="img-fluid figure-img" style="width:100.0%" alt="The same choropleth drawn with hexagons"></p>

@@ -11,6 +11,7 @@ Main UI components for creating interactive maps
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
@@ -48,7 +49,7 @@ Functions for generating fill colors
 
 |  |  |
 |----|----|
-| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Color counts (clicks, tallies) along a sequential palette. |
 | [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
 | [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
 | [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |

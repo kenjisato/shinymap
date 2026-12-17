@@ -12,7 +12,7 @@ Takes the `mode=` and `aes=` you are about to give `input_map` / `output_map` an
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| mode | ModeType \| Display | The map’s mode. `Count` shows 0 to its last `Indexed` entry (or `max_count`) and one more column, “≥ k”, showing that the look stops changing there. | `'multiple'` |
+| mode | ModeType \| Display | The map’s mode. `Count` shows 0 … k−1 and “≥ k”, where k is `max_count` or the last `Indexed` entry (1 without one): from k on, every count looks the same. A legend shows the same values. | `'multiple'` |
 | aes | AesParam | The map’s `aes`. | `MISSING` |
 
 ## Returns

@@ -16,13 +16,13 @@ pip install shinymapjp
 
 ## Color prefectures by value
 
-`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues:
+`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues. The legend beside the map shows which blue means how many people; its labels sit at 1, 3 and 10 million on the log scale:
 
 ``` python
 import math
 
 from shiny import App, ui
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous
 from shinymapjp import tile_grid
 
@@ -49,8 +49,14 @@ colors = scale_continuous(
     list(POPULATION),
     palette=SEQUENTIAL_BLUE[:5],
 )
+# The legend shows the colors pop_map draws with; its labels sit at 1, 3 and
+# 10 million, placed on the same log scale
+LEGEND = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
-app_ui = ui.page_fixed(output_map("pop_map", tiles))
+app_ui = ui.page_fixed(output_map("pop_map", tiles, legend=LEGEND))
 
 
 def server(input, output, session):
@@ -62,7 +68,7 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable](../images/generated/tile-grid-square.svg)
+![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M](../images/generated/tile-grid-square.svg)
 
 Population by prefecture on the square tile grid
 
@@ -73,10 +79,10 @@ Population by prefecture on the square tile grid
 ``` python
 from shinymapjp import prefectures
 
-app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+app_ui = ui.page_fixed(output_map("pop_map", prefectures(), legend=LEGEND))
 ```
 
-![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame](../images/generated/prefectures.svg)
+![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame](../images/generated/prefectures.svg)
 
 The same data at the prefectures’ true shapes
 
@@ -87,7 +93,7 @@ The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is 
 `tile_grid("hex")` draws hexagons at the same positions, every other row shifted half a cell:
 
 ``` python
-output_map("pop_map", tile_grid("hex"))
+output_map("pop_map", tile_grid("hex"), legend=LEGEND)
 ```
 
 ![The same choropleth drawn with hexagons](../images/generated/tile-grid-hex.svg)

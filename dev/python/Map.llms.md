@@ -10,6 +10,7 @@ Map(
     aes=None,
     fill_color=None,
     layers=None,
+    legend=None,
 )
 ```
 
@@ -28,6 +29,7 @@ When used with output_map() that provides static outline, you can call Map() wit
 | aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
 | fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
 | layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, showing the scale of the `fill_color` colors. Replaces `output_map(legend=...)`. | `None` |
 
 ## Examples
 

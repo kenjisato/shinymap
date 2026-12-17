@@ -455,11 +455,11 @@ app = App(app_ui, server)
 
 ## Prefecture population
 
-A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
+A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
 
 ![Prefecture population](images/generated/gallery-prefecture-population.svg)
 
-[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population)
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84ER4ok8XA8tQtn1JLsqq5sMgSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPFyeXyBXBELZUiIKDhhI9Qs9ubz2ZKPOFuqRdspzUoIN0jWt9LdmOZxFIZMgAEwDb3IADC1HcnyUHFs6nQmiIRig7h5URgQTgVC8-Is7ogRAAyhRLO4pMRPAAhLpQXgh3wRuwQdmOCgUdDuRAAeibsTbWDzEiweVIWD26CbSxzTZWpBWnzgkib3u9I7gKz5TY4qQeWFrMFE4qy9PQcs6lX5wU1uTgu7Bm1xrVr9cbLbbsSwMEcogfPb7A5OvDWU4CkhWqSbRxYibSd3EnacBkHUQmwCCBR09HB9A4GwIAAJQ+CBekMcFvA+WD9HcFDbFQ3gIBQZJUlMUUtAwbA8FsJhGEYKtJATPRWgUbwGIgDhWGiJIUjSbI2NYVoAEFMCIdgoB4SQADdiWQdhMOBIheEkbjeP4ii0lCYShFE5AABkKSpIgAFkMCID5614Ch9SspSqWBBz0FsLSYAEyjQiwKA+iwHQkVYgzWnce4nheKR-jw9y+M8nT0gwR9LRcYL2KZFlxFwWLtMExLsBs7k7X09LdCgfRHgCBMjyrPY-GQQVkDKiqqsTdkGDqysGHFWwADkxPMgBRTNHkG3qGv2PxHyTcrlmABhoBiBgAF15rAagVuQZAAGIJjAIYAGZRnqAA+Pb7DHXBSCYCB+qGkbVDEibOs0aacyHKA1sWvoVrWurNp2vbDuOs6mF4AA2aZphGXhJjgGS6F4ABOAYOH0G7bF2thOHlLodhcU6zBEN0rCIGcBn9QNPlsZgAHlmAAVSMsT7CKWnxsakBbC2rbBhGWgAFZHk9T0hYGcWiEGT0GBQIZhYOgAOR5xYGSWwAGI7aDlz0hjllW1YGSYZa9R4Dp9ZWJe5nnBgF42kfBgYLdVvaBnB429fBpX9Zd2YtceBWDoOp2DYV43PX9yHg6t3n1aR93HiRwPg6BgZ48TpHk4YXXjemU3JjFiWgel2hweFhXJijrRrf2zXZYrw2vcLrOjdoDPPQO3Pvaz23aHD709ab-a3b9jWC9V6Ogd92XHkOoOu-20PaGmSP56GOPaAVoZHfn70w+VyZG-HquY51tPpgznfi5QIPwaTnfa+QXOBcmcOd5b6eoe3y3j720X48mIY9dB6emHigcOAtpiHzVp6KeyAlYBygb-ReKAhaTHBmPLEP8GCenXtPA6nogHOwYGbO27dM5gAOvzFBAs56D3wcbSGA8j48z2oHeOCsOHkIOu-E2CtxZcJ7ngl+XDQGP29JXFhxDYFIwFl-IhFDkHIDloHDBrDcHIHBkjV+g9Jip0FjPA6GCJ5TCoXA3W5CX7x0odo+RkwH5y2mIrCxPC5ZDAIRI6u+d44DGmHItWaD44C04fPGY-8V7fwAL5bV2hwGAFByL-jclWLGe4FQWl2ITZcohRAQj0NuHwgUQTIDtApeExAIgQEpPMcYZAEx2RcFUTy5BiBwBQrtP0pBITGFMPiLe5YdyuksB6C6KwrrIAiJ4UWXhWJ9FxJ4BQQk0QYhcDGZAF06x6EkJg3aCxbS4iaqkeG8IwpEmQHAUpphdw433C4Iwdl9lcFiMgOoYhqQ2iqqiU5AoxQoUKZ4RqJyIrkCiu8T47Uf4gB6OqVw3gsC9IGOyCAkpERlJSkQLQqRkB00ZszVm7MsAJDgDAdwJoIlEG5HmdkL1rAKFSI8fIVgSXih6kizGayfDBEpJhJy5UZSCCJHWFZ3LWCaEpAiOKNo-lE1csgfQIrYhxASI4LIOQ2XiCBKITwsZWiRCGEQA6uJuV9JgJIbJpM9n0g+U1UgBJAXVAgJyqkE0TJcv0OClhUgKBChYIM9McwJ7qrgJqwUIBOKODhTareiLxQoCoAAD1aCi4pRB42tExcAdkQw4DgzVkMcy3UiDsgOtmtWB181gHFIWrN0xc0DHLeKZaZLbAstsLRR46kJrqRwFASkjxlxxs2O6nmXbHAHXamAF0xMhlaGtOGTQAByTwVyOhpPcGTH0ejK0TxstqVy46hDoFcnMSalYiAwBSoKZk7hWQcmVLyQ8cBhSiglOS0ymFBSOswkQZwzRayCimHw9AcaC0Ty7Tuuy7bJDjv5DZEDrKqznE4EkYEpT2RajstZOy2p5h9FjOQGNE8AACyleisCPT-XoKgD17oIz-Fh7AFRaEsugdkWTRDPE6XoQUfyW0-12uhnU1GDR3pWCacZqyIDjDkg8MUyBSJSByfSZcIJWgieqcgNYp4bTiDzLae1LCRMXkatJWSCksDSdEGKdkvVyASm4iw4j8NTOtM4CuojJmpBmfOdQCgaGIDal1Ie4TDoWUsMo8gR4JoNR0Z5oZp0YFfMCcC65Q0KoTS8YcyR4EWB1IT3CzBuyUWJ4GZShNOLJpis80kCoKF2RPA2btNFlhzWeYMe+HJyQOBx1+gdPs5duNKjjDAqlCgS7fVWBsBWyrW02usC0F2ljoYwAgDusNUavVgBQsbcgdkK2BprceptlKjaY3IBANipmLM2Yba24gAgETurcVbZgCaEkWNtvUjh1gpSWWEFQBQXAaJaBgFTWAMlZ3ICwAQCgMA7AACO6l2DwEoIRCgCa-tgEij54HCVQi2AxwDoHMPQcROWkAA) · [Source](https://github.com/kenjisato/shinymap/tree/dev/packages/shinymap/python/examples/gallery/prefecture-population)
 
 ``` python
 """Prefecture population: a map of Japan colored by population.
@@ -467,7 +467,7 @@ A map of Japan colored by population. The map is the Japan sample map that comes
 The map is the Japan sample map that comes with shinymap; its region IDs are the
 two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
-on a log scale. Display(clickable=True) makes the prefectures clickable:
+on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable:
 input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
 Japan, basic complete tabulation, Statistics Bureau of Japan
 (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
@@ -481,7 +481,7 @@ import math
 
 from shiny import App, reactive, render, ui
 
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
 from shinymap.mode import Display
 from shinymap.outline import load_sample
@@ -512,10 +512,16 @@ POPULATION = {
 colors = scale_continuous(
     {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
 )
+# The legend reads the palette and range from the colors pop_map draws with; its
+# labels sit at 1, 3 and 10 million, on the same log scale
+legend = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
 app_ui = ui.page_fixed(
     ui.h3("Population of Japan's prefectures, 2020"),
-    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    output_map("pop_map", japan, mode=Display(clickable=True), legend=legend, height="480px"),
     ui.output_ui("about"),
 )
 

@@ -25,6 +25,7 @@
 - [render_map](python/render_map.llms.md)
 - [update_map](python/update_map.llms.md)
 - [Map](python/Map.llms.md)
+- [Legend](python/Legend.llms.md)
 - [types.MapBuilder](python/types.MapBuilder.llms.md)
 - [Outline](python/Outline.llms.md)
 - [Wash](python/Wash.llms.md)

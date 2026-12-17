@@ -32,6 +32,7 @@ Example (with static params in output_map()): \# UI layer output_map(“my_map�
 | [with_aes](#shinymap.types.MapBuilder.with_aes) | Set aesthetic configuration. |
 | [with_fill_color](#shinymap.types.MapBuilder.with_fill_color) | Color regions by ID, e.g. with the output of `aes.color.scale_sequential`. |
 | [with_layers](#shinymap.types.MapBuilder.with_layers) | Set layer configuration. |
+| [with_legend](#shinymap.types.MapBuilder.with_legend) | Draw a legend beside the map (see `Legend`). |
 | [with_tooltips](#shinymap.types.MapBuilder.with_tooltips) | Set region tooltips. |
 | [with_value](#shinymap.types.MapBuilder.with_value) | Set region values (counts, selection state). |
 | [with_view_box](#shinymap.types.MapBuilder.with_view_box) | Set the SVG viewBox as tuple (x, y, width, height). |
@@ -58,7 +59,7 @@ types.MapBuilder.with_fill_color(fill_color)
 
 Color regions by ID, e.g. with the output of `aes.color.scale_sequential`.
 
-Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept.
+Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept. Colors from a `scale_*` function also give `Legend()` its scale.
 
 #### Parameters
 
@@ -88,6 +89,16 @@ Set layer configuration.
 | Name | Type | Description | Default |
 |----|----|----|----|
 | layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
+
+### with_legend
+
+``` python
+types.MapBuilder.with_legend(legend)
+```
+
+Draw a legend beside the map (see `Legend`).
+
+Replaces the legend given to `output_map(legend=...)`.
 
 ### with_tooltips
 
