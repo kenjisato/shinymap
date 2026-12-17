@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `swatches()` for a `Count` mode shows the same values as a legend: 0, 1, … and a
+  last column "≥ k" from which every count looks the same, where k is `max_count` or
+  the last `aes.Indexed` entry. The extra column that looked like the one before it
+  is gone (#124).
+
 - **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A
   wash that leaves out `hover=` no longer thickens the border on hover, as a wash that
   left out `select=` already showed no selection. To change a few colors and keep the
