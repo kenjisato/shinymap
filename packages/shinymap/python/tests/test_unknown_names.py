@@ -27,10 +27,10 @@ INDEXED = aes.Indexed(fill_color=["white", "red"])
 @pytest.fixture(autouse=True)
 def _clear_registry():
     yield
-    from shinymap.uicore._registry import _static_map_params
+    from shinymap.uicore._registry import _page
 
-    for key in [k for k in _static_map_params if k.startswith("_unk_")]:
-        del _static_map_params[key]
+    for key in [k for k in _page if k.startswith("_unk_")]:
+        del _page[key]
 
 
 # --- Startup: input_map / output_map raise -----------------------------------
