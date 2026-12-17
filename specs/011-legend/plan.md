@@ -38,12 +38,12 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`.
 | `py/aes/color/scale.py` | the four `scale_*` return the dict subclass with the stored scale |
 | `py/_map.py` | `Map(legend=)`, `MapBuilder.with_legend()`, layout in the payload step |
 | `py/uicore/_wash.py` | `legend=` on `input_map`, `output_map`, `build`; static `output_map` legend merged as `aes` is |
-| `py/_swatches.py` | expose the per-value look lookup for reuse (no change in output) |
-| `py/__init__.py`, `py/ui/__init__.py` | export `Legend` |
+| `py/_swatches.py`, `py/mode.py`, `py/aes/_core.py` | the values a mode can take move to `mode._values`, shared by swatches and the legend; swatches' Count columns change to the legend's values (decision on #233) |
+| `py/__init__.py` | export `Legend` |
 | `packages/shinymap/python/tests/test_legend.py` | new: tests below |
 | `packages/shinymap/python/tests/test_renderer_parity.py` | a legend case |
 | `docs/vignettes/aesthetics.qmd` | "Legends" section: the three cases, runnable, with pictures |
-| `docs/gallery.qmd`, gallery `prefecture-population/app.py` | the population app gets a legend (SC-001) |
+| gallery `prefecture-population/app.py` | the population app gets a legend (SC-001) |
 | `docs/vignettes/japan.qmd` | the tile-grid population example gets a legend |
 | `docs/_figures.py`, `docs/_quarto.yml`, `docs/objects.json` | pictures, API entry |
 | `dev/SPEC.md` | Color Scaling Utilities: results carry the scale; new "Legend" subsection |

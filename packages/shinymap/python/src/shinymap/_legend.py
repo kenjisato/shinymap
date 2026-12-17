@@ -63,8 +63,8 @@ class Legend:
       ends and a few round values between.
     - ``scale_diverging``: the same strip from the low color through the middle
       color to the high color, with the midpoint labeled.
-    - ``scale_qualitative``: one square per category, in the order the colors
-      were given.
+    - ``scale_qualitative``: one square per category, sorted by name, as
+      ``scale_qualitative`` assigns the colors.
 
     When some region has no value or category, a separate "no data" square
     shows its color.
@@ -221,7 +221,7 @@ def _strip(scale: _Scale, labels: Mapping[float, str] | None) -> _Strip:
                 )
             if has_high:
                 return lerp_hex(middle, high, t)
-            return lerp_hex(low, middle, t) if has_low else middle
+            return lerp_hex(low, middle, t) if has_low else scale.flat_color
 
         default = sorted({lo, mid, hi})
         decimals = _decimals_for(default)
@@ -233,7 +233,7 @@ def _strip(scale: _Scale, labels: Mapping[float, str] | None) -> _Strip:
             return (v - lo) / (hi - lo) if hi > lo else 0.5
 
         def color(t: float) -> str:
-            return _along(scale.colors, t) if hi > lo else scale.colors[-1]
+            return _along(scale.colors, t) if hi > lo else scale.flat_color
 
         values, decimals = _nice_ticks(lo, hi)
         default_ticks = [(v, _fmt(v, decimals)) for v in values]

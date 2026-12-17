@@ -535,3 +535,52 @@ def test_input_map_with_a_legend_draws_it_in_the_annotation_layer():
 def test_mode_legend_errors(make, message):
     with pytest.raises(ValueError, match=message):
         make()
+
+
+# --- Spec review fixes --------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_all_zero_counts_map_and_legend_show_count_0s_color():
+    colors = scale_sequential({"a": 0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend()))
+    assert [pic.aes(r)["fill_color"] for r in IDS] == [SEQUENTIAL_BLUE[0]] * 3
+    assert squares(pic) == [SEQUENTIAL_BLUE[0]]
+    assert texts(pic) == ["0"]  # nothing is missing, so no "no data" square
+
+
+@pytest.mark.unit
+def test_diverging_midpoint_takes_the_middle_color_on_map_and_legend():
+    mid = "#f3f4f6"
+    flat = scale_diverging({"a": 0.0, "b": 0.0, "c": 0.0}, IDS, mid_color=mid)
+    pic = StillLife(Map(OUTLINE, fill_color=flat, legend=Legend()))
+    assert [pic.aes(r)["fill_color"] for r in IDS] == [mid] * 3
+    assert squares(pic) == [mid]
+    # Nothing below the midpoint: a region at the midpoint is still the middle color
+    high_only = scale_diverging({"a": 0.0, "b": 5.0, "c": 10.0}, IDS, mid_color=mid)
+    assert high_only["a"] == mid
+
+
+@pytest.mark.unit
+def test_with_fill_color_on_a_wash_build_reaches_stilllife():
+    """#236: StillLife draws colors added after Wash.build(), as for Map()."""
+    o = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z", "b": "M 0 0 L 0 10 L 10 10 Z"})
+    built = StillLife(default_wash.build(o).with_fill_color({"a": "tomato"}))
+    mapped = StillLife(Map(o, fill_color={"a": "tomato"}))
+    assert built.aes("a")["fill_color"] == mapped.aes("a")["fill_color"] == "tomato"
+    assert built.aes("b") == mapped.aes("b")
+    # With a legend, the squares are the colors the map shows
+    colors = scale_qualitative({"a": "x", "b": "y", "c": "y"}, IDS)
+    pic = StillLife(default_wash.build(OUTLINE, legend=Legend()).with_fill_color(colors))
+    assert [pic.aes(r)["fill_color"] for r in IDS] == [colors[r] for r in IDS]
+    assert squares(pic) == [colors["a"], colors["b"]]
+
+
+@pytest.mark.unit
+def test_one_scale_over_parts_of_the_map_is_one_scale():
+    cats = {"a": "x", "b": None, "c": "y"}
+    first, rest = scale_qualitative(cats, ["a"]), scale_qualitative(cats, ["b", "c"])
+    assert first.scale.neutral_used != rest.scale.neutral_used
+    pic = StillLife(Map(OUTLINE, legend=Legend()).with_fill_color(first).with_fill_color(rest))
+    # "no data" shows, since one part has a region without a category
+    assert texts(pic) == ["x", "y", "no data"]

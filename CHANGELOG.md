@@ -93,6 +93,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the browser does: a `Count`, `Cycle` or `Display` look from `aes.Indexed` no longer
   recolors them in static pictures (#124).
 
+- `scale_sequential` with every count 0 colors each region with the palette's first
+  color, the color of count 0, instead of the neutral gray. Map and legend now show the
+  same color, and the legend no longer shows a "no data" square for it (#124).
+
+- `scale_diverging` gives a value at the midpoint the middle color also when no value
+  lies below the midpoint; it used to get the low color, unlike the legend (#124).
+
+- `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
+  after `Wash.build()`, as it does for `Map()`; they used to be left out (#236).
+
 ## [0.4.1] - 2026-12-12
 
 ### Added

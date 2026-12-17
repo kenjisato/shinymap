@@ -15,7 +15,7 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 
 **Files:** create `py/_legend.py`, `tests/test_legend.py`; modify
 `py/aes/color/scale.py`, `py/_map.py`, `py/uicore/_wash.py`, `py/uicore/_output_map.py`,
-`py/uicore/_render_map.py`, `py/_stilllife.py`, `py/__init__.py`, `py/ui/__init__.py`,
+`py/uicore/_render_map.py`, `py/_stilllife.py`, `py/__init__.py`,
 `dev/SPEC.md`, `docs/_quarto.yml`, `docs/objects.json`.
 
 - [X] Scale results (plan decision 2): the four `scale_*` return a private `dict`
@@ -80,7 +80,7 @@ Paths: `py/` = `packages/shinymap/python/src/shinymap/`, `tests/` =
 
 ## T003 Docs, gallery, CHANGELOG
 
-**Files:** modify `docs/vignettes/aesthetics.qmd`, `docs/_gallery.py`,
+**Files:** modify `docs/vignettes/aesthetics.qmd`,
 `packages/shinymap/python/examples/gallery/prefecture-population/app.py`,
 `docs/vignettes/japan.qmd`, `docs/_figures.py`,
 `CHANGELOG.md`.
