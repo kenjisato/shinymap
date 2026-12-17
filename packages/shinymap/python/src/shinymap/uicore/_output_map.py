@@ -38,6 +38,7 @@ def _output_map(
     style: MutableMapping[str, str] | None,
     wash_config: Any = None,
     user_aes: Any = None,
+    legend: Any = None,
 ) -> TagList:
     """Create an output map container.
 
@@ -59,6 +60,8 @@ def _output_map(
         wash_config: WashConfig that resolved ``resolved_aes``.
         user_aes: The unresolved aes given to output_map(). @render_map layers
             Map(aes=...) over it and resolves the result with ``wash_config``.
+        legend: The ``Legend`` each @render_map draw shows, from that draw's
+            ``fill_color``, unless ``Map(legend=...)`` replaces it.
 
     Returns:
         TagList with the output container.
@@ -89,6 +92,7 @@ def _output_map(
                 "wash_config": wash_config,
                 "user_aes": user_aes,
                 "layers": layers,
+                "legend": legend,
             }
         )
     elif view_box is not None:
@@ -102,6 +106,7 @@ def _output_map(
                 "wash_config": wash_config,
                 "user_aes": user_aes,
                 "layers": layers,
+                "legend": legend,
             }
         )
 
@@ -116,6 +121,7 @@ def _output_map(
                 "wash_config": wash_config,
                 "user_aes": user_aes,
                 "layers": layers,
+                "legend": legend,
             }
         )
 

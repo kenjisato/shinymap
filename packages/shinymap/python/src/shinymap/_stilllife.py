@@ -140,6 +140,7 @@ class StillLife:
                 "the output already has its wash."
             )
 
+        static: Mapping[str, Any] = {}
         if builder._resolved_aes is not None:
             if map_id is not None or wash is not None:
                 raise ValueError(
@@ -153,7 +154,6 @@ class StillLife:
         else:
             from .uicore._render_map import _resolve_map_aes, _resolve_map_geometry
 
-            static: Mapping[str, Any]
             if map_id is not None:
                 from shiny.module import resolve_id
 
@@ -188,12 +188,25 @@ class StillLife:
 
             _warn_unknown_names(outline, "StillLife", _name_checks(value=value))
 
+        # The legend's regions come after the names were checked (#169)
+        legend = builder._legend if builder._legend is not None else static.get("legend")
+        if legend is not None:
+            from ._legend import apply_legend
+
+            outline, view_box, resolved_aes = apply_legend(
+                legend, outline, view_box, resolved_aes, mode=mode, scale=builder._legend_scale()
+            )
+
         self._outline: Outline = outline
         self._view_box: Any = view_box
         self._resolved_aes: ByGroup = resolved_aes
         self._value: Mapping[str, int] = value if value is not None else (builder._value or {})
         self._hovered: str | None = hovered
         self._mode: Any = mode
+        # As in the JS components, these layers draw the base look only
+        self._non_interactive = (
+            set(outline.underlay_ids()) | set(outline.overlay_ids()) | set(outline.annotation_ids())
+        )
 
     def _region_group(self, region_id: str) -> str | None:
         for group_name, region_ids in self._outline.groups().items():
@@ -207,6 +220,8 @@ class StillLife:
         ``mode.aes`` is either one ``aes.Indexed`` for every region, or an
         ``aes.ByGroup`` of them keyed by region ID or group name.
         """
+        if region_id in self._non_interactive:
+            return None
         mode_aes = getattr(self._mode, "aes", None)
         if isinstance(mode_aes, IndexedAesthetic):
             return mode_aes
@@ -369,6 +384,10 @@ class StillLife:
 
     def _resolve(self, region: str, value: int, hovered: bool) -> dict[str, Any]:
         """Resolved look of a region with the given value and hover state."""
+        return self._aesthetic_to_dict(self._resolve_look(region, value, hovered))
+
+    def _resolve_look(self, region: str, value: int, hovered: bool) -> BaseAesthetic:
+        """``_resolve`` as an aesthetic (the legend draws a square with it, #124)."""
         # Look up ByState for region
         by_state = self._lookup_by_state(region)
 
@@ -384,12 +403,12 @@ class StillLife:
             base: BaseAesthetic = resolve_region(base_state, config)
             base = self._apply_indexed(base, indexed, value)
             if not hovered:
-                return self._aesthetic_to_dict(base)
+                return base
             hover_config = AestheticConfig(
                 aes_base=base, aes_select=None, aes_hover=config.aes_hover
             )
             hover_state = RegionState(region_id=region, value=0, is_hovered=True)
-            return self._aesthetic_to_dict(resolve_region(hover_state, hover_config))
+            return resolve_region(hover_state, hover_config)
 
         # Build state
         state = RegionState(
@@ -402,8 +421,7 @@ class StillLife:
         #       This means Line/Text elements get fill_color/fill_opacity which don't apply.
         #       Consider adding element type awareness to return LineAesthetic/TextAesthetic.
         #       See: https://github.com/kenjisato/shinymap/issues/3
-        resolved = resolve_region(state, config)
-        return self._aesthetic_to_dict(resolved)
+        return resolve_region(state, config)
 
     def _aesthetic_to_dict(self, aes: BaseAesthetic) -> dict[str, Any]:
         """Convert a resolved aesthetic to a dict.

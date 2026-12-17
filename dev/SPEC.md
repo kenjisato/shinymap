@@ -414,15 +414,32 @@ def my_output():
 
 Provide built-in color scaling functions for common statistical visualization patterns:
 
-- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
+- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0, also when every count is 0 (then every region is `palette[0]`). Counts have no logical null (a missing key is 0, as `value_counts()` leaves out zeros, and `input_map` values are always ints), so it takes no `neutral_color` and its legend never shows "no data"; data with unknown values uses `scale_continuous`. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
 
 - **`scale_continuous(values, region_ids, palette=SEQUENTIAL_BLUE, vmin=None, vmax=None)`**: Maps data values (floats, e.g. populations or ratios) to the same sequential palettes. `vmin` / `vmax` set the range (values outside are clamped). Regions without a value (missing, `None`, NaN) get `neutral_color`, keeping "no data" distinct from the lowest value. Kept separate from `scale_sequential` because counts treat "missing" as zero while data treats it as unknown.
 
-- **`scale_diverging(values, region_ids, low_color, mid_color, high_color, midpoint=0.0)`**: Maps numeric values to diverging color scales (red-gray-blue style) for positive/negative data.
+- **`scale_diverging(values, region_ids, low_color, mid_color, high_color, midpoint=0.0)`**: Maps numeric values to diverging color scales (red-gray-blue style) for positive/negative data. A value at the midpoint takes `mid_color`, also when no value lies below (or above) it.
 
 - **`scale_qualitative(categories, region_ids, palette=QUALITATIVE)`**: Maps categorical data to distinct colors, cycling through the palette if needed.
 
-Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
+Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters). The result is a `dict` subclass that also records what made the colors (palette or low/mid/high colors, range or midpoint, category-to-color mapping, neutral color, and whether a region got it; `scale_sequential` has none), so `Legend()` draws the key without the author typing the range or palette again (#124). Every use as a dict is unchanged; a dict built from it (`{**colors}`) is a plain dict and does not carry the scale.
+
+### Legend (#124)
+
+`Legend(*, title=None, labels=None, no_data=True, side="right")`, passed as `legend=` to `input_map`, `output_map`, `Map` or `Wash.build`, draws a key beside the map. The drawing grows on one side (right, or bottom) and the legend sits in the added area, so it never overlaps a region, an inset or a frame.
+
+`Legend` takes no colors: it shows what the map is colored with, the scale the map's `fill_color=` colors came from if there is one, otherwise the looks of the map's mode (below). `MapBuilder.with_fill_color()` (and so `Map(fill_color=...)`) keeps the scale of a `scale_*` result in `MapBuilder._scale`; the legend is laid out when the payload (or `StillLife`) is built, from that draw's scale. So `output_map(..., legend=Legend(title=...))` written once follows every `@render_map` redraw, and a `Map(legend=...)` replaces the `output_map`'s, as `aes` does. A map that draws a legend and whose `fill_color=` layers colors from two different `scale_*` calls raises `ValueError` when drawn (the legend cannot tell which scale to show); without `legend=` such a map draws as before, with no error or warning. The same scale twice, or a plain dict layered over it, keeps the scale. Scales compare without "whether a region got the neutral color", so one scale's colors given in parts (e.g. the same `scale_*` call over two lists of regions) are one scale, and the legend shows "no data" if any part had it. A legend on a map with neither a scale nor a mode with looks raises `ValueError` saying to color the map with a `scale_*` function or give the mode an `aes.Indexed`. `labels=` is checked against the source when the map is drawn.
+
+- Value scales (`scale_continuous`, `scale_sequential`, `scale_diverging`): a strip of 7 squares sampled along the palette (low at the bottom, or on the left), labeled at both ends and at up to 3 round values between (1, 2, 2.5 or 5 × 10^k, none within 15% of an end); a diverging strip runs low → mid → high and labels the midpoint. A zero-width range (every value the same) gives one square in the color the map gives those values: `palette[0]` for `scale_sequential` (all counts 0), `mid_color` for `scale_diverging`, `palette[-1]` for `scale_continuous`. `labels={value: text}` replaces the default labels.
+- `scale_qualitative`: one square per category in the scale's (sorted) order; `labels={category: text}` renames.
+- A "no data" square in the neutral color when some region got it, unless `no_data=False`.
+- No scale in `fill_color=`: the map's own mode. One square per value a region can take, each with the resolved look of a shape region with that value (the selection look layered on, or the `aes.Indexed` entry), from the same lookup as `StillLife`: the same values as swatches (one function in `shinymap.mode`): `Cycle(n)` 0 … n−1; `Count` 0 … k−1 and "≥ k", where k is `max_count` or the last `Indexed` entry (1 without one), as every higher count looks the same (`max_count` caps the look, not the count, so the last square of `Count(max_count=m)` reads "≥ m"); Single/Multiple "not selected", "selected"; `Display(aes=aes.Indexed(...))` one per entry. `labels=[...]` renames the values in order. A `Display` without `Indexed`, or an `Indexed` that differs by group (`aes.ByGroup`), raises `ValueError`.
+
+The legend is part of the drawing, not a separate element: its squares (`Rect`) and labels (`Text`) are regions with IDs starting `_legend`, in the `annotation` layer (drawn on top, not clickable), each with its own aes entry. A square takes the map's shape base look (stroke) with the scale's color as fill, so it matches a region of that color; labels take the text base look. They are added after the #169 name checks and never appear in `main_regions()`, tooltips or input values (a Single click resets the clickable regions only, not every region). If an outline region ID already starts with `_legend`, the legend's IDs take one more `_` in front (`__legend…`, `___legend…`) until none does, so they never collide with the author's regions and the legend never raises for an ID.
+
+Sizes follow the map's viewBox: unit `u = max(width, height) / 25`, square `u`, font `0.7 u`, title `0.8 u`, so the same call gives the same proportions on any map. Label widths are estimated (0.6 em per Latin character, 1 em per CJK character), since Python has no font metrics.
+
+`StillLife` draws the non-interactive layers (underlay, overlay, annotation) with the base look only, as the JS components do, so an `aes.Indexed` mode does not recolor them.
 
 All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (QUALITATIVE, SEQUENTIAL_*, BINARY_*, HUE_CYCLE_4, SENTIMENT_3, PRIORITY_5, LIKERT_5) are provided but customizable. Every bundled palette follows Color Universal Design (CUD): it stays distinguishable under protanopia, deuteranopia and tritanopia, no two colors differ only by red versus green, and ordered palettes get darker at every step. Values come from established sources: Okabe–Ito for qualitative and R's `hcl.colors()` for sequential and diverging palettes (design rules: Zeileis & Murrell 2023, "Coloring in R's Blind Spot", The R Journal). A palette is used from index 0 and its index → color mapping must read naturally; which state a region starts in belongs to each study's design (`value=`), not to the palette.
 
@@ -528,9 +545,11 @@ base → indexed value → hover; and no region gets the select look or a select
 for `default_wash`, draw one sample per kind of region (shape, line, text) per state, from
 the same `mode=` and `aes=` a map takes. Rows: under a heading per kind, a hovered row
 (the samples carry a mouse pointer, drawn by `Swatches`, not by the map) above one without. Columns: the values the mode can take (Single/Multiple: not selected,
-selected; Cycle(n): 0 … n−1; Count: 0 … the last `Indexed` entry or `max_count`, plus
-"≥ k" showing where the look stops, and 0, 1, "≥ 2" without `Indexed`; Display: each
-`Indexed` index). Each cell is a `StillLife` of a one-region outline, so it matches the
+selected; Cycle(n): 0 … n−1; Count: 0 … k−1 and "≥ k", where k is `max_count` or the
+last `Indexed` entry (1 without one), as every higher count looks the same (`max_count`
+caps the look, not the count, so clicks go on past m and the last column reads "≥ m"); Display: each
+`Indexed` index, or 0 and 1 without `Indexed`). These are the values a legend shows for
+the mode: both come from one function in `shinymap.mode`. Each cell is a `StillLife` of a one-region outline, so it matches the
 browser. Returns `Swatches` (`to_svg()`, `_repr_svg_`). Not in it: where each value comes
 from, and rows for groups or regions with their own rules.
 

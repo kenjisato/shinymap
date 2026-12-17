@@ -813,6 +813,22 @@ class IndexedAesthetic:
         return f"Indexed({', '.join(parts)})"
 
 
+def _indexed_length(aes: Any) -> int | None:
+    """Number of entries of a mode's Indexed look (the longest list), if any.
+
+    With ``ByGroup``, the longest over the groups.
+    """
+    entries = list(aes.values()) if isinstance(aes, ByGroup) else [aes]
+    lengths = [
+        len(v) if isinstance(v, list) else 1
+        for entry in entries
+        if isinstance(entry, IndexedAesthetic)
+        for v in vars(entry).values()
+        if v is not None
+    ]
+    return max(lengths) if lengths else None
+
+
 # Type alias for any aesthetic type
 AnyAesthetic = (
     ShapeAesthetic

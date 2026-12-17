@@ -32,13 +32,14 @@ pip install shinymapjp
 `"47"` (JIS X 0401), the same as the [`japan` sample map](maps.qmd#sample-maps), so
 data keyed by code works on both. This app colors the prefectures by population, on a
 log scale as in the [gallery](../gallery.qmd) app. The labels are black, so the
-palette stops before its darkest blues:
+palette stops before its darkest blues. The legend beside the map shows which blue
+means how many people; its labels sit at 1, 3 and 10 million on the log scale:
 
 ```python
 import math
 
 from shiny import App, ui
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous
 from shinymapjp import tile_grid
 
@@ -65,8 +66,14 @@ colors = scale_continuous(
     list(POPULATION),
     palette=SEQUENTIAL_BLUE[:5],
 )
+# The legend shows the colors pop_map draws with; its labels sit at 1, 3 and
+# 10 million, placed on the same log scale
+LEGEND = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
-app_ui = ui.page_fixed(output_map("pop_map", tiles))
+app_ui = ui.page_fixed(output_map("pop_map", tiles, legend=LEGEND))
 
 
 def server(input, output, session):
@@ -78,7 +85,7 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-![Population by prefecture on the square tile grid](../images/generated/tile-grid-square.svg){fig-alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable" width="100%"}
+![Population by prefecture on the square tile grid](../images/generated/tile-grid-square.svg){fig-alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M" width="100%"}
 
 ## True shapes
 
@@ -88,10 +95,10 @@ inset frame. Only the outline changes:
 ```python
 from shinymapjp import prefectures
 
-app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+app_ui = ui.page_fixed(output_map("pop_map", prefectures(), legend=LEGEND))
 ```
 
-![The same data at the prefectures' true shapes](../images/generated/prefectures.svg){fig-alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame" width="100%"}
+![The same data at the prefectures' true shapes](../images/generated/prefectures.svg){fig-alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame" width="100%"}
 
 The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is the
 same map as `load_sample("japan")`, so the [Maps](maps.qmd#sample-maps) page applies to
@@ -103,7 +110,7 @@ it too.
 cell:
 
 ```python
-output_map("pop_map", tile_grid("hex"))
+output_map("pop_map", tile_grid("hex"), legend=LEGEND)
 ```
 
 ![The same data on the hexagon tile grid](../images/generated/tile-grid-hex.svg){fig-alt="The same choropleth drawn with hexagons" width="100%"}

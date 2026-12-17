@@ -6,7 +6,17 @@ hover and each hover target, the StillLife SVG of the output ("sl-<s>-<hovered o
 
 from shiny import App, ui
 
-from shinymap import PARENT, Map, StillLife, Wash, aes, input_map, output_map, render_map
+from shinymap import (
+    PARENT,
+    Legend,
+    Map,
+    StillLife,
+    Wash,
+    aes,
+    input_map,
+    output_map,
+    render_map,
+)
 from shinymap.mode import Count, Display
 from shinymap.outline import Outline
 
@@ -212,6 +222,14 @@ SCENARIOS = {
         {"value": SELECTED},
         REGIONS,
     ),
+    # A legend of the mode's values beside the map (#124): squares and labels
+    "leg": (
+        OUTLINE,
+        {"mode": Count(aes=INDEXED), "aes": AES, "value": COUNTS, "legend": Legend(title="n")},
+        {"mode": Display(aes=INDEXED), "aes": AES, "legend": Legend(title="n")},
+        {"value": COUNTS},
+        REGIONS,
+    ),
 }
 
 
@@ -284,6 +302,10 @@ def server(input, output, session):
     @render_map
     def out_off():
         return Map(**SCENARIOS["off"][3])
+
+    @render_map
+    def out_leg():
+        return Map(**SCENARIOS["leg"][3])
 
 
 app = App(app_ui, server)

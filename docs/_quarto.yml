@@ -64,6 +64,7 @@ quartodoc:
           dynamic: shinymap.uicore._wash:WashResult.render_map
         - update_map
         - Map
+        - Legend
         - types.MapBuilder
         - Outline
         - Wash

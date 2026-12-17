@@ -495,6 +495,44 @@ def initial_value_from_mode(
     return None
 
 
+def _values(mode: ModeType | Display) -> list[tuple[int, str]]:
+    """The values a region of this mode can take, as (value, label), in order.
+
+    Swatches and the legend both show these. A Count's look stops changing at k:
+    ``max_count`` if given, else the last ``Indexed`` entry (1 without ``Indexed``).
+    Counts go on past k with k's look, so a Count gives 0 … k−1 and "≥ k". A
+    Display without ``Indexed`` gives 0 and 1.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import aes
+        >>> _values(Count(aes=aes.Indexed(fill_color=["white", "lightblue", "steelblue"])))
+        [(0, '0'), (1, '1'), (2, '≥ 2')]
+        >>> _values(Count(max_count=3))
+        [(0, '0'), (1, '1'), (2, '2'), (3, '≥ 3')]
+        >>> _values("single")
+        [(0, 'not selected'), (1, 'selected')]
+
+        ```
+    """
+    from .aes._core import _indexed_length
+
+    if isinstance(mode, str):
+        mode = normalize_mode(mode)
+    n = _indexed_length(mode.aes)
+    if isinstance(mode, Cycle):
+        return [(i, str(i)) for i in range(mode.n)]
+    if isinstance(mode, Count):
+        if isinstance(mode.max_count, int):
+            last = mode.max_count
+        else:
+            last = max(n - 1, 1) if n else 1
+        return [(i, str(i)) for i in range(last)] + [(last, f"≥ {last}")]
+    if isinstance(mode, Display):
+        return [(i, str(i)) for i in range(n or 2)]
+    return [(0, "not selected"), (1, "selected")]
+
+
 __all__ = [
     "Single",
     "Multiple",

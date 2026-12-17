@@ -13,6 +13,7 @@ from htmltools import Tag, TagList, div
 from shiny import render
 from shiny.module import resolve_id
 
+from .._legend import apply_legend
 from ..payload import build_aes_payload
 from ..types import MapBuilder
 from ._registry import _static_map_params
@@ -63,6 +64,13 @@ def _resolve_map_geometry(builder: MapBuilder, static_params: Mapping[str, Any])
     return outline, view_box
 
 
+def _resolve_map_legend(builder: MapBuilder, static_params: Mapping[str, Any]) -> Any:
+    """``Map(legend=...)``, else ``output_map(legend=...)``, else None."""
+    if builder._legend is not None:
+        return builder._legend
+    return static_params.get("legend")
+
+
 def _build_payload(
     builder: MapBuilder,
     static_params: dict[str, Any],
@@ -73,6 +81,27 @@ def _build_payload(
     and converts all objects to dicts.
     """
     outline, view_box = _resolve_map_geometry(builder, static_params)
+
+    # Merge aes (see _resolve_map_aes); without an outline it cannot be resolved yet
+    merged_aes: Any = None
+    if outline is not None:
+        merged_aes = _resolve_map_aes(builder._aes, static_params, outline)
+    elif builder._aes is not None:
+        merged_aes = layer_user_aes(static_params.get("user_aes"), builder._aes)
+
+    # The legend adds regions beside the map and grows the viewBox
+    legend = _resolve_map_legend(builder, static_params)
+    if legend is not None:
+        if outline is None:
+            raise ValueError("A legend needs the map's outline: give it to output_map() or Map().")
+        outline, view_box, merged_aes = apply_legend(
+            legend,
+            outline,
+            view_box,
+            merged_aes,
+            mode=static_params.get("mode"),
+            scale=builder._legend_scale(),
+        )
 
     # Format view_box as string
     vb_str = None
@@ -86,17 +115,10 @@ def _build_payload(
     # (Map(outline) keeps only main regions in _regions, so overlays went missing)
     # A MapBuilder made from raw regions (no outline) keeps its own regions.
     regions: Any = None
-    if builder._outline is None and builder._regions is not None:
+    if builder._outline is None and builder._regions is not None and legend is None:
         regions = builder._regions
     elif outline is not None:
         regions = outline.regions
-
-    # Merge aes (see _resolve_map_aes); without an outline it cannot be resolved yet
-    merged_aes: Any = None
-    if outline is not None:
-        merged_aes = _resolve_map_aes(builder._aes, static_params, outline)
-    elif builder._aes is not None:
-        merged_aes = layer_user_aes(static_params.get("user_aes"), builder._aes)
 
     # Build aes payload dict
     aes_dict = None
