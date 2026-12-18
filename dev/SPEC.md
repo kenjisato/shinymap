@@ -29,8 +29,8 @@ Additionally, `output_map` provides simplified statistical visualizations (choro
 - Ship as an npm package with ESM build + type declarations. Follow standard semver versioning.
 - Expose a clear public API; do not rely on internal directory structure (e.g., `srcts` is an implementation detail).
 - Keep code idiomatic, concise, and readable—prioritize clarity over cleverness and document non-obvious logic.
-- The project is pre-1.0.0; breaking changes are acceptable while optimizing for clarity and performance. Do not add backward-compatibility shims yet.
-- Geometry assets should be swappable: component APIs accept arbitrary path dictionaries keyed by region IDs. The core bundle (`shinymap`) ships only with lightweight demo shapes (e.g., circles/rectangles) so no large geography is embedded by default; richer datasets live in separate asset packages.
+- The project is pre-1.0.0; breaking changes are acceptable while optimizing for clarity and performance. Do not add backward-compatibility shims; a removed or renamed public module raises an `ImportError` that names its new place (constitution IV). What is still accepted from earlier versions: the JS `LegacyAesConfig` (flat `base`/`select`/`hover`/`group`, for plain React use) and v0.x string regions in outline JSON.
+- Geometry assets should be swappable: component APIs accept arbitrary path dictionaries keyed by region IDs. The core package (`shinymap`) ships three small sample maps (see Geometry & Assets); larger or more detailed datasets live in separate asset packages.
 - Accessibility: hover-only feedback is acceptable for the initial release. Keyboard navigation to be addressed in the next iteration.
 
 ### Current Input/Output API philosophy
@@ -64,11 +64,11 @@ input_map("id", outline, mode=Cycle(n=4))
 
 # Count mode: unbounded or capped counting
 input_map("id", outline, mode=Count())          # Unbounded
-input_map("id", outline, mode=Count(max=10))    # Capped at 10
+input_map("id", outline, mode=Count(max_count=10))  # Look capped at 10
 
 # Display mode for output_map: hover-only, values index into aesthetics
 output_map("id", outline, mode=Display(aes=aes.Indexed(
-    fill_color=["#gray", "#green", "#yellow", "#red"]
+    fill_color=["whitesmoke", "lightblue", "steelblue", "navy"]
 )))
 
 # Display mode with click events
@@ -115,11 +115,11 @@ style = aes.Indexed(
 **Type-safe aesthetic builders**:
 - `aes.Shape()`: For filled regions (fill_color, fill_opacity, stroke_color, stroke_width, stroke_dasharray)
 - `aes.Line()`: For stroke-only regions (stroke_color, stroke_width, stroke_dasharray)
-- `aes.Text()`: For text elements (fill_color, font_size, font_family)
+- `aes.Text()`: For text elements (fill_color, fill_opacity, stroke_color, stroke_width, stroke_dasharray); font size and family belong to the outline's text element, not to the aesthetic
 - `aes.ByState()`: Combines base/hover/select states
 - `aes.ByGroup()`: Per-region or per-group overrides
 - `aes.Indexed()`: Array-indexed aesthetics for count/cycle modes
-- `linestyle.SOLID`, `linestyle.DASHED`, `linestyle.DOTTED`, `linestyle.DASH_DOT`: Line style constants
+- `aes.line.solid`, `aes.line.dashed`, `aes.line.dotted`, `aes.line.dash_dot`: line style constants for `stroke_dasharray`
 
 **Stroke widths** are in the outline's (viewBox) units by default; `non_scaling_stroke=True`
 keeps them in screen pixels (`vector-effect="non-scaling-stroke"`), in the browser and in
@@ -182,7 +182,7 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 
 **Core library** (current development):
 - `packages/shinymap/js`: React components (InputMap/OutputMap) using SVG paths; geometry-agnostic
-- `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + demo geometry
+- `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + the sample maps
 - `packages/shinymap/r` (planned): Shiny for R bindings following the same philosophy
 
 **Asset packages** (separate packages in this repository): `packages/shinymapjp` ships Japan variants and municipalities (#76). There is no geographic extension: GIS features (projection, `geopandas`/`sf` integration, tiles, simplification, reading GeoJSON) are a non-goal, because mapping libraries (Leaflet, plotly, pydeck) cover them and shinymap's value is shapes as inputs.
@@ -193,15 +193,18 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 - `shinymapjp` (a separate package) ships Japan variants and municipalities (#76), and prefecture outlines from the same N03 data in the same coordinates (`prefectures(source="n03")`, #223). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
-### Geometry Utilities (`shinymap.geometry`)
+### Outline utilities (`shinymap.outline`, `shinymap.kit`)
 
-The `shinymap.geometry` subpackage provides tools for converting SVG files to shinymap's JSON format and loading geometry for use in applications.
+`shinymap.outline` holds the `Outline` class, which reads shapes, transforms them and
+writes shinymap's JSON format; `shinymap.kit` holds the tools for preparing an SVG.
+`shinymap.geometry` (before 0.3.0) and `shinymap.outline.converter` raise an
+`ImportError` that names their new place.
 
 **JSON Format** (v0.x and v1.x):
 
 Shinymap supports two JSON formats:
 
-**v0.x format** (backward compatible): String-based paths
+**v0.x format**: String-based paths
 ```json
 {
   "_metadata": {
@@ -238,7 +241,7 @@ Shinymap supports two JSON formats:
 - `Path`: d (path data)
 - `Polygon`: points (a list of numbers `[x1, y1, x2, y2, ...]`, or an SVG points string `"0,0 10,0 5,8"`)
 - `Line`: x1, y1, x2, y2
-- `Text`: x, y, text, font_size, font_family, text_anchor, dominant_baseline
+- `Text`: x, y, text, font_size, font_family, font_weight, font_style, text_anchor, dominant_baseline
 
 All element types support optional aesthetic attributes (fill, stroke, stroke_width) which are preserved for SVG export but NOT used by shinymap for interactive rendering.
 
@@ -246,162 +249,41 @@ All element types support optional aesthetic attributes (fill, stroke, stroke_wi
 - v0.x format: Each region ID maps to **either a string or a list of strings**
 - v1.x format: Each region ID maps to **a list of element objects**
 - Both formats are automatically detected and supported throughout the stack
-- The `Geometry` class converts between formats seamlessly
-- `Geometry.from_svg()` returns v1.x format with polymorphic elements
+- `Outline.from_dict()` / `Outline.from_json()` read both; `Outline.from_svg()` and `to_dict()` give v1.x
 
-**Core Functions**:
-
-- **`load_geometry(json_path, overlay_keys=None)`**: Load geometry from shinymap JSON files. Returns `(geometry, overlay_geometry, viewbox)` tuple. Automatically handles path joining, overlay separation, and viewBox computation.
-
-- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them. Raises `ValueError` if two elements share an `id`.
-
-- **`from_json(intermediate_json, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: Transform intermediate JSON to final JSON (Step 2 of interactive workflow). Supports renaming and merging paths via `relabel` parameter.
-
-- **`convert(input_path, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: One-shot conversion from SVG or intermediate JSON to final JSON. Combines `from_svg()` and `from_json()` for scripting and reproducibility.
-
-- **`infer_relabel(initial_file, final_json)`**: Infer relabel mapping by comparing initial file (SVG or JSON) with final JSON. Automatically detects renames and merges for reproducibility.
-
-**Workflows**:
-
-*Interactive workflow* (two-step for manual inspection):
-```python
-from shinymap.geometry import from_svg, from_json
-
-# Step 1: Extract intermediate JSON with auto-generated IDs
-intermediate = from_svg("map.svg", "intermediate.json")
-
-# Step 2: Apply transformations
-final = from_json(
-    intermediate,
-    "final.json",
-    relabel={
-        "region_01": "path_1",              # Rename: path_1 → region_01
-        "hokkaido": ["path_2", "path_3"],   # Merge: combine into hokkaido
-    },
-    overlay_ids=["_border"],
-    metadata={"source": "Custom", "license": "MIT"}
-)
-```
-
-*One-shot conversion* (scripting/reproducibility):
-```python
-from shinymap.geometry import convert
-
-result = convert(
-    "map.svg",
-    "map.json",
-    relabel={
-        "region_01": "path_1",
-        "hokkaido": ["path_2", "path_3"],
-    },
-    overlay_ids=["_border"],
-    metadata={"source": "Custom", "license": "MIT"}
-)
-```
-
-*Infer conversion code* (reproducibility from manual work):
-```python
-from shinymap.geometry import infer_relabel
-
-# After manually creating final.json, infer the transformations
-relabel = infer_relabel("original.svg", "final.json")
-# Returns: {"region_01": "path_1", "hokkaido": ["path_2", "path_3"]}
-```
-
-**Interactive Converter App**:
-
-An interactive Shiny app for SVG conversion is available:
-
-```bash
-# Run converter with browser
-uv run python -m shinymap.geometry.converter -b
-
-# Pre-load a file
-uv run python -m shinymap.geometry.converter -f map.svg -b
-```
-
-The app provides:
-- Visual preview of paths found in SVG
-- Interactive relabel/merge configuration
-- Overlay ID specification
-- Metadata editing
-- Download both JSON output and reproducible Python code
-- "Infer from Original" tab to generate code from existing transformations
-
-**Geometry OOP API**:
-
-The `Geometry` class provides an object-oriented interface for geometry manipulation with immutable transformations:
+**Loading and transforming** (`Outline`; every transformation returns a new instance):
 
 ```python
-from shinymap.geometry import Geometry
+from shinymap import Outline
 
-# Load from various sources
-geo = Geometry.from_svg("map.svg", extract_viewbox=True)
-geo = Geometry.from_json("map.json")
-geo = Geometry.from_dict(data)
+outline = Outline.from_svg("map.svg")   # ids from the SVG; elements without one get auto-generated IDs
+outline = Outline.from_json("map.json")
+outline = Outline.from_dict(data)
 
-# Immutable transformations (returns new Geometry instance)
-geo = geo.relabel({"new_id": "old_id"})              # Rename single region
-geo = geo.relabel({"merged": ["id1", "id2"]})        # Merge multiple regions
-geo = geo.set_overlays(["_border", "_divider"])      # Mark overlay regions
-geo = geo.update_metadata({"source": "Custom"})      # Add/update metadata
-geo = geo.path_as_line("_dividers", "_grid")         # Mark regions as lines (v0.2.0)
-
-# Method chaining
-final = (
-    Geometry.from_svg("map.svg")
-    .relabel({"hokkaido": ["path_1", "path_2"]})
-    .set_overlays(["_border"])
-    .path_as_line("_divider_lines")                  # Auto-apply stroke-only rendering
+outline = (
+    outline
+    .relabel({"tokyo": "path_1", "hokkaido": ["path_2", "path_3"]})  # rename / merge
+    .move_layer("overlay", "_border")      # main, underlay, overlay, annotation, hidden
+    .path_as_line("_dividers")             # draw these regions stroke-only
     .update_metadata({"source": "Custom", "license": "MIT"})
 )
-
-# Export to JSON
-final.to_json("output.json")
-final_dict = final.to_dict()
-
-# Export to SVG (round-trip, preserves original aesthetics)
-from shinymap.outline import export_svg
-export_svg(final, "output.svg")
-
-# Access geometry data
-regions = geo.regions           # Dict[str, List[str]]
-metadata = geo.metadata         # Dict[str, Any]
-viewbox = geo.viewbox()         # Tuple[float, float, float, float]
-overlays = geo.overlays()       # List[str]
+outline.to_json("map.json")
 ```
 
-**Key features**:
-- Immutable: All transformations return new instances
-- Flexible path format: Regions map to `List[str]` (single or multiple paths)
-- Method chaining: Fluent API for complex workflows
-- Type safe: Validates structure at load time
+`Outline.from_svg()` raises `ValueError` if two elements share an `id`.
+`shinymap.outline.export_svg(outline, path)` writes the outline back to SVG with the
+attributes it was read with (`StillLife.to_svg()` draws shinymap's look instead).
 
-**Integration with UI functions**:
-
-The `Outline` class is the recommended way to pass geometry to UI functions:
-
-```python
-from shinymap import Map, input_map, output_map
-from shinymap.outline import Outline
-
-outline = Outline.from_json("map.json")
-
-# Input maps
-input_map("my_input", outline, mode="multiple")
-
-# Output maps with static outline
-output_map("my_output", outline, tooltips=tooltips)
-
-# Output maps with dynamic rendering
-@render_map
-def my_output():
-    return Map(outline).with_value(counts)
-```
+**Preparing an SVG** (`shinymap.kit`):
+- `convert(input_path, output_path, relabel=, overlay_ids=, underlay_ids=, hidden_ids=, annotation_ids=, lines_as_path_ids=, metadata=)`: one-shot conversion from SVG or JSON to final JSON, for scripts.
+- `apply_mapping(outline, mapping)`: the same from a `{"groups": ..., "layers": ...}` mapping; `generate_code(...)` writes the matching Python code.
+- `describe(outline)` and `trace(outline, regions)`: labels at region centers, added as regions (`glaze` is the old name of `trace`; it warns and goes in 0.6.0).
+- `uv run python -m shinymap.kit.caption input.svg -o labeled.svg`: a reference SVG with ID labels.
+- `uv run python -m shinymap.kit.sketch [-f FILE]`: an interactive app to relabel regions, assign layers, edit metadata, infer the mapping from an existing result, and download the JSON and the Python code.
 
 ## Shiny for Python (`shinymap`)
 
-- Bundle the prebuilt JS/CSS assets plus the tiny demo geometry so `pip install shinymap` is ready to use out of the box.
+- Bundle the prebuilt JS/CSS assets plus the three sample maps so `pip install shinymap` is ready to use out of the box.
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
 - Input components surface their state via the declared Shiny input ID with mode-appropriate return types (see External ergonomic APIs above).
 - Server helpers should minimize boilerplate while staying explicit and readable.
