@@ -7,6 +7,7 @@ import pytest
 
 from shinymap import StillLife, Wash, aes
 from shinymap.outline import Outline
+from shinymap.svg import Path as SvgPath
 
 _PYTHON_DIR = Path(__file__).resolve().parents[1]
 _SAMPLE_DIR = _PYTHON_DIR / "src" / "shinymap" / "outline" / "sample"
@@ -17,6 +18,7 @@ _spec = importlib.util.spec_from_file_location(
 assert _spec is not None and _spec.loader is not None
 finish = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(finish)
+common = finish.common
 
 NAMES = ["world", "us_states", "japan"]
 
@@ -51,15 +53,15 @@ def test_validate_rejects_a_missing_name():
 def _with_frame(outline, box):
     x0, y0, x1, y1 = box
     d = f"M {x0} {y0} {x1} {y0} {x1} {y1} {x0} {y1} Z"
-    outline.regions["_inset_frames"] = [finish.SvgPath(d=d)]  # type: ignore[arg-type]
+    outline.regions["_inset_frames"] = [SvgPath(d=d)]  # type: ignore[arg-type]
     return outline
 
 
 @pytest.mark.unit
 def test_validate_rejects_frame_enclosing_an_unrelated_region():
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
-    (inset,) = finish._frame_boxes(outline)
-    tokyo = finish._box(outline, "13")
+    (inset,) = common.frame_boxes(outline)
+    tokyo = common.box(outline, "13")
     union = (
         min(inset[0], tokyo[0]),
         min(inset[1], tokyo[1]),
@@ -73,7 +75,7 @@ def test_validate_rejects_frame_enclosing_an_unrelated_region():
 @pytest.mark.unit
 def test_validate_rejects_frame_not_containing_its_region():
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
-    x0, y0, x1, y1 = finish._box(outline, "47")
+    x0, y0, x1, y1 = common.box(outline, "47")
     with pytest.raises(ValueError, match="does not contain '47'"):
         finish.validate("japan", _with_frame(outline, (x0 + 1, y0, x1, y1)))
 
@@ -83,14 +85,14 @@ def test_amami_islands_are_kagoshima_inside_the_okinawa_inset():
     # #251: Natural Earth codes the Amami Islands as Okinawa; the build makes them part of
     # Kagoshima ("46") and keeps them in the inset frame with Okinawa.
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
-    (frame,) = finish._frame_boxes(outline)
-    inside = [finish._contains(frame, b) for b in finish._element_boxes(outline, "46")]
+    (frame,) = common.frame_boxes(outline)
+    inside = [common.contains(frame, b) for b in common.element_boxes(outline, "46")]
     assert inside == [False, True]
 
 
 @pytest.mark.unit
 def test_validate_rejects_frame_leaving_out_a_part():
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
-    x0, y0, x1, y1 = finish._box(outline, "47")
+    x0, y0, x1, y1 = common.box(outline, "47")
     with pytest.raises(ValueError, match="does not contain '46:amami'"):
         finish.validate("japan", _with_frame(outline, (x0 - 1, y0 - 1, x1 + 1, y1 + 1)))
