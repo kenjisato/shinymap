@@ -760,8 +760,8 @@ class IndexedAesthetic:
         >>> from shinymap.utils import linspace
         >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
-        >>> # Traffic light (4 states)
-        >>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
+        >>> # Four states: gray, then three colors
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "orangered", "gold", "royalblue"])
 
         ```
     """
