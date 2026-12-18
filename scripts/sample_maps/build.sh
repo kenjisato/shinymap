@@ -67,13 +67,14 @@ mapshaper "$WORK/us_subset.shp" \
   -o "$WORK/us_states.svg" id-field=postal width=800 force
 mapshaper "$WORK/us_subset.shp" -o "$WORK/us_states_names.csv" force
 
-# Japan: drop the far islands, project, move Okinawa ("47") to the Pacific side, south of Kii and Kanto.
+# Japan: drop the far islands, project, move Okinawa ("47") to the Pacific side, at the lower right:
+# the shift puts the right edge of its inset frame (finish.py) on the right edge of Hokkaido's box.
 mapshaper "$J" -filter 'adm0_a3=="JPN"' -each 'code=iso_3166_2.slice(3)' \
   -filter-fields code,name,name_ja \
   -clip bbox=122,24,146,46 \
   -simplify 20% keep-shapes -clean \
   -proj +proj=tmerc +lon_0=137 \
-  -affine where='code=="47"' shift=1100000,420000 \
+  -affine where='code=="47"' shift=1383370,420000 \
   -rename-layers japan \
   -o "$WORK/japan.svg" id-field=code width=800 force
 mapshaper "$J" -filter 'adm0_a3=="JPN"' -each 'code=iso_3166_2.slice(3)' \
