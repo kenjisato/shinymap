@@ -23,9 +23,16 @@ GENERATED_BY = "scripts/sample_maps/build.sh (mapshaper 0.8.13)"
 NE = "https://naciscdn.org/naturalearth"
 FRAMES = "_inset_frames"
 FRAME_PADDING = 6.0  # SVG units around a relocated area
-WORLD_RENAMES = {"ESH": "SAH", "PSE": "PSX", "SSD": "SDS", "XKX": "KOS"}  # new -> Natural Earth
+WORLD_RENAMES = {
+    "ESH": "SAH",
+    "PSE": "PSX",
+    "SSD": "SDS",
+    "XKX": "KOS",
+}  # new -> Natural Earth
 
-# name -> metadata, ID pattern, expected region count, ids of relocated areas
+# name -> metadata, ID pattern, expected region count, insets: the ids each inset frame holds.
+# An id "<region>:<part>" is a part of <region> that moves into the frame while the rest of the
+# region stays; add_inset_frames() joins it to <region> as a second element after framing.
 MAPS: dict[str, dict] = {
     "world": {
         "source": "Natural Earth 1:110m Admin 0 – Countries, v5.1.1",
@@ -33,7 +40,7 @@ MAPS: dict[str, dict] = {
         "id_scheme": "ISO 3166-1 alpha-3 (see NOTICE for exceptions)",
         "id_pattern": r"[A-Z]{3}",
         "count": 176,
-        "relocated": [],
+        "insets": [],
         "names": {"en": "NAME"},
         "id_column": "ADM0_A3",
     },
@@ -43,7 +50,7 @@ MAPS: dict[str, dict] = {
         "id_scheme": "USPS",
         "id_pattern": r"[A-Z]{2}",
         "count": 51,
-        "relocated": ["AK", "HI"],
+        "insets": [["AK"], ["HI"]],
         "names": {"en": "name"},
         "id_column": "postal",
     },
@@ -53,7 +60,7 @@ MAPS: dict[str, dict] = {
         "id_scheme": "JIS X 0401",
         "id_pattern": r"\d{2}",
         "count": 47,
-        "relocated": ["47"],
+        "insets": [["47", "46:amami"]],  # Okinawa and Kagoshima's Amami Islands (#251)
         "names": {"en": "name", "ja": "name_ja"},
         "id_column": "code",
     },
@@ -70,6 +77,10 @@ def _box(outline: Outline, region_id: str) -> Box:
         max(b[2] for b in bounds),
         max(b[3] for b in bounds),
     )
+
+
+def _element_boxes(outline: Outline, region_id: str) -> list[Box]:
+    return [e.bounds() for e in outline.regions[region_id] if not isinstance(e, str)]
 
 
 def _intersects(a: Box, b: Box) -> bool:
@@ -92,37 +103,57 @@ def _frame_boxes(outline: Outline) -> list[Box]:
 
 
 def _check_frames(name: str, outline: Outline) -> None:
-    """Frame i belongs to ``MAPS[name]["relocated"][i]`` (the frames are written in that order).
+    """Frame i belongs to ``MAPS[name]["insets"][i]`` (the frames are written in that order).
 
-    Each frame must contain its own region's box and must not touch any other region's box,
-    whether or not that box lies inside the frame.
+    Each frame must contain the box of each region it holds; for a part ``"<region>:<part>"``,
+    the box of one of <region>'s elements. No element's box may touch a frame unless the
+    element lies inside it and belongs to a region the frame holds.
     """
-    relocated = MAPS[name]["relocated"]
+    insets = MAPS[name]["insets"]
     frames = _frame_boxes(outline)
-    if len(frames) != len(relocated):
-        raise ValueError(f"{name}: expected {len(relocated)} frames, got {len(frames)}")
-    for own, frame in zip(relocated, frames, strict=True):
-        if not _contains(frame, _box(outline, own)):
-            raise ValueError(f"{name}: inset frame {frame} does not contain region {own!r}")
+    if len(frames) != len(insets):
+        raise ValueError(f"{name}: expected {len(insets)} frames, got {len(frames)}")
+    for members, frame in zip(insets, frames, strict=True):
+        held = {m.split(":")[0] for m in members}
+        for member in members:
+            rid = member.split(":")[0]
+            boxes = [_box(outline, rid)] if rid == member else _element_boxes(outline, rid)
+            if not any(_contains(frame, b) for b in boxes):
+                raise ValueError(f"{name}: inset frame {frame} does not contain {member!r}")
         for rid in outline.main_regions():
-            if rid != own and _intersects(frame, _box(outline, rid)):
-                raise ValueError(f"{name}: inset frame {frame} overlaps the box of region {rid!r}")
+            for b in _element_boxes(outline, rid):
+                if _intersects(frame, b) and not (rid in held and _contains(frame, b)):
+                    raise ValueError(
+                        f"{name}: inset frame {frame} overlaps the box of region {rid!r}"
+                    )
 
 
 def add_inset_frames(name: str, outline: Outline) -> Outline:
-    ids = MAPS[name]["relocated"]
-    if not ids:
+    """Draw a frame around each inset's ids, then join the parts ``"<region>:<part>"``."""
+    insets = MAPS[name]["insets"]
+    if not insets:
         return outline
     p = FRAME_PADDING
     parts = []
     boxes = []
-    for rid in ids:
-        x0, y0, x1, y1 = _box(outline, rid)
-        x0, y0, x1, y1 = x0 - p, y0 - p, x1 + p, y1 + p
+    for members in insets:
+        member_boxes = [_box(outline, rid) for rid in members]
+        x0 = min(b[0] for b in member_boxes) - p
+        y0 = min(b[1] for b in member_boxes) - p
+        x1 = max(b[2] for b in member_boxes) + p
+        y1 = max(b[3] for b in member_boxes) + p
         boxes.append((x0, y0, x1, y1))
         parts.append(f"M {x0:.2f} {y0:.2f} {x1:.2f} {y0:.2f} {x1:.2f} {y1:.2f} {x0:.2f} {y1:.2f} Z")
+    # Join each part to its region, keeping the region order.
+    regions: dict = {}
+    for rid, elements in outline.regions.items():
+        if ":" not in rid:
+            regions[rid] = list(elements)
+    for rid, elements in outline.regions.items():
+        if ":" in rid:
+            regions[rid.split(":")[0]].extend(elements)
     framed = Outline(
-        regions=Regions({**outline.regions, FRAMES: [SvgPath(d=" ".join(parts))]}),  # type: ignore[arg-type]
+        regions=Regions({**regions, FRAMES: [SvgPath(d=" ".join(parts))]}),
         metadata=dict(outline.metadata),
     )
     framed = framed.set_overlays([FRAMES]).path_as_line(FRAMES)
@@ -142,7 +173,14 @@ def validate(name: str, outline: Outline) -> None:
     """Fail loudly if ``outline`` does not match data-model.md for sample map ``name``."""
     spec = MAPS[name]
     md = outline.metadata
-    for key in ("names", "source", "source_url", "license", "id_scheme", "generated_by"):
+    for key in (
+        "names",
+        "source",
+        "source_url",
+        "license",
+        "id_scheme",
+        "generated_by",
+    ):
         if not md.get(key):
             raise ValueError(f"{name}: metadata[{key!r}] missing")
     if md["license"] != "Public domain":
@@ -150,7 +188,7 @@ def validate(name: str, outline: Outline) -> None:
     if md["id_scheme"] != spec["id_scheme"] or md["source"] != spec["source"]:
         raise ValueError(f"{name}: source/id_scheme differ from the build definition")
 
-    has_frames = bool(spec["relocated"])
+    has_frames = bool(spec["insets"])
     if (FRAMES in outline.regions) != has_frames:
         raise ValueError(f"{name}: {FRAMES} should {'be' if has_frames else 'not be'} present")
     if has_frames:

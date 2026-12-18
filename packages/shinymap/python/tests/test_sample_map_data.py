@@ -58,12 +58,13 @@ def _with_frame(outline, box):
 @pytest.mark.unit
 def test_validate_rejects_frame_enclosing_an_unrelated_region():
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
-    okinawa, tokyo = finish._box(outline, "47"), finish._box(outline, "13")
+    (inset,) = finish._frame_boxes(outline)
+    tokyo = finish._box(outline, "13")
     union = (
-        min(okinawa[0], tokyo[0]),
-        min(okinawa[1], tokyo[1]),
-        max(okinawa[2], tokyo[2]),
-        max(okinawa[3], tokyo[3]),
+        min(inset[0], tokyo[0]),
+        min(inset[1], tokyo[1]),
+        max(inset[2], tokyo[2]),
+        max(inset[3], tokyo[3]),
     )
     with pytest.raises(ValueError, match="overlaps the box of region"):
         finish.validate("japan", _with_frame(outline, union))
@@ -73,5 +74,23 @@ def test_validate_rejects_frame_enclosing_an_unrelated_region():
 def test_validate_rejects_frame_not_containing_its_region():
     outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
     x0, y0, x1, y1 = finish._box(outline, "47")
-    with pytest.raises(ValueError, match="does not contain region '47'"):
+    with pytest.raises(ValueError, match="does not contain '47'"):
         finish.validate("japan", _with_frame(outline, (x0 + 1, y0, x1, y1)))
+
+
+@pytest.mark.unit
+def test_amami_islands_are_kagoshima_inside_the_okinawa_inset():
+    # #251: Natural Earth codes the Amami Islands as Okinawa; the build makes them part of
+    # Kagoshima ("46") and keeps them in the inset frame with Okinawa.
+    outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
+    (frame,) = finish._frame_boxes(outline)
+    inside = [finish._contains(frame, b) for b in finish._element_boxes(outline, "46")]
+    assert inside == [False, True]
+
+
+@pytest.mark.unit
+def test_validate_rejects_frame_leaving_out_a_part():
+    outline = Outline.from_json(_SAMPLE_DIR / "japan.json")
+    x0, y0, x1, y1 = finish._box(outline, "47")
+    with pytest.raises(ValueError, match="does not contain '46:amami'"):
+        finish.validate("japan", _with_frame(outline, (x0 - 1, y0 - 1, x1 + 1, y1 + 1)))
