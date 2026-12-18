@@ -18,46 +18,51 @@ This mode is specifically for output_map, allowing you to prepopulate the color 
 | clickable | bool | If True, clicking a region emits an input event with the region ID. Use with @reactive.event to trigger actions like showing modals. Default is False. | `False` |
 | input_id | str \| None | Custom input ID for click events. If None (default), uses “{output_map_id}\_click”. Only used when clickable=True. | `None` |
 
-Example:: from shinymap.mode import Display from shinymap import aes, output_map, render_map, Outline
+## Examples
 
-    outline = Outline.from_dict({
-        "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
-        "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
-    })
+``` python
+from shinymap.mode import Display
+from shinymap import Map, Outline, aes, output_map, render_map
 
-    # Traffic light colors for status values
-    _ = output_map(
-        "status_map",
-        outline,
-        mode=Display(aes=aes.Indexed(
-            fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
-        ))
-    )
+outline = Outline.from_dict({
+    "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
+    "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
+})
 
-    @render_map
-    def status_map():
-        # value 0=unknown, 1=good, 2=warning, 3=error
-        return Map(outline, value=status_values)
+# Colors for status values
+_ = output_map(
+    "status_map",
+    outline,
+    mode=Display(aes=aes.Indexed(
+        fill_color=["whitesmoke", "lightskyblue", "gold", "orangered"]
+    ))
+)
 
-    # Clickable display map for triggering actions
-    _ = output_map(
-        "clickable_map",
-        outline,
-        mode=Display(clickable=True)
-    )
+@render_map
+def status_map():
+    # value 0=unknown, 1=good, 2=warning, 3=error
+    return Map(outline, value=status_values)
 
-    @reactive.effect
-    @reactive.event(input.clickable_map_click)
-    def show_region_modal():
-        region_id = input.clickable_map_click()
-        # Show modal with region details
+# Clickable display map for triggering actions
+_ = output_map(
+    "clickable_map",
+    outline,
+    mode=Display(clickable=True)
+)
 
-    # Custom input ID
-    _ = output_map(
-        "my_map",
-        outline,
-        mode=Display(clickable=True, input_id="region_clicked")
-    )
+@reactive.effect
+@reactive.event(input.clickable_map_click)
+def show_region_modal():
+    region_id = input.clickable_map_click()
+    # Show modal with region details
+
+# Custom input ID
+_ = output_map(
+    "my_map",
+    outline,
+    mode=Display(clickable=True, input_id="region_clicked")
+)
+```
 
 ## Methods
 

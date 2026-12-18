@@ -4,7 +4,7 @@
 mode.Cycle(n, values=None, aes=None)
 ```
 
-Cycle mode - finite state cycling (e.g., traffic light survey).
+Cycle mode - finite state cycling (e.g., a four-level rating).
 
 Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use with aes.Indexed to define visual appearance for each state.
 

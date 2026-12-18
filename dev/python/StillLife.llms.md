@@ -11,7 +11,7 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-StillLife requires a `MapBuilder` created via `WashResult.build()`, which populates the private `_outline` and `_resolved_aes` fields.
+It takes what `@render_map` returns, `Map(...)`, or a builder from `Wash.build()` (see `__init__`).
 
 ## Examples
 

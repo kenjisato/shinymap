@@ -26,7 +26,7 @@ Mode classes controlling selection behavior
 |----|----|
 | [mode.Single](../python/mode.Single.llms.md#shinymap.mode.Single) | Single selection mode with customization options. |
 | [mode.Multiple](../python/mode.Multiple.llms.md#shinymap.mode.Multiple) | Multiple selection mode with customization options. |
-| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., traffic light survey). |
+| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., a four-level rating). |
 | [mode.Count](../python/mode.Count.llms.md#shinymap.mode.Count) | Count mode - unbounded counting. |
 | [mode.Display](../python/mode.Display.llms.md#shinymap.mode.Display) | Display-only mode for output_map. |
 

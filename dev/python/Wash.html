@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b54bc88b44f8c20da473aad9a286dde8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -177,7 +177,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
-  <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes">Notes</a></li>
+  <li><a href="#note" id="toc-note" class="nav-link" data-scroll-target="#note">Note</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
@@ -197,31 +197,100 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A wash starts blank: only the states you set have a look. If you leave out <code>select</code> or <code>hover</code>, selected or hovered regions look like the others. To change a few colors and keep the default hover and selection looks, start from the default wash instead: <code>default_wash.glaze(shape=...)</code>.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
-<p>shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING (left out): the built-in base look, no select or hover look line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 1%">
+<col style="width: 20%">
+<col style="width: 75%">
+<col style="width: 2%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>shape</td>
+<td>ByState[ShapeAesthetic] | ShapeAesthetic | dict[str, Any] | None | MissingType</td>
+<td>Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an <code>aes.ByState</code> (base, select and hover), an <code>aes.Shape()</code> (base only), a <code>dict</code> as shorthand for the base (e.g.&nbsp;<code>{"fill_color": "aliceblue"}</code>), or <code>None</code> (shapes invisible). Left out, shapes get the built-in base look and no select or hover look.</td>
+<td><code>MISSING</code></td>
+</tr>
+<tr class="even">
+<td>line</td>
+<td>ByState[LineAesthetic] | LineAesthetic | dict[str, Any] | None | MissingType</td>
+<td>Aesthetics for line elements. Same value types as <code>shape</code>.</td>
+<td><code>MISSING</code></td>
+</tr>
+<tr class="odd">
+<td>text</td>
+<td>ByState[TextAesthetic] | TextAesthetic | dict[str, Any] | None | MissingType</td>
+<td>Aesthetics for text elements. Same value types as <code>shape</code>.</td>
+<td><code>MISSING</code></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
-<p>WashResult An object with configured input_map, output_map, and render_map methods that use the wash’s default aesthetics.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 81%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>WashResult</td>
+<td>A <code>WashResult</code> whose <code>input_map</code>, <code>output_map</code> and <code>render_map</code> use this look.</td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="notes" class="level2 doc-section doc-section-notes">
-<h2 class="doc-section doc-section-notes anchored" data-anchor-id="notes">Notes</h2>
-<p>Wash() only understands element types (shape, line, text). Group-specific aesthetics (like “coastal”, “mountain”) should be specified in input_map/output_map using the aes parameter with ByGroup.</p>
+<section id="note" class="level2 doc-section doc-section-note">
+<h2 class="doc-section doc-section-note anchored" data-anchor-id="note">Note</h2>
+<p><code>Wash()</code> only knows element types (shape, line, text). Give group-specific aesthetics (like “coastal”, “mountain”) to <code>input_map</code> or <code>output_map</code> with <code>aes=aes.ByGroup(...)</code>.</p>
 </section>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<p>from shinymap import Wash, aes, Outline from shinymap.relative import PARENT</p>
-<h1 id="full-form-with-bystate-for-each-element-type">Full form with ByState for each element type</h1>
-<p>wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“aliceblue”, stroke_color=“steelblue”), … select=aes.Shape(fill_color=“lightskyblue”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“steelblue”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“midnightblue”), # base only shorthand … )</p>
-<h1 id="dict-shorthand-for-simple-base-only-configuration">Dict shorthand for simple base-only configuration</h1>
-<p>wc = Wash( … shape={“fill_color”: “aliceblue”, “stroke_color”: “steelblue”}, … line={“stroke_color”: “steelblue”}, … )</p>
-<h1 id="use-the-configured-functions">Use the configured functions</h1>
-<p>outline = Outline.from_dict({“r1”: “M 0 0 L 10 10”}) _ = wc.input_map(“region”, outline, mode=“single”)</p>
-</blockquote>
-</blockquote>
-</blockquote>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Wash, aes, Outline
+&gt;&gt;&gt; from shinymap.relative import PARENT
+&gt;&gt;&gt;
+&gt;&gt;&gt; # Full form with ByState for each element type
+&gt;&gt;&gt; wc = Wash(
+...     shape=aes.ByState(
+...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+...         select=aes.Shape(fill_color="lightskyblue"),
+...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
+...     ),
+...     line=aes.ByState(
+...         base=aes.Line(stroke_color="steelblue"),
+...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
+...     ),
+...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
+... )
+&gt;&gt;&gt;
+&gt;&gt;&gt; # Dict shorthand for simple base-only configuration
+&gt;&gt;&gt; wc = Wash(
+...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
+...     line={"stroke_color": "steelblue"},
+... )
+&gt;&gt;&gt;
+&gt;&gt;&gt; # Use the configured functions
+&gt;&gt;&gt; outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
+&gt;&gt;&gt; _ = wc.input_map("region", outline, mode="single")
+</code></pre>
 
 
 </section>
