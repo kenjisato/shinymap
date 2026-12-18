@@ -19,6 +19,7 @@ members = [
 [dependency-groups]
 dev = [
     "quartodoc>=0.11.1",
+    "shapely>=2.2.0",
     "shinylive>=0.8.13",
     "svgpathtools>=1.7.2",
 ]
