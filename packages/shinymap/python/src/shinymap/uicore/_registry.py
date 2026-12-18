@@ -12,8 +12,9 @@ another's:
   key goes into the page (see ``_output_map``) and comes back as a hidden input in Shiny's
   ``init`` message. On first read a session copies the entry into its own scope.
 
-The key is a SHA-256 of a canonical serialization of the settings and the resolved ID, so
-equal settings give the same key in every worker process and across restarts (static UI's
+The key is a SHA-256 of the settings and the resolved ID as JSON, with objects written as
+their type and state, dicts in their order (order can change the drawing) and sets sorted.
+Equal settings give the same key in every worker process and across restarts (static UI's
 GET and websocket may reach different workers). The client only selects among entries
 that app code created for that ID; it never writes one, and its value is never decoded.
 """
@@ -155,55 +156,38 @@ def _set_session_entry(root: Session, resolved_id: str, settings: Settings) -> N
 
 
 def settings_key(resolved_id: str, settings: Settings) -> str:
-    """SHA-256 of the canonical form of (resolved ID, settings)."""
-    canonical = json.dumps(
-        _canonical([resolved_id, dict(settings)]), separators=(",", ":"), ensure_ascii=False
-    )
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    """SHA-256 of (resolved ID, settings) as JSON: objects as [type, state], dicts in order.
 
-
-def _canonical(value: Any) -> Any:
-    """A JSON value that depends only on ``value``'s content.
-
-    Independent of dict insertion order, set order (PYTHONHASHSEED) and object identity.
-    Every container and object is tagged with its type, so values that only print alike
-    (``1`` and ``True``, ``None`` and ``MISSING``, a list and a tuple) stay distinct.
+    Dict order is kept because it can change the drawing (``ByGroup`` order decides which
+    group wins where groups overlap; region order is paint order). Sets are sorted, so
+    the key does not depend on PYTHONHASHSEED.
     """
-    if value is None or isinstance(value, str):
-        return value
-    if isinstance(value, bool):
-        return {"bool": value}
-    if isinstance(value, int):
-        return {"int": str(value)}
-    if isinstance(value, float):
-        return {"float": repr(value)}
-    if isinstance(value, Mapping):
-        items = sorted(([_canonical(k), _canonical(v)] for k, v in value.items()), key=_sort_key)
-        return {"map": _type_name(value), "items": items}
-    if isinstance(value, (list, tuple)):
-        return {"seq": _type_name(value), "items": [_canonical(v) for v in value]}
-    if isinstance(value, (set, frozenset)):
-        return {"set": _type_name(value), "items": sorted(map(_canonical, value), key=_sort_key)}
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        fields = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
-        return {"obj": _type_name(value), "fields": _canonical(fields)}
-    slots = [s for cls in type(value).__mro__ for s in getattr(cls, "__slots__", ())]
-    if slots or hasattr(value, "__dict__"):
-        if callable(value):
-            raise TypeError(f"output_map() settings cannot hold a callable: {value!r}")
-        state = {s: getattr(value, s) for s in slots if hasattr(value, s)}
-        state.update(getattr(value, "__dict__", {}))
-        return {"obj": _type_name(value), "fields": _canonical(state)}
-    raise TypeError(f"output_map() settings cannot hold a {type(value).__name__}: {value!r}")
+    data = json.dumps([resolved_id, dict(settings)], default=_state, separators=(",", ":"))
+    return hashlib.sha256(data.encode()).hexdigest()
 
 
-def _type_name(value: Any) -> str:
-    cls = type(value)
-    return f"{cls.__module__}.{cls.__qualname__}"
+def _state(obj: Any) -> Any:
+    """``json.dumps`` hook: what a value that JSON has no type for contributes to the key."""
+    if isinstance(obj, (set, frozenset)):
+        return sorted(obj, key=_json)
+    if callable(obj):
+        raise TypeError(f"output_map() settings cannot hold a callable: {obj!r}")
+    if dataclasses.is_dataclass(obj):
+        state = {f.name: getattr(obj, f.name) for f in dataclasses.fields(obj)}
+    else:
+        slots = [s for c in type(obj).__mro__ for s in getattr(c, "__slots__", ())]
+        if not slots and not hasattr(obj, "__dict__"):
+            raise TypeError(
+                f"output_map() settings cannot hold a {type(obj).__name__}: {obj!r}"
+            )
+        state = {s: getattr(obj, s) for s in slots if hasattr(obj, s)}
+        state.update(getattr(obj, "__dict__", {}))
+    return [f"{type(obj).__module__}.{type(obj).__qualname__}", state]
 
 
-def _sort_key(item: Any) -> str:
-    return json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+def _json(value: Any) -> str:
+    """Sort key for set members, which may be of mixed types."""
+    return json.dumps(value, default=_state, separators=(",", ":"))
 
 
 def _pop_page_settings(resolved_id: str) -> Settings:

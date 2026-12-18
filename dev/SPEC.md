@@ -807,9 +807,10 @@ keyed by output ID leaked settings between sessions of one worker).
   per-session run). Stored per (root session, resolved ID) in a `reactive.Value`, so
   rebuilding `output_map()` redraws the map; freed in `on_ended`.
 - Page scope: no session or a stub session (static Core UI, `app_ui(request)`, Express's
-  startup run). Stored per (resolved ID, key), key = SHA-256 of a canonical
-  serialization of the resolved ID and the settings (same key in every worker process
-  and across restarts; independent of dict/set order and object identity). The key is
+  startup run). Stored per (resolved ID, key), key = SHA-256 of the resolved
+  ID and the settings as JSON, objects as [type, state] (same key in every worker
+  process and across restarts). Dict order is kept, because it can change the drawing
+  (`ByGroup` order decides overlaps, region order is paint order); sets are sorted. The key is
   embedded in the container and sent back by an input binding as the hidden input
   `.shinymap_key_<resolved ID>`, part of Shiny's `init` message; excluded from
   bookmarks. LRU-capped per ID (`PAGE_ENTRIES_PER_ID`).

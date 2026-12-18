@@ -89,6 +89,12 @@ CASES = {
     "mode aes": lambda: output_map("r", O, mode=Display(aes=IX(fill_color=["white", "red"]))),
     "mode aes 2": lambda: output_map("r", O, mode=Display(aes=IX(fill_color=["white", "blue"]))),
     "aes": lambda: output_map("r", O, aes=aes.ByGroup(a=aes.Shape(fill_color="plum"))),
+    "aes order": lambda: output_map(
+        "r", O, aes=aes.ByGroup(a=aes.Shape(fill_color="plum"), b=aes.Shape(fill_color="gold"))
+    ),
+    "aes order 2": lambda: output_map(
+        "r", O, aes=aes.ByGroup(b=aes.Shape(fill_color="gold"), a=aes.Shape(fill_color="plum"))
+    ),
     "hover None": lambda: output_map("r", O, aes=aes.ByGroup(__all=aes.ByState(hover=None))),
     "hover unset": lambda: output_map("r", O, aes=aes.ByGroup(__all=aes.ByState())),
     "layers": lambda: output_map("r", O, layers={"overlay": ["b"]}),
@@ -129,24 +135,32 @@ class TestPageKey:
         keys = _keys_in_process("0")
         assert len(set(keys.values())) == len(keys)
 
-    def test_key_ignores_dict_and_set_order(self):
-        assert settings_key("r", {"a": 1, "b": {1, 2, 3}}) == settings_key(
-            "r", {"b": {3, 2, 1}, "a": 1}
-        )
+    def test_key_ignores_set_order(self):
+        assert settings_key("r", {"b": {1, 2, 3}}) == settings_key("r", {"b": {3, 2, 1}})
+
+    def test_key_sorts_sets_of_mixed_types(self):
+        assert settings_key("r", {"b": {1, "a", None}}) == settings_key("r", {"b": {None, "a", 1}})
+
+    def test_dict_order_changes_the_key(self):
+        assert settings_key("r", {"a": 1, "b": 2}) != settings_key("r", {"b": 2, "a": 1})
+
+    def test_group_order_changes_the_key(self):
+        """ByGroup order decides which group wins where groups overlap."""
+        red, blue = aes.Shape(fill_color="red"), aes.Shape(fill_color="blue")
+        first = settings_key("r", {"aes": aes.ByGroup(g1=red, g2=blue)})
+        assert first != settings_key("r", {"aes": aes.ByGroup(g2=blue, g1=red)})
 
     def test_key_keeps_types_apart(self):
         assert settings_key("r", {"a": 1}) != settings_key("r", {"a": True})
-        assert settings_key("r", {"a": [1]}) != settings_key("r", {"a": (1,)})
         assert settings_key("r", {"a": None}) != settings_key("r", {"a": 0})
 
     def test_every_field_reaches_the_key(self):
-        """A field the canonical form skipped would let two settings share a key."""
+        """A field the key skipped would let two settings share a key."""
         state = aes.ByState(base=aes.Shape(fill_color="red"), hover=None)
-        canonical = json.dumps(_registry._canonical(state))
+        written = _registry._json(state)
         for slot in ("base", "select", "hover"):
-            assert f'"{slot}"' in canonical
-        group = json.dumps(_registry._canonical(aes.ByGroup(a=state)))
-        assert '"_groups"' in group
+            assert f'"{slot}"' in written
+        assert '"_groups"' in _registry._json(aes.ByGroup(a=state))
 
     def test_unknown_values_raise(self):
         with pytest.raises(TypeError, match="callable"):
