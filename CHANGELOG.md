@@ -99,6 +99,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The `japan` sample map (and `shinymapjp.prefectures()`, which uses it by default)
+  draws the Amami Islands as part of Kagoshima (`"46"`), not Okinawa (`"47"`). They
+  stay in the inset frame with Okinawa. Nagashima and Shishijima are also Kagoshima's
+  now, not Kumamoto's (`"43"`). Natural Earth codes these islands with the wrong
+  prefecture; the build now follows 国土数値情報 N03 (#251).
+
 - With `raw=True`, a Single input's value lists only the clickable regions: a click
   no longer adds a 0 for every annotation or overlay region (#124).
 
