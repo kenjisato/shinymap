@@ -68,7 +68,7 @@ japan.metadata["names"]["ja"]["13"]   # '東京都'
 
 ### Frames around Alaska, Hawaii and Okinawa
 
-`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
+`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. Okinawa’s frame also holds the Amami Islands, which are part of Kagoshima (`"46"`). The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
 
 ``` python
 outline = load_sample("us_states").move_layer("hidden", "_inset_frames")

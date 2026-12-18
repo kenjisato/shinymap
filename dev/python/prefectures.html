@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-b54bc88b44f8c20da473aad9a286dde8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -196,7 +196,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Region IDs are JIS X 0401 codes (<code>"01"</code> to <code>"47"</code>), and <code>outline.metadata["names"]</code> maps each ID to its name in <code>"en"</code> and <code>"ja"</code>, as in <code>tile_grid()</code> and <code>municipalities()</code>, so data keyed by code works on all of them. The map has no labels: Tokyo or Kagawa are too small for text. Use <code>tile_grid()</code> for labels, or for equal areas.</p>
 <p>Two sources:</p>
 <ul>
-<li><code>"natural_earth"</code> (default): shinymap’s <code>japan</code> sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa in an inset frame. Light, and needs no credit. It takes no <code>pref</code> or <code>distant_islands</code>.</li>
+<li><code>"natural_earth"</code> (default): shinymap’s <code>japan</code> sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa and Kagoshima’s Amami Islands in an inset frame. Light, and needs no credit. It takes no <code>pref</code> or <code>distant_islands</code>.</li>
 <li><code>"n03"</code>: the prefectures dissolved from the municipality maps (国土数値情報 N03, 2026 edition, CC BY 4.0), in the same coordinates. Borders lie exactly on the municipalities’ outer borders, and for the same <code>pref</code> and <code>distant_islands</code> the view box equals <code>municipalities()</code>’s, so one view fits both, and the prefecture lines can be drawn over a municipality map. Show the credit in <code>outline.metadata["credit"]</code> when you publish the map (see <code>municipalities()</code>).</li>
 </ul>
 <section id="parameters" class="level2 doc-section doc-section-parameters">

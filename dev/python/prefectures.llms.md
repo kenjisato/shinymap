@@ -10,7 +10,7 @@ Region IDs are JIS X 0401 codes (`"01"` to `"47"`), and `outline.metadata["names
 
 Two sources:
 
-- `"natural_earth"` (default): shinymap’s `japan` sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa in an inset frame. Light, and needs no credit. It takes no `pref` or `distant_islands`.
+- `"natural_earth"` (default): shinymap’s `japan` sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa and Kagoshima’s Amami Islands in an inset frame. Light, and needs no credit. It takes no `pref` or `distant_islands`.
 - `"n03"`: the prefectures dissolved from the municipality maps (国土数値情報 N03, 2026 edition, CC BY 4.0), in the same coordinates. Borders lie exactly on the municipalities’ outer borders, and for the same `pref` and `distant_islands` the view box equals `municipalities()`’s, so one view fits both, and the prefecture lines can be drawn over a municipality map. Show the credit in `outline.metadata["credit"]` when you publish the map (see `municipalities()`).
 
 ## Parameters
