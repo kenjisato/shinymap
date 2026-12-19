@@ -5,7 +5,7 @@ read them back with ``settings_for()``. Settings are scoped so one session never
 another's:
 
 - **Session scope**: ``output_map()`` runs under a real session (``@render.ui``, Express's
-  per-session run). Stored per (root session, resolved ID) in a ``reactive.Value``, so a
+  per-session run). Stored per (root session, resolved ID) in a ``reactive.value``, so a
   rebuilt ``output_map()`` redraws the map. Freed when the session ends.
 - **Page scope**: ``output_map()`` runs with no session or a stub session (static Core UI,
   ``app_ui(request)``, Express's startup run). Stored per (resolved ID, content key). The
@@ -53,7 +53,7 @@ class _SessionEntries:
     def __init__(self) -> None:
         # Written by output_map() in this session. A reader that finds none leaves a
         # None here and depends on it, so a later output_map() still redraws it.
-        self.written: dict[str, reactive.Value[Settings | None]] = {}
+        self.written: dict[str, reactive.value[Settings | None]] = {}
         # Page entries this session has read, kept so LRU eviction cannot reach them
         self.from_page: dict[str, Settings] = {}
 
@@ -102,7 +102,7 @@ def settings_for(resolved_id: str) -> Settings | None:
     entries = _entries_of(root)
     written = entries.written.get(resolved_id)
     if written is None:
-        written = entries.written[resolved_id] = reactive.Value(None)
+        written = entries.written[resolved_id] = reactive.value(None)
     own = written()
     if own is not None:
         return own
@@ -150,7 +150,7 @@ def _set_session_entry(root: Session, resolved_id: str, settings: Settings) -> N
     written = _entries_of(root).written
     value = written.get(resolved_id)
     if value is None:
-        written[resolved_id] = reactive.Value(settings)
+        written[resolved_id] = reactive.value(settings)
     else:
         value.set(settings)
 

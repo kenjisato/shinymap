@@ -804,7 +804,7 @@ Static parameters defined in `output_map()` are merged with dynamic parameters f
 registry, so no session reads another's settings (before 0.5.0 one process-wide dict
 keyed by output ID leaked settings between sessions of one worker).
 - Session scope: `output_map()` runs under a real session (`@render.ui`, Express's
-  per-session run). Stored per (root session, resolved ID) in a `reactive.Value`, so
+  per-session run). Stored per (root session, resolved ID) in a `reactive.value`, so
   rebuilding `output_map()` redraws the map; freed in `on_ended`.
 - Page scope: no session or a stub session (static Core UI, `app_ui(request)`, Express's
   startup run). Stored per (resolved ID, key), key = SHA-256 of the resolved
