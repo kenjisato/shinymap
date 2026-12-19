@@ -15,7 +15,7 @@ app_request = create_app_fixture("apps/registry_request.py")
 app_static = create_app_fixture("apps/registry_static.py")
 app_module = create_app_fixture("apps/registry_module.py")
 app_late = create_app_fixture("apps/registry_late.py")
-app_switch = create_app_fixture("../examples/app_switch_outline.py")
+app_switch = create_app_fixture("apps/registry_switch_ui.py")
 app_bookmark = create_app_fixture("apps/registry_bookmark.py")
 
 
@@ -83,7 +83,7 @@ def test_page_scope_tag_inserted_later_draws(page: Page, app_late):
 
 
 def test_switching_outline_stays_with_its_session(browser: Browser, app_switch):
-    """app_switch_outline.py: sessions choosing different maps never draw each other's."""
+    """Two-step switch: sessions choosing different maps never draw each other's."""
     a = open_page(browser, app_switch.url)
     japan = region_ids(a)
     b = open_page(browser, app_switch.url)

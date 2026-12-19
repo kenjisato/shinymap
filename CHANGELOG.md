@@ -48,8 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in `municipalities()`. The default stays the Natural Earth map (#223).
 
 - Docs: "Switching the map" on the Maps page, and the example
-  `examples/app_switch_outline.py`: change the outline while the app runs by building
-  `output_map()` in `@render.ui` (#71).
+  `examples/app_switch_outline.py`: change the outline while the app runs by returning
+  `Map(outline)` from `@render_map`, with `output_map()` left in the UI. "Switching the
+  mode" shows building the map in `@render.ui` (#71, #254).
 
 ### Changed
 
