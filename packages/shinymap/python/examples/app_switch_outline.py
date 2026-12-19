@@ -1,11 +1,8 @@
-"""Switch the map itself: output_map() built in @render.ui.
+"""Switch the map: return Map(outline) from @render_map.
 
-The outline and the mode belong to output_map(), on the UI side. To change them while
-the app runs, rebuild output_map() in @render.ui and place it with ui.output_ui(), which
-is for UI the server builds. To change only colors or values, keep output_map() as it is
-and return a different Map() from @render_map.
-
-The data passed to Map() follows the chosen map: keep only the regions the map has.
+output_map() stays in the UI; the outline comes from Map() and changes with the
+choice. The tooltips and the data follow the chosen map: keep only the regions it has.
+To switch the mode instead, build the map in @render.ui (see the Maps page).
 """
 
 from shiny import App, render, ui
@@ -23,35 +20,25 @@ app_ui = ui.page_fluid(
     ui.input_radio_buttons(
         "which", "Map", {"japan": "Japan", "us_states": "US states"}, inline=True
     ),
-    ui.output_ui("map_slot"),
+    output_map("result", mode=Display(clickable=True)),
     ui.output_text("clicked"),
 )
 
 
 def server(input, output, session):
-    @render.ui
-    def map_slot():
-        outline = OUTLINES[input.which()]
-        return output_map(
-            "result",
-            outline,
-            mode=Display(clickable=True),
-            tooltips=outline.metadata["names"]["en"],
-        )
-
     @render_map
     def result():
         outline = OUTLINES[input.which()]
         fill = {k: v for k, v in HIGHLIGHT.items() if k in outline.regions}
-        return Map(fill_color=fill)
+        return Map(outline, tooltips=outline.metadata["names"]["en"], fill_color=fill)
 
     @render.text
     def clicked():
-        if not input.result_click.is_set():
-            return "Click a region"
-        region = input.result_click()
         names = OUTLINES[input.which()].metadata["names"]["en"]
-        return f"Clicked: {names.get(region, region)}"
+        # The last click may be a region of the other map
+        if not input.result_click.is_set() or input.result_click() not in names:
+            return "Click a region"
+        return f"Clicked: {names[input.result_click()]}"
 
 
 app = App(app_ui, server)
