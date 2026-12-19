@@ -73,7 +73,7 @@ class StillLife:
     - Export a static SVG with specific hover/selection states
 
     It takes what ``@render_map`` returns, ``Map(...)``, or a builder from
-    ``Wash.build()`` (see ``__init__``).
+    a wash's ``build()``, such as ``default_wash.build()`` (see ``__init__``).
 
     Examples:
         >>> from shinymap import Wash, StillLife, aes, Outline
@@ -102,7 +102,7 @@ class StillLife:
         """Create a still life from a map.
 
         Pass what ``@render_map`` returns, ``Map(...)``, to draw the map as the
-        browser shows it, or a builder from ``Wash.build()``.
+        browser shows it, or a builder from a wash's ``build()``.
 
         Args:
             builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
@@ -119,7 +119,7 @@ class StillLife:
         Raises:
             ValueError: If both ``map_id`` and ``wash`` are given, if
                 ``map_id`` names no ``output_map()``, if there is no outline,
-                or if a ``Wash.build()`` builder is combined with either.
+                or if a builder from a wash's ``build()`` is combined with either.
 
         Examples:
             ```pycon

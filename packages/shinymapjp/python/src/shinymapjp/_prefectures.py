@@ -89,7 +89,7 @@ def prefectures(
         if pref is not None or distant_islands is not None:
             raise ValueError(
                 'pref and distant_islands need source="n03"; the Natural Earth map is all '
-                "of Japan with Okinawa in an inset"
+                "of Japan with Okinawa and Kagoshima's Amami Islands in an inset"
             )
         return load_sample("japan")
     codes = PREF_CODES if pref is None else _codes(pref)
