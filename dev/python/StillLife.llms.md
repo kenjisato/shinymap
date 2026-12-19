@@ -11,7 +11,7 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-It takes what `@render_map` returns, `Map(...)`, or a builder from `Wash.build()` (see `__init__`).
+It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `build()`, such as `default_wash.build()` (see `__init__`).
 
 ## Examples
 

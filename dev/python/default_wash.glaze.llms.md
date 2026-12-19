@@ -14,12 +14,25 @@ What you pass is laid over this wash property by property, in each state: a prop
 
 ## Parameters
 
-shape, line, text The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None.
+| Name | Type | Description | Default |
+|----|----|----|----|
+| shape | WashAestheticParam | The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None. | `MISSING` |
+| line | WashAestheticParam | Same value types as `shape`. | `MISSING` |
+| text | WashAestheticParam | Same value types as `shape`. | `MISSING` |
 
 ## Returns
 
-WashResult A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`).
+| Name | Type | Description |
+|----|----|----|
+|  | WashResult | A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`). |
 
 ## Examples
 
-> > > from shinymap import aes, default_wash wc = default_wash.glaze(shape=aes.Shape(fill_color=“aliceblue”)) wc.config.shape.base.fill_color ‘aliceblue’ wc.config.shape.select == default_wash.config.shape.select True
+``` pycon
+>>> from shinymap import aes, default_wash
+>>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+>>> wc.config.shape.base.fill_color
+'aliceblue'
+>>> wc.config.shape.select == default_wash.config.shape.select
+True
+```

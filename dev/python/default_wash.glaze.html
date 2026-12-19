@@ -197,21 +197,76 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (<code>select</code>, <code>hover</code>) keeps this wash’s look, and one set to <code>None</code> has no look. A kind you leave out (<code>shape</code>, <code>line</code>, <code>text</code>) is kept as it is. This wash is not changed.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
-<p>shape, line, text The same values as in <code>Wash()</code>: an <code>aes.ByState</code>, one aesthetic (the base look), a dict shorthand for the base look, or None.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 11%">
+<col style="width: 77%">
+<col style="width: 6%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>shape</td>
+<td>WashAestheticParam</td>
+<td>The same values as in <code>Wash()</code>: an <code>aes.ByState</code>, one aesthetic (the base look), a dict shorthand for the base look, or None.</td>
+<td><code>MISSING</code></td>
+</tr>
+<tr class="even">
+<td>line</td>
+<td>WashAestheticParam</td>
+<td>Same value types as <code>shape</code>.</td>
+<td><code>MISSING</code></td>
+</tr>
+<tr class="odd">
+<td>text</td>
+<td>WashAestheticParam</td>
+<td>Same value types as <code>shape</code>.</td>
+<td><code>MISSING</code></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
-<p>WashResult A new wash, with the same methods (<code>input_map</code>, <code>output_map</code>, <code>render_map</code>, <code>build</code>, <code>swatches</code>).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>WashResult</td>
+<td>A new wash, with the same methods (<code>input_map</code>, <code>output_map</code>, <code>render_map</code>, <code>build</code>, <code>swatches</code>).</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<p>from shinymap import aes, default_wash wc = default_wash.glaze(shape=aes.Shape(fill_color=“aliceblue”)) wc.config.shape.base.fill_color ‘aliceblue’ wc.config.shape.select == default_wash.config.shape.select True</p>
-</blockquote>
-</blockquote>
-</blockquote>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import aes, default_wash
+&gt;&gt;&gt; wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+&gt;&gt;&gt; wc.config.shape.base.fill_color
+'aliceblue'
+&gt;&gt;&gt; wc.config.shape.select == default_wash.config.shape.select
+True
+</code></pre>
 
 
 </section>

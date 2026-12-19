@@ -59,6 +59,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 |------|---------|--------------------------------|
 |      | TagList | TagList with the map component |
 
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `value`, `layers`, the mode’s `selected` or a group in `aes` names a region, group or layer the outline does not have. |
+
 ## Examples
 
 ``` pycon

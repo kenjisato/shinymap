@@ -6,7 +6,7 @@ Legend(title=None, labels=None, no_data=True, side='right')
 
 A key beside the map: a square for each color, with its label.
 
-Pass it as `legend=` to `input_map`, `output_map`, `Map` or `Wash.build`. The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
+Pass it as `legend=` to `input_map`, `output_map`, `Map` or a wash’s `build()` (`default_wash.build()`). The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
 
 The legend shows what the map is colored with. Color the map with a `scale_*` function, `fill_color=scale_continuous(...)`, and the legend reads the palette, range and categories from those colors, at every redraw:
 

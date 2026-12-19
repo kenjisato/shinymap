@@ -1055,7 +1055,7 @@ Population by prefecture on the square tile grid
 
 ## True shapes
 
-`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:
+`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa and Kagoshima’s Amami Islands in an inset frame. Only the outline changes:
 
 ``` python
 from shinymapjp import prefectures
@@ -2044,6 +2044,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 |------|---------|--------------------------------|
 |      | TagList | TagList with the map component |
 
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `value`, `layers`, the mode’s `selected` or a group in `aes` names a region, group or layer the outline does not have. |
+
 ## Examples
 
 ``` pycon
@@ -2112,6 +2118,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | Name | Type    | Description                       |
 |------|---------|-----------------------------------|
 |      | TagList | TagList with the output container |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `layers`, or a group in `aes` or the mode’s `aes` names a region, group or layer the outline does not have. Given no `outline`, the map is checked when `@render_map` first draws it, and the error is raised there. |
 
 ## Examples
 
@@ -2277,7 +2289,7 @@ Legend(title=None, labels=None, no_data=True, side='right')
 
 A key beside the map: a square for each color, with its label.
 
-Pass it as `legend=` to `input_map`, `output_map`, `Map` or `Wash.build`. The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
+Pass it as `legend=` to `input_map`, `output_map`, `Map` or a wash’s `build()` (`default_wash.build()`). The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
 
 The legend shows what the map is colored with. Color the map with a `scale_*` function, `fill_color=scale_continuous(...)`, and the legend reads the palette, range and categories from those colors, at every redraw:
 
@@ -3389,15 +3401,28 @@ What you pass is laid over this wash property by property, in each state: a prop
 
 ## Parameters
 
-shape, line, text The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None.
+| Name | Type | Description | Default |
+|----|----|----|----|
+| shape | WashAestheticParam | The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None. | `MISSING` |
+| line | WashAestheticParam | Same value types as `shape`. | `MISSING` |
+| text | WashAestheticParam | Same value types as `shape`. | `MISSING` |
 
 ## Returns
 
-WashResult A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`).
+| Name | Type | Description |
+|----|----|----|
+|  | WashResult | A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`). |
 
 ## Examples
 
-> > > from shinymap import aes, default_wash wc = default_wash.glaze(shape=aes.Shape(fill_color=“aliceblue”)) wc.config.shape.base.fill_color ‘aliceblue’ wc.config.shape.select == default_wash.config.shape.select True
+``` pycon
+>>> from shinymap import aes, default_wash
+>>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+>>> wc.config.shape.base.fill_color
+'aliceblue'
+>>> wc.config.shape.select == default_wash.config.shape.select
+True
+```
 
 <!-- python/mode.Single.llms.md -->
 # mode.Single
@@ -4941,7 +4966,7 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-It takes what `@render_map` returns, `Map(...)`, or a builder from `Wash.build()` (see `__init__`).
+It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `build()`, such as `default_wash.build()` (see `__init__`).
 
 ## Examples
 

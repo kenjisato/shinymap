@@ -74,7 +74,7 @@ Population by prefecture on the square tile grid
 
 ## True shapes
 
-`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:
+`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa and Kagoshima’s Amami Islands in an inset frame. Only the outline changes:
 
 ``` python
 from shinymapjp import prefectures

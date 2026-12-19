@@ -47,6 +47,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 |------|---------|-----------------------------------|
 |      | TagList | TagList with the output container |
 
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `layers`, or a group in `aes` or the mode’s `aes` names a region, group or layer the outline does not have. Given no `outline`, the map is checked when `@render_map` first draws it, and the error is raised there. |
+
 ## Examples
 
 ``` pycon
