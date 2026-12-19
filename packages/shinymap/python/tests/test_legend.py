@@ -353,9 +353,7 @@ def test_two_different_scales_raise_with_a_legend_and_the_same_one_twice_does_no
         StillLife(two)
     output_map("_leg_two", OUTLINE, legend=Legend())
     with pytest.raises(ValueError, match="two different scale_\\* calls"):
-        _build_payload(
-            Map(fill_color=first).with_fill_color(second), settings_for("_leg_two")
-        )
+        _build_payload(Map(fill_color=first).with_fill_color(second), settings_for("_leg_two"))
     builder = Map(OUTLINE, fill_color=first).with_fill_color(scale_qualitative({"a": "x"}, ["a"]))
     assert builder._scale == first.scale
     # A plain dict over the scale keeps the scale

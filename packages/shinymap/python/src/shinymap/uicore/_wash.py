@@ -501,26 +501,27 @@ class WashResult:
         and one set to ``None`` has no look. A kind you leave out (``shape``,
         ``line``, ``text``) is kept as it is. This wash is not changed.
 
-        Parameters
-        ----------
-        shape, line, text
-            The same values as in ``Wash()``: an ``aes.ByState``, one aesthetic
-            (the base look), a dict shorthand for the base look, or None.
+        Args:
+            shape: The same values as in ``Wash()``: an ``aes.ByState``, one
+                aesthetic (the base look), a dict shorthand for the base look,
+                or None.
+            line: Same value types as ``shape``.
+            text: Same value types as ``shape``.
 
-        Returns
-        -------
-        WashResult
+        Returns:
             A new wash, with the same methods (``input_map``, ``output_map``,
-            ``render_map``, ``build``, ``swatches``).
+                ``render_map``, ``build``, ``swatches``).
 
-        Examples
-        --------
-        >>> from shinymap import aes, default_wash
-        >>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
-        >>> wc.config.shape.base.fill_color
-        'aliceblue'
-        >>> wc.config.shape.select == default_wash.config.shape.select
-        True
+        Examples:
+            ```pycon
+            >>> from shinymap import aes, default_wash
+            >>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+            >>> wc.config.shape.base.fill_color
+            'aliceblue'
+            >>> wc.config.shape.select == default_wash.config.shape.select
+            True
+
+            ```
         """
 
         def glaze_kind(current: Any, new: Any, from_dict: Callable[[dict[str, Any]], Any]) -> Any:
@@ -749,6 +750,11 @@ class WashResult:
         Returns:
             TagList with the map component
 
+        Raises:
+            ValueError: ``tooltips``, ``value``, ``layers``, the mode's
+                ``selected`` or a group in ``aes`` names a region, group or
+                layer the outline does not have.
+
         Examples:
             ```pycon
             >>> from shinymap import Outline, input_map
@@ -846,6 +852,12 @@ class WashResult:
 
         Returns:
             TagList with the output container
+
+        Raises:
+            ValueError: ``tooltips``, ``layers``, or a group in ``aes`` or the
+                mode's ``aes`` names a region, group or layer the outline does
+                not have. Given no ``outline``, the map is checked when
+                ``@render_map`` first draws it, and the error is raised there.
 
         Examples:
             ```pycon

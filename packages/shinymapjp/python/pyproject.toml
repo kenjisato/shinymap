@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shinymapjp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Japan prefecture and municipality maps for shinymap."
 readme = "README.md"
 authors = [{name = "shinymap contributors"}]
@@ -16,7 +16,7 @@ license-files = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-  "shinymap>=0.4"
+  "shinymap>=0.5"
 ]
 keywords = ["shiny", "shinymap", "japan", "prefectures", "municipalities", "maps"]
 classifiers = [

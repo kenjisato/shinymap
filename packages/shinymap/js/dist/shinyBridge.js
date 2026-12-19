@@ -22,7 +22,8 @@ import { snakeToCamelDeep } from "./utils/caseConvert";
  */
 function registerPageKeyBinding() {
     const shiny = window.Shiny;
-    const $ = window.jQuery;
+    const $ = window
+        .jQuery;
     if (!(shiny === null || shiny === void 0 ? void 0 : shiny.InputBinding) || !shiny.inputBindings || !$)
         return;
     const binding = Object.assign(new shiny.InputBinding(), {

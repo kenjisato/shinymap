@@ -177,9 +177,7 @@ def _state(obj: Any) -> Any:
     else:
         slots = [s for c in type(obj).__mro__ for s in getattr(c, "__slots__", ())]
         if not slots and not hasattr(obj, "__dict__"):
-            raise TypeError(
-                f"output_map() settings cannot hold a {type(obj).__name__}: {obj!r}"
-            )
+            raise TypeError(f"output_map() settings cannot hold a {type(obj).__name__}: {obj!r}")
         state = {s: getattr(obj, s) for s in slots if hasattr(obj, s)}
         state.update(getattr(obj, "__dict__", {}))
     return [f"{type(obj).__module__}.{type(obj).__qualname__}", state]

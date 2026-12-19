@@ -6,8 +6,8 @@ one function per map style:
 - `tile_grid()`: one equal cell per prefecture, placed roughly where it is, with
   Hokkaido, Honshu, Shikoku, Kyushu and Okinawa apart. Squares or hexagons; labels in
   Japanese, English or none.
-- `prefectures()`: the prefectures at their true shapes, with Okinawa in an inset
-  frame (shinymap's `japan` sample map). `prefectures(pref, source="n03")` gives them
+- `prefectures()`: the prefectures at their true shapes, with Okinawa and Kagoshima's
+  Amami Islands in an inset frame (shinymap's `japan` sample map). `prefectures(pref, source="n03")` gives them
   from the municipality data instead: the same coordinates and borders as
   `municipalities(pref)`, so one view fits both and the prefecture lines can be drawn
   over a municipality map.

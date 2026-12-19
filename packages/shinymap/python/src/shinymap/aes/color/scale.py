@@ -136,9 +136,7 @@ def scale_sequential(
         else:
             fills[region_id] = _along(palette, count / max_count)
 
-    return _ScaleColors(
-        fills, _Scale("sequential", tuple(palette), vmax=float(max_count))
-    )
+    return _ScaleColors(fills, _Scale("sequential", tuple(palette), vmax=float(max_count)))
 
 
 def scale_continuous(
