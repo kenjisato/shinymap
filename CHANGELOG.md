@@ -35,7 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   still drawn and those names are ignored. To pass only the map's regions:
   `{k: v for k, v in data.items() if k in outline.regions}` (#169).
 
-- `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
+- `shinymapjp` 0.2.0 (requires shinymap 0.5.0 or later) adds two maps.
+  `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
   several as one map, keyed by 5-digit 地方公共団体コード, from 国土数値情報 N03 2026
   (CC BY 4.0; show the credit line in `outline.metadata["credit"]`). `wards=` matches
   e-Stat's levels (designated cities by ward or whole, Tokyo's 23 wards as 特別区部), and
