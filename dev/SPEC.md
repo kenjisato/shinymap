@@ -408,9 +408,9 @@ resolves the map through the same functions as `@render_map`
 `_resolve_map_aes` for the look), so the picture matches the browser. Geometry rules:
 the outline given to `Map()` wins over `output_map()`'s; layers merge key by key
 (outline's own, then `output_map(layers=)`, then `Map(layers=)`); the viewBox is
-`Map()`'s, else `output_map()`'s, else the outline's. `map_id` looks up a
-process-wide registry, as `@render_map` does: two apps in one process with the same
-output ID share one entry.
+`Map()`'s, else `output_map()`'s, else the outline's. `map_id` reads the settings
+`@render_map` would use (see "Where `output_map()`'s settings live"): in a session, that
+session's; outside a session, the latest page-scope entry for the ID.
 Without `map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
 outline. `map_id` and `wash` are exclusive, and neither applies to a
 `Wash.build()` builder, which is already resolved.
@@ -686,6 +686,31 @@ def my_map():
 4. **Consistent with Shiny patterns**: Similar to how `output_plot(width=, height=)` defines figure size in UI, not in render function
 
 Static parameters defined in `output_map()` are merged with dynamic parameters from `Map()` builders.
+
+**Where `output_map()`'s settings live** (#71; `uicore/_registry.py`): a scoped
+registry, so no session reads another's settings (before 0.5.0 one process-wide dict
+keyed by output ID leaked settings between sessions of one worker).
+- Session scope: `output_map()` runs under a real session (`@render.ui`, Express's
+  per-session run). Stored per (root session, resolved ID) in a `reactive.value`, so
+  rebuilding `output_map()` redraws the map; freed in `on_ended`.
+- Page scope: no session or a stub session (static Core UI, `app_ui(request)`, Express's
+  startup run). Stored per (resolved ID, key), key = SHA-256 of the resolved
+  ID and the settings as JSON, objects as [type, state] (same key in every worker
+  process and across restarts). Dict order is kept, because it can change the drawing
+  (`ByGroup` order decides overlaps, region order is paint order); sets are sorted. The key is
+  embedded in the container and sent back by an input binding as the hidden input
+  `.shinymap_key_<resolved ID>`, part of Shiny's `init` message; excluded from
+  bookmarks. LRU-capped per ID (`PAGE_ENTRIES_PER_ID`).
+- `settings_for(id)`: the session's own entry, else the page entry named by the key
+  (an unset key waits silently; an unknown one, evicted or from another worker, is an
+  error asking for a reload), copied into the session on first read. With no session,
+  the latest page entry.
+- Without an `output_map()` (an ID never recorded), `@render_map` draws with the default
+  settings (`Display()`, no `aes`) rather than waiting; it neither fails nor reads another
+  session's settings. User docs only say that `@render_map` fills an `output_map()`
+  (maintainer decision, 2026-12-17).
+- Remaining limit: an `app_ui(request)` whose settings vary needs the page's GET and
+  websocket on the same worker (sticky sessions, which Shiny requires anyway).
 
 **Layering `Map()` over `output_map()`**: `output_map()` records its unresolved `aes` and
 its wash. `@render_map` layers `Map(aes=...)` over that aes, state by state, then resolves

@@ -117,9 +117,9 @@ def test_fill_color_keeps_output_map_look():
         a = pic.aes("a")
         assert (a["fill_color"], a["stroke_color"], a["stroke_width"]) == ("#00ff00", "#ff0000", 3)
     finally:
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore._registry import _pop_page_settings
 
-        _static_map_params.pop("_cascade_out", None)
+        _pop_page_settings("_cascade_out")
 
 
 @pytest.mark.unit
@@ -129,9 +129,9 @@ def test_fill_color_keeps_group_look():
         pic = StillLife(Map(fill_color={"a": "#00ff00"}), map_id="_cascade_grp")
         assert pic.aes("a")["stroke_color"] == "#ff0000"
     finally:
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore._registry import _pop_page_settings
 
-        _static_map_params.pop("_cascade_grp", None)
+        _pop_page_settings("_cascade_grp")
 
 
 @pytest.mark.unit
@@ -233,9 +233,9 @@ def test_map_aes_group_wins_over_output_map_group():
         )
         assert pic.aes("a")["fill_color"] == "#0000ff"
     finally:
-        from shinymap.uicore._registry import _static_map_params
+        from shinymap.uicore._registry import _pop_page_settings
 
-        _static_map_params.pop("_cascade_layer", None)
+        _pop_page_settings("_cascade_layer")
 
 
 @pytest.mark.unit

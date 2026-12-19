@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `municipalities(pref)` and one view fits both. `pref` and `distant_islands=` work as
   in `municipalities()`. The default stays the Natural Earth map (#223).
 
+- Docs: "Switching the map" on the Maps page, and the example
+  `examples/app_switch_outline.py`: change the outline while the app runs by building
+  `output_map()` in `@render.ui` (#71).
+
 ### Changed
 
 - `swatches()` for a `Count` mode shows the same values as a legend: 0, 1, … and a
@@ -121,6 +125,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
   after `Wash.build()`, as it does for `Map()`; they used to be left out (#236).
+
+- On a server that runs several sessions in one process (such as Posit Connect or
+  Posit Cloud), a map could be drawn, once it redrew, with the settings (outline, mode,
+  colors) of whoever opened the app last. This happened when `output_map()` was built in
+  `@render.ui`, in an `app_ui` that is a function of the request, or in Shiny Express. As
+  a consequence, data one user supplied to `output_map()` (such as tooltips) could appear
+  on another user's map. Each session and each page now keeps its own `output_map()`
+  settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
+
+- A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
+  it again with new settings, such as another outline (#71).
 
 ## [0.4.1] - 2026-12-12
 

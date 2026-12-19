@@ -16,7 +16,7 @@ from shinymap.aes.color import (
 from shinymap.mode import Count, Cycle, Display, Multiple, Single
 from shinymap.outline import Outline, load_sample
 from shinymap.svg import Rect, Text
-from shinymap.uicore._registry import _static_map_params
+from shinymap.uicore._registry import _page, settings_for
 from shinymap.uicore._render_map import _build_payload
 
 OUTLINE = Outline.from_dict(
@@ -34,8 +34,8 @@ JAPAN = load_sample("japan")
 @pytest.fixture(autouse=True)
 def _clear_registry():
     yield
-    for key in [k for k in _static_map_params if k.startswith("_leg_")]:
-        del _static_map_params[key]
+    for key in [k for k in _page if k.startswith("_leg_")]:
+        del _page[key]
 
 
 def legend_ids(pic, kind):
@@ -230,7 +230,7 @@ def test_output_map_legend_reaches_the_payload_and_map_legend_replaces_it():
     first = scale_qualitative({"a": "x"}, IDS)
     second = scale_qualitative({"a": "x", "b": "y"}, IDS)
     output_map("_leg_out", OUTLINE, legend=Legend())
-    static = _static_map_params["_leg_out"]
+    static = settings_for("_leg_out")
     payload = _build_payload(Map(fill_color=first), static)
     assert set(payload["layers"]["annotation"]) == {
         "_legend_box_0",
@@ -252,7 +252,7 @@ def test_output_map_legend_reaches_the_payload_and_map_legend_replaces_it():
 @pytest.mark.unit
 def test_output_map_legend_follows_each_redraw():
     output_map("_leg_redraw", OUTLINE, legend=Legend(title="Value"))
-    static = _static_map_params["_leg_redraw"]
+    static = settings_for("_leg_redraw")
 
     def drawn(colors):
         payload = _build_payload(Map(fill_color=colors), static)
@@ -281,7 +281,7 @@ def test_stilllife_follows_output_map_legend():
 def test_maps_without_a_legend_are_unchanged():
     colors = scale_qualitative({"a": "x"}, IDS)
     output_map("_leg_none", OUTLINE)
-    payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_none"])
+    payload = _build_payload(Map(fill_color=colors), settings_for("_leg_none"))
     assert not any(r.startswith("_legend") for r in payload["regions"])
     assert "layers" not in payload
     assert payload["view_box"] == "0.0 0.0 30.0 10.0"
@@ -354,7 +354,7 @@ def test_two_different_scales_raise_with_a_legend_and_the_same_one_twice_does_no
     output_map("_leg_two", OUTLINE, legend=Legend())
     with pytest.raises(ValueError, match="two different scale_\\* calls"):
         _build_payload(
-            Map(fill_color=first).with_fill_color(second), _static_map_params["_leg_two"]
+            Map(fill_color=first).with_fill_color(second), settings_for("_leg_two")
         )
     builder = Map(OUTLINE, fill_color=first).with_fill_color(scale_qualitative({"a": "x"}, ["a"]))
     assert builder._scale == first.scale
@@ -372,7 +372,7 @@ def test_two_different_scales_without_a_legend_draw_as_before():
         pic = StillLife(Map(OUTLINE, fill_color=first).with_fill_color(second))
         output_map("_leg_two_none", OUTLINE)
         payload = _build_payload(
-            Map(fill_color=first).with_fill_color(second), _static_map_params["_leg_two_none"]
+            Map(fill_color=first).with_fill_color(second), settings_for("_leg_two_none")
         )
     assert [pic.aes(r)["fill_color"] for r in IDS] == [first["a"], second["b"], second["c"]]
     assert not any(r.startswith("_legend") for r in payload["regions"])
@@ -388,7 +388,7 @@ def test_legend_ids_never_collide_with_the_outlines():
         warnings.simplefilter("error")
         pic = StillLife(Map(taken, fill_color=colors, legend=Legend(title="Kind")))
         output_map("_leg_taken", taken, legend=Legend(title="Kind"))
-        payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_taken"])
+        payload = _build_payload(Map(fill_color=colors), settings_for("_leg_taken"))
     for regions in (pic._outline.regions, payload["regions"]):
         added = set(regions) - {"a", "_legend_x", "__legend_y"}
         assert "___legend_box_0" in added and "___legend_title" in added
@@ -407,7 +407,7 @@ def test_outline_with_legend_ids_draws_as_before_without_a_legend():
         warnings.simplefilter("error")
         pic = StillLife(Map(taken, fill_color=colors))
         output_map("_leg_taken_none", taken)
-        payload = _build_payload(Map(fill_color=colors), _static_map_params["_leg_taken_none"])
+        payload = _build_payload(Map(fill_color=colors), settings_for("_leg_taken_none"))
     assert set(pic._outline.regions) == set(payload["regions"]) == {"a", "_legend_x"}
     assert pic.aes("a")["fill_color"] == colors["a"]
 
