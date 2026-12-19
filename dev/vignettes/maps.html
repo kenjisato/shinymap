@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-b54bc88b44f8c20da473aad9a286dde8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -179,6 +179,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#names" id="toc-names" class="nav-link" data-scroll-target="#names">Names</a></li>
   <li><a href="#frames-around-alaska-hawaii-and-okinawa" id="toc-frames-around-alaska-hawaii-and-okinawa" class="nav-link" data-scroll-target="#frames-around-alaska-hawaii-and-okinawa">Frames around Alaska, Hawaii and Okinawa</a></li>
   <li><a href="#switching-the-map" id="toc-switching-the-map" class="nav-link" data-scroll-target="#switching-the-map">Switching the map</a></li>
+  <li><a href="#switching-the-mode" id="toc-switching-the-mode" class="nav-link" data-scroll-target="#switching-the-mode">Switching the mode</a></li>
   <li><a href="#sources-and-limits" id="toc-sources-and-limits" class="nav-link" data-scroll-target="#sources-and-limits">Sources and limits</a></li>
   </ul></li>
   <li><a href="#your-own-map" id="toc-your-own-map" class="nav-link" data-scroll-target="#your-own-map">Your own map</a>
@@ -296,8 +297,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="switching-the-map" class="level3">
 <h3 class="anchored" data-anchor-id="switching-the-map">Switching the map</h3>
-<p>The outline and the mode are part of <code>output_map()</code>, on the UI side. To change them while the app runs, build <code>output_map()</code> in <code>@render.ui</code> and place it with <code>ui.output_ui()</code>, which holds UI that the server builds. The map redraws each time <code>@render.ui</code> runs.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, render, ui</span>
+<p>To change the map while the app runs, keep <code>output_map()</code> in the UI without an outline and return the chosen outline in <code>Map()</code> from <code>@render_map</code>. The map redraws with each choice, and clicks report the IDs of the map on screen.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Display</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> load_sample</span>
@@ -307,25 +308,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fluid(</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    ui.input_radio_buttons(<span class="st">"which"</span>, <span class="st">"Map"</span>, {<span class="st">"japan"</span>: <span class="st">"Japan"</span>, <span class="st">"us_states"</span>: <span class="st">"US states"</span>}),</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    ui.output_ui(<span class="st">"map_slot"</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    output_map(<span class="st">"result"</span>, mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>)),</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.ui</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> map_slot():</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> output_map(<span class="st">"result"</span>, OUTLINES[<span class="bu">input</span>.which()], mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>))</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> result():</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        outline <span class="op">=</span> OUTLINES[<span class="bu">input</span>.which()]</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        fill <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> HIGHLIGHT.items() <span class="cf">if</span> k <span class="kw">in</span> outline.regions}</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>fill)</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The data passed to <code>Map()</code> follows the chosen map. Pick it by the same input, or, as here, keep only the regions the map has before passing it.</p>
-<p>Each session keeps the map it chose, also on a server that runs many sessions in one process. To change only colors or values, keep <code>output_map()</code> where it is and return a different <code>Map()</code> from <code>@render_map</code>. The full app is <code>examples/app_switch_outline.py</code>.</p>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> result():</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        outline <span class="op">=</span> OUTLINES[<span class="bu">input</span>.which()]</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        fill <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> HIGHLIGHT.items() <span class="cf">if</span> k <span class="kw">in</span> outline.regions}</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(outline, tooltips<span class="op">=</span>outline.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>], fill_color<span class="op">=</span>fill)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The outline given to <code>Map()</code> wins over one given to <code>output_map()</code>. The tooltips and the data follow the chosen map: pick them by the same input, or, as here, keep only the regions the map has. Each session keeps the map it chose. The full app is <code>examples/app_switch_outline.py</code>.</p>
+</section>
+<section id="switching-the-mode" class="level3">
+<h3 class="anchored" data-anchor-id="switching-the-mode">Switching the mode</h3>
+<p>The mode is the kind of input, as <code>ui.input_select()</code> and <code>ui.input_radio_buttons()</code> are different inputs in Shiny. To change it while the app runs, build the map in <code>@render.ui</code> and place it with <code>ui.output_ui()</code>, which holds UI that the server builds:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fluid(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    ui.input_radio_buttons(<span class="st">"how"</span>, <span class="st">"Pick"</span>, {<span class="st">"single"</span>: <span class="st">"One"</span>, <span class="st">"multiple"</span>: <span class="st">"Several"</span>}),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    ui.output_ui(<span class="st">"map_slot"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.ui</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> map_slot():</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> input_map(<span class="st">"pick"</span>, load_sample(<span class="st">"japan"</span>), mode<span class="op">=</span><span class="bu">input</span>.how())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The map is built anew each time, so the regions picked so far are cleared.</p>
 </section>
 <section id="sources-and-limits" class="level3">
 <h3 class="anchored" data-anchor-id="sources-and-limits">Sources and limits</h3>
@@ -348,38 +359,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Export as SVG with the option <code>id-field=code</code>. Each shape’s <code>id</code> is then that property.</li>
 </ol>
 <p>The same steps on the command line (<code>npm install -g mapshaper</code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-proj</span> +proj=eqearth <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-simplify</span> 10% keep-shapes <span class="dt">\</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-clean</span> <span class="dt">\</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-proj</span> +proj=eqearth <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-simplify</span> 10% keep-shapes <span class="dt">\</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-clean</span> <span class="dt">\</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then load the SVG and use it like any outline:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> Outline</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> Outline.from_svg(<span class="st">"regions.svg"</span>)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> Outline</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> Outline.from_svg(<span class="st">"regions.svg"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Region IDs are the <code>id</code> of each SVG element, so the property you choose must be unique per region.</p>
 <section id="duplicate-id-error" class="level3">
 <h3 class="anchored" data-anchor-id="duplicate-id-error">Duplicate id error</h3>
 <p>If a region is made of several features (an island chain, say) they all get the same <code>id</code>, and <code>Outline.from_svg()</code> stops:</p>
 <pre class="text"><code>ValueError: Duplicate id 'BBB' in SVG file regions.svg</code></pre>
 <p>Merge the features that share an ID before exporting, by dissolving on the ID field:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="dt">\</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-proj</span> +proj=eqearth <span class="dt">\</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-simplify</span> 10% keep-shapes <span class="dt">\</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-clean</span> <span class="dt">\</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-dissolve</span> code <span class="dt">\</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-proj</span> +proj=eqearth <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-simplify</span> 10% keep-shapes <span class="dt">\</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-clean</span> <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-dissolve</span> code <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>In the browser, run <code>-dissolve code</code> in the console before exporting.</p>
 </section>
 <section id="features-without-an-id" class="level3">
 <h3 class="anchored" data-anchor-id="features-without-an-id">Features without an ID</h3>
 <p>An SVG element with no <code>id</code> is not an error: <code>Outline.from_svg()</code> gives it an automatic id such as <code>path_1</code> (auto ids skip any id the SVG already uses, so they never collide with yours). mapshaper leaves out <code>id</code> when the ID field is an empty string, and writes the text <code>undefined</code> when the feature does not have the field at all. Either way the region gets an id you did not choose, so fill or drop those features before exporting:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># give them a value ...</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="at">-each</span> <span class="st">'if (!code) code = "unknown"'</span> <span class="at">-o</span> regions.svg id-field=code</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ... or drop them</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="at">-filter</span> <span class="st">'!!code'</span> <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># give them a value ...</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="at">-each</span> <span class="st">'if (!code) code = "unknown"'</span> <span class="at">-o</span> regions.svg id-field=code</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ... or drop them</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">mapshaper</span> regions.geojson <span class="at">-filter</span> <span class="st">'!!code'</span> <span class="at">-o</span> regions.svg id-field=code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Several features filled with the same value trip the duplicate id error above, so give each its own value or dissolve them.</p>
 
 
