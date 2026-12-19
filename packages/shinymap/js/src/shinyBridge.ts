@@ -65,8 +65,16 @@ declare global {
  * outside bootstrap(), so it exists before Shiny binds the page's inputs.
  */
 function registerPageKeyBinding(): void {
-  const shiny = (window as unknown as { Shiny?: { InputBinding?: new () => object; inputBindings?: { register: (b: object, name: string) => void } } }).Shiny;
-  const $ = (window as unknown as { jQuery?: (x: unknown) => { find: (sel: string) => unknown } }).jQuery;
+  const shiny = (
+    window as unknown as {
+      Shiny?: {
+        InputBinding?: new () => object;
+        inputBindings?: { register: (b: object, name: string) => void };
+      };
+    }
+  ).Shiny;
+  const $ = (window as unknown as { jQuery?: (x: unknown) => { find: (sel: string) => unknown } })
+    .jQuery;
   if (!shiny?.InputBinding || !shiny.inputBindings || !$) return;
   const binding = Object.assign(new shiny.InputBinding(), {
     find: (scope: unknown) => $(scope).find(".shinymap-page-key"),

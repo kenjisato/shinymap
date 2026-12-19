@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Legend`: a key beside the map, given as `legend=` to `input_map`, `output_map`,
-  `Map` or `Wash.build`. `Legend()` shows what the map is colored with: for colors
+  `Map` or a wash's `build()` (`default_wash.build()`). `Legend()` shows what the map is colored with: for colors
   from a `scale_*` function given to `fill_color=`, a strip of the palette with value
   labels, or one square per category, plus a "no data" square. Given once to
   `output_map`, it follows every `@render_map` redraw. `labels=` sets your own
@@ -30,14 +30,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The docs site publishes `sitemap.xml`. The dev docs (`/dev/`) ask search engines not
   to index them, so search results lead to the release docs.
 
-- `StillLife(Map(...))` and `Wash.build()` warn when `value=`, `fill_color=`,
+- `StillLife(Map(...))` and a wash's `build()` (`default_wash.build()`) warn when `value=`, `fill_color=`,
   `tooltips=`, `aes=` or `layers=` name regions the map does not have. The picture is
   still drawn and those names are ignored. To pass only the map's regions:
   `{k: v for k, v in data.items() if k in outline.regions}`. A `Map(...)` returned
   from `@render_map` warns the same way, as `@render_map "id"`, in the app's console
   (#169).
 
-- `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
+- `shinymapjp` 0.2.0 (requires shinymap 0.5.0 or later) adds two maps.
+  `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
   several as one map, keyed by 5-digit 地方公共団体コード, from 国土数値情報 N03 2026
   (CC BY 4.0; show the credit line in `outline.metadata["credit"]`). `wards=` matches
   e-Stat's levels (designated cities by ward or whole, Tokyo's 23 wards as 特別区部), and
@@ -55,6 +56,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mode" shows building the map in `@render.ui` (#71, #254).
 
 ### Changed
+
+- The `japan` sample map (and `shinymapjp.prefectures()`) puts Okinawa's inset at the
+  lower right, where its frame ends at the right edge of Hokkaido. Okinawa (`"47"`) and
+  its inset frame have new coordinates, and the view box is 1 unit wider, so a
+  `view_box=` or an annotation placed over Okinawa needs new numbers (#116).
 
 - `swatches()` for a `Count` mode shows the same values as a legend: 0, 1, … and a
   last column "≥ k" from which every count looks the same, where k is `max_count` or
@@ -128,14 +134,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lies below the midpoint; it used to get the low color, unlike the legend (#124).
 
 - `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
-  after `Wash.build()`, as it does for `Map()`; they used to be left out (#236).
+  after a wash's `build()`, as it does for `Map()`; they used to be left out (#236).
 
 - On a server that runs several sessions in one process (such as Posit Connect or
   Posit Cloud), a map could be drawn, once it redrew, with the settings (outline, mode,
   colors) of whoever opened the app last. This happened when `output_map()` was built in
-  `@render.ui`, in an `app_ui` that is a function of the request, or in Shiny Express. As
-  a consequence, data one user supplied to `output_map()` (such as tooltips) could appear
-  on another user's map. Each session and each page now keeps its own `output_map()`
+  `@render.ui` or in an `app_ui` that is a function of the request. As a consequence,
+  data one user supplied to `output_map()` (such as tooltips) could appear on another
+  user's map. Each session and each page now keeps its own `output_map()`
   settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
 
 - A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
