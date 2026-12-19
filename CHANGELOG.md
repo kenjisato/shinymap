@@ -33,7 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `StillLife(Map(...))` and `Wash.build()` warn when `value=`, `fill_color=`,
   `tooltips=`, `aes=` or `layers=` name regions the map does not have. The picture is
   still drawn and those names are ignored. To pass only the map's regions:
-  `{k: v for k, v in data.items() if k in outline.regions}` (#169).
+  `{k: v for k, v in data.items() if k in outline.regions}`. A `Map(...)` returned
+  from `@render_map` warns the same way, as `@render_map "id"`, in the app's console
+  (#169).
 
 - `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
   several as one map, keyed by 5-digit 地方公共団体コード, from 国土数値情報 N03 2026
@@ -80,8 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   have. Before, the name was ignored, so a typo went unnoticed. The message names the
   map, the argument and the unknown names: fix the spelling, or leave out the names the
   map does not have (`outline.regions` lists its region IDs, `outline.groups()` its
-  group names). With `output_map(id)` given no outline, the check happens when the map
-  is first drawn (#169).
+  group names). With `output_map(id)` given no outline, the check happens when
+  `@render_map` (or `StillLife(map_id=)`) first draws the map, and the error is raised
+  there (#169).
 
 - `shinymap.kit.glaze` is renamed to `shinymap.kit.trace`, with the same arguments: it
   adds regions to an outline, like tracing extra lines onto a drawing. The old name

@@ -230,3 +230,45 @@ def _warn_unknown_names(
         warnings.warn(
             "\n".join(f"{where}: {p}" for p in problems), UserWarning, stacklevel=stacklevel
         )
+
+
+def _check_map_names(
+    builder: Any,
+    static: Mapping[str, Any],
+    outline: Any,
+    *,
+    map_id: str | None,
+    drawn_by: str,
+    stacklevel: int = 4,
+) -> None:
+    """Check the names a drawn ``Map()`` gives, in ``@render_map`` and ``StillLife`` (#169).
+
+    Names from an ``output_map()`` given no outline are fixed at startup but
+    meet the outline only now: they raise. ``Map()``'s own names arrive with each
+    draw: they warn, and the map ignores them. ``drawn_by`` names the drawer in
+    the warning, e.g. ``'@render_map "pop"'``.
+    """
+    if map_id is not None and static and "outline" not in static:
+        _raise_unknown_names(
+            outline,
+            f'output_map("{map_id}")',
+            _name_checks(
+                tooltips=static.get("tooltips"),
+                aes=static.get("user_aes"),
+                layers=static.get("layers"),
+                mode=static.get("mode"),
+            ),
+        )
+    _warn_unknown_names(
+        outline,
+        drawn_by,
+        _name_checks(
+            value=builder._value,
+            tooltips=builder._tooltips,
+            fill_color=builder._fill_color,
+            aes=builder._aes,
+            layers=builder._layers,
+            arg=lambda s: f"Map({s})",
+        ),
+        stacklevel=stacklevel,
+    )

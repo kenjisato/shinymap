@@ -17,7 +17,7 @@ from .._legend import apply_legend
 from ..payload import build_aes_payload
 from ..types import MapBuilder
 from ._registry import settings_for
-from ._util import _normalize_outline
+from ._util import _check_map_names, _normalize_outline
 from ._wash import layer_user_aes
 
 
@@ -74,13 +74,23 @@ def _resolve_map_legend(builder: MapBuilder, static_params: Mapping[str, Any]) -
 def _build_payload(
     builder: MapBuilder,
     static_params: dict[str, Any],
+    output_id: str | None = None,
 ) -> dict[str, Any]:
     """Build the final payload dict for JavaScript.
 
     Handles merging of builder params with static params from output_map(),
-    and converts all objects to dicts.
+    and converts all objects to dicts. With ``output_id`` (as ``@render_map``
+    passes it), the names the map is given are checked against its outline (#169).
     """
     outline, view_box = _resolve_map_geometry(builder, static_params)
+    if output_id is not None and outline is not None:
+        _check_map_names(
+            builder,
+            static_params,
+            outline,
+            map_id=output_id,
+            drawn_by=f'@render_map "{output_id}"',
+        )
 
     # Merge aes (see _resolve_map_aes); without an outline it cannot be resolved yet
     merged_aes: Any = None
@@ -220,7 +230,7 @@ def _render_map(fn=None):
             static_params = settings_for(output_id) or {}
 
             # Build payload with merged params
-            payload_dict = _build_payload(builder, static_params)
+            payload_dict = _build_payload(builder, static_params, output_id)
 
             # Add mode to payload (convert to dict here)
             # Default to Display() if mode not in static_params (can happen when
