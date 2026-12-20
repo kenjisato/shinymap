@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>kit.glaze – shinymap</title>
+<title>legend – shinymap</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -172,10 +172,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap.kit.glaze" id="toc-shinymap.kit.glaze" class="nav-link active" data-scroll-target="#shinymap.kit.glaze">kit.glaze</a>
+  <li><a href="#shinymap.Legend" id="toc-shinymap.Legend" class="nav-link active" data-scroll-target="#shinymap.Legend">Legend</a>
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
-  <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#raises" id="toc-raises" class="nav-link" data-scroll-target="#raises">Raises</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
@@ -187,19 +187,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<section id="shinymap.kit.glaze" class="level1">
-<h1>kit.glaze</h1>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>kit.glaze(outline, regions, as_underlay<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Add regions as overlay (default) or underlay to an existing outline.</p>
-<p>Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.</p>
+<section id="shinymap.Legend" class="level1">
+<h1>Legend</h1>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Legend(title<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span><span class="va">None</span>, no_data<span class="op">=</span><span class="va">True</span>, side<span class="op">=</span><span class="st">'right'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A key beside the map: a square for each color, with its label.</p>
+<p>Pass it as <code>legend=</code> to <code>input_map</code>, <code>output_map</code>, <code>Map</code> or a wash’s <code>build()</code> (<code>default_wash.build()</code>). The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.</p>
+<p>The legend shows what the map is colored with. Color the map with a <code>scale_*</code> function, <code>fill_color=scale_continuous(...)</code>, and the legend reads the palette, range and categories from those colors, at every redraw:</p>
+<ul>
+<li><code>scale_continuous</code>, <code>scale_sequential</code>: a strip of the palette, low at the bottom (on the left with <code>side="bottom"</code>), with the values at its ends and a few round values between.</li>
+<li><code>scale_diverging</code>: the same strip from the low color through the middle color to the high color, with the midpoint labeled.</li>
+<li><code>scale_qualitative</code>: one square per category, sorted by name, as <code>scale_qualitative</code> assigns the colors.</li>
+</ul>
+<p>When some region has no value or category, a separate “no data” square shows its color.</p>
+<p>When the map has no <code>scale_*</code> colors, <code>Legend()</code> shows what a click does on an input map instead: one square per value the mode can take, each drawn as a region with that value. For <code>Cycle(n=3)</code>: 0, 1, 2. For <code>Count</code>: 0, 1, … up to the last look, labeled “≥ k” because every higher count looks the same. For <code>"single"</code> and <code>"multiple"</code>: not selected, selected. On <code>output_map</code> it needs a <code>Display(aes=aes.Indexed(...))</code> mode, and shows each of its looks.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 12%">
-<col style="width: 18%">
-<col style="width: 57%">
-<col style="width: 11%">
+<col style="width: 2%">
+<col style="width: 7%">
+<col style="width: 87%">
+<col style="width: 2%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -211,33 +219,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>outline</td>
-<td>Outline</td>
-<td>Base outline to add regions to</td>
-<td><em>required</em></td>
+<td>title</td>
+<td>str | None</td>
+<td>A line above the legend.</td>
+<td><code>None</code></td>
 </tr>
 <tr class="even">
-<td>regions</td>
-<td>Regions | Outline</td>
-<td>Regions to add (Regions dict or Outline object)</td>
-<td><em>required</em></td>
+<td>labels</td>
+<td>LegendLabels | None</td>
+<td>Your own labels. For a strip, <code>{value: text}</code>: the labels go at those values in place of the default ones, for example <code>{6: "1M", 7: "10M"}</code> when the colors come from the log of the values. For categories, <code>{category: text}</code>: a name to show for a category. For a mode, a list of names for the values in order, e.g.&nbsp;<code>["never", "want to", "been"]</code> for <code>Cycle(n=3)</code>.</td>
+<td><code>None</code></td>
 </tr>
 <tr class="odd">
-<td>as_underlay</td>
+<td>no_data</td>
 <td>bool</td>
-<td>If True, add as underlay; if False (default), add as overlay</td>
-<td><code>False</code></td>
+<td>Show the “no data” square when some region has no value.</td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
+<td>side</td>
+<td>Literal['right', 'bottom']</td>
+<td>Where the legend goes: <code>"right"</code> of the map, or <code>"bottom"</code>.</td>
+<td><code>'right'</code></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="returns" class="level2 doc-section doc-section-returns">
-<h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
+<section id="raises" class="level2 doc-section doc-section-raises">
+<h2 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 13%">
-<col style="width: 75%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 92%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -249,26 +263,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td></td>
-<td>Outline</td>
-<td>New Outline with regions merged and layer assigned</td>
+<td>ValueError</td>
+<td>If <code>side</code> is neither <code>"right"</code> nor <code>"bottom"</code>. When the map is drawn: if it has neither colors from a <code>scale_*</code> function nor a mode with looks to show (<code>Display</code> without <code>aes.Indexed</code>), or <code>labels</code> does not fit what it shows.</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="examples" class="level2 doc-section doc-section-examples">
 <h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Outline, Regions</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.svg <span class="im">import</span> Text</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.kit <span class="im">import</span> glaze</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Add labels as overlay (default)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> Outline.from_svg(<span class="st">"map.svg"</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> Regions({<span class="st">"_note"</span>: [Text(x<span class="op">=</span><span class="dv">50</span>, y<span class="op">=</span><span class="dv">50</span>, text<span class="op">=</span><span class="st">"Note"</span>)]})</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>annotated <span class="op">=</span> glaze(outline, labels)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Add background as underlay</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>background <span class="op">=</span> Regions({<span class="st">"_bg"</span>: [...]})</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>with_bg <span class="op">=</span> glaze(outline, background, as_underlay<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Legend, Map, Outline, StillLife
+&gt;&gt;&gt; from shinymap.aes.color import scale_continuous
+&gt;&gt;&gt; outline = Outline.from_dict({
+...     "a": "M 0 0 L 10 0 L 10 10 Z",
+...     "b": "M 0 0 L 0 10 L 10 10 Z",
+... })
+&gt;&gt;&gt; colors = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b"])
+&gt;&gt;&gt; pic = StillLife(Map(outline, fill_color=colors, legend=Legend(title="Rate")))
+&gt;&gt;&gt; pic.aes("_legend_box_0")["fill_color"] == colors["b"]  # top square: the highest
+True
+
+A key for a Cycle input:
+
+&gt;&gt;&gt; from shinymap import aes, input_map
+&gt;&gt;&gt; from shinymap.mode import Cycle
+&gt;&gt;&gt; mode = Cycle(n=3, aes=aes.Indexed(fill_color=["white", "gold", "tomato"]))
+&gt;&gt;&gt; _ = input_map("plan", outline, mode, legend=Legend(labels=["never", "want to", "been"]))
+</code></pre>
 
 
 </section>
@@ -348,7 +368,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/kenjisato\.github\.io\/shinymap\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

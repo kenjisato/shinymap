@@ -1,7 +1,7 @@
 <!-- index.llms.md -->
 # shinymap
 
-Interactive SVG map components for Shiny for Python.
+Clickable shapes as Shiny for Python inputs and outputs.
 
 ![Hexagon grid with one hexagon highlighted in blue](images/generated/single.svg)
 
@@ -101,7 +101,7 @@ Tutorials and practical examples for common use cases.
 - [Aesthetics](../vignettes/aesthetics.llms.md) - States, groups, precedence and color scales
 - [Layers and Lines](../vignettes/layers.llms.md) - Drawing order, backgrounds, borders and lines
 - [Maps](../vignettes/maps.llms.md) - Sample maps, and making a map from your own boundary data
-- [Japan Prefecture Maps](../vignettes/japan.llms.md) - Prefectures as a tile grid or at true shapes, from `shinymapjp`
+- [Japan Maps](../vignettes/japan.llms.md) - Prefectures as a tile grid or at true shapes, and municipalities, from `shinymapjp`
 
 ## Use Cases
 
@@ -450,6 +450,14 @@ rates = {"r0": 12.5, "r1": 48.0, "r2": None}  # r2 and regions not listed: no da
 colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ```
 
+Both return colors only for the regions in `region_ids`. When you pass your own data to `value=` or `fill_color=`, keep only the map’s regions, for example national data on a map of one region:
+
+``` python
+data = {k: v for k, v in data.items() if k in outline.regions}
+```
+
+Otherwise the map leaves out the names it does not have, and `StillLife` warns about them.
+
 ![Hexagons in light to dark blue](../images/generated/scale-sequential.svg)
 
 `scale_sequential`: counts
@@ -465,6 +473,67 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ![Hexagons in blue, green and orange](../images/generated/scale-qualitative.svg)
 
 `scale_qualitative`: categories
+
+## Legends
+
+A map colored by value needs a key. Pass `legend=Legend()` to `output_map`: the drawing grows to the right of the map and the key sits there, outside the map, so it never covers a region or an inset frame. The legend shows what the map is colored with: it reads the palette, the range and the categories from the colors of a `scale_*` function given to `fill_color=`, so you do not type them again, and its squares are drawn the way the map draws a region of that color. Each time the map is redrawn with new colors, the legend changes with them.
+
+``` python
+from shinymap import Legend, Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+
+output_map("result", outline, legend=Legend(title="Rate (%)"))
+
+@render_map
+def result():
+    colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+    return Map(fill_color=colors)
+```
+
+A map colored with a plain dict of colors has no scale to show: make the colors with a `scale_*` function. Use one `scale_*` call for all the regions: a legend shows one scale, so a map with a legend and colors from two different calls raises an error.
+
+For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest color at the bottom to the highest at the top. Its labels are the values at both ends and a few round values between. A gray “no data” square appears when some region has no value; `no_data=False` leaves it out. For `scale_diverging`, the strip runs from the low color through the middle color to the high color, and the midpoint is labeled.
+
+To show your own labels, give `labels=` a dict from value to text; each label sits at its value on the strip. This is the way to label colors made from transformed data: for colors from `math.log10(population)`, write `labels={6: "1M", 7: "10M"}`. `side="bottom"` puts the legend below the map, with the strip running from left to right:
+
+``` python
+Legend(title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
+```
+
+![Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data](../images/generated/legend-continuous.svg)
+
+`Legend(title="Rate (%)")`
+
+![The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all](../images/generated/legend-continuous-labels.svg)
+
+`Legend(labels={...}, side="bottom")`
+
+For `scale_qualitative`, the legend has one square per category, in the order the categories got their colors, which is alphabetical. To show a category under another name, give `labels={"A": "Party A"}`:
+
+``` python
+parties = scale_qualitative(party_of_region, region_ids)
+Map(fill_color=parties, legend=Legend(title="Party"))
+```
+
+![Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data](../images/generated/legend-qualitative.svg)
+
+`Legend(title="Party")`
+
+On an input map, which has no `fill_color=`, `Legend()` shows what a click does. It draws one square per value the mode can take, each looking like a region with that value. For `Cycle(n=3)` the values are 0, 1 and 2. `labels=` gives them names, in order:
+
+``` python
+mode = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+input_map("visited", outline, mode,
+          legend=Legend(title="Visited?", labels=["never", "want to", "been"]))
+```
+
+![Hexagons in white, gold and tomato red; on the right, a legend titled Visited? with a white square labeled never, a gold one labeled want to and a red one labeled been](../images/generated/legend-cycle.svg)
+
+A Cycle input with its legend
+
+For a `Count` input, the last square reads “≥ 3” when every count from 3 on looks the same. For `"single"` and `"multiple"` the squares are “not selected” and “selected”. On an `output_map` with `mode=Display(aes=aes.Indexed(...))` and no `scale_*` colors, `Legend()` shows each look of the list. A map with neither raises an error saying to use a `scale_*` function or an `aes.Indexed`. The legend is not clickable, and its squares never appear in `input.<id>()`.
+
+The legend’s size follows the map’s, so the same call gives the same proportions on a map of a city and on a map of the world. Long labels make the added area wider. Its squares and labels are part of the drawing, named `_legend_box_0`, `_legend_label_0` and so on (with more `_` in front if your outline already uses such IDs, so yours stay as they are).
 
 ## Bundled palettes
 
@@ -548,9 +617,53 @@ Choose `input_map` when the colors are fixed and choosing is the point; choose `
 
 - `input_map(..., aes=...)` and `output_map(..., aes=...)` set the look when the page is built.
 - `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`’s look each time it renders. Properties it does not set are kept.
-- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+- A wash sets the look of every map made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`). See the next section.
 
 The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and friends are its methods.
+
+## Your own wash
+
+To give every map in an app the same look, make a wash once and use its methods. There are two ways to start.
+
+`default_wash.glaze(...)` starts from the default look and changes only what you pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else. Selected and hovered regions keep the default look unless you set `select=` or `hover=`:
+
+``` python
+from shinymap import aes, default_wash
+
+wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+wc.input_map("region", outline, mode="single")
+```
+
+`Wash(...)` starts blank: only what you set has a look. If you leave out `select=`, a selected region looks like the others; if you leave out `hover=`, nothing changes on hover. Set every state you want to see:
+
+``` python
+from shinymap import Wash, aes
+
+wc = Wash(
+    shape=aes.ByState(
+        base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+        select=aes.Shape(fill_color="lightskyblue"),
+        hover=aes.Shape(stroke_color="black", stroke_width=2),
+    ),
+)
+```
+
+To check a wash before you use it, draw its swatches with `wc.swatches()` (see [Check a look before you use it](#check-a-look-before-you-use-it-swatches)). Here are the two ways to start, with the same one color:
+
+``` python
+Wash(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+default_wash.glaze(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+```
+
+![Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer](../images/generated/swatches-wash-blank.svg)
+
+`Wash(...)`: selected and hovered samples look like the others
+
+![The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border](../images/generated/swatches-wash-glaze.svg)
+
+`default_wash.glaze(...)`: the default selection and hover looks are kept
+
+In both, a property no one sets (a border width, say) is drawn with a plain built-in value. With `default_wash.glaze(...)`, the default wash fills it first.
 
 ## Static pictures
 
@@ -690,7 +803,7 @@ Clicking Texas in `us_states`
 
 Each call returns a new `Outline`, so you can change it freely.
 
-For Japan’s prefectures as equal cells (a tile grid), see [Japan Prefecture Maps](../vignettes/japan.llms.md).
+For Japan’s prefectures as equal cells (a tile grid) and its municipalities, see [Japan Maps](../vignettes/japan.llms.md).
 
 ### Color regions by value
 
@@ -715,6 +828,8 @@ def result():
     return Map(fill_color=colors)
 ```
 
+`@render_map` fills the `output_map()` with the same ID: the function’s name is the output ID, and the UI needs an `output_map()` with that ID.
+
 ![A world map; the United States, China, India, Brazil, Germany, Japan and Australia are blue, the rest gray](../images/generated/maps-world-choropleth.svg)
 
 A world map with seven countries in shades of blue (made-up values)
@@ -731,11 +846,62 @@ japan.metadata["names"]["ja"]["13"]   # '東京都'
 
 ### Frames around Alaska, Hawaii and Okinawa
 
-`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
+`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. Okinawa’s frame also holds the Amami Islands, which are part of Kagoshima (`"46"`). The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
 
 ``` python
 outline = load_sample("us_states").move_layer("hidden", "_inset_frames")
 ```
+
+### Switching the map
+
+To change the map while the app runs, keep `output_map()` in the UI without an outline and return the chosen outline in `Map()` from `@render_map`. The map redraws with each choice, and clicks report the IDs of the map on screen.
+
+``` python
+from shiny import App, ui
+from shinymap import Map, output_map, render_map
+from shinymap.mode import Display
+from shinymap.outline import load_sample
+
+OUTLINES = {"japan": load_sample("japan"), "us_states": load_sample("us_states")}
+HIGHLIGHT = {"13": "tomato", "27": "gold", "CA": "steelblue", "NY": "plum"}
+
+app_ui = ui.page_fluid(
+    ui.input_radio_buttons("which", "Map", {"japan": "Japan", "us_states": "US states"}),
+    output_map("result", mode=Display(clickable=True)),
+)
+
+
+def server(input, output, session):
+    @render_map
+    def result():
+        outline = OUTLINES[input.which()]
+        fill = {k: v for k, v in HIGHLIGHT.items() if k in outline.regions}
+        return Map(outline, tooltips=outline.metadata["names"]["en"], fill_color=fill)
+
+
+app = App(app_ui, server)
+```
+
+The outline given to `Map()` wins over one given to `output_map()`. The tooltips and the data follow the chosen map: pick them by the same input, or, as here, keep only the regions the map has. Each session keeps the map it chose. The full app is `examples/app_switch_outline.py`.
+
+### Switching the mode
+
+The mode is the kind of input, as `ui.input_select()` and `ui.input_radio_buttons()` are different inputs in Shiny. To change it while the app runs, build the map in `@render.ui` and place it with `ui.output_ui()`, which holds UI that the server builds:
+
+``` python
+app_ui = ui.page_fluid(
+    ui.input_radio_buttons("how", "Pick", {"single": "One", "multiple": "Several"}),
+    ui.output_ui("map_slot"),
+)
+
+
+def server(input, output, session):
+    @render.ui
+    def map_slot():
+        return input_map("pick", load_sample("japan"), mode=input.how())
+```
+
+The map is built anew each time, so the regions picked so far are cleared.
 
 ### Sources and limits
 
@@ -813,14 +979,15 @@ mapshaper regions.geojson -filter '!!code' -o regions.svg id-field=code
 Several features filled with the same value trip the duplicate id error above, so give each its own value or dissolve them.
 
 <!-- vignettes/japan.llms.md -->
-# Japan Prefecture Maps
+# Japan Maps
 
-The companion package `shinymapjp` has maps of Japan’s 47 prefectures, one function per style:
+The companion package `shinymapjp` has maps of Japan’s 47 prefectures and of its municipalities, one function per style:
 
 - `tile_grid()` draws a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.
-- `prefectures()` draws the prefectures at their true shapes, the same map as shinymap’s [`japan` sample map](../vignettes/maps.llms.md#sample-maps).
+- `prefectures()` draws the prefectures at their true shapes, the same map as shinymap’s [`japan` sample map](../vignettes/maps.llms.md#sample-maps). With `source="n03"` it draws them from the municipality data instead ([Prefectures in the same coordinates](#prefectures-in-the-same-coordinates)).
+- `municipalities()` draws the cities, towns and villages (市区町村) of one prefecture or several, from the national land data N03 ([Municipalities](#municipalities)).
 
-Both use the prefecture codes `"01"` to `"47"` as region IDs, so the same data and code work on either.
+`tile_grid()` and `prefectures()` use the prefecture codes `"01"` to `"47"` as region IDs, so the same data and code work on either.
 
 On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones. Use true shapes when the geography matters, the tile grid when the values do.
 
@@ -830,13 +997,13 @@ pip install shinymapjp
 
 ## Color prefectures by value
 
-`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues:
+`tile_grid()` returns an `Outline`. Its region IDs are the prefecture codes `"01"` to `"47"` (JIS X 0401), the same as the [`japan` sample map](../vignettes/maps.llms.md#sample-maps), so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the [gallery](../gallery.llms.md) app. The labels are black, so the palette stops before its darkest blues. The legend beside the map shows which blue means how many people; its labels sit at 1, 3 and 10 million on the log scale:
 
 ``` python
 import math
 
 from shiny import App, ui
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous
 from shinymapjp import tile_grid
 
@@ -863,8 +1030,14 @@ colors = scale_continuous(
     list(POPULATION),
     palette=SEQUENTIAL_BLUE[:5],
 )
+# The legend shows the colors pop_map draws with; its labels sit at 1, 3 and
+# 10 million, placed on the same log scale
+LEGEND = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
-app_ui = ui.page_fixed(output_map("pop_map", tiles))
+app_ui = ui.page_fixed(output_map("pop_map", tiles, legend=LEGEND))
 
 
 def server(input, output, session):
@@ -876,21 +1049,21 @@ def server(input, output, session):
 app = App(app_ui, server)
 ```
 
-![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable](../images/generated/tile-grid-square.svg)
+![A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M](../images/generated/tile-grid-square.svg)
 
 Population by prefecture on the square tile grid
 
 ## True shapes
 
-`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:
+`prefectures()` draws the same data at the prefectures’ true shapes, with Okinawa and Kagoshima’s Amami Islands in an inset frame. Only the outline changes:
 
 ``` python
 from shinymapjp import prefectures
 
-app_ui = ui.page_fixed(output_map("pop_map", prefectures()))
+app_ui = ui.page_fixed(output_map("pop_map", prefectures(), legend=LEGEND))
 ```
 
-![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame](../images/generated/prefectures.svg)
+![A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame](../images/generated/prefectures.svg)
 
 The same data at the prefectures’ true shapes
 
@@ -901,7 +1074,7 @@ The true-shape map has no labels: Tokyo or Kagawa are too small for text. It is 
 `tile_grid("hex")` draws hexagons at the same positions, every other row shifted half a cell:
 
 ``` python
-output_map("pop_map", tile_grid("hex"))
+output_map("pop_map", tile_grid("hex"), legend=LEGEND)
 ```
 
 ![The same choropleth drawn with hexagons](../images/generated/tile-grid-hex.svg)
@@ -927,11 +1100,191 @@ tiles.metadata["names"]["en"]["28"]   # 'Hyōgo'
 tiles.metadata["names"]["ja"]["28"]   # '兵庫県'
 ```
 
+## Municipalities
+
+`municipalities(pref)` returns the municipalities of a prefecture. Region IDs are the 5-digit 地方公共団体コード, as in e-Stat tables, and the names are in the metadata. Boundaries are as of 2026-01-01.
+
+``` python
+from shiny import App, render, ui
+from shinymap import input_map
+from shinymapjp import municipalities
+
+osaka = municipalities("27")
+names = osaka.metadata["names"]["ja"]  # "27128" -> "大阪市中央区"
+
+app_ui = ui.page_fixed(
+    input_map("city", osaka, mode="single"),
+    ui.output_text("picked"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def picked():
+        return names.get(input.city(), "Click a municipality")
+
+
+app = App(app_ui, server)
+```
+
+![Osaka Prefecture divided into its 72 municipalities, with one small ward in the center of Osaka city filled in blue](../images/generated/municipalities-osaka.svg)
+
+Osaka’s municipalities, 大阪市中央区 selected
+
+### Several prefectures
+
+A list of codes gives one map, joined along the borders:
+
+``` python
+kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # 245 regions
+```
+
+All the maps share one coordinate system, so the viewBox of one prefecture zooms a larger map to it, for example `Map(view_box=municipalities("27").viewbox())` in a `@render_map`. Any viewBox works the same way. Units are kilometers, so this shows Kyushu’s main island, without its distant islands:
+
+``` python
+kyushu = municipalities(["40", "41", "42", "43", "44", "45", "46"])
+output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
+```
+
+![Kyushu's main island with its municipalities, each prefecture in its own color; the outlying islands to the south are cut off](../images/generated/municipalities-kyushu.svg)
+
+Kyushu’s main island, colored by prefecture
+
+### Prefectures in the same coordinates
+
+`prefectures(pref, source="n03")` gives the prefectures themselves, made from the municipality data: one region per prefecture, keyed `"01"` to `"47"`. Its coordinates and borders are those of `municipalities(pref)`, so the same `view_box=` fits both, and switching between the two maps keeps everything in place:
+
+``` python
+KYUSHU = ["40", "41", "42", "43", "44", "45", "46"]
+output_map("kyushu", prefectures(KYUSHU, source="n03"), view_box=(735, 1290, 270, 350))
+```
+
+![Kyushu's main island divided into its seven prefectures, each in its own color, cropped exactly like the municipality map above](../images/generated/municipalities-prefectures-kyushu.svg)
+
+Kyushu’s main island by prefecture
+
+`pref` and `distant_islands=` work as in `municipalities()`; `pref` left out means all 47. Without `source="n03"`, `prefectures()` is the lighter Natural Earth map, with other coordinates and no credit to show.
+
+The prefecture borders can also be drawn over a municipality map, as thick lines. Add them to the municipality map as overlay lines, which are not clickable:
+
+``` python
+from shiny import App, render, ui
+from shinymap import aes, input_map
+from shinymap.outline import Outline, Regions
+from shinymapjp import municipalities, prefectures
+
+KINKI = ["25", "26", "27", "28", "29", "30"]
+cities = municipalities(KINKI)
+borders = prefectures(KINKI, source="n03")
+lines = {f"_pref_{code}": borders.regions[code] for code in KINKI}
+kinki = (
+    Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
+    .set_overlays(list(lines))
+    .path_as_line(*lines)
+)
+
+app_ui = ui.page_fixed(
+    input_map(
+        "city",
+        kinki,
+        mode="single",
+        aes=aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5)),
+        height="600px",
+    ),
+    ui.output_text("picked"),
+)
+
+
+def server(input, output, session):
+    @render.text
+    def picked():
+        return cities.metadata["names"]["ja"].get(input.city() or "", "")
+
+
+app = App(app_ui, server)
+```
+
+![The 245 municipalities of the six Kinki prefectures with thin gray borders, and the prefecture borders drawn over them as thick black lines that follow the municipal borders exactly](../images/generated/municipalities-borders-kinki.svg)
+
+Kinki’s municipalities with prefecture borders
+
+### Prefecture, then municipalities
+
+Click a prefecture on the left to see its municipalities on the right:
+
+``` python
+from shiny import App, req, ui
+from shinymap import Map, input_map, output_map, render_map
+from shinymapjp import municipalities, prefectures
+
+app_ui = ui.page_fixed(
+    ui.layout_columns(
+        input_map("pref", prefectures(), mode="single"),
+        output_map("cities"),
+    )
+)
+
+
+def server(input, output, session):
+    @render_map
+    def cities():
+        req(input.pref())
+        return Map(municipalities(input.pref()))
+
+
+app = App(app_ui, server)
+```
+
+`prefectures()` is a different, coarser map with its own coordinates, so its borders do not line up with the municipalities’. Here that does not matter, since the two maps are shown apart; `prefectures(source="n03")` would make them line up.
+
+### Designated cities and Tokyo’s wards
+
+By default each ward of a designated city (政令指定都市) is a region. `wards=` picks the level, to match the level of your table:
+
+| `wards=` | Regions | Example |
+|----|----|----|
+| `"all"` (default) | Wards of designated cities, Tokyo’s special wards | `"27128"` 大阪市中央区 |
+| `"special"` | Designated cities whole, Tokyo’s special wards | `"27100"` 大阪市 |
+| `"none"` | Designated cities whole, Tokyo’s 23 wards as one | `"13100"` 特別区部 |
+
+Other cities, towns and villages are regions in all three. The codes and names are e-Stat’s. `metadata["wards"]` lists the wards of each whole city, for summing ward data to the city:
+
+``` python
+osaka = municipalities("27", wards="special")   # 43 regions
+osaka.metadata["wards"]["27100"]                # ['27102', '27103', ...]
+```
+
+![Osaka Prefecture with Osaka city and Sakai city each drawn as one region, without inner ward borders](../images/generated/municipalities-osaka-special.svg)
+
+Osaka with designated cities whole
+
+### Distant islands
+
+Tokyo, Kagoshima and Okinawa have distant island groups: Izu and Ogasawara, Amami, Sakishima and Daito. `distant_islands=` places them:
+
+- `"inset"` (default): each group is moved near the mainland, inside a frame.
+- `"in_place"`: where they are. Tokyo’s mainland then shrinks to a corner, since Ogasawara is 1,000 km away.
+- `"omit"`: their municipalities are left out.
+
+`metadata["island_groups"]` lists the municipality codes in each group.
+
+![Tokyo's 23 wards and Tama area, with the Izu islands and the Ogasawara islands drawn smaller in two frames to the right](../images/generated/municipalities-tokyo.svg)
+
+Tokyo with its islands in two frames
+
+In a map of several prefectures, only Tokyo’s groups move, to frames south of the Boso Peninsula. Kagoshima’s and Okinawa’s stay in place, between and beside their neighbors. Other islands, such as Tsushima or Yakushima, are ordinary municipalities and always stay in place.
+
 ## Source and license
 
 The tile grid is drawn for `shinymapjp` from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.
 
 The true shapes of `prefectures()` come from [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 1 (public domain), as do shinymap’s other sample maps.
+
+`municipalities()` and `prefectures(source="n03")` come from 国土数値情報（行政区域データ）, 2026 edition, by the Ministry of Land, Infrastructure, Transport and Tourism, under CC BY 4.0. When you publish a map made with it, show the credit line in `outline.metadata["credit"]`:
+
+> 「国土数値情報（行政区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）をもとに shinymapjp 作成（2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）
+
+The maps are simplified for drawing, to a 200 m tolerance. Do not use them for surveying or anything that needs positional accuracy.
 
 <!-- gallery.llms.md -->
 # Gallery
@@ -1391,11 +1744,11 @@ app = App(app_ui, server)
 
 ## Prefecture population
 
-A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
+A map of Japan colored by population. The map is the Japan sample map that comes with shinymap; its region IDs are the two-digit prefecture codes “01” to “47”, so data keyed by code joins to it directly. scale_continuous turns the numbers into colors, darker for more people, on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable: input.pop_map_click() is the code of the one clicked. Population: 2020 Census of Japan, basic complete tabulation, Statistics Bureau of Japan (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table is reprinted at https://www.mhlw.go.jp/toukei/saikin/hw/eisei/20/dl/sanko2.pdf. Rounded to thousands.
 
 ![Prefecture population](images/generated/gallery-prefecture-population.svg)
 
-[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84LcSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPDS6QymXBELZUiIKDhhI9Qs9afTKdyPOFuqRdspNUoIN0VWt9LdmOZxFIZMgAEwDW3IADC1HcnyUHFs6nQmiIRig7jpURgQTgVC8jIslogRAAyhRLO4pMRPAAhLpQXhu3xeuwQSmOCgUdDuRAAehLsQrWATEiweVIWD26BLSzjJZWpBWnzgkhLtttbbgKwZJY4qQeWHzMFEnKyVTanEFXTDEuluTg6FYYM2uNa+cLxbLFdiWBgjlEx7rDabJ14ax7AUkK1SJccsRL3fc3d7A2bohLAQgdtrRwfQOBsCAACUPggXpDHBbwPgA-R3HA2wIN4CAUGSVJTHZLQMGwPBbCYRhGBzSQgz0VoFG8YiIA4VhoiSFI0mySjWFaABBTAiHYKAeEkAA3OBeOoXpWCIXhJDohimOwtJQjYoQOOQABZDAiA+QteAoRUNOQdgYOBPT0FsWSYGYnDQiwKA+iwHQkQo5TWnce4nheKR-kQszGIs+T0gwE9tRcJyqOQUl3HJXAfLkliAuwLTaQNJSwt0KB9EeAIg2COi9j8ZBmWQNKMqy4NKQYPLswYTlbAAOU41SAFFo0eRraoK-Y-BPEN0uWYAGGgGIGAAXX6sBqBG5BkAAYgmMAhgAZlGeoAD45vsDtcFIJgIHqpqWtUTiOsqzRurjFsoDGwa+hGsa8smma5sW5a1qYXgADZpmmEZeEmOB+LoXgAE4Bg4fQdtsWa2AXToBB6FxVrMEQLSsIg+wGR1nU+WxmAAeWYABVAAZTj7CKXH2sKkBbCmqbBhGWgAFZHmta1mYGDmiEGa0GBQIYWYWgAOR4OYGLmwAGJbaH560hn50XxYGSZeZtR4FrtEXOZp2nBkZlWgfegZNbFuaBnelX5fe4WFdN2ZpceQWFoW43FcFlXrQdz6Xe1umJaBi3HiBp2XaegYA6DoGQ4YOWVemNXJnZzmnp52h3pZwXJm9rQdfmqW+czpXraT6PldoSPrQWuObejvXaA9215eL+bzftyXE7Fn2nrtvnHkW53q-mt3aGmL2B6Gf3aEFoYjYH213ZFyYi477Pfdl8Ppkj2eU5QZ33uD2e8+QOPGcmD3Z9LnuvpnrWV7mtmA8mIYC6b60W5QD3GemJfxetbvkGFx23875DxQMzSY7125Ylvgwa0E8e4LWtM-E2DB1b6wrlHMAC0GagMZv3JuCCVafUbsvWmc0nYB0FpQjBC0L6q0Fhzahtd4Gn2oW-I+tos6kJQX-IGjNr7IMwSA5A-MnaQLIXA5A70gZnybpMMOTNe4LUgZ3KY2D-5ywwafAOWCZECMmIffm0whaaNofzIYiDOE5wTgHAY0x+Hi3AQHRmVCB4zAfqPG+ABfKas0OAwAoFhJ8pkcxQwFLDLUuxEajlEKICEehZw+AciCZABphLwmIBECAeQRJJHGGQIMOkXBVAsuQYgxJIaOlIJCYwph8TT0zHOIQyNLBWg2isLayAIieDZl4CifRcSeAUKxNEGIXB+mQBtAsehJBQNmgsfUuIiqpH+vCVyRJkBwDSaYDcMMhQuCMDpRZXBYjIDqGILYRSfBZVROspkHJwJJM8IVNZ7lyCeXeJ8cqt8QDwxQDRRwWA6kDEpBAbkiJ0nBSIFoVIyA8aExJmTCmWAEhwBgO4NUniiC0gTJSE61gFCpEePkKw6LOQ1VBXRAijwpIdSkjgKA2THijgAB6bC+aQuljgFrlTAGaZpkZMyek0AAck8Dsjoez3BoztPIzkUDSFaVlCZHlTSTJzE6tmIgMBgrMgilFakRpGQsjZByOVnTux5HzMyKY9D0DMuqvK2mdLFU6WpZIHljItIOtsOSuivQVCflYGkykModKaR0rKeYfR-TkE5FKW+AABQy4k1W339UjZVcbO6kPYEKLQ6l0CUmiaIZ4VS9DMkeb62+s1Q1ylVUqUUqpuRdJSeMQSDwOTIAwlIWJc5RwglaI2lY8xxhrHXHqcQCZ9TVFvkO7chU+ICWElgdtogOSUlquQLkdFSFJv+ku4knAJWdz3fxKQy7NnUAoCGiAsp5ToBMsqMU5LSHpseGqeNpDSFzpNJ+a9tb72PqHWqKtu7k3AiwFJTu6bPU6Q-dm2m8MOo-rVAhqakgVBIY1Jug0n6v34dzd8LtkgcA8odEaRZ4rFyVHGJ+EKFAxXmhadYaqaGDIhiI3Swt7owAgD2s1VqtVgDw2Gt4ykfGGoCcOsJ4Kom43IBAHC4mpNyZCZE4gAgnjWM5lsARDq3FC1UqklGoNwJyWEFQBQXAaJaBgCoMyigYBMUKcgLABAKAwDsAAI5SXYPASgKEKAOYs2ADyV7bP+VCLYELVmbMefs45zxw0gA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/prefecture-population)
+[Try it in your browser](https://shinylive.io/py/editor/#code=NobwRAdghgtgpmAXAAjFADugdOgnmAGlQGMB7CAFzkqVQB0wGGAFAJzgDM5iKBXd5OlLpeAGygUAluRRRkMDMlIdkAKQxQIyMqNLsAJsgBGuQcLETpELHQi2AKgAs48xZIDOyCs7Uat72HRRFwV0L0cJbVJ4TwB3SW9kd0dJCFxQgG5kBM92AHMrZABJABFPKAFvOFsKWNIAWn1JAopBdi4efhcyfThPBgAGAEYGL1JkBgAWAHYGIndx-Qk5AGs4XDhDEyje5AArUlTPCnGE2yb2HlFcLCTiKGCAfTJKVN5SXmP+CGOfCF4YEY4KxPKkTlFdCCiEtWGtWMgOHp5HoXOg4MJggRbORkHJdHk7g84ER4ok8XA8tQtn1JLsqq5sMgSh4glBcAAKYiiSTEFZQIzBAC89lYvDgAEpXGtfqj2tw+OxPFyeXyBXBELZUiIKDhhI9Qs9ubz2ZKPOFuqRdspzUoIN0jWt9LdmOZxFIZMgAEwDb3IADC1HcnyUHFs6nQmiIRig7h5URgQTgVC8-Is7ogRAAyhRLO4pMRPAAhLpQXgh3wRuwQdmOCgUdDuRAAeibsTbWDzEiweVIWD26CbSxzTZWpBWnzgkib3u9I7gKz5TY4qQeWFrMFE4qy9PQcs6lX5wU1uTgu7Bm1xrVr9cbLbbsSwMEcogfPb7A5OvDWU4CkhWqSbRxYibSd3EnacBkHUQmwCCBR09HB9A4GwIAAJQ+CBekMcFvA+WD9HcFDbFQ3gIBQZJUlMUUtAwbA8FsJhGEYKtJATPRWgUbwGIgDhWGiJIUjSbI2NYVoAEFMCIdgoB4SQADdiWQdhMOBIheEkbjeP4ii0lCYShFE5AABkKSpIgAFkMCID5614Ch9SspSqWBBz0FsLSYAEyjQiwKA+iwHQkVYgzWnce4nheKR-jw9y+M8nT0gwR9LRcYL2KZFlxFwWLtMExLsBs7k7X09LdCgfRHgCBMjyrPY-GQQVkDKiqqsTdkGDqysGHFWwADkxPMgBRTNHkG3qGv2PxHyTcrlmABhoBiBgAF15rAagVuQZAAGIJjAIYAGZRnqAA+Pb7DHXBSCYCB+qGkbVDEibOs0aacyHKA1sWvoVrWurNp2vbDuOs6mF4AA2aZphGXhJjgGS6F4ABOAYOH0G7bF2thOHlLodhcU6zBEN0rCIGcBn9QNPlsZgAHlmAAVSMsT7CKWnxsakBbC2rbBhGWgAFZHk9T0hYGcWiEGT0GBQIZhYOgAOR5xYGSWwAGI7aDlz0hjllW1YGSYZa9R4Dp9ZWJe5nnBgF42kfBgYLdVvaBnB429fBpX9Zd2YtceBWDoOp2DYV43PX9yHg6t3n1aR93HiRwPg6BgZ48TpHk4YXXjemU3JjFiWgel2hweFhXJijrRrf2zXZYrw2vcLrOjdoDPPQO3Pvaz23aHD709ab-a3b9jWC9V6Ogd92XHkOoOu-20PaGmSP56GOPaAVoZHfn70w+VyZG-HquY51tPpgznfi5QIPwaTnfa+QXOBcmcOd5b6eoe3y3j720X48mIY9dB6emHigcOAtpiHzVp6KeyAlYBygb-ReKAhaTHBmPLEP8GCenXtPA6nogHOwYGbO27dM5gAOvzFBAs56D3wcbSGA8j48z2oHeOCsOHkIOu-E2CtxZcJ7ngl+XDQGP29JXFhxDYFIwFl-IhFDkHIDloHDBrDcHIHBkjV+g9Jip0FjPA6GCJ5TCoXA3W5CX7x0odo+RkwH5y2mIrCxPC5ZDAIRI6u+d44DGmHItWaD44C04fPGY-8V7fwAL5bV2hwGAFByL-jclWLGe4FQWl2ITZcohRAQj0NuHwgUQTIDtApeExAIgQEpPMcYZAEx2RcFUTy5BiBwBQrtP0pBITGFMPiLe5YdyuksB6C6KwrrIAiJ4UWXhWJ9FxJ4BQQk0QYhcDGZAF06x6EkJg3aCxbS4iaqkeG8IwpEmQHAUpphdw433C4Iwdl9lcFiMgOoYhqQ2iqqiU5AoxQoUKZ4RqJyIrkCiu8T47Uf4gB6OqVw3gsC9IGOyCAkpERlJSkQLQqRkB00ZszVm7MsAJDgDAdwJoIlEG5HmdkL1rAKFSI8fIVgSXih6kizGayfDBEpJhJy5UZSCCJHWFZ3LWCaEpAiOKNo-lE1csgfQIrYhxASI4LIOQ2XiCBKITwsZWiRCGEQA6uJuV9JgJIbJpM9n0g+U1UgBJAXVAgJyqkE0TJcv0OClhUgKBChYIM9McwJ7qrgJqwUIBOKODhTareiLxQoCoAAD1aCi4pRB42tExcAdkQw4DgzVkMcy3UiDsgOtmtWB181gHFIWrN0xc0DHLeKZaZLbAstsLRR46kJrqRwFASkjxlxxs2O6nmXbHAHXamAF0xMhlaGtOGTQAByTwVyOhpPcGTH0ejK0TxstqVy46hDoFcnMSalYiAwBSoKZk7hWQcmVLyQ8cBhSiglOS0ymFBSOswkQZwzRayCimHw9AcaC0Ty7Tuuy7bJDjv5DZEDrKqznE4EkYEpT2RajstZOy2p5h9FjOQGNE8AACyleisCPT-XoKgD17oIz-Fh7AFRaEsugdkWTRDPE6XoQUfyW0-12uhnU1GDR3pWCacZqyIDjDkg8MUyBSJSByfSZcIJWgieqcgNYp4bTiDzLae1LCRMXkatJWSCksDSdEGKdkvVyASm4iw4j8NTOtM4CuojJmpBmfOdQCgaGIDal1Ie4TDoWUsMo8gR4JoNR0Z5oZp0YFfMCcC65Q0KoTS8YcyR4EWB1IT3CzBuyUWJ4GZShNOLJpis80kCoKF2RPA2btNFlhzWeYMe+HJyQOBx1+gdPs5duNKjjDAqlCgS7fVWBsBWyrW02usC0F2ljoYwAgDusNUavVgBQsbcgdkK2BprceptlKjaY3IBANipmLM2Yba24gAgETurcVbZgCaEkWNtvUjh1gpSWWEFQBQXAaJaBgFTWAMlZ3ICwAQCgMA7AACO6l2DwEoIRCgCa-tgEij54HCVQi2AxwDoHMPQcROWkAA) · [Source](https://github.com/kenjisato/shinymap/tree/main/packages/shinymap/python/examples/gallery/prefecture-population)
 
 ``` python
 """Prefecture population: a map of Japan colored by population.
@@ -1403,7 +1756,7 @@ A map of Japan colored by population. The map is the Japan sample map that comes
 The map is the Japan sample map that comes with shinymap; its region IDs are the
 two-digit prefecture codes "01" to "47", so data keyed by code joins to it
 directly. scale_continuous turns the numbers into colors, darker for more people,
-on a log scale. Display(clickable=True) makes the prefectures clickable:
+on a log scale, with a legend beside the map. Display(clickable=True) makes the prefectures clickable:
 input.pop_map_click() is the code of the one clicked. Population: 2020 Census of
 Japan, basic complete tabulation, Statistics Bureau of Japan
 (https://www.stat.go.jp/data/kokusei/2020/kekka/final.html); the prefecture table
@@ -1417,7 +1770,7 @@ import math
 
 from shiny import App, reactive, render, ui
 
-from shinymap import Map, output_map, render_map
+from shinymap import Legend, Map, output_map, render_map
 from shinymap.aes.color import scale_continuous
 from shinymap.mode import Display
 from shinymap.outline import load_sample
@@ -1448,10 +1801,16 @@ POPULATION = {
 colors = scale_continuous(
     {code: math.log10(n) for code, n in POPULATION.items()}, list(japan.main_regions())
 )
+# The legend reads the palette and range from the colors pop_map draws with; its
+# labels sit at 1, 3 and 10 million, on the same log scale
+legend = Legend(
+    title="Population",
+    labels={math.log10(n): text for n, text in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]},
+)
 
 app_ui = ui.page_fixed(
     ui.h3("Population of Japan's prefectures, 2020"),
-    output_map("pop_map", japan, mode=Display(clickable=True), height="480px"),
+    output_map("pop_map", japan, mode=Display(clickable=True), legend=legend, height="480px"),
     ui.output_ui("about"),
 )
 
@@ -1494,10 +1853,12 @@ Main UI components for creating interactive maps
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
-| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | The look every map gets unless you make your own `Wash`. |
+| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | Functions configured by Wash(). |
+| [default_wash.glaze](../python/default_wash.glaze.llms.md#shinymap.default_wash.glaze) | Make a new wash from this one, changing only what you pass. |
 
 ## Selection Modes
 
@@ -1507,7 +1868,7 @@ Mode classes controlling selection behavior
 |----|----|
 | [mode.Single](../python/mode.Single.llms.md#shinymap.mode.Single) | Single selection mode with customization options. |
 | [mode.Multiple](../python/mode.Multiple.llms.md#shinymap.mode.Multiple) | Multiple selection mode with customization options. |
-| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., traffic light survey). |
+| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., a four-level rating). |
 | [mode.Count](../python/mode.Count.llms.md#shinymap.mode.Count) | Count mode - unbounded counting. |
 | [mode.Display](../python/mode.Display.llms.md#shinymap.mode.Display) | Display-only mode for output_map. |
 
@@ -1530,7 +1891,7 @@ Functions for generating fill colors
 
 |  |  |
 |----|----|
-| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Color counts (clicks, tallies) along a sequential palette. |
 | [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
 | [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
 | [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
@@ -1577,12 +1938,13 @@ Tools for working with SVG outlines
 
 ## shinymapjp
 
-Japan prefecture maps (separate package: pip install shinymapjp)
+Japan prefecture and municipality maps (separate package: pip install shinymapjp)
 
 |  |  |
 |----|----|
 | [tile_grid](../python/tile_grid.llms.md#shinymapjp.tile_grid) | Japan’s 47 prefectures as a tile grid: one equal cell per prefecture. |
-| [prefectures](../python/prefectures.llms.md#shinymapjp.prefectures) | Japan’s 47 prefectures at their true shapes. |
+| [prefectures](../python/prefectures.llms.md#shinymapjp.prefectures) | Japan’s prefectures at their true shapes. |
+| [municipalities](../python/municipalities.llms.md#shinymapjp.municipalities) | The municipalities (市区町村) of one prefecture, or of several, as one map. |
 
 ## SVG Elements
 
@@ -1618,7 +1980,7 @@ Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)
 | [kit.apply_mapping](../python/kit.apply_mapping.llms.md#shinymap.kit.apply_mapping) | Apply a mapping dict to convert an outline. |
 | [kit.generate_code](../python/kit.generate_code.llms.md#shinymap.kit.generate_code) | Generate Python code for the conversion. |
 | [kit.describe](../python/kit.describe.llms.md#shinymap.kit.describe) | Generate Text elements with region IDs at each region’s center. |
-| [kit.glaze](../python/kit.glaze.llms.md#shinymap.kit.glaze) | Add regions as overlay (default) or underlay to an existing outline. |
+| [kit.trace](../python/kit.trace.llms.md#shinymap.kit.trace) | Add regions as overlay (default) or underlay to an existing outline. |
 
 <!-- python/input_map.llms.md -->
 # input_map
@@ -1634,6 +1996,7 @@ input_map(
     value=None,
     view_box=None,
     layers=None,
+    legend=None,
     raw=False,
     width='100%',
     height='320px',
@@ -1668,6 +2031,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, e.g. `Legend()` for a square per value the mode can take | `None` |
 | raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
@@ -1679,6 +2043,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | Name | Type    | Description                    |
 |------|---------|--------------------------------|
 |      | TagList | TagList with the map component |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `value`, `layers`, the mode’s `selected` or a group in `aes` names a region, group or layer the outline does not have. |
 
 ## Examples
 
@@ -1712,6 +2082,7 @@ output_map(
     tooltips=None,
     view_box=None,
     layers=None,
+    legend=None,
     width='100%',
     height='320px',
     class_=None,
@@ -1736,6 +2107,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | tooltips | dict\[str, str\] \| None | Optional static tooltips | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Optional viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map. Each `@render_map` draw shows the scale of that draw’s `Map(fill_color=...)`; `Map(legend=...)` replaces it. | `None` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
 | class\_ | str \| None | Additional CSS classes | `None` |
@@ -1746,6 +2118,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | Name | Type    | Description                       |
 |------|---------|-----------------------------------|
 |      | TagList | TagList with the output container |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `layers`, or a group in `aes` or the mode’s `aes` names a region, group or layer the outline does not have. Given no `outline`, the map is checked when `@render_map` first draws it, and the error is raised there. |
 
 ## Examples
 
@@ -1856,6 +2234,7 @@ Map(
     aes=None,
     fill_color=None,
     layers=None,
+    legend=None,
 )
 ```
 
@@ -1870,14 +2249,21 @@ When used with output_map() that provides static outline, you can call Map() wit
 | outline | Outline \| None | Outline object with regions, viewBox, metadata. Optional when used with output_map() | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple (for zoom/pan). If None, uses outline.viewbox() | `None` |
 | tooltips | dict\[str, str\] \| None | Region tooltips | `None` |
-| value | dict\[str, int\] \| None | Region values (counts, selection state). Values determine both visual state and selection: - value = 0: not selected (base aesthetic) - value \> 0: selected (select aesthetic applied) | `None` |
+| value | dict\[str, int\] \| None | Region values (counts, selection state). A region with 0 is not selected (base look); one above 0 is selected (select look applied). | `None` |
 | aes | AesType | Aesthetic configuration (ByGroup, ByState, or BaseAesthetic). ByState and single aesthetics apply to every region. | `None` |
 | fill_color | Mapping\[str, str\] \| None | Mapping of region ID to fill color, e.g. from `aes.color.scale_sequential`. Layered over `aes`. | `None` |
 | layers | Mapping\[str, list\[str\] \| None\] \| None | Region or group IDs per layer (keys: underlay, overlay, annotation, hidden) | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, showing the scale of the `fill_color` colors. Replaces `output_map(legend=...)`. | `None` |
+
+## Returns
+
+| Name | Type       | Description                             |
+|------|------------|-----------------------------------------|
+|      | MapBuilder | MapBuilder instance for method chaining |
 
 ## Examples
 
-``` pycon
+``` python
 # Standalone usage
 geo = Outline.from_dict(data)
 Map(geo, value={"a": 1, "b": 1, "c": 0})
@@ -1894,7 +2280,63 @@ def my_map():
     return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
 ```
 
-Returns: MapBuilder instance for method chaining
+<!-- python/Legend.llms.md -->
+# Legend
+
+``` python
+Legend(title=None, labels=None, no_data=True, side='right')
+```
+
+A key beside the map: a square for each color, with its label.
+
+Pass it as `legend=` to `input_map`, `output_map`, `Map` or a wash’s `build()` (`default_wash.build()`). The drawing grows on one side, and the legend sits there, outside the map, so it never covers a region, an inset or a frame. Its squares are drawn the way the map draws a region of that color, and its size follows the map’s, so it looks the same on any map.
+
+The legend shows what the map is colored with. Color the map with a `scale_*` function, `fill_color=scale_continuous(...)`, and the legend reads the palette, range and categories from those colors, at every redraw:
+
+- `scale_continuous`, `scale_sequential`: a strip of the palette, low at the bottom (on the left with `side="bottom"`), with the values at its ends and a few round values between.
+- `scale_diverging`: the same strip from the low color through the middle color to the high color, with the midpoint labeled.
+- `scale_qualitative`: one square per category, sorted by name, as `scale_qualitative` assigns the colors.
+
+When some region has no value or category, a separate “no data” square shows its color.
+
+When the map has no `scale_*` colors, `Legend()` shows what a click does on an input map instead: one square per value the mode can take, each drawn as a region with that value. For `Cycle(n=3)`: 0, 1, 2. For `Count`: 0, 1, … up to the last look, labeled “≥ k” because every higher count looks the same. For `"single"` and `"multiple"`: not selected, selected. On `output_map` it needs a `Display(aes=aes.Indexed(...))` mode, and shows each of its looks.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| title | str \| None | A line above the legend. | `None` |
+| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category. For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
+| no_data | bool | Show the “no data” square when some region has no value. | `True` |
+| side | Literal\['right', 'bottom'\] | Where the legend goes: `"right"` of the map, or `"bottom"`. | `'right'` |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | If `side` is neither `"right"` nor `"bottom"`. When the map is drawn: if it has neither colors from a `scale_*` function nor a mode with looks to show (`Display` without `aes.Indexed`), or `labels` does not fit what it shows. |
+
+## Examples
+
+``` pycon
+>>> from shinymap import Legend, Map, Outline, StillLife
+>>> from shinymap.aes.color import scale_continuous
+>>> outline = Outline.from_dict({
+...     "a": "M 0 0 L 10 0 L 10 10 Z",
+...     "b": "M 0 0 L 0 10 L 10 10 Z",
+... })
+>>> colors = scale_continuous({"a": 1.5, "b": 4.5}, ["a", "b"])
+>>> pic = StillLife(Map(outline, fill_color=colors, legend=Legend(title="Rate")))
+>>> pic.aes("_legend_box_0")["fill_color"] == colors["b"]  # top square: the highest
+True
+
+A key for a Cycle input:
+
+>>> from shinymap import aes, input_map
+>>> from shinymap.mode import Cycle
+>>> mode = Cycle(n=3, aes=aes.Indexed(fill_color=["white", "gold", "tomato"]))
+>>> _ = input_map("plan", outline, mode, legend=Legend(labels=["never", "want to", "been"]))
+```
 
 <!-- python/types.MapBuilder.llms.md -->
 # types.MapBuilder
@@ -1931,6 +2373,7 @@ Example (with static params in output_map()): \# UI layer output_map(“my_map�
 | [with_aes](#shinymap.types.MapBuilder.with_aes) | Set aesthetic configuration. |
 | [with_fill_color](#shinymap.types.MapBuilder.with_fill_color) | Color regions by ID, e.g. with the output of `aes.color.scale_sequential`. |
 | [with_layers](#shinymap.types.MapBuilder.with_layers) | Set layer configuration. |
+| [with_legend](#shinymap.types.MapBuilder.with_legend) | Draw a legend beside the map (see `Legend`). |
 | [with_tooltips](#shinymap.types.MapBuilder.with_tooltips) | Set region tooltips. |
 | [with_value](#shinymap.types.MapBuilder.with_value) | Set region values (counts, selection state). |
 | [with_view_box](#shinymap.types.MapBuilder.with_view_box) | Set the SVG viewBox as tuple (x, y, width, height). |
@@ -1957,7 +2400,7 @@ types.MapBuilder.with_fill_color(fill_color)
 
 Color regions by ID, e.g. with the output of `aes.color.scale_sequential`.
 
-Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept.
+Each entry becomes `aes.Shape(fill_color=...)` for that region, layered over any aes already set: other properties of the region are kept. Colors from a `scale_*` function also give `Legend()` its scale.
 
 #### Parameters
 
@@ -1987,6 +2430,16 @@ Set layer configuration.
 | Name | Type | Description | Default |
 |----|----|----|----|
 | layers | Mapping\[str, list\[str\] \| None\] | Region or group IDs per layer, with keys ‘underlay’, ‘overlay’, ‘annotation’, ‘hidden’ | *required* |
+
+### with_legend
+
+``` python
+types.MapBuilder.with_legend(legend)
+```
+
+Draw a legend beside the map (see `Legend`).
+
+Replaces the legend given to `output_map(legend=...)`.
 
 ### with_tooltips
 
@@ -2871,50 +3324,103 @@ Create configured map functions with custom default aesthetics.
 
 Wash() is like preparing a watercolor canvas - it sets the foundational layer that all maps in your app will build upon.
 
+A wash starts blank: only the states you set have a look. If you leave out `select` or `hover`, selected or hovered regions look like the others. To change a few colors and keep the default hover and selection looks, start from the default wash instead: `default_wash.glaze(shape=...)`.
+
 ## Parameters
 
-shape Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse). Can be: - ByState: Full state configuration (base, select, hover) - ShapeAesthetic: Base state only (via aes.Shape()) - dict: Shorthand for base state (e.g., {“fill_color”: “aliceblue”}) - None: Shapes invisible/disabled - MISSING: Inherit library defaults line Aesthetics for line elements. Same value types as shape. text Aesthetics for text elements. Same value types as shape.
+| Name | Type | Description | Default |
+|----|----|----|----|
+| shape | ByState\[ShapeAesthetic\] \| ShapeAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an `aes.ByState` (base, select and hover), an `aes.Shape()` (base only), a `dict` as shorthand for the base (e.g. `{"fill_color": "aliceblue"}`), or `None` (shapes invisible). Left out, shapes get the built-in base look and no select or hover look. | `MISSING` |
+| line | ByState\[LineAesthetic\] \| LineAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for line elements. Same value types as `shape`. | `MISSING` |
+| text | ByState\[TextAesthetic\] \| TextAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for text elements. Same value types as `shape`. | `MISSING` |
 
 ## Returns
 
-WashResult An object with configured input_map, output_map, and render_map methods that use the wash’s default aesthetics.
+| Name | Type | Description |
+|----|----|----|
+|  | WashResult | A `WashResult` whose `input_map`, `output_map` and `render_map` use this look. |
 
-## Notes
+## Note
 
-Wash() only understands element types (shape, line, text). Group-specific aesthetics (like “coastal”, “mountain”) should be specified in input_map/output_map using the aes parameter with ByGroup.
+`Wash()` only knows element types (shape, line, text). Give group-specific aesthetics (like “coastal”, “mountain”) to `input_map` or `output_map` with `aes=aes.ByGroup(...)`.
 
 ## Examples
 
-> > > from shinymap import Wash, aes, Outline from shinymap.relative import PARENT
-> > >
-> > > # Full form with ByState for each element type
-> > >
-> > > wc = Wash( … shape=aes.ByState( … base=aes.Shape(fill_color=“aliceblue”, stroke_color=“steelblue”), … select=aes.Shape(fill_color=“lightskyblue”), … hover=aes.Shape(stroke_width=PARENT.stroke_width + 2), … ), … line=aes.ByState( … base=aes.Line(stroke_color=“steelblue”), … hover=aes.Line(stroke_width=PARENT.stroke_width + 1), … ), … text=aes.Text(fill_color=“midnightblue”), \# base only shorthand … )
-> > >
-> > > # Dict shorthand for simple base-only configuration
-> > >
-> > > wc = Wash( … shape={“fill_color”: “aliceblue”, “stroke_color”: “steelblue”}, … line={“stroke_color”: “steelblue”}, … )
-> > >
-> > > # Use the configured functions
-> > >
-> > > outline = Outline.from_dict({“r1”: “M 0 0 L 10 10”}) \_ = wc.input_map(“region”, outline, mode=“single”)
+``` pycon
+>>> from shinymap import Wash, aes, Outline
+>>> from shinymap.relative import PARENT
+>>>
+>>> # Full form with ByState for each element type
+>>> wc = Wash(
+...     shape=aes.ByState(
+...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+...         select=aes.Shape(fill_color="lightskyblue"),
+...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
+...     ),
+...     line=aes.ByState(
+...         base=aes.Line(stroke_color="steelblue"),
+...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
+...     ),
+...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
+... )
+>>>
+>>> # Dict shorthand for simple base-only configuration
+>>> wc = Wash(
+...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
+...     line={"stroke_color": "steelblue"},
+... )
+>>>
+>>> # Use the configured functions
+>>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
+>>> _ = wc.input_map("region", outline, mode="single")
+```
 
 <!-- python/default_wash.llms.md -->
 # default_wash
 
 `default_wash`
 
-The look every map gets unless you make your own `Wash`.
+Functions configured by Wash().
 
-`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it where a function takes a wash, for example to draw a static picture with the default look:
+Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics.
+
+<!-- python/default_wash.glaze.llms.md -->
+# default_wash.glaze
+
+``` python
+default_wash.glaze(shape=MISSING, line=MISSING, text=MISSING)
+```
+
+Make a new wash from this one, changing only what you pass.
+
+In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else.
+
+Use it to change a few colors and keep the rest of a look, for example `default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))`: hovered and selected regions keep the default look. `Wash()` instead starts blank, with no hover or selection look unless you set one.
+
+What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is. This wash is not changed.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| shape | WashAestheticParam | The same values as in `Wash()`: an `aes.ByState`, one aesthetic (the base look), a dict shorthand for the base look, or None. | `MISSING` |
+| line | WashAestheticParam | Same value types as `shape`. | `MISSING` |
+| text | WashAestheticParam | Same value types as `shape`. | `MISSING` |
+
+## Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | WashResult | A new wash, with the same methods (`input_map`, `output_map`, `render_map`, `build`, `swatches`). |
 
 ## Examples
 
 ``` pycon
->>> from shinymap import Outline, StillLife, default_wash
->>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
->>> svg = StillLife(default_wash.build(outline, value={"a": 1})).to_svg()
->>> svg.startswith("<svg")
+>>> from shinymap import aes, default_wash
+>>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+>>> wc.config.shape.base.fill_color
+'aliceblue'
+>>> wc.config.shape.select == default_wash.config.shape.select
 True
 ```
 
@@ -3032,7 +3538,7 @@ Serialize for JavaScript (snake_case, JS converts to camelCase).
 mode.Cycle(n, values=None, aes=None)
 ```
 
-Cycle mode - finite state cycling (e.g., traffic light survey).
+Cycle mode - finite state cycling (e.g., a four-level rating).
 
 Each click cycles through n states: 0 -\> 1 -\> 2 -\> … -\> n-1 -\> 0. Use with aes.Indexed to define visual appearance for each state.
 
@@ -3163,46 +3669,51 @@ This mode is specifically for output_map, allowing you to prepopulate the color 
 | clickable | bool | If True, clicking a region emits an input event with the region ID. Use with @reactive.event to trigger actions like showing modals. Default is False. | `False` |
 | input_id | str \| None | Custom input ID for click events. If None (default), uses “{output_map_id}\_click”. Only used when clickable=True. | `None` |
 
-Example:: from shinymap.mode import Display from shinymap import aes, output_map, render_map, Outline
+## Examples
 
-    outline = Outline.from_dict({
-        "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
-        "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
-    })
+``` python
+from shinymap.mode import Display
+from shinymap import Map, Outline, aes, output_map, render_map
 
-    # Traffic light colors for status values
-    _ = output_map(
-        "status_map",
-        outline,
-        mode=Display(aes=aes.Indexed(
-            fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
-        ))
-    )
+outline = Outline.from_dict({
+    "question_1": "M 5 5 L 5 10 L 10 10 L 10 5 Z",
+    "question_2": "M 7 7 L 7 9 L 9 9 L 9 7 Z"
+})
 
-    @render_map
-    def status_map():
-        # value 0=unknown, 1=good, 2=warning, 3=error
-        return Map(outline, value=status_values)
+# Colors for status values
+_ = output_map(
+    "status_map",
+    outline,
+    mode=Display(aes=aes.Indexed(
+        fill_color=["whitesmoke", "lightskyblue", "gold", "orangered"]
+    ))
+)
 
-    # Clickable display map for triggering actions
-    _ = output_map(
-        "clickable_map",
-        outline,
-        mode=Display(clickable=True)
-    )
+@render_map
+def status_map():
+    # value 0=unknown, 1=good, 2=warning, 3=error
+    return Map(outline, value=status_values)
 
-    @reactive.effect
-    @reactive.event(input.clickable_map_click)
-    def show_region_modal():
-        region_id = input.clickable_map_click()
-        # Show modal with region details
+# Clickable display map for triggering actions
+_ = output_map(
+    "clickable_map",
+    outline,
+    mode=Display(clickable=True)
+)
 
-    # Custom input ID
-    _ = output_map(
-        "my_map",
-        outline,
-        mode=Display(clickable=True, input_id="region_clicked")
-    )
+@reactive.effect
+@reactive.event(input.clickable_map_click)
+def show_region_modal():
+    region_id = input.clickable_map_click()
+    # Show modal with region details
+
+# Custom input ID
+_ = output_map(
+    "my_map",
+    outline,
+    mode=Display(clickable=True, input_id="region_clicked")
+)
+```
 
 ## Methods
 
@@ -3265,7 +3776,7 @@ Use for filled shapes like circles, rectangles, paths, polygons.
 | fill_opacity | float \| RelativeExpr \| None \| MissingType | Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
 | stroke_color | str \| None \| MissingType | Stroke color (e.g., “black”). None means “none”. | `MISSING` |
 | stroke_width | float \| RelativeExpr \| None \| MissingType | Stroke width in viewBox units, or RelativeExpr for parent-relative values | `MISSING` |
-| stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5”). Use linestyle constants. | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5”). Use aes.line constants. | `MISSING` |
 | non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
 
 ## Returns
@@ -3377,8 +3888,8 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 | Name | Type | Description | Default |
 |----|----|----|----|
 | base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
-| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = inherit from base, None = no selection effect. | `MISSING` |
-| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = inherit library default hover, None = no hover effect. | `MISSING` |
+| select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no selection effect. | `MISSING` |
+| hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no hover effect. | `MISSING` |
 
 ## Examples
 
@@ -3392,7 +3903,7 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
 ... )
 
->>> # Base only (select/hover inherit defaults)
+>>> # Base only (select/hover come from the wash below)
 >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 ```
 
@@ -3603,8 +4114,8 @@ IMPORTANT: Index 0 is used as the base aesthetic for ALL regions. This ensures n
 >>> from shinymap.utils import linspace
 >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
->>> # Traffic light (4 states)
->>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
+>>> # Four states: gray, then three colors
+>>> _ = aes.Indexed(fill_color=["gainsboro", "orangered", "gold", "royalblue"])
 ```
 
 <!-- python/aes.color.scale_sequential.llms.md -->
@@ -3615,14 +4126,13 @@ aes.color.scale_sequential(
     counts,
     region_ids,
     palette=SEQUENTIAL_BLUE,
-    neutral_color=NEUTRALS['fill'],
     max_count=None,
 )
 ```
 
-Create a sequential color scale based on counts.
+Color counts (clicks, tallies) along a sequential palette.
 
-Regions with count=0 get the neutral color. Regions with counts are colored from palette\[0\] (low) to palette\[-1\] (high).
+Count 0 is `palette[0]` and `max_count` is `palette[-1]`. A region missing from `counts` counts as 0 (as `value_counts()` leaves out zeros), so every region gets a palette color and there is no “no data” color. For data that can be unknown, use `scale_continuous`.
 
 ## Parameters
 
@@ -3631,7 +4141,6 @@ Regions with count=0 get the neutral color. Regions with counts are colored from
 | counts | Mapping\[str, int\] | Mapping of region_id to count | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | palette | list\[str\] | Color palette to use (default: `shinymap.aes.color.SEQUENTIAL_BLUE`) | `SEQUENTIAL_BLUE` |
-| neutral_color | str | Color for regions with count=0 | `NEUTRALS['fill']` |
 | max_count | int \| None | Fixed maximum for scaling. If None, uses dynamic max from counts. For interactive visualizations, use a fixed value to prevent other regions from changing color when one region is clicked. | `None` |
 
 ## Returns
@@ -4061,7 +4570,7 @@ outline.load_sample(name)
 
 Load one of the sample maps bundled with shinymap.
 
-The maps are derived from Natural Earth (public domain) and work offline. They may be used in apps; the shapes are schematic and borders follow Natural Earth’s de facto conventions. Region IDs are ISO 3166-1 alpha-3 codes for `"world"` (except `CYN`, `SOL` and `XKX`, which have no ISO code; see `shinymap/outline/sample/NOTICE.md`), USPS codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`. `outline.metadata["names"]` maps each ID to its name, by language (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an `_inset_frames` overlay: the frames around Okinawa, Alaska and Hawaii.
+The maps are derived from Natural Earth (public domain) and work offline. They may be used in apps; the shapes are schematic and borders follow Natural Earth’s de facto conventions. Region IDs are ISO 3166-1 alpha-3 codes for `"world"` (except `CYN`, `SOL` and `XKX`, which have no ISO code; see `shinymap/outline/sample/NOTICE.md`), USPS codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`. `outline.metadata["names"]` maps each ID to its name, by language (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an `_inset_frames` overlay: the frames around Okinawa (with Kagoshima’s Amami Islands), Alaska and Hawaii.
 
 ## Parameters
 
@@ -4141,30 +4650,118 @@ The layout is drawn for shinymapjp from cell positions and uses no survey data; 
 # prefectures
 
 ``` python
-prefectures()
+prefectures(pref=None, *, source='natural_earth', distant_islands=None)
 ```
 
-Japan’s 47 prefectures at their true shapes.
+Japan’s prefectures at their true shapes.
 
-This is shinymap’s `japan` sample map, offered here next to `tile_grid()` so that every Japan map is in shinymapjp: shapes from Natural Earth 1:10m (public domain), with Okinawa in an inset frame. Region IDs are JIS X 0401 codes (`"01"` to `"47"`) and `outline.metadata["names"]` maps each ID to its name in `"en"` and `"ja"`, as in `tile_grid()`, so data keyed by code works on both.
+Region IDs are JIS X 0401 codes (`"01"` to `"47"`), and `outline.metadata["names"]` maps each ID to its name in `"en"` and `"ja"`, as in `tile_grid()` and `municipalities()`, so data keyed by code works on all of them. The map has no labels: Tokyo or Kagawa are too small for text. Use `tile_grid()` for labels, or for equal areas.
 
-The map has no labels: Tokyo or Kagawa are too small for text. Use `tile_grid()` for labels, or for equal areas.
+Two sources:
+
+- `"natural_earth"` (default): shinymap’s `japan` sample map, Natural Earth 1:10m (public domain), all 47 prefectures with Okinawa and Kagoshima’s Amami Islands in an inset frame. Light, and needs no credit. It takes no `pref` or `distant_islands`.
+- `"n03"`: the prefectures dissolved from the municipality maps (国土数値情報 N03, 2026 edition, CC BY 4.0), in the same coordinates. Borders lie exactly on the municipalities’ outer borders, and for the same `pref` and `distant_islands` the view box equals `municipalities()`’s, so one view fits both, and the prefecture lines can be drawn over a municipality map. Show the credit in `outline.metadata["credit"]` when you publish the map (see `municipalities()`).
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| pref | str \| Sequence\[str\] \| None | For `source="n03"`: a prefecture code, or a list of codes; `None` (the default) means all 47. | `None` |
+| source | Source | `"natural_earth"` or `"n03"`, as above. | `'natural_earth'` |
+| distant_islands | DistantIslands \| None | For `source="n03"`: where Tokyo’s, Kagoshima’s and Okinawa’s distant island groups go, as in `municipalities()`: `"inset"` (the default), `"in_place"` or `"omit"`. The groups stay part of their prefecture’s region. | `None` |
 
 ## Returns
 
+| Name | Type    | Description                 |
+|------|---------|-----------------------------|
+|      | Outline | A new Outline on each call. |
+
+## Raises
+
 | Name | Type | Description |
 |----|----|----|
-|  | Outline | A new Outline on each call, the same as `load_sample("japan")`. |
+|  | ValueError | An unknown source; `pref` or `distant_islands` with the Natural Earth source; or input `municipalities()` would refuse. |
 
 ## Examples
 
 ``` pycon
->>> from shinymapjp import prefectures
+>>> from shinymapjp import municipalities, prefectures
 >>> outline = prefectures()
->>> len(outline.main_regions())
-47
->>> outline.metadata["names"]["ja"]["13"]
-'東京都'
+>>> len(outline.main_regions()), outline.metadata["names"]["ja"]["13"]
+(47, '東京都')
+>>> kyushu = prefectures(["40", "41", "42", "43", "44", "45", "46"], source="n03")
+>>> kyushu.metadata["names"]["ja"]["40"], len(kyushu.main_regions())
+('福岡県', 7)
+>>> kyushu.viewbox() == municipalities(["40", "41", "42", "43", "44", "45", "46"]).viewbox()
+True
+```
+
+<!-- python/municipalities.llms.md -->
+# municipalities
+
+``` python
+municipalities(pref, *, distant_islands='inset', wards='all')
+```
+
+The municipalities (市区町村) of one prefecture, or of several, as one map.
+
+Each region is a municipality, keyed by its 5-digit 地方公共団体コード (`"27128"` for 大阪市中央区). `outline.metadata["names"]["ja"]` maps each code to its name. Boundaries are as of 2026-01-01.
+
+`wards` says which wards are regions, matching e-Stat’s municipal levels:
+
+- `"all"`: a designated city’s wards (`"27128"`) and Tokyo’s special wards (`"13101"`) are each a region; the designated city itself is not.
+- `"special"`: each designated city is one region (`"27100"` 大阪市); Tokyo’s special wards stay separate, since each is a municipality.
+- `"none"`: designated cities whole, and Tokyo’s 23 special wards one region, `"13100"` 特別区部.
+
+`outline.metadata["wards"]` lists each whole’s ward codes (`{"27100": [...]}`), to sum ward-level data to the city.
+
+All maps share one coordinate system, so a list of neighboring prefectures joins along their borders, and `municipalities("27").viewbox()` is the `view_box` that zooms a larger map containing Osaka to Osaka.
+
+Tokyo, Kagoshima and Okinawa have distant island groups (listed in `outline.metadata["island_groups"]`), placed by `distant_islands`:
+
+- `"inset"`: each group moved near the mainland inside a frame. Tokyo’s groups are drawn smaller, and its inset map leaves out Minamitorishima. In a list, only Tokyo’s groups move, south of the Boso Peninsula and clear of Chiba; Kagoshima’s and Okinawa’s stay where they are.
+- `"in_place"`: everything where it is.
+- `"omit"`: the municipalities of the island groups are not regions.
+
+For other prefectures all three give the same map.
+
+Source: 「国土数値情報（行政区域データ）」（国土交通省）をもとに shinymapjp 作成 （2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）. The full credit line is `outline.metadata["credit"]`; show it when you publish a map. The data is CC BY 4.0. The maps are simplified illustrations, not for surveying or anything that needs positional accuracy.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| pref | str \| Sequence\[str\] | A JIS X 0401 prefecture code, `"01"` to `"47"`, or a list of them. | *required* |
+| distant_islands | DistantIslands | Placement of distant island groups. | `'inset'` |
+| wards | Wards | Which wards are regions. | `'all'` |
+
+## Returns
+
+| Name | Type    | Description                 |
+|------|---------|-----------------------------|
+|      | Outline | A new Outline on each call. |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | For an unknown code, an empty list, a repeated code, an unknown `distant_islands` or `wards`. |
+
+## Examples
+
+``` pycon
+>>> from shinymapjp import municipalities
+>>> osaka = municipalities("27")
+>>> len(osaka.main_regions())
+72
+>>> osaka.metadata["names"]["ja"]["27128"]
+'大阪市中央区'
+>>> kinki = municipalities(["25", "26", "27", "28", "29", "30"])
+>>> len(kinki.main_regions())
+245
+>>> osaka_cities = municipalities("27", wards="special")
+>>> osaka_cities.metadata["names"]["ja"]["27100"], len(osaka_cities.main_regions())
+('大阪市', 43)
 ```
 
 <!-- python/svg.Circle.llms.md -->
@@ -4369,7 +4966,7 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-StillLife requires a `MapBuilder` created via `WashResult.build()`, which populates the private `_outline` and `_resolved_aes` fields.
+It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `build()`, such as `default_wash.build()` (see `__init__`).
 
 ## Examples
 
@@ -4508,7 +5105,7 @@ Takes the `mode=` and `aes=` you are about to give `input_map` / `output_map` an
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| mode | ModeType \| Display | The map’s mode. `Count` shows 0 to its last `Indexed` entry (or `max_count`) and one more column, “≥ k”, showing that the look stops changing there. | `'multiple'` |
+| mode | ModeType \| Display | The map’s mode. `Count` shows 0 … k−1 and “≥ k”, where k is `max_count` or the last `Indexed` entry (1 without one): from k on, every count looks the same. A legend shows the same values. | `'multiple'` |
 | aes | AesParam | The map’s `aes`. | `MISSING` |
 
 ## Returns
@@ -4705,7 +5302,7 @@ kit.describe(outline, exclude=None, **kwargs)
 
 Generate Text elements with region IDs at each region’s center.
 
-Creates a Regions dict containing Text elements positioned at the center of each region’s bounding box. These can be added to the outline using glaze() to create a reference SVG with ID labels.
+Creates a Regions dict containing Text elements positioned at the center of each region’s bounding box. These can be added to the outline using trace() to create a reference SVG with ID labels.
 
 ## Parameters
 
@@ -4725,11 +5322,11 @@ Creates a Regions dict containing Text elements positioned at the center of each
 
 ``` python
 from shinymap import Outline
-from shinymap.kit import describe, glaze
+from shinymap.kit import describe, trace
 
 outline = Outline.from_svg("map.svg")
 labels = describe(outline, exclude=outline.overlay_ids())
-labeled = glaze(outline, labels)
+labeled = trace(outline, labels)
 
 # Custom styling with absolute font size
 labels = describe(outline, font_size="5", fill="red")
@@ -4738,16 +5335,16 @@ labels = describe(outline, font_size="5", fill="red")
 labels = describe(outline, font_size="2%")
 ```
 
-<!-- python/kit.glaze.llms.md -->
-# kit.glaze
+<!-- python/kit.trace.llms.md -->
+# kit.trace
 
 ``` python
-kit.glaze(outline, regions, as_underlay=False)
+kit.trace(outline, regions, as_underlay=False)
 ```
 
 Add regions as overlay (default) or underlay to an existing outline.
 
-Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.
+Like tracing onto a drawing, it adds lines and shapes on top of (or under) the outline. Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.
 
 ## Parameters
 
@@ -4768,14 +5365,14 @@ Merges additional regions into an outline and assigns them to the specified laye
 ``` python
 from shinymap import Outline, Regions
 from shinymap.svg import Text
-from shinymap.kit import glaze
+from shinymap.kit import trace
 
 # Add labels as overlay (default)
 outline = Outline.from_svg("map.svg")
 labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-annotated = glaze(outline, labels)
+annotated = trace(outline, labels)
 
 # Add background as underlay
 background = Regions({"_bg": [...]})
-with_bg = glaze(outline, background, as_underlay=True)
+with_bg = trace(outline, background, as_underlay=True)
 ```

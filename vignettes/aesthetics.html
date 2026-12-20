@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -178,9 +178,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#which-setting-wins" id="toc-which-setting-wins" class="nav-link" data-scroll-target="#which-setting-wins">Which setting wins</a></li>
   <li><a href="#check-a-look-before-you-use-it-swatches" id="toc-check-a-look-before-you-use-it-swatches" class="nav-link" data-scroll-target="#check-a-look-before-you-use-it-swatches">Check a look before you use it: <code>swatches</code></a></li>
   <li><a href="#coloring-by-value" id="toc-coloring-by-value" class="nav-link" data-scroll-target="#coloring-by-value">Coloring by value</a></li>
+  <li><a href="#legends" id="toc-legends" class="nav-link" data-scroll-target="#legends">Legends</a></li>
   <li><a href="#bundled-palettes" id="toc-bundled-palettes" class="nav-link" data-scroll-target="#bundled-palettes">Bundled palettes</a></li>
   <li><a href="#selecting-on-a-map-colored-by-data" id="toc-selecting-on-a-map-colored-by-data" class="nav-link" data-scroll-target="#selecting-on-a-map-colored-by-data">Selecting on a map colored by data</a></li>
   <li><a href="#where-to-set-aesthetics" id="toc-where-to-set-aesthetics" class="nav-link" data-scroll-target="#where-to-set-aesthetics">Where to set aesthetics</a></li>
+  <li><a href="#your-own-wash" id="toc-your-own-wash" class="nav-link" data-scroll-target="#your-own-wash">Your own wash</a></li>
   <li><a href="#static-pictures" id="toc-static-pictures" class="nav-link" data-scroll-target="#static-pictures">Static pictures</a></li>
   </ul>
 </nav>
@@ -398,6 +400,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> {<span class="st">"r0"</span>: <span class="fl">12.5</span>, <span class="st">"r1"</span>: <span class="fl">48.0</span>, <span class="st">"r2"</span>: <span class="va">None</span>}  <span class="co"># r2 and regions not listed: no data</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_continuous(rates, region_ids, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Both return colors only for the regions in <code>region_ids</code>. When you pass your own data to <code>value=</code> or <code>fill_color=</code>, keep only the map’s regions, for example national data on a map of one region:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> data.items() <span class="cf">if</span> k <span class="kw">in</span> outline.regions}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Otherwise the map leaves out the names it does not have, and <code>StillLife</code> warns about them.</p>
 <div class="quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
@@ -437,15 +442,73 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
+<section id="legends" class="level2">
+<h2 class="anchored" data-anchor-id="legends">Legends</h2>
+<p>A map colored by value needs a key. Pass <code>legend=Legend()</code> to <code>output_map</code>: the drawing grows to the right of the map and the key sits there, outside the map, so it never covers a region or an inset frame. The legend shows what the map is colored with: it reads the palette, the range and the categories from the colors of a <code>scale_*</code> function given to <code>fill_color=</code>, so you do not type them again, and its squares are drawn the way the map draws a region of that color. Each time the map is redrawn with new colors, the legend changes with them.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Legend, Map, output_map, render_map</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> scale_continuous</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, legend<span class="op">=</span>Legend(title<span class="op">=</span><span class="st">"Rate (%)"</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> scale_continuous(rates, region_ids, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A map colored with a plain dict of colors has no scale to show: make the colors with a <code>scale_*</code> function. Use one <code>scale_*</code> call for all the regions: a legend shows one scale, so a map with a legend and colors from two different calls raises an error.</p>
+<p>For <code>scale_continuous</code> and <code>scale_sequential</code>, the legend is a strip from the lowest color at the bottom to the highest at the top. Its labels are the values at both ends and a few round values between. A gray “no data” square appears when some region has no value; <code>no_data=False</code> leaves it out. For <code>scale_diverging</code>, the strip runs from the low color through the middle color to the high color, and the midpoint is labeled.</p>
+<p>To show your own labels, give <code>labels=</code> a dict from value to text; each label sits at its value on the strip. This is the way to label colors made from transformed data: for colors from <code>math.log10(population)</code>, write <code>labels={6: "1M", 7: "10M"}</code>. <code>side="bottom"</code> puts the legend below the map, with the strip running from left to right:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Legend(title<span class="op">=</span><span class="st">"Rate"</span>, labels<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"none"</span>, <span class="dv">50</span>: <span class="st">"half"</span>, <span class="dv">100</span>: <span class="st">"all"</span>}, side<span class="op">=</span><span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/legend-continuous.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data"></p>
+<figcaption><code>Legend(title="Rate (%)")</code></figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/legend-continuous-labels.svg" class="img-fluid figure-img" style="width:100.0%" alt="The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all"></p>
+<figcaption><code>Legend(labels={...}, side="bottom")</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>For <code>scale_qualitative</code>, the legend has one square per category, in the order the categories got their colors, which is alphabetical. To show a category under another name, give <code>labels={"A": "Party A"}</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>parties <span class="op">=</span> scale_qualitative(party_of_region, region_ids)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>Map(fill_color<span class="op">=</span>parties, legend<span class="op">=</span>Legend(title<span class="op">=</span><span class="st">"Party"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/legend-qualitative.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data"></p>
+<figcaption><code>Legend(title="Party")</code></figcaption>
+</figure>
+</div>
+<p>On an input map, which has no <code>fill_color=</code>, <code>Legend()</code> shows what a click does. It draws one square per value the mode can take, each looking like a region with that value. For <code>Cycle(n=3)</code> the values are 0, 1 and 2. <code>labels=</code> gives them names, in order:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>mode <span class="op">=</span> Cycle(n<span class="op">=</span><span class="dv">3</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>[<span class="st">"whitesmoke"</span>, <span class="st">"gold"</span>, <span class="st">"tomato"</span>]))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"visited"</span>, outline, mode,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>          legend<span class="op">=</span>Legend(title<span class="op">=</span><span class="st">"Visited?"</span>, labels<span class="op">=</span>[<span class="st">"never"</span>, <span class="st">"want to"</span>, <span class="st">"been"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/legend-cycle.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagons in white, gold and tomato red; on the right, a legend titled Visited? with a white square labeled never, a gold one labeled want to and a red one labeled been"></p>
+<figcaption>A Cycle input with its legend</figcaption>
+</figure>
+</div>
+<p>For a <code>Count</code> input, the last square reads “≥ 3” when every count from 3 on looks the same. For <code>"single"</code> and <code>"multiple"</code> the squares are “not selected” and “selected”. On an <code>output_map</code> with <code>mode=Display(aes=aes.Indexed(...))</code> and no <code>scale_*</code> colors, <code>Legend()</code> shows each look of the list. A map with neither raises an error saying to use a <code>scale_*</code> function or an <code>aes.Indexed</code>. The legend is not clickable, and its squares never appear in <code>input.&lt;id&gt;()</code>.</p>
+<p>The legend’s size follows the map’s, so the same call gives the same proportions on a map of a city and on a map of the world. Long labels make the added area wider. Its squares and labels are part of the drawing, named <code>_legend_box_0</code>, <code>_legend_label_0</code> and so on (with more <code>_</code> in front if your outline already uses such IDs, so yours stay as they are).</p>
+</section>
 <section id="bundled-palettes" class="level2">
 <h2 class="anchored" data-anchor-id="bundled-palettes">Bundled palettes</h2>
 <p><code>shinymap.aes.color</code> also has ready-made lists of colors. Pass one as <code>palette=</code> to a scale, or as <code>fill_color=</code> to <code>aes.Indexed</code> for a Cycle or Count input:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_sequential(counts, region_ids, palette<span class="op">=</span>SEQUENTIAL_ORANGE)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>mode <span class="op">=</span> Cycle(n<span class="op">=</span><span class="dv">5</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>LIKERT_5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> LIKERT_5, SEQUENTIAL_ORANGE, scale_sequential</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.mode <span class="im">import</span> Cycle</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> scale_sequential(counts, region_ids, palette<span class="op">=</span>SEQUENTIAL_ORANGE)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>mode <span class="op">=</span> Cycle(n<span class="op">=</span><span class="dv">5</span>, aes<span class="op">=</span>aes.Indexed(fill_color<span class="op">=</span>LIKERT_5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A palette is used from its first color: state or count 0 takes <code>palette[0]</code>, and the order reads naturally (light to dark, disagree to agree). Which state a region starts in is part of your study’s design: set it with the input’s <code>value=</code>.</p>
 <p>All of them follow Color Universal Design (CUD): no two colors differ only by red versus green, and the ordered palettes get darker at every step. <code>QUALITATIVE</code> and <code>HUE_CYCLE_4</code> use the Okabe–Ito colors; the sequential palettes, <code>SENTIMENT_3</code>, <code>LIKERT_5</code> and <code>PRIORITY_5</code> come from R’s <code>hcl.colors()</code>.</p>
 <table class="caption-top table">
@@ -524,32 +587,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="selecting-on-a-map-colored-by-data" class="level2">
 <h2 class="anchored" data-anchor-id="selecting-on-a-map-colored-by-data">Selecting on a map colored by data</h2>
 <p>A region that is selected takes the <code>select</code> look, and the default one has its own fill: the data color of a selected region is hidden. A <code>select</code> that leaves out <code>fill_color</code> takes the select fill of a less specific entry or of the wash, not the region’s base. To keep the data color, give each region a <code>select</code> look with its own color. <code>ByState</code> per region does this, and the selection then shows as an outline:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>keep_color <span class="op">=</span> aes.ByGroup(<span class="op">**</span>{</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    rid: aes.ByState(</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c),</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rid, c <span class="kw">in</span> colors.items()  <span class="co"># colors from a scale, as above</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>keep_color <span class="op">=</span> aes.ByGroup(<span class="op">**</span>{</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    rid: aes.ByState(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span>c, stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rid, c <span class="kw">in</span> colors.items()  <span class="co"># colors from a scale, as above</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The same <code>aes</code> works for an input and for an output; which to use depends on where the selection should live:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># input_map: the selection is input.picked(), a tuple of region IDs</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"picked"</span>, outline, mode<span class="op">=</span><span class="st">"multiple"</span>, aes<span class="op">=</span>keep_color)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># output_map: clicks arrive as input.chosen_click(); the server keeps the selection</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"chosen"</span>, outline, mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>), aes<span class="op">=</span>keep_color)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>picked <span class="op">=</span> reactive.value(<span class="bu">frozenset</span>())</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.effect</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.event</span>(<span class="bu">input</span>.chosen_click)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    picked.<span class="bu">set</span>(picked() <span class="op">^</span> {<span class="bu">input</span>.chosen_click()})  <span class="co"># each click toggles</span></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chosen():</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(value<span class="op">=</span>{rid: <span class="dv">1</span> <span class="cf">for</span> rid <span class="kw">in</span> picked()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># input_map: the selection is input.picked(), a tuple of region IDs</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>input_map(<span class="st">"picked"</span>, outline, mode<span class="op">=</span><span class="st">"multiple"</span>, aes<span class="op">=</span>keep_color)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># output_map: clicks arrive as input.chosen_click(); the server keeps the selection</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"chosen"</span>, outline, mode<span class="op">=</span>Display(clickable<span class="op">=</span><span class="va">True</span>), aes<span class="op">=</span>keep_color)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>picked <span class="op">=</span> reactive.value(<span class="bu">frozenset</span>())</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.effect</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.event</span>(<span class="bu">input</span>.chosen_click)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    picked.<span class="bu">set</span>(picked() <span class="op">^</span> {<span class="bu">input</span>.chosen_click()})  <span class="co"># each click toggles</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chosen():</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(value<span class="op">=</span>{rid: <span class="dv">1</span> <span class="cf">for</span> rid <span class="kw">in</span> picked()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 21%">
@@ -588,25 +651,68 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><code>input_map(..., aes=...)</code> and <code>output_map(..., aes=...)</code> set the look when the page is built.</li>
 <li><code>Map(aes=...)</code> returned from <code>@render_map</code> is layered on top of <code>output_map()</code>’s look each time it renders. Properties it does not set are kept.</li>
-<li><code>Wash(shape=..., line=..., text=...)</code> replaces the library defaults for every map made from it (<code>wc.input_map</code>, <code>wc.output_map</code>, <code>wc.render_map</code>).</li>
+<li>A wash sets the look of every map made from it (<code>wc.input_map</code>, <code>wc.output_map</code>, <code>wc.render_map</code>). See the next section.</li>
 </ul>
 <p>The library defaults are themselves a wash, <code>shinymap.default_wash</code>; <code>input_map</code> and friends are its methods.</p>
+</section>
+<section id="your-own-wash" class="level2">
+<h2 class="anchored" data-anchor-id="your-own-wash">Your own wash</h2>
+<p>To give every map in an app the same look, make a wash once and use its methods. There are two ways to start.</p>
+<p><code>default_wash.glaze(...)</code> starts from the default look and changes only what you pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else. Selected and hovered regions keep the default look unless you set <code>select=</code> or <code>hover=</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, default_wash</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>wc <span class="op">=</span> default_wash.glaze(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>wc.input_map(<span class="st">"region"</span>, outline, mode<span class="op">=</span><span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Wash(...)</code> starts blank: only what you set has a look. If you leave out <code>select=</code>, a selected region looks like the others; if you leave out <code>hover=</code>, nothing changes on hover. Set every state you want to see:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Wash, aes</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>wc <span class="op">=</span> Wash(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    shape<span class="op">=</span>aes.ByState(</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>        base<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>, stroke_color<span class="op">=</span><span class="st">"steelblue"</span>),</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        select<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"lightskyblue"</span>),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        hover<span class="op">=</span>aes.Shape(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To check a wash before you use it, draw its swatches with <code>wc.swatches()</code> (see <a href="#check-a-look-before-you-use-it-swatches">Check a look before you use it</a>). Here are the two ways to start, with the same one color:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>Wash(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>)).swatches(<span class="st">"single"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>default_wash.glaze(shape<span class="op">=</span>aes.Shape(fill_color<span class="op">=</span><span class="st">"aliceblue"</span>)).swatches(<span class="st">"single"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-wash-blank.svg" class="img-fluid figure-img" alt="Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer"></p>
+<figcaption><code>Wash(...)</code>: selected and hovered samples look like the others</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/swatches-wash-glaze.svg" class="img-fluid figure-img" alt="The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border"></p>
+<figcaption><code>default_wash.glaze(...)</code>: the default selection and hover looks are kept</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>In both, a property no one sets (a border width, say) is drawn with a plain built-in value. With <code>default_wash.glaze(...)</code>, the default wash fills it first.</p>
 </section>
 <section id="static-pictures" class="level2">
 <h2 class="anchored" data-anchor-id="static-pictures">Static pictures</h2>
 <p><code>StillLife</code> draws a map as a static SVG, for a report, a slide or a thumbnail. Give it the same <code>Map(...)</code> you return from <code>@render_map</code>, with <code>map_id=</code> naming the <code>output_map()</code>: the picture uses that output’s outline, mode, wash and <code>aes</code>, and matches what the browser shows.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> render, ui</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, StillLife, output_map, render_map</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"result"</span>, outline, aes<span class="op">=</span>...)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="at">@render_map</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> result():</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="at">@render.ui</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot():  <span class="co"># the same map, as a static SVG</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.HTML(StillLife(Map(fill_color<span class="op">=</span>colors), map_id<span class="op">=</span><span class="st">"result"</span>).to_svg(fit<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/generated/still-from-map.svg" class="img-fluid figure-img" style="width:50.0%" alt="Hexagon grid in shades of blue with two gray cells; the top two rows have dark outlines"></p>
@@ -615,8 +721,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>The example app <code>examples/app_stilllife.py</code> shows the live map and its <code>StillLife</code> side by side, with a download button.</p>
 <p>Outside an app, pass the outline to <code>Map()</code>. The picture uses <code>default_wash</code>, or the wash you give with <code>wash=</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, fill_color<span class="op">=</span>colors)).to_svg(<span class="st">"map.svg"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>StillLife(Map(outline, value<span class="op">=</span>{<span class="st">"r7"</span>: <span class="dv">1</span>}), wash<span class="op">=</span>wc).to_svg(<span class="st">"selected.svg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>
@@ -695,7 +801,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/kenjisato\.github\.io\/shinymap\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

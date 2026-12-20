@@ -6,7 +6,7 @@ kit.describe(outline, exclude=None, **kwargs)
 
 Generate Text elements with region IDs at each region’s center.
 
-Creates a Regions dict containing Text elements positioned at the center of each region’s bounding box. These can be added to the outline using glaze() to create a reference SVG with ID labels.
+Creates a Regions dict containing Text elements positioned at the center of each region’s bounding box. These can be added to the outline using trace() to create a reference SVG with ID labels.
 
 ## Parameters
 
@@ -26,11 +26,11 @@ Creates a Regions dict containing Text elements positioned at the center of each
 
 ``` python
 from shinymap import Outline
-from shinymap.kit import describe, glaze
+from shinymap.kit import describe, trace
 
 outline = Outline.from_svg("map.svg")
 labels = describe(outline, exclude=outline.overlay_ids())
-labeled = glaze(outline, labels)
+labeled = trace(outline, labels)
 
 # Custom styling with absolute font size
 labels = describe(outline, font_size="5", fill="red")

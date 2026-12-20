@@ -11,6 +11,7 @@ input_map(
     value=None,
     view_box=None,
     layers=None,
+    legend=None,
     raw=False,
     width='100%',
     height='320px',
@@ -45,6 +46,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | value | dict\[str, int\] \| None | Initial selection state as {region_id: count}, e.g. `{"r1": 1}` to start with `r1` selected | `None` |
 | view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
 | layers | dict\[str, list\[str\]\] \| None | Region or group IDs per layer, e.g. `{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}` | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map, e.g. `Legend()` for a square per value the mode can take | `None` |
 | raw | bool | If True, return raw dict\[str, int\] value instead of transformed types (str for single, tuple for multiple). Useful when you need consistent dict format regardless of mode. | `False` |
 | width | str \| None | Container width (CSS) | `'100%'` |
 | height | str \| None | Container height (CSS) | `'320px'` |
@@ -56,6 +58,12 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 | Name | Type    | Description                    |
 |------|---------|--------------------------------|
 |      | TagList | TagList with the map component |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `tooltips`, `value`, `layers`, the mode’s `selected` or a group in `aes` names a region, group or layer the outline does not have. |
 
 ## Examples
 

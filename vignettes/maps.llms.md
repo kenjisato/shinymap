@@ -27,7 +27,7 @@ Clicking Texas in `us_states`
 
 Each call returns a new `Outline`, so you can change it freely.
 
-For Japan’s prefectures as equal cells (a tile grid), see [Japan Prefecture Maps](../vignettes/japan.llms.md).
+For Japan’s prefectures as equal cells (a tile grid) and its municipalities, see [Japan Maps](../vignettes/japan.llms.md).
 
 ### Color regions by value
 
@@ -52,6 +52,8 @@ def result():
     return Map(fill_color=colors)
 ```
 
+`@render_map` fills the `output_map()` with the same ID: the function’s name is the output ID, and the UI needs an `output_map()` with that ID.
+
 ![A world map; the United States, China, India, Brazil, Germany, Japan and Australia are blue, the rest gray](../images/generated/maps-world-choropleth.svg)
 
 A world map with seven countries in shades of blue (made-up values)
@@ -68,11 +70,62 @@ japan.metadata["names"]["ja"]["13"]   # '東京都'
 
 ### Frames around Alaska, Hawaii and Okinawa
 
-`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
+`us_states` and `japan` draw Alaska, Hawaii and Okinawa in frames, so they fit in the picture. Okinawa’s frame also holds the Amami Islands, which are part of Kagoshima (`"46"`). The frames are an overlay region named `_inset_frames`, not a clickable region. To drop them, move them to the hidden layer:
 
 ``` python
 outline = load_sample("us_states").move_layer("hidden", "_inset_frames")
 ```
+
+### Switching the map
+
+To change the map while the app runs, keep `output_map()` in the UI without an outline and return the chosen outline in `Map()` from `@render_map`. The map redraws with each choice, and clicks report the IDs of the map on screen.
+
+``` python
+from shiny import App, ui
+from shinymap import Map, output_map, render_map
+from shinymap.mode import Display
+from shinymap.outline import load_sample
+
+OUTLINES = {"japan": load_sample("japan"), "us_states": load_sample("us_states")}
+HIGHLIGHT = {"13": "tomato", "27": "gold", "CA": "steelblue", "NY": "plum"}
+
+app_ui = ui.page_fluid(
+    ui.input_radio_buttons("which", "Map", {"japan": "Japan", "us_states": "US states"}),
+    output_map("result", mode=Display(clickable=True)),
+)
+
+
+def server(input, output, session):
+    @render_map
+    def result():
+        outline = OUTLINES[input.which()]
+        fill = {k: v for k, v in HIGHLIGHT.items() if k in outline.regions}
+        return Map(outline, tooltips=outline.metadata["names"]["en"], fill_color=fill)
+
+
+app = App(app_ui, server)
+```
+
+The outline given to `Map()` wins over one given to `output_map()`. The tooltips and the data follow the chosen map: pick them by the same input, or, as here, keep only the regions the map has. Each session keeps the map it chose. The full app is `examples/app_switch_outline.py`.
+
+### Switching the mode
+
+The mode is the kind of input, as `ui.input_select()` and `ui.input_radio_buttons()` are different inputs in Shiny. To change it while the app runs, build the map in `@render.ui` and place it with `ui.output_ui()`, which holds UI that the server builds:
+
+``` python
+app_ui = ui.page_fluid(
+    ui.input_radio_buttons("how", "Pick", {"single": "One", "multiple": "Several"}),
+    ui.output_ui("map_slot"),
+)
+
+
+def server(input, output, session):
+    @render.ui
+    def map_slot():
+        return input_map("pick", load_sample("japan"), mode=input.how())
+```
+
+The map is built anew each time, so the regions picked so far are cleared.
 
 ### Sources and limits
 

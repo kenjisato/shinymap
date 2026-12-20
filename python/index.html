@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -188,20 +188,28 @@ ul.task-list li input[type="checkbox"] {
 <td>Create map from Outline object.</td>
 </tr>
 <tr class="even">
+<td><a href="../python/Legend.html#shinymap.Legend">Legend</a></td>
+<td>A key beside the map: a square for each color, with its label.</td>
+</tr>
+<tr class="odd">
 <td><a href="../python/types.MapBuilder.html#shinymap.types.MapBuilder">types.MapBuilder</a></td>
 <td>Fluent builder for constructing map payloads with method chaining.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../python/Outline.html#shinymap.Outline">Outline</a></td>
 <td>Canonical outline representation with polymorphic elements.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../python/Wash.html#shinymap.Wash">Wash</a></td>
 <td>Create configured map functions with custom default aesthetics.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="../python/default_wash.html#shinymap.default_wash">default_wash</a></td>
-<td>The look every map gets unless you make your own <code>Wash</code>.</td>
+<td>Functions configured by Wash().</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/default_wash.glaze.html#shinymap.default_wash.glaze">default_wash.glaze</a></td>
+<td>Make a new wash from this one, changing only what you pass.</td>
 </tr>
 </tbody>
 </table>
@@ -221,7 +229,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="../python/mode.Cycle.html#shinymap.mode.Cycle">mode.Cycle</a></td>
-<td>Cycle mode - finite state cycling (e.g., traffic light survey).</td>
+<td>Cycle mode - finite state cycling (e.g., a four-level rating).</td>
 </tr>
 <tr class="even">
 <td><a href="../python/mode.Count.html#shinymap.mode.Count">mode.Count</a></td>
@@ -273,7 +281,7 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td><a href="../python/aes.color.scale_sequential.html#shinymap.aes.color.scale_sequential">aes.color.scale_sequential</a></td>
-<td>Create a sequential color scale based on counts.</td>
+<td>Color counts (clicks, tallies) along a sequential palette.</td>
 </tr>
 <tr class="even">
 <td><a href="../python/aes.color.scale_continuous.html#shinymap.aes.color.scale_continuous">aes.color.scale_continuous</a></td>
@@ -392,7 +400,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="shinymapjp" class="level2">
 <h2 class="anchored" data-anchor-id="shinymapjp">shinymapjp</h2>
-<p>Japan prefecture maps (separate package: pip install shinymapjp)</p>
+<p>Japan prefecture and municipality maps (separate package: pip install shinymapjp)</p>
 <table class="caption-top table">
 <tbody>
 <tr class="odd">
@@ -401,7 +409,11 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="../python/prefectures.html#shinymapjp.prefectures">prefectures</a></td>
-<td>Japan’s 47 prefectures at their true shapes.</td>
+<td>Japan’s prefectures at their true shapes.</td>
+</tr>
+<tr class="odd">
+<td><a href="../python/municipalities.html#shinymapjp.municipalities">municipalities</a></td>
+<td>The municipalities (市区町村) of one prefecture, or of several, as one map.</td>
 </tr>
 </tbody>
 </table>
@@ -484,7 +496,7 @@ ul.task-list li input[type="checkbox"] {
 <td>Generate Text elements with region IDs at each region’s center.</td>
 </tr>
 <tr class="odd">
-<td><a href="../python/kit.glaze.html#shinymap.kit.glaze">kit.glaze</a></td>
+<td><a href="../python/kit.trace.html#shinymap.kit.trace">kit.trace</a></td>
 <td>Add regions as overlay (default) or underlay to an existing outline.</td>
 </tr>
 </tbody>
@@ -568,7 +580,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/kenjisato\.github\.io\/shinymap\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

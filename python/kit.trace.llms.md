@@ -1,12 +1,12 @@
-# kit.glaze
+# kit.trace
 
 ``` python
-kit.glaze(outline, regions, as_underlay=False)
+kit.trace(outline, regions, as_underlay=False)
 ```
 
 Add regions as overlay (default) or underlay to an existing outline.
 
-Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.
+Like tracing onto a drawing, it adds lines and shapes on top of (or under) the outline. Merges additional regions into an outline and assigns them to the specified layer. Useful for adding annotations, labels, or other decorations to an existing map.
 
 ## Parameters
 
@@ -27,14 +27,14 @@ Merges additional regions into an outline and assigns them to the specified laye
 ``` python
 from shinymap import Outline, Regions
 from shinymap.svg import Text
-from shinymap.kit import glaze
+from shinymap.kit import trace
 
 # Add labels as overlay (default)
 outline = Outline.from_svg("map.svg")
 labels = Regions({"_note": [Text(x=50, y=50, text="Note")]})
-annotated = glaze(outline, labels)
+annotated = trace(outline, labels)
 
 # Add background as underlay
 background = Regions({"_bg": [...]})
-with_bg = glaze(outline, background, as_underlay=True)
+with_bg = trace(outline, background, as_underlay=True)
 ```

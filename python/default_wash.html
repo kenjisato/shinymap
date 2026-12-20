@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -137,10 +137,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap.default_wash" id="toc-shinymap.default_wash" class="nav-link active" data-scroll-target="#shinymap.default_wash">default_wash</a>
-  <ul class="collapse">
-  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
-  </ul></li>
+  <li><a href="#shinymap.default_wash" id="toc-shinymap.default_wash" class="nav-link active" data-scroll-target="#shinymap.default_wash">default_wash</a></li>
   </ul>
 </nav>
     </div>
@@ -153,19 +150,10 @@ ul.task-list li input[type="checkbox"] {
 <section id="shinymap.default_wash" class="level1">
 <h1>default_wash</h1>
 <p><code>default_wash</code></p>
-<p>The look every map gets unless you make your own <code>Wash</code>.</p>
-<p><code>shinymap.input_map</code>, <code>output_map</code> and <code>render_map</code> are its methods. Use it where a function takes a wash, for example to draw a static picture with the default look:</p>
-<section id="examples" class="level2 doc-section doc-section-examples">
-<h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
-<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Outline, StillLife, default_wash
-&gt;&gt;&gt; outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
-&gt;&gt;&gt; svg = StillLife(default_wash.build(outline, value={"a": 1})).to_svg()
-&gt;&gt;&gt; svg.startswith("&lt;svg")
-True
-</code></pre>
+<p>Functions configured by Wash().</p>
+<p>Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->
@@ -242,7 +230,7 @@ True
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/kenjisato\.github\.io\/shinymap\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

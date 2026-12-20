@@ -11,10 +11,12 @@ Main UI components for creating interactive maps
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
+| [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
 | [Outline](../python/Outline.llms.md#shinymap.Outline) | Canonical outline representation with polymorphic elements. |
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
-| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | The look every map gets unless you make your own `Wash`. |
+| [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | Functions configured by Wash(). |
+| [default_wash.glaze](../python/default_wash.glaze.llms.md#shinymap.default_wash.glaze) | Make a new wash from this one, changing only what you pass. |
 
 ## Selection Modes
 
@@ -24,7 +26,7 @@ Mode classes controlling selection behavior
 |----|----|
 | [mode.Single](../python/mode.Single.llms.md#shinymap.mode.Single) | Single selection mode with customization options. |
 | [mode.Multiple](../python/mode.Multiple.llms.md#shinymap.mode.Multiple) | Multiple selection mode with customization options. |
-| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., traffic light survey). |
+| [mode.Cycle](../python/mode.Cycle.llms.md#shinymap.mode.Cycle) | Cycle mode - finite state cycling (e.g., a four-level rating). |
 | [mode.Count](../python/mode.Count.llms.md#shinymap.mode.Count) | Count mode - unbounded counting. |
 | [mode.Display](../python/mode.Display.llms.md#shinymap.mode.Display) | Display-only mode for output_map. |
 
@@ -47,7 +49,7 @@ Functions for generating fill colors
 
 |  |  |
 |----|----|
-| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Create a sequential color scale based on counts. |
+| [aes.color.scale_sequential](../python/aes.color.scale_sequential.llms.md#shinymap.aes.color.scale_sequential) | Color counts (clicks, tallies) along a sequential palette. |
 | [aes.color.scale_continuous](../python/aes.color.scale_continuous.llms.md#shinymap.aes.color.scale_continuous) | Color data values (populations, ratios, …) along a sequential palette. |
 | [aes.color.scale_diverging](../python/aes.color.scale_diverging.llms.md#shinymap.aes.color.scale_diverging) | Create a diverging color scale (red-white-blue style). |
 | [aes.color.scale_qualitative](../python/aes.color.scale_qualitative.llms.md#shinymap.aes.color.scale_qualitative) | Create a qualitative color scale for categorical data. |
@@ -94,12 +96,13 @@ Tools for working with SVG outlines
 
 ## shinymapjp
 
-Japan prefecture maps (separate package: pip install shinymapjp)
+Japan prefecture and municipality maps (separate package: pip install shinymapjp)
 
 |  |  |
 |----|----|
 | [tile_grid](../python/tile_grid.llms.md#shinymapjp.tile_grid) | Japan’s 47 prefectures as a tile grid: one equal cell per prefecture. |
-| [prefectures](../python/prefectures.llms.md#shinymapjp.prefectures) | Japan’s 47 prefectures at their true shapes. |
+| [prefectures](../python/prefectures.llms.md#shinymapjp.prefectures) | Japan’s prefectures at their true shapes. |
+| [municipalities](../python/municipalities.llms.md#shinymapjp.municipalities) | The municipalities (市区町村) of one prefecture, or of several, as one map. |
 
 ## SVG Elements
 
@@ -135,4 +138,4 @@ Programmatic counterparts of the sketch app (python -m shinymap.kit.sketch)
 | [kit.apply_mapping](../python/kit.apply_mapping.llms.md#shinymap.kit.apply_mapping) | Apply a mapping dict to convert an outline. |
 | [kit.generate_code](../python/kit.generate_code.llms.md#shinymap.kit.generate_code) | Generate Python code for the conversion. |
 | [kit.describe](../python/kit.describe.llms.md#shinymap.kit.describe) | Generate Text elements with region IDs at each region’s center. |
-| [kit.glaze](../python/kit.glaze.llms.md#shinymap.kit.glaze) | Add regions as overlay (default) or underlay to an existing outline. |
+| [kit.trace](../python/kit.trace.llms.md#shinymap.kit.trace) | Add regions as overlay (default) or underlay to an existing outline. |

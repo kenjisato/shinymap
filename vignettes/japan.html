@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Japan Prefecture Maps – shinymap</title>
+<title>Japan Maps – shinymap</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-50eb5b89b0de81519140945548e2bba6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-88f8c6eaba71b1d0045981cf4c599ce8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -176,6 +176,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#true-shapes" id="toc-true-shapes" class="nav-link" data-scroll-target="#true-shapes">True shapes</a></li>
   <li><a href="#hexagons" id="toc-hexagons" class="nav-link" data-scroll-target="#hexagons">Hexagons</a></li>
   <li><a href="#labels-on-the-tile-grid" id="toc-labels-on-the-tile-grid" class="nav-link" data-scroll-target="#labels-on-the-tile-grid">Labels on the tile grid</a></li>
+  <li><a href="#municipalities" id="toc-municipalities" class="nav-link" data-scroll-target="#municipalities">Municipalities</a>
+  <ul class="collapse">
+  <li><a href="#several-prefectures" id="toc-several-prefectures" class="nav-link" data-scroll-target="#several-prefectures">Several prefectures</a></li>
+  <li><a href="#prefectures-in-the-same-coordinates" id="toc-prefectures-in-the-same-coordinates" class="nav-link" data-scroll-target="#prefectures-in-the-same-coordinates">Prefectures in the same coordinates</a></li>
+  <li><a href="#prefecture-then-municipalities" id="toc-prefecture-then-municipalities" class="nav-link" data-scroll-target="#prefecture-then-municipalities">Prefecture, then municipalities</a></li>
+  <li><a href="#designated-cities-and-tokyos-wards" id="toc-designated-cities-and-tokyos-wards" class="nav-link" data-scroll-target="#designated-cities-and-tokyos-wards">Designated cities and Tokyo’s wards</a></li>
+  <li><a href="#distant-islands" id="toc-distant-islands" class="nav-link" data-scroll-target="#distant-islands">Distant islands</a></li>
+  </ul></li>
   <li><a href="#source-and-license" id="toc-source-and-license" class="nav-link" data-scroll-target="#source-and-license">Source and license</a></li>
   </ul>
 </nav>
@@ -185,7 +193,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Japan Prefecture Maps</h1>
+<h1 class="title">Japan Maps</h1>
 </div>
 
 
@@ -202,21 +210,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>The companion package <code>shinymapjp</code> has maps of Japan’s 47 prefectures, one function per style:</p>
+<p>The companion package <code>shinymapjp</code> has maps of Japan’s 47 prefectures and of its municipalities, one function per style:</p>
 <ul>
 <li><code>tile_grid()</code> draws a tile grid: one cell of the same size per prefecture, placed roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand apart, like islands on a map.</li>
-<li><code>prefectures()</code> draws the prefectures at their true shapes, the same map as shinymap’s <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>.</li>
+<li><code>prefectures()</code> draws the prefectures at their true shapes, the same map as shinymap’s <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>. With <code>source="n03"</code> it draws them from the municipality data instead (<a href="#prefectures-in-the-same-coordinates">Prefectures in the same coordinates</a>).</li>
+<li><code>municipalities()</code> draws the cities, towns and villages (市区町村) of one prefecture or several, from the national land data N03 (<a href="#municipalities">Municipalities</a>).</li>
 </ul>
-<p>Both use the prefecture codes <code>"01"</code> to <code>"47"</code> as region IDs, so the same data and code work on either.</p>
+<p><code>tile_grid()</code> and <code>prefectures()</code> use the prefecture codes <code>"01"</code> to <code>"47"</code> as region IDs, so the same data and code work on either.</p>
 <p>On a map with true shapes, Hokkaido fills a fifth of the picture and Tokyo, Osaka and Kagawa are a few pixels wide. On the tile grid every prefecture has the same area, so a choropleth weighs them equally and small prefectures are as easy to click as large ones. Use true shapes when the geography matters, the tile grid when the values do.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install shinymapjp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="color-prefectures-by-value" class="level2">
 <h2 class="anchored" data-anchor-id="color-prefectures-by-value">Color prefectures by value</h2>
-<p><code>tile_grid()</code> returns an <code>Outline</code>. Its region IDs are the prefecture codes <code>"01"</code> to <code>"47"</code> (JIS X 0401), the same as the <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>, so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the <a href="../gallery.html">gallery</a> app. The labels are black, so the palette stops before its darkest blues:</p>
+<p><code>tile_grid()</code> returns an <code>Outline</code>. Its region IDs are the prefecture codes <code>"01"</code> to <code>"47"</code> (JIS X 0401), the same as the <a href="../vignettes/maps.html#sample-maps"><code>japan</code> sample map</a>, so data keyed by code works on both. This app colors the prefectures by population, on a log scale as in the <a href="../gallery.html">gallery</a> app. The labels are black, so the palette stops before its darkest blues. The legend beside the map shows which blue means how many people; its labels sit at 1, 3 and 10 million on the log scale:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, output_map, render_map</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Legend, Map, output_map, render_map</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.aes.color <span class="im">import</span> SEQUENTIAL_BLUE, scale_continuous</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> tile_grid</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
@@ -243,33 +252,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(POPULATION),</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>SEQUENTIAL_BLUE[:<span class="dv">5</span>],</span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, tiles))</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co"># The legend shows the colors pop_map draws with; its labels sit at 1, 3 and</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 10 million, placed on the same log scale</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>LEGEND <span class="op">=</span> Legend(</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Population"</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    labels<span class="op">=</span>{math.log10(n): text <span class="cf">for</span> n, text <span class="kw">in</span> [(<span class="fl">1e6</span>, <span class="st">"1M"</span>), (<span class="fl">3e6</span>, <span class="st">"3M"</span>), (<span class="fl">1e7</span>, <span class="st">"10M"</span>)]},</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, tiles, legend<span class="op">=</span>LEGEND))</span>
 <span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pop_map():</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(fill_color<span class="op">=</span>colors)</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/tile-grid-square.svg" class="img-fluid figure-img" style="width:100.0%" alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable"></p>
+<p><img src="../images/generated/tile-grid-square.svg" class="img-fluid figure-img" style="width:100.0%" alt="A tile grid of Japan's 47 prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are darkest; every label is readable. On the right, a legend titled Population: a strip from light to dark blue labeled 1M, 3M and 10M"></p>
 <figcaption>Population by prefecture on the square tile grid</figcaption>
 </figure>
 </div>
 </section>
 <section id="true-shapes" class="level2">
 <h2 class="anchored" data-anchor-id="true-shapes">True shapes</h2>
-<p><code>prefectures()</code> draws the same data at the prefectures’ true shapes, with Okinawa in an inset frame. Only the outline changes:</p>
+<p><code>prefectures()</code> draws the same data at the prefectures’ true shapes, with Okinawa and Kagoshima’s Amami Islands in an inset frame. Only the outline changes:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> prefectures</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, prefectures()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(output_map(<span class="st">"pop_map"</span>, prefectures(), legend<span class="op">=</span>LEGEND))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../images/generated/prefectures.svg" class="img-fluid figure-img" style="width:100.0%" alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame"></p>
+<p><img src="../images/generated/prefectures.svg" class="img-fluid figure-img" style="width:100.0%" alt="A map of Japan's prefectures in shades of blue, darker for more people; Tokyo, Kanagawa and Osaka are small dark patches, Hokkaido a large mid-blue one; Okinawa sits in an inset frame; the legend is to the right of the frame"></p>
 <figcaption>The same data at the prefectures’ true shapes</figcaption>
 </figure>
 </div>
@@ -278,7 +293,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="hexagons" class="level2">
 <h2 class="anchored" data-anchor-id="hexagons">Hexagons</h2>
 <p><code>tile_grid("hex")</code> draws hexagons at the same positions, every other row shifted half a cell:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"pop_map"</span>, tile_grid(<span class="st">"hex"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"pop_map"</span>, tile_grid(<span class="st">"hex"</span>), legend<span class="op">=</span>LEGEND)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/generated/tile-grid-hex.svg" class="img-fluid figure-img" style="width:100.0%" alt="The same choropleth drawn with hexagons"></p>
@@ -297,10 +312,199 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tiles.metadata[<span class="st">"names"</span>][<span class="st">"en"</span>][<span class="st">"28"</span>]   <span class="co"># 'Hyōgo'</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>tiles.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>][<span class="st">"28"</span>]   <span class="co"># '兵庫県'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
+<section id="municipalities" class="level2">
+<h2 class="anchored" data-anchor-id="municipalities">Municipalities</h2>
+<p><code>municipalities(pref)</code> returns the municipalities of a prefecture. Region IDs are the 5-digit 地方公共団体コード, as in e-Stat tables, and the names are in the metadata. Boundaries are as of 2026-01-01.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, render, ui</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> input_map</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> municipalities</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>osaka <span class="op">=</span> municipalities(<span class="st">"27"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> osaka.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>]  <span class="co"># "27128" -&gt; "大阪市中央区"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    input_map(<span class="st">"city"</span>, osaka, mode<span class="op">=</span><span class="st">"single"</span>),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    ui.output_text(<span class="st">"picked"</span>),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.text</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> picked():</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> names.get(<span class="bu">input</span>.city(), <span class="st">"Click a municipality"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-osaka.svg" class="img-fluid figure-img" style="width:100.0%" alt="Osaka Prefecture divided into its 72 municipalities, with one small ward in the center of Osaka city filled in blue"></p>
+<figcaption>Osaka’s municipalities, 大阪市中央区 selected</figcaption>
+</figure>
+</div>
+<section id="several-prefectures" class="level3">
+<h3 class="anchored" data-anchor-id="several-prefectures">Several prefectures</h3>
+<p>A list of codes gives one map, joined along the borders:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>kinki <span class="op">=</span> municipalities([<span class="st">"25"</span>, <span class="st">"26"</span>, <span class="st">"27"</span>, <span class="st">"28"</span>, <span class="st">"29"</span>, <span class="st">"30"</span>])  <span class="co"># 245 regions</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>All the maps share one coordinate system, so the viewBox of one prefecture zooms a larger map to it, for example <code>Map(view_box=municipalities("27").viewbox())</code> in a <code>@render_map</code>. Any viewBox works the same way. Units are kilometers, so this shows Kyushu’s main island, without its distant islands:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>kyushu <span class="op">=</span> municipalities([<span class="st">"40"</span>, <span class="st">"41"</span>, <span class="st">"42"</span>, <span class="st">"43"</span>, <span class="st">"44"</span>, <span class="st">"45"</span>, <span class="st">"46"</span>])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"kyushu"</span>, kyushu, view_box<span class="op">=</span>(<span class="dv">735</span>, <span class="dv">1290</span>, <span class="dv">270</span>, <span class="dv">350</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-kyushu.svg" class="img-fluid figure-img" style="width:100.0%" alt="Kyushu's main island with its municipalities, each prefecture in its own color; the outlying islands to the south are cut off"></p>
+<figcaption>Kyushu’s main island, colored by prefecture</figcaption>
+</figure>
+</div>
+</section>
+<section id="prefectures-in-the-same-coordinates" class="level3">
+<h3 class="anchored" data-anchor-id="prefectures-in-the-same-coordinates">Prefectures in the same coordinates</h3>
+<p><code>prefectures(pref, source="n03")</code> gives the prefectures themselves, made from the municipality data: one region per prefecture, keyed <code>"01"</code> to <code>"47"</code>. Its coordinates and borders are those of <code>municipalities(pref)</code>, so the same <code>view_box=</code> fits both, and switching between the two maps keeps everything in place:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>KYUSHU <span class="op">=</span> [<span class="st">"40"</span>, <span class="st">"41"</span>, <span class="st">"42"</span>, <span class="st">"43"</span>, <span class="st">"44"</span>, <span class="st">"45"</span>, <span class="st">"46"</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>output_map(<span class="st">"kyushu"</span>, prefectures(KYUSHU, source<span class="op">=</span><span class="st">"n03"</span>), view_box<span class="op">=</span>(<span class="dv">735</span>, <span class="dv">1290</span>, <span class="dv">270</span>, <span class="dv">350</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-prefectures-kyushu.svg" class="img-fluid figure-img" style="width:100.0%" alt="Kyushu's main island divided into its seven prefectures, each in its own color, cropped exactly like the municipality map above"></p>
+<figcaption>Kyushu’s main island by prefecture</figcaption>
+</figure>
+</div>
+<p><code>pref</code> and <code>distant_islands=</code> work as in <code>municipalities()</code>; <code>pref</code> left out means all 47. Without <code>source="n03"</code>, <code>prefectures()</code> is the lighter Natural Earth map, with other coordinates and no credit to show.</p>
+<p>The prefecture borders can also be drawn over a municipality map, as thick lines. Add them to the municipality map as overlay lines, which are not clickable:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, render, ui</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> aes, input_map</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap.outline <span class="im">import</span> Outline, Regions</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> municipalities, prefectures</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>KINKI <span class="op">=</span> [<span class="st">"25"</span>, <span class="st">"26"</span>, <span class="st">"27"</span>, <span class="st">"28"</span>, <span class="st">"29"</span>, <span class="st">"30"</span>]</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>cities <span class="op">=</span> municipalities(KINKI)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>borders <span class="op">=</span> prefectures(KINKI, source<span class="op">=</span><span class="st">"n03"</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>lines <span class="op">=</span> {<span class="ss">f"_pref_</span><span class="sc">{</span>code<span class="sc">}</span><span class="ss">"</span>: borders.regions[code] <span class="cf">for</span> code <span class="kw">in</span> KINKI}</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>kinki <span class="op">=</span> (</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    Outline(regions<span class="op">=</span>Regions({<span class="op">**</span>cities.regions, <span class="op">**</span>lines}), metadata<span class="op">=</span>cities.metadata)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    .set_overlays(<span class="bu">list</span>(lines))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    .path_as_line(<span class="op">*</span>lines)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    input_map(</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"city"</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        kinki,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        mode<span class="op">=</span><span class="st">"single"</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        aes<span class="op">=</span>aes.ByGroup(__line<span class="op">=</span>aes.Line(stroke_color<span class="op">=</span><span class="st">"black"</span>, stroke_width<span class="op">=</span><span class="fl">1.5</span>)),</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        height<span class="op">=</span><span class="st">"600px"</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    ui.output_text(<span class="st">"picked"</span>),</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.text</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> picked():</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> cities.metadata[<span class="st">"names"</span>][<span class="st">"ja"</span>].get(<span class="bu">input</span>.city() <span class="kw">or</span> <span class="st">""</span>, <span class="st">""</span>)</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-borders-kinki.svg" class="img-fluid figure-img" style="width:100.0%" alt="The 245 municipalities of the six Kinki prefectures with thin gray borders, and the prefecture borders drawn over them as thick black lines that follow the municipal borders exactly"></p>
+<figcaption>Kinki’s municipalities with prefecture borders</figcaption>
+</figure>
+</div>
+</section>
+<section id="prefecture-then-municipalities" class="level3">
+<h3 class="anchored" data-anchor-id="prefecture-then-municipalities">Prefecture, then municipalities</h3>
+<p>Click a prefecture on the left to see its municipalities on the right:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, req, ui</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymap <span class="im">import</span> Map, input_map, output_map, render_map</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shinymapjp <span class="im">import</span> municipalities, prefectures</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_fixed(</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    ui.layout_columns(</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        input_map(<span class="st">"pref"</span>, prefectures(), mode<span class="op">=</span><span class="st">"single"</span>),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        output_map(<span class="st">"cities"</span>),</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render_map</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> cities():</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        req(<span class="bu">input</span>.pref())</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Map(municipalities(<span class="bu">input</span>.pref()))</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>prefectures()</code> is a different, coarser map with its own coordinates, so its borders do not line up with the municipalities’. Here that does not matter, since the two maps are shown apart; <code>prefectures(source="n03")</code> would make them line up.</p>
+</section>
+<section id="designated-cities-and-tokyos-wards" class="level3">
+<h3 class="anchored" data-anchor-id="designated-cities-and-tokyos-wards">Designated cities and Tokyo’s wards</h3>
+<p>By default each ward of a designated city (政令指定都市) is a region. <code>wards=</code> picks the level, to match the level of your table:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>wards=</code></th>
+<th>Regions</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"all"</code> (default)</td>
+<td>Wards of designated cities, Tokyo’s special wards</td>
+<td><code>"27128"</code> 大阪市中央区</td>
+</tr>
+<tr class="even">
+<td><code>"special"</code></td>
+<td>Designated cities whole, Tokyo’s special wards</td>
+<td><code>"27100"</code> 大阪市</td>
+</tr>
+<tr class="odd">
+<td><code>"none"</code></td>
+<td>Designated cities whole, Tokyo’s 23 wards as one</td>
+<td><code>"13100"</code> 特別区部</td>
+</tr>
+</tbody>
+</table>
+<p>Other cities, towns and villages are regions in all three. The codes and names are e-Stat’s. <code>metadata["wards"]</code> lists the wards of each whole city, for summing ward data to the city:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>osaka <span class="op">=</span> municipalities(<span class="st">"27"</span>, wards<span class="op">=</span><span class="st">"special"</span>)   <span class="co"># 43 regions</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>osaka.metadata[<span class="st">"wards"</span>][<span class="st">"27100"</span>]                <span class="co"># ['27102', '27103', ...]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-osaka-special.svg" class="img-fluid figure-img" style="width:100.0%" alt="Osaka Prefecture with Osaka city and Sakai city each drawn as one region, without inner ward borders"></p>
+<figcaption>Osaka with designated cities whole</figcaption>
+</figure>
+</div>
+</section>
+<section id="distant-islands" class="level3">
+<h3 class="anchored" data-anchor-id="distant-islands">Distant islands</h3>
+<p>Tokyo, Kagoshima and Okinawa have distant island groups: Izu and Ogasawara, Amami, Sakishima and Daito. <code>distant_islands=</code> places them:</p>
+<ul>
+<li><code>"inset"</code> (default): each group is moved near the mainland, inside a frame.</li>
+<li><code>"in_place"</code>: where they are. Tokyo’s mainland then shrinks to a corner, since Ogasawara is 1,000 km away.</li>
+<li><code>"omit"</code>: their municipalities are left out.</li>
+</ul>
+<p><code>metadata["island_groups"]</code> lists the municipality codes in each group.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/generated/municipalities-tokyo.svg" class="img-fluid figure-img" style="width:100.0%" alt="Tokyo's 23 wards and Tama area, with the Izu islands and the Ogasawara islands drawn smaller in two frames to the right"></p>
+<figcaption>Tokyo with its islands in two frames</figcaption>
+</figure>
+</div>
+<p>In a map of several prefectures, only Tokyo’s groups move, to frames south of the Boso Peninsula. Kagoshima’s and Okinawa’s stay in place, between and beside their neighbors. Other islands, such as Tsushima or Yakushima, are ordinary municipalities and always stay in place.</p>
+</section>
+</section>
 <section id="source-and-license" class="level2">
 <h2 class="anchored" data-anchor-id="source-and-license">Source and license</h2>
 <p>The tile grid is drawn for <code>shinymapjp</code> from cell positions; it uses no survey or map data. It is MIT licensed, like shinymap. Since it contains no survey or map data, there is no data source to credit in figures made with it.</p>
 <p>The true shapes of <code>prefectures()</code> come from <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m Admin 1 (public domain), as do shinymap’s other sample maps.</p>
+<p><code>municipalities()</code> and <code>prefectures(source="n03")</code> come from 国土数値情報（行政区域データ）, 2026 edition, by the Ministry of Land, Infrastructure, Transport and Tourism, under CC BY 4.0. When you publish a map made with it, show the credit line in <code>outline.metadata["credit"]</code>:</p>
+<blockquote class="blockquote">
+<p>「国土数値情報（行政区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）をもとに shinymapjp 作成（2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）</p>
+</blockquote>
+<p>The maps are simplified for drawing, to a 200 m tolerance. Do not use them for surveying or anything that needs positional accuracy.</p>
 
 
 </section>
@@ -379,7 +583,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/kenjisato\.github\.io\/shinymap\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

@@ -1,0 +1,1 @@
+Sitemap: https://kenjisato.github.io/shinymap/sitemap.xml
