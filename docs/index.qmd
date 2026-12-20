@@ -2,7 +2,7 @@
 title: "shinymap"
 ---
 
-Interactive SVG map components for Shiny for Python.
+Clickable shapes as Shiny for Python inputs, and maps colored by your data.
 
 ::: {layout-ncol=4}
 ![Single selection](images/generated/single.svg){fig-alt="Hexagon grid with one hexagon highlighted in blue" width="100%"}
