@@ -942,7 +942,7 @@
     "href": "index.html",
     "title": "shinymap",
     "section": "",
-    "text": "Interactive SVG map components for Shiny for Python.\nThese pictures are drawn by shinymap itself (StillLife.to_svg()) when the site is built. Any SVG paths work, not only maps."
+    "text": "Clickable shapes as Shiny for Python inputs and outputs.\nThese pictures are drawn by shinymap itself (StillLife.to_svg()) when the site is built. Any SVG paths work, not only maps."
   },
   {
     "objectID": "index.html#overview",
