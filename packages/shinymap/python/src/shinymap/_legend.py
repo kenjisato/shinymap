@@ -284,7 +284,10 @@ def _fmt(value: float, decimals: int) -> str:
 _NOTHING_TO_SHOW = (
     "Legend() shows what the map is colored with, and this map has nothing to show: "
     "color the map with a scale_* function, e.g. Map(fill_color=scale_continuous(...)), "
-    "or give the mode an aes.Indexed, e.g. Display(aes=aes.Indexed(fill_color=[...]))."
+    "or give the mode an aes.Indexed, e.g. Display(aes=aes.Indexed(fill_color=[...])). "
+    "A dict made from a scale_* result (dict(colors), {**colors}, colors | other, "
+    "colors.copy(), a dict comprehension) loses the scale: pass the scale_* result itself, "
+    "and to drop regions, drop them from the data before calling scale_*."
 )
 
 
