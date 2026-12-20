@@ -155,6 +155,11 @@ Traditional cartography used watercolor washes to paint maps. This technique pro
 
 Like watercolor, each layer is transparent and builds upon the previous one. The final appearance is the cumulative effect of all layers.
 
+In the API, a glaze laid over a whole wash is `WashResult.glaze` (#170):
+`default_wash.glaze(shape=...)` changes what you set and keeps the rest of the wash.
+The kit's function that adds regions to an outline is `kit.trace` (a pencil word, not a
+paint one); it was called `kit.glaze` before 0.5.0.
+
 **Why "wash"?**
 - A **wash** is the foundational layer in watercolor that establishes the painting's overall character
 - It evokes "washing the canvas" - resetting to a clean, consistent base

@@ -5,6 +5,150 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.5.0] - 2026-12-20
+
+### Added
+
+- `Legend`: a key beside the map, given as `legend=` to `input_map`, `output_map`,
+  `Map` or a wash's `build()` (`default_wash.build()`). `Legend()` shows what the map is colored with: for colors
+  from a `scale_*` function given to `fill_color=`, a strip of the palette with value
+  labels, or one square per category, plus a "no data" square. Given once to
+  `output_map`, it follows every `@render_map` redraw. `labels=` sets your own
+  labels, `side="bottom"` puts it below the map. On an input map, `Legend()` shows
+  one square per value a click can give (Count, Cycle, selected / not selected), and
+  `labels=["never", ...]` names them. The drawing grows to make room, so the legend
+  never covers the map. The `scale_*` functions still return a dict of colors, which
+  now also remembers its scale. A map with a legend whose `fill_color=` layers
+  colors from two different `scale_*` calls raises `ValueError`; without a legend
+  such a map draws as before (#124).
+
+- `default_wash.glaze(...)` makes a wash that starts from the default look and
+  changes only what you pass: hovered and selected regions keep the default look
+  unless you set `select=` or `hover=`. Any wash has `WashResult.glaze`, and the wash
+  you start from is not changed (#170).
+
+- The docs site publishes `sitemap.xml`. The dev docs (`/dev/`) ask search engines not
+  to index them, so search results lead to the release docs.
+
+- `StillLife(Map(...))` and a wash's `build()` (`default_wash.build()`) warn when `value=`, `fill_color=`,
+  `tooltips=`, `aes=` or `layers=` name regions the map does not have. The picture is
+  still drawn and those names are ignored. To pass only the map's regions:
+  `{k: v for k, v in data.items() if k in outline.regions}`. A `Map(...)` returned
+  from `@render_map` warns the same way, as `@render_map "id"`, in the app's console
+  (#169).
+
+- `shinymapjp` 0.2.0 (requires shinymap 0.5.0 or later) adds two maps.
+  `shinymapjp.municipalities()`: Japan's municipalities (市区町村) of one prefecture or
+  several as one map, keyed by 5-digit 地方公共団体コード, from 国土数値情報 N03 2026
+  (CC BY 4.0; show the credit line in `outline.metadata["credit"]`). `wards=` matches
+  e-Stat's levels (designated cities by ward or whole, Tokyo's 23 wards as 特別区部), and
+  `distant_islands=` puts Tokyo's, Kagoshima's and Okinawa's distant islands in insets,
+  in place, or leaves them out. The docs page is now "Japan Maps" (#76).
+
+- `shinymapjp.prefectures(pref, source="n03")`: the prefectures made from the same
+  N03 data, in the municipality maps' coordinates, so their borders and view box match
+  `municipalities(pref)` and one view fits both. `pref` and `distant_islands=` work as
+  in `municipalities()`. The default stays the Natural Earth map (#223).
+
+- Docs: "Switching the map" on the Maps page, and the example
+  `examples/app_switch_outline.py`: change the outline while the app runs by returning
+  `Map(outline)` from `@render_map`, with `output_map()` left in the UI. "Switching the
+  mode" shows building the map in `@render.ui` (#71, #254).
+
+### Changed
+
+- The `japan` sample map (and `shinymapjp.prefectures()`) puts Okinawa's inset at the
+  lower right, where its frame ends at the right edge of Hokkaido. Okinawa (`"47"`) and
+  its inset frame have new coordinates, and the view box is 1 unit wider, so a
+  `view_box=` or an annotation placed over Okinawa needs new numbers (#116).
+
+- `swatches()` for a `Count` mode shows the same values as a legend: 0, 1, … and a
+  last column "≥ k" from which every count looks the same, where k is `max_count` or
+  the last `aes.Indexed` entry. The extra column that looked like the one before it
+  is gone (#124).
+
+- **Breaking:** `Wash(...)` now starts blank: only the states you set have a look. A
+  wash that leaves out `hover=` no longer thickens the border on hover, as a wash that
+  left out `select=` already showed no selection. To change a few colors and keep the
+  default hover and selection looks, start from the default wash (#170):
+
+  ```python
+  # Before: hover showed, a selected region looked like the others
+  wc = Wash(shape=aes.Shape(fill_color="aliceblue"))
+
+  # After: hover and selection keep the default look
+  wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+  ```
+
+  A `Wash` that sets `select=` and `hover=` looks the same as before.
+
+- **Breaking:** `input_map()` and `output_map()` raise `ValueError` when `tooltips=`,
+  `value=`, `layers=`, `Single(selected=)` / `Multiple(selected=)`, or an `aes.ByGroup`
+  (in `aes=` or in the mode's `aes=`) names a region, group or layer the map does not
+  have. Before, the name was ignored, so a typo went unnoticed. The message names the
+  map, the argument and the unknown names: fix the spelling, or leave out the names the
+  map does not have (`outline.regions` lists its region IDs, `outline.groups()` its
+  group names). With `output_map(id)` given no outline, the check happens when
+  `@render_map` (or `StillLife(map_id=)`) first draws the map, and the error is raised
+  there (#169).
+
+- `shinymap.kit.glaze` is renamed to `shinymap.kit.trace`, with the same arguments: it
+  adds regions to an outline, like tracing extra lines onto a drawing. The old name
+  still works but warns (`DeprecationWarning`) and will be removed in 0.6.0.
+
+- shinymap requires shiny 1.7.0 or later (was 1.4.0), the first release with
+  `@render.download_button` and `@render.download_link`. The examples and the sketch kit
+  no longer use APIs deprecated in shiny 1.9.0: `ui.output_text_verbatim()` became
+  `ui.output_code()` with `@render.code`, and `@render.download` became
+  `@render.download_button` / `@render.download_link`, so they emit no
+  `ShinyDeprecationWarning` (#187).
+
+### Removed
+
+- **Breaking:** `scale_sequential` no longer takes `neutral_color`; passing it raises
+  `TypeError`. `scale_sequential` is the count scale: a region missing from `counts`
+  counts as 0, so no region is "no data" and a "no data" color does not belong there.
+  Before, it colored a map whose counts were all 0 (see Fixed). For data with missing
+  values, use `scale_continuous`, whose `neutral_color` marks "no data" (#124).
+
+### Fixed
+
+- The `japan` sample map (and `shinymapjp.prefectures()`, which uses it by default)
+  draws the Amami Islands as part of Kagoshima (`"46"`), not Okinawa (`"47"`). They
+  stay in the inset frame with Okinawa. Nagashima and Shishijima are also Kagoshima's
+  now, not Kumamoto's (`"43"`). Natural Earth codes these islands with the wrong
+  prefecture; the build now follows 国土数値情報 N03 (#251).
+
+- With `raw=True`, a Single input's value lists only the clickable regions: a click
+  no longer adds a 0 for every annotation or overlay region (#124).
+
+- `StillLife` draws underlay, overlay and annotation regions with their base look, as
+  the browser does: a `Count`, `Cycle` or `Display` look from `aes.Indexed` no longer
+  recolors them in static pictures (#124).
+
+- `scale_sequential` with every count 0 colors each region with the palette's first
+  color, the color of count 0, instead of a neutral gray. Map and legend now show the
+  same color, and the legend shows no "no data" square, as for any count (#124).
+
+- `scale_diverging` gives a value at the midpoint the middle color also when no value
+  lies below the midpoint; it used to get the low color, unlike the legend (#124).
+
+- `StillLife` draws colors and aes added with `.with_fill_color()` or `.with_aes()`
+  after a wash's `build()`, as it does for `Map()`; they used to be left out (#236).
+
+- On a server that runs several sessions in one process (such as Posit Connect or
+  Posit Cloud), a map could be drawn, once it redrew, with the settings (outline, mode,
+  colors) of whoever opened the app last. This happened when `output_map()` was built in
+  `@render.ui` or in an `app_ui` that is a function of the request. As a consequence,
+  data one user supplied to `output_map()` (such as tooltips) could appear on another
+  user's map. Each session and each page now keeps its own `output_map()`
+  settings, and `StillLife(map_id=)` uses the ones its session shows (#71).
+
+- A map from `output_map()` built in `@render.ui` now redraws when `@render.ui` builds
+  it again with new settings, such as another outline (#71).
+
 ## [0.4.1] - 2026-12-12
 
 ### Added

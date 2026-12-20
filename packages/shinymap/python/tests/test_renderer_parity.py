@@ -24,6 +24,7 @@ SCENARIOS = {
     "nss": ["a", "b", "c"],
     "snk": ["new_york", "rhode_island"],
     "off": ["a", "b", "c"],
+    "leg": ["a", "b", "c"],
 }
 # A shape without fill gets no pointer events inside it, so the browser does not
 # hover "none"'s region a when the mouse is at its center

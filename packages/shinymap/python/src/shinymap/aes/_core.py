@@ -429,9 +429,11 @@ class ByState[T: BaseAesthetic]:
         base: Aesthetic for the default/base state (positional).
               MISSING = inherit from library default, None = invisible.
         select: Aesthetic override when region is selected.
-                MISSING = inherit from base, None = no selection effect.
+                MISSING = the look of the wash below (in ``Wash()``: none;
+                in ``WashResult.glaze`` or ``aes=``: the wash's), None = no selection effect.
         hover: Aesthetic override when region is hovered.
-               MISSING = inherit library default hover, None = no hover effect.
+               MISSING = the look of the wash below (in ``Wash()``: none;
+               in ``WashResult.glaze`` or ``aes=``: the wash's), None = no hover effect.
 
     Examples:
         ```pycon
@@ -444,7 +446,7 @@ class ByState[T: BaseAesthetic]:
         ...     hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
         ... )
 
-        >>> # Base only (select/hover inherit defaults)
+        >>> # Base only (select/hover come from the wash below)
         >>> line_states = aes.ByState(aes.Line(stroke_color="steelblue"))
 
         ```
@@ -758,8 +760,8 @@ class IndexedAesthetic:
         >>> from shinymap.utils import linspace
         >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
-        >>> # Traffic light (4 states)
-        >>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
+        >>> # Four states: gray, then three colors
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "orangered", "gold", "royalblue"])
 
         ```
     """
@@ -809,6 +811,22 @@ class IndexedAesthetic:
         if self.stroke_dasharray is not None:
             parts.append(f"stroke_dasharray={self.stroke_dasharray!r}")
         return f"Indexed({', '.join(parts)})"
+
+
+def _indexed_length(aes: Any) -> int | None:
+    """Number of entries of a mode's Indexed look (the longest list), if any.
+
+    With ``ByGroup``, the longest over the groups.
+    """
+    entries = list(aes.values()) if isinstance(aes, ByGroup) else [aes]
+    lengths = [
+        len(v) if isinstance(v, list) else 1
+        for entry in entries
+        if isinstance(entry, IndexedAesthetic)
+        for v in vars(entry).values()
+        if v is not None
+    ]
+    return max(lengths) if lengths else None
 
 
 # Type alias for any aesthetic type

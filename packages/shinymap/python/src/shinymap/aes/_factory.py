@@ -105,7 +105,7 @@ def Shape(
         fill_opacity: Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative
         stroke_color: Stroke color (e.g., "black"). None means "none".
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative values
-        stroke_dasharray: Dash pattern (e.g., "5,5"). Use linestyle constants.
+        stroke_dasharray: Dash pattern (e.g., "5,5"). Use aes.line constants.
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
 
     Returns:
@@ -196,7 +196,7 @@ def Path(
         fill_opacity: Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative
         stroke_color: Stroke color (e.g., "black"). None means "none" (no stroke).
         stroke_width: Stroke width in viewBox units, or RelativeExpr for parent-relative
-        stroke_dasharray: Dash pattern (e.g., "5,5" for dashed). Use linestyle constants.
+        stroke_dasharray: Dash pattern (e.g., "5,5" for dashed). Use aes.line constants.
         non_scaling_stroke: If True, stroke width is in screen pixels (default: False)
 
     Returns:
@@ -264,8 +264,8 @@ def Indexed(
         >>> from shinymap.utils import linspace
         >>> _ = aes.Indexed(fill_color="darkorange", fill_opacity=linspace(0.0, 1.0, num=6))
 
-        >>> # Traffic light (4 states)
-        >>> _ = aes.Indexed(fill_color=["gainsboro", "crimson", "gold", "mediumseagreen"])
+        >>> # Four states: gray, then three colors
+        >>> _ = aes.Indexed(fill_color=["gainsboro", "orangered", "gold", "royalblue"])
 
         ```
     """

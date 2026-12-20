@@ -3,14 +3,14 @@
 import re
 
 from shinymap import StillLife, Wash, aes, default_wash, swatches
-from shinymap._swatches import _SAMPLES, _columns
-from shinymap.mode import Count, Cycle, Display, Multiple, Single
+from shinymap._swatches import _SAMPLES
+from shinymap.mode import Count, Cycle, Display, Multiple, Single, _values
 
 INDEXED_3 = aes.Indexed(fill_color=["white", "lightblue", "steelblue"])
 
 
 def labels(mode):
-    return [label for _, label in _columns(mode)]
+    return [label for _, label in _values(mode)]
 
 
 class TestColumns:
@@ -21,17 +21,30 @@ class TestColumns:
     def test_cycle_shows_every_state(self):
         assert labels(Cycle(n=4)) == ["0", "1", "2", "3"]
 
-    def test_count_without_indexed_stops_after_one(self):
-        assert labels(Count()) == ["0", "1", "≥ 2"]
+    def test_count_without_indexed_stops_at_one(self):
+        assert labels(Count()) == ["0", "≥ 1"]
 
-    def test_count_shows_where_indexed_stops(self):
-        assert _columns(Count(aes=INDEXED_3)) == [(0, "0"), (1, "1"), (2, "2"), (3, "≥ 3")]
+    def test_count_ends_at_the_last_indexed_entry(self):
+        assert _values(Count(aes=INDEXED_3)) == [(0, "0"), (1, "1"), (2, "≥ 2")]
 
     def test_count_max_count(self):
-        assert labels(Count(aes=INDEXED_3, max_count=1)) == ["0", "1", "≥ 2"]
+        assert labels(Count(aes=INDEXED_3, max_count=1)) == ["0", "≥ 1"]
+        assert labels(Count(max_count=3)) == ["0", "1", "2", "≥ 3"]
 
     def test_display_shows_each_index(self):
         assert labels(Display(aes=INDEXED_3)) == ["0", "1", "2"]
+        assert labels(Display()) == ["0", "1"]
+
+    def test_same_values_as_the_legend(self):
+        from shinymap._legend import _mode_values
+
+        for mode in (Count(aes=INDEXED_3), Count(max_count=2), Cycle(n=3), Single()):
+            assert _mode_values(mode) == _values(mode)
+
+    def test_count_draws_each_indexed_color(self):
+        svg_text = swatches(Count(aes=INDEXED_3)).to_svg()
+        for color in INDEXED_3.fill_color:
+            assert f'fill="{color}"' in svg_text
 
 
 class TestSvg:

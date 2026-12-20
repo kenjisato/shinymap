@@ -29,8 +29,8 @@ Additionally, `output_map` provides simplified statistical visualizations (choro
 - Ship as an npm package with ESM build + type declarations. Follow standard semver versioning.
 - Expose a clear public API; do not rely on internal directory structure (e.g., `srcts` is an implementation detail).
 - Keep code idiomatic, concise, and readable—prioritize clarity over cleverness and document non-obvious logic.
-- The project is pre-1.0.0; breaking changes are acceptable while optimizing for clarity and performance. Do not add backward-compatibility shims yet.
-- Geometry assets should be swappable: component APIs accept arbitrary path dictionaries keyed by region IDs. The core bundle (`shinymap`) ships only with lightweight demo shapes (e.g., circles/rectangles) so no large geography is embedded by default; richer datasets live in separate asset packages.
+- The project is pre-1.0.0; breaking changes are acceptable while optimizing for clarity and performance. Do not add backward-compatibility shims; a removed or renamed public module raises an `ImportError` that names its new place (constitution IV). What is still accepted from earlier versions: the JS `LegacyAesConfig` (flat `base`/`select`/`hover`/`group`, for plain React use) and v0.x string regions in outline JSON.
+- Geometry assets should be swappable: component APIs accept arbitrary path dictionaries keyed by region IDs. The core package (`shinymap`) ships three small sample maps (see Geometry & Assets); larger or more detailed datasets live in separate asset packages.
 - Accessibility: hover-only feedback is acceptable for the initial release. Keyboard navigation to be addressed in the next iteration.
 
 ### Current Input/Output API philosophy
@@ -64,11 +64,11 @@ input_map("id", outline, mode=Cycle(n=4))
 
 # Count mode: unbounded or capped counting
 input_map("id", outline, mode=Count())          # Unbounded
-input_map("id", outline, mode=Count(max=10))    # Capped at 10
+input_map("id", outline, mode=Count(max_count=10))  # Look capped at 10
 
 # Display mode for output_map: hover-only, values index into aesthetics
 output_map("id", outline, mode=Display(aes=aes.Indexed(
-    fill_color=["#gray", "#green", "#yellow", "#red"]
+    fill_color=["whitesmoke", "lightblue", "steelblue", "navy"]
 )))
 
 # Display mode with click events
@@ -115,11 +115,11 @@ style = aes.Indexed(
 **Type-safe aesthetic builders**:
 - `aes.Shape()`: For filled regions (fill_color, fill_opacity, stroke_color, stroke_width, stroke_dasharray)
 - `aes.Line()`: For stroke-only regions (stroke_color, stroke_width, stroke_dasharray)
-- `aes.Text()`: For text elements (fill_color, font_size, font_family)
+- `aes.Text()`: For text elements (fill_color, fill_opacity, stroke_color, stroke_width, stroke_dasharray); font size and family belong to the outline's text element, not to the aesthetic
 - `aes.ByState()`: Combines base/hover/select states
 - `aes.ByGroup()`: Per-region or per-group overrides
 - `aes.Indexed()`: Array-indexed aesthetics for count/cycle modes
-- `linestyle.SOLID`, `linestyle.DASHED`, `linestyle.DOTTED`, `linestyle.DASH_DOT`: Line style constants
+- `aes.line.solid`, `aes.line.dashed`, `aes.line.dotted`, `aes.line.dash_dot`: line style constants for `stroke_dasharray`
 
 **Stroke widths** are in the outline's (viewBox) units by default; `non_scaling_stroke=True`
 keeps them in screen pixels (`vector-effect="non-scaling-stroke"`), in the browser and in
@@ -182,7 +182,7 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 
 **Core library** (current development):
 - `packages/shinymap/js`: React components (InputMap/OutputMap) using SVG paths; geometry-agnostic
-- `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + demo geometry
+- `packages/shinymap/python`: Shiny for Python bindings; mirrors the JS API and ships prebuilt assets + the sample maps
 - `packages/shinymap/r` (planned): Shiny for R bindings following the same philosophy
 
 **Asset packages** (separate packages in this repository): `packages/shinymapjp` ships Japan variants and municipalities (#76). There is no geographic extension: GIS features (projection, `geopandas`/`sf` integration, tiles, simplification, reading GeoJSON) are a non-goal, because mapping libraries (Leaflet, plotly, pydeck) cover them and shinymap's value is shapes as inputs.
@@ -190,18 +190,21 @@ that has an entry, else the type, else `__all`. `StillLife` looks up the same wa
 ## Geometry & Assets
 - The core package ships three sample maps, loaded with `shinymap.outline.load_sample("world" | "us_states" | "japan")` (Natural Earth, public domain; built by `scripts/sample_maps/` with mapshaper). They are plain shape data; the core has no geographic logic.
 - Own maps: GeoJSON → mapshaper (project, simplify, set the ID field) → SVG with ids → `Outline.from_svg()`. See [docs/vignettes/maps.qmd](../docs/vignettes/maps.qmd).
-- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76). Keep the core generic.
+- `shinymapjp` (a separate package) ships Japan variants and municipalities (#76), and prefecture outlines from the same N03 data in the same coordinates (`prefectures(source="n03")`, #223). Keep the core generic.
 - Allow consumers to supply alternative geometry/path collections via the API.
 
-### Geometry Utilities (`shinymap.geometry`)
+### Outline utilities (`shinymap.outline`, `shinymap.kit`)
 
-The `shinymap.geometry` subpackage provides tools for converting SVG files to shinymap's JSON format and loading geometry for use in applications.
+`shinymap.outline` holds the `Outline` class, which reads shapes, transforms them and
+writes shinymap's JSON format; `shinymap.kit` holds the tools for preparing an SVG.
+`shinymap.geometry` (before 0.3.0) and `shinymap.outline.converter` raise an
+`ImportError` that names their new place.
 
 **JSON Format** (v0.x and v1.x):
 
 Shinymap supports two JSON formats:
 
-**v0.x format** (backward compatible): String-based paths
+**v0.x format**: String-based paths
 ```json
 {
   "_metadata": {
@@ -238,7 +241,7 @@ Shinymap supports two JSON formats:
 - `Path`: d (path data)
 - `Polygon`: points (a list of numbers `[x1, y1, x2, y2, ...]`, or an SVG points string `"0,0 10,0 5,8"`)
 - `Line`: x1, y1, x2, y2
-- `Text`: x, y, text, font_size, font_family, text_anchor, dominant_baseline
+- `Text`: x, y, text, font_size, font_family, font_weight, font_style, text_anchor, dominant_baseline
 
 All element types support optional aesthetic attributes (fill, stroke, stroke_width) which are preserved for SVG export but NOT used by shinymap for interactive rendering.
 
@@ -246,162 +249,41 @@ All element types support optional aesthetic attributes (fill, stroke, stroke_wi
 - v0.x format: Each region ID maps to **either a string or a list of strings**
 - v1.x format: Each region ID maps to **a list of element objects**
 - Both formats are automatically detected and supported throughout the stack
-- The `Geometry` class converts between formats seamlessly
-- `Geometry.from_svg()` returns v1.x format with polymorphic elements
+- `Outline.from_dict()` / `Outline.from_json()` read both; `Outline.from_svg()` and `to_dict()` give v1.x
 
-**Core Functions**:
-
-- **`load_geometry(json_path, overlay_keys=None)`**: Load geometry from shinymap JSON files. Returns `(geometry, overlay_geometry, viewbox)` tuple. Automatically handles path joining, overlay separation, and viewBox computation.
-
-- **`from_svg(svg_path, output_path=None)`**: Extract intermediate JSON from SVG file (Step 1 of interactive workflow). Auto-generates IDs for paths without them. Raises `ValueError` if two elements share an `id`.
-
-- **`from_json(intermediate_json, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: Transform intermediate JSON to final JSON (Step 2 of interactive workflow). Supports renaming and merging paths via `relabel` parameter.
-
-- **`convert(input_path, output_path=None, relabel=None, overlay_ids=None, metadata=None)`**: One-shot conversion from SVG or intermediate JSON to final JSON. Combines `from_svg()` and `from_json()` for scripting and reproducibility.
-
-- **`infer_relabel(initial_file, final_json)`**: Infer relabel mapping by comparing initial file (SVG or JSON) with final JSON. Automatically detects renames and merges for reproducibility.
-
-**Workflows**:
-
-*Interactive workflow* (two-step for manual inspection):
-```python
-from shinymap.geometry import from_svg, from_json
-
-# Step 1: Extract intermediate JSON with auto-generated IDs
-intermediate = from_svg("map.svg", "intermediate.json")
-
-# Step 2: Apply transformations
-final = from_json(
-    intermediate,
-    "final.json",
-    relabel={
-        "region_01": "path_1",              # Rename: path_1 → region_01
-        "hokkaido": ["path_2", "path_3"],   # Merge: combine into hokkaido
-    },
-    overlay_ids=["_border"],
-    metadata={"source": "Custom", "license": "MIT"}
-)
-```
-
-*One-shot conversion* (scripting/reproducibility):
-```python
-from shinymap.geometry import convert
-
-result = convert(
-    "map.svg",
-    "map.json",
-    relabel={
-        "region_01": "path_1",
-        "hokkaido": ["path_2", "path_3"],
-    },
-    overlay_ids=["_border"],
-    metadata={"source": "Custom", "license": "MIT"}
-)
-```
-
-*Infer conversion code* (reproducibility from manual work):
-```python
-from shinymap.geometry import infer_relabel
-
-# After manually creating final.json, infer the transformations
-relabel = infer_relabel("original.svg", "final.json")
-# Returns: {"region_01": "path_1", "hokkaido": ["path_2", "path_3"]}
-```
-
-**Interactive Converter App**:
-
-An interactive Shiny app for SVG conversion is available:
-
-```bash
-# Run converter with browser
-uv run python -m shinymap.geometry.converter -b
-
-# Pre-load a file
-uv run python -m shinymap.geometry.converter -f map.svg -b
-```
-
-The app provides:
-- Visual preview of paths found in SVG
-- Interactive relabel/merge configuration
-- Overlay ID specification
-- Metadata editing
-- Download both JSON output and reproducible Python code
-- "Infer from Original" tab to generate code from existing transformations
-
-**Geometry OOP API**:
-
-The `Geometry` class provides an object-oriented interface for geometry manipulation with immutable transformations:
+**Loading and transforming** (`Outline`; every transformation returns a new instance):
 
 ```python
-from shinymap.geometry import Geometry
+from shinymap import Outline
 
-# Load from various sources
-geo = Geometry.from_svg("map.svg", extract_viewbox=True)
-geo = Geometry.from_json("map.json")
-geo = Geometry.from_dict(data)
+outline = Outline.from_svg("map.svg")   # ids from the SVG; elements without one get auto-generated IDs
+outline = Outline.from_json("map.json")
+outline = Outline.from_dict(data)
 
-# Immutable transformations (returns new Geometry instance)
-geo = geo.relabel({"new_id": "old_id"})              # Rename single region
-geo = geo.relabel({"merged": ["id1", "id2"]})        # Merge multiple regions
-geo = geo.set_overlays(["_border", "_divider"])      # Mark overlay regions
-geo = geo.update_metadata({"source": "Custom"})      # Add/update metadata
-geo = geo.path_as_line("_dividers", "_grid")         # Mark regions as lines (v0.2.0)
-
-# Method chaining
-final = (
-    Geometry.from_svg("map.svg")
-    .relabel({"hokkaido": ["path_1", "path_2"]})
-    .set_overlays(["_border"])
-    .path_as_line("_divider_lines")                  # Auto-apply stroke-only rendering
+outline = (
+    outline
+    .relabel({"tokyo": "path_1", "hokkaido": ["path_2", "path_3"]})  # rename / merge
+    .move_layer("overlay", "_border")      # main, underlay, overlay, annotation, hidden
+    .path_as_line("_dividers")             # draw these regions stroke-only
     .update_metadata({"source": "Custom", "license": "MIT"})
 )
-
-# Export to JSON
-final.to_json("output.json")
-final_dict = final.to_dict()
-
-# Export to SVG (round-trip, preserves original aesthetics)
-from shinymap.outline import export_svg
-export_svg(final, "output.svg")
-
-# Access geometry data
-regions = geo.regions           # Dict[str, List[str]]
-metadata = geo.metadata         # Dict[str, Any]
-viewbox = geo.viewbox()         # Tuple[float, float, float, float]
-overlays = geo.overlays()       # List[str]
+outline.to_json("map.json")
 ```
 
-**Key features**:
-- Immutable: All transformations return new instances
-- Flexible path format: Regions map to `List[str]` (single or multiple paths)
-- Method chaining: Fluent API for complex workflows
-- Type safe: Validates structure at load time
+`Outline.from_svg()` raises `ValueError` if two elements share an `id`.
+`shinymap.outline.export_svg(outline, path)` writes the outline back to SVG with the
+attributes it was read with (`StillLife.to_svg()` draws shinymap's look instead).
 
-**Integration with UI functions**:
-
-The `Outline` class is the recommended way to pass geometry to UI functions:
-
-```python
-from shinymap import Map, input_map, output_map
-from shinymap.outline import Outline
-
-outline = Outline.from_json("map.json")
-
-# Input maps
-input_map("my_input", outline, mode="multiple")
-
-# Output maps with static outline
-output_map("my_output", outline, tooltips=tooltips)
-
-# Output maps with dynamic rendering
-@render_map
-def my_output():
-    return Map(outline).with_value(counts)
-```
+**Preparing an SVG** (`shinymap.kit`):
+- `convert(input_path, output_path, relabel=, overlay_ids=, underlay_ids=, hidden_ids=, annotation_ids=, lines_as_path_ids=, metadata=)`: one-shot conversion from SVG or JSON to final JSON, for scripts.
+- `apply_mapping(outline, mapping)`: the same from a `{"groups": ..., "layers": ...}` mapping; `generate_code(...)` writes the matching Python code.
+- `describe(outline)` and `trace(outline, regions)`: labels at region centers, added as regions (`glaze` is the old name of `trace`; it warns and goes in 0.6.0).
+- `uv run python -m shinymap.kit.caption input.svg -o labeled.svg`: a reference SVG with ID labels.
+- `uv run python -m shinymap.kit.sketch [-f FILE]`: an interactive app to relabel regions, assign layers, edit metadata, infer the mapping from an existing result, and download the JSON and the Python code.
 
 ## Shiny for Python (`shinymap`)
 
-- Bundle the prebuilt JS/CSS assets plus the tiny demo geometry so `pip install shinymap` is ready to use out of the box.
+- Bundle the prebuilt JS/CSS assets plus the three sample maps so `pip install shinymap` is ready to use out of the box.
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
 - Input components surface their state via the declared Shiny input ID with mode-appropriate return types (see External ergonomic APIs above).
 - Server helpers should minimize boilerplate while staying explicit and readable.
@@ -414,15 +296,32 @@ def my_output():
 
 Provide built-in color scaling functions for common statistical visualization patterns:
 
-- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
+- **`scale_sequential(counts, region_ids, palette=SEQUENTIAL_BLUE, max_count=None)`**: Maps count data to sequential color scales (light to dark). It belongs to the unified count model: a region missing from `counts` counts as zero and gets `palette[0]`, so unclicked regions of a Count input look the same as count 0, also when every count is 0 (then every region is `palette[0]`). Counts have no logical null (a missing key is 0, as `value_counts()` leaves out zeros, and `input_map` values are always ints), so it takes no `neutral_color` and its legend never shows "no data"; data with unknown values uses `scale_continuous`. Uses continuous color interpolation for smooth visual feedback. The `max_count` parameter allows fixed scaling for interactive visualizations.
 
 - **`scale_continuous(values, region_ids, palette=SEQUENTIAL_BLUE, vmin=None, vmax=None)`**: Maps data values (floats, e.g. populations or ratios) to the same sequential palettes. `vmin` / `vmax` set the range (values outside are clamped). Regions without a value (missing, `None`, NaN) get `neutral_color`, keeping "no data" distinct from the lowest value. Kept separate from `scale_sequential` because counts treat "missing" as zero while data treats it as unknown.
 
-- **`scale_diverging(values, region_ids, low_color, mid_color, high_color, midpoint=0.0)`**: Maps numeric values to diverging color scales (red-gray-blue style) for positive/negative data.
+- **`scale_diverging(values, region_ids, low_color, mid_color, high_color, midpoint=0.0)`**: Maps numeric values to diverging color scales (red-gray-blue style) for positive/negative data. A value at the midpoint takes `mid_color`, also when no value lies below (or above) it.
 
 - **`scale_qualitative(categories, region_ids, palette=QUALITATIVE)`**: Maps categorical data to distinct colors, cycling through the palette if needed.
 
-Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters).
+Each scale returns `{region_id: color}`, which `Map(fill_color=...)` takes directly (see Static vs Dynamic Parameters). The result is a `dict` subclass that also records what made the colors (palette or low/mid/high colors, range or midpoint, category-to-color mapping, neutral color, and whether a region got it; `scale_sequential` has none), so `Legend()` draws the key without the author typing the range or palette again (#124). Every use as a dict is unchanged; a dict built from it (`{**colors}`) is a plain dict and does not carry the scale.
+
+### Legend (#124)
+
+`Legend(*, title=None, labels=None, no_data=True, side="right")`, passed as `legend=` to `input_map`, `output_map`, `Map` or `Wash.build`, draws a key beside the map. The drawing grows on one side (right, or bottom) and the legend sits in the added area, so it never overlaps a region, an inset or a frame.
+
+`Legend` takes no colors: it shows what the map is colored with, the scale the map's `fill_color=` colors came from if there is one, otherwise the looks of the map's mode (below). `MapBuilder.with_fill_color()` (and so `Map(fill_color=...)`) keeps the scale of a `scale_*` result in `MapBuilder._scale`; the legend is laid out when the payload (or `StillLife`) is built, from that draw's scale. So `output_map(..., legend=Legend(title=...))` written once follows every `@render_map` redraw, and a `Map(legend=...)` replaces the `output_map`'s, as `aes` does. A map that draws a legend and whose `fill_color=` layers colors from two different `scale_*` calls raises `ValueError` when drawn (the legend cannot tell which scale to show); without `legend=` such a map draws as before, with no error or warning. The same scale twice, or a plain dict layered over it, keeps the scale. Scales compare without "whether a region got the neutral color", so one scale's colors given in parts (e.g. the same `scale_*` call over two lists of regions) are one scale, and the legend shows "no data" if any part had it. A legend on a map with neither a scale nor a mode with looks raises `ValueError` saying to color the map with a `scale_*` function or give the mode an `aes.Indexed`. `labels=` is checked against the source when the map is drawn.
+
+- Value scales (`scale_continuous`, `scale_sequential`, `scale_diverging`): a strip of 7 squares sampled along the palette (low at the bottom, or on the left), labeled at both ends and at up to 3 round values between (1, 2, 2.5 or 5 × 10^k, none within 15% of an end); a diverging strip runs low → mid → high and labels the midpoint. A zero-width range (every value the same) gives one square in the color the map gives those values: `palette[0]` for `scale_sequential` (all counts 0), `mid_color` for `scale_diverging`, `palette[-1]` for `scale_continuous`. `labels={value: text}` replaces the default labels.
+- `scale_qualitative`: one square per category in the scale's (sorted) order; `labels={category: text}` renames.
+- A "no data" square in the neutral color when some region got it, unless `no_data=False`.
+- No scale in `fill_color=`: the map's own mode. One square per value a region can take, each with the resolved look of a shape region with that value (the selection look layered on, or the `aes.Indexed` entry), from the same lookup as `StillLife`: the same values as swatches (one function in `shinymap.mode`): `Cycle(n)` 0 … n−1; `Count` 0 … k−1 and "≥ k", where k is `max_count` or the last `Indexed` entry (1 without one), as every higher count looks the same (`max_count` caps the look, not the count, so the last square of `Count(max_count=m)` reads "≥ m"); Single/Multiple "not selected", "selected"; `Display(aes=aes.Indexed(...))` one per entry. `labels=[...]` renames the values in order. A `Display` without `Indexed`, or an `Indexed` that differs by group (`aes.ByGroup`), raises `ValueError`.
+
+The legend is part of the drawing, not a separate element: its squares (`Rect`) and labels (`Text`) are regions with IDs starting `_legend`, in the `annotation` layer (drawn on top, not clickable), each with its own aes entry. A square takes the map's shape base look (stroke) with the scale's color as fill, so it matches a region of that color; labels take the text base look. They are added after the #169 name checks and never appear in `main_regions()`, tooltips or input values (a Single click resets the clickable regions only, not every region). If an outline region ID already starts with `_legend`, the legend's IDs take one more `_` in front (`__legend…`, `___legend…`) until none does, so they never collide with the author's regions and the legend never raises for an ID.
+
+Sizes follow the map's viewBox: unit `u = max(width, height) / 25`, square `u`, font `0.7 u`, title `0.8 u`, so the same call gives the same proportions on any map. Label widths are estimated (0.6 em per Latin character, 1 em per CJK character), since Python has no font metrics.
+
+`StillLife` draws the non-interactive layers (underlay, overlay, annotation) with the base look only, as the JS components do, so an `aes.Indexed` mode does not recolor them.
 
 All utilities use the internal `lerp_hex()` helper for color interpolation. Pre-defined palettes (QUALITATIVE, SEQUENTIAL_*, BINARY_*, HUE_CYCLE_4, SENTIMENT_3, PRIORITY_5, LIKERT_5) are provided but customizable. Every bundled palette follows Color Universal Design (CUD): it stays distinguishable under protanopia, deuteranopia and tritanopia, no two colors differ only by red versus green, and ordered palettes get darker at every step. Values come from established sources: Okabe–Ito for qualitative and R's `hcl.colors()` for sequential and diverging palettes (design rules: Zeileis & Murrell 2023, "Coloring in R's Blind Spot", The R Journal). A palette is used from index 0 and its index → color mapping must read naturally; which state a region starts in belongs to each study's design (`value=`), not to the palette.
 
@@ -447,12 +346,21 @@ wc.output_map("display", outline)
 # wc.render_map decorates the server function; wc.build() feeds StillLife
 ```
 
-A `Wash` replaces the library defaults rather than extending them: a state it does
-not set (e.g. `select`) has no look, and a property it does not set falls back to a
-plain built-in value, not to the library default. The library defaults are themselves
-a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map` and
-`render_map` are its methods, and `default_wash.build()` gives a static picture with
+A `Wash` starts blank (#170): a state it does not set (`select`, `hover`) has no look,
+the same as one set to `None`, and a property it does not set falls back to a plain
+built-in value (`aes/_defaults.py`), not to the library default. The library defaults
+are themselves a wash, `shinymap.default_wash`: the top-level `input_map`, `output_map`
+and `render_map` are its methods, and `default_wash.build()` gives a static picture with
 the default look.
+
+`wash.glaze(shape=, line=, text=)` returns a new wash that starts from `wash` (which is
+not changed), for users who change a few colors and keep the rest of the default look.
+It takes the same values as `Wash()` and lays them over the wash state by state,
+property by property, with the same rule as `Map(aes=)` over `output_map(aes=)`: a
+property it sets replaces the wash's, the others are kept; a state it leaves out keeps
+the wash's look; a state set to `None` has no look; a kind it leaves out is kept.
+`default_wash.glaze(shape=aes.Shape(fill_color=...))` keeps the default select and
+hover looks.
 
 **Benefits**:
 - Consistent styling across multiple map components
@@ -500,9 +408,9 @@ resolves the map through the same functions as `@render_map`
 `_resolve_map_aes` for the look), so the picture matches the browser. Geometry rules:
 the outline given to `Map()` wins over `output_map()`'s; layers merge key by key
 (outline's own, then `output_map(layers=)`, then `Map(layers=)`); the viewBox is
-`Map()`'s, else `output_map()`'s, else the outline's. `map_id` looks up a
-process-wide registry, as `@render_map` does: two apps in one process with the same
-output ID share one entry.
+`Map()`'s, else `output_map()`'s, else the outline's. `map_id` reads the settings
+`@render_map` would use (see "Where `output_map()`'s settings live"): in a session, that
+session's; outside a session, the latest page-scope entry for the ID.
 Without `map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
 outline. `map_id` and `wash` are exclusive, and neither applies to a
 `Wash.build()` builder, which is already resolved.
@@ -519,33 +427,40 @@ base → indexed value → hover; and no region gets the select look or a select
 for `default_wash`, draw one sample per kind of region (shape, line, text) per state, from
 the same `mode=` and `aes=` a map takes. Rows: under a heading per kind, a hovered row
 (the samples carry a mouse pointer, drawn by `Swatches`, not by the map) above one without. Columns: the values the mode can take (Single/Multiple: not selected,
-selected; Cycle(n): 0 … n−1; Count: 0 … the last `Indexed` entry or `max_count`, plus
-"≥ k" showing where the look stops, and 0, 1, "≥ 2" without `Indexed`; Display: each
-`Indexed` index). Each cell is a `StillLife` of a one-region outline, so it matches the
+selected; Cycle(n): 0 … n−1; Count: 0 … k−1 and "≥ k", where k is `max_count` or the
+last `Indexed` entry (1 without one), as every higher count looks the same (`max_count`
+caps the look, not the count, so clicks go on past m and the last column reads "≥ m"); Display: each
+`Indexed` index, or 0 and 1 without `Indexed`). These are the values a legend shows for
+the mode: both come from one function in `shinymap.mode`. Each cell is a `StillLife` of a one-region outline, so it matches the
 browser. Returns `Swatches` (`to_svg()`, `_repr_svg_`). Not in it: where each value comes
 from, and rows for groups or regions with their own rules.
 
 ### Partial Update API
 
-**`update_map(id, tooltips=, fills=, counts=, active_ids=, session=)`** provides selective property updates following Shiny's `update_*()` pattern (like `ui.update_slider`, `ui.update_select`).
+**`update_map(id, *, aes=None, value=None, tooltips=None, session=None)`** sends a change to
+a map that is already drawn, following Shiny's `update_*()` pattern (like
+`ui.update_slider`). Only the arguments given are sent.
 
-**Use cases**:
-- Highlighting active regions without re-executing expensive `@render_map` computations
-- Updating tooltips dynamically (if hover events are added later)
-- Changing fills based on fast computations while deferring full map re-render
+**Supported updates**:
+- `value=` sets an `input_map`'s selection, in the form `input_map(value=)` takes
+  (a count per region); `{}` clears it.
+- `tooltips=` replaces the region tooltips of an `input_map` or an `output_map`. On an
+  `output_map`, the next `@render_map` run redraws the map with the tooltips it gives.
+
+On an `input_map`, an update without `value=` keeps the current selection; only an
+update that gives `value=` sets it.
+
+**Not supported yet**: `aes=` does not update the look. Resolving it through the map's
+wash and outline is tracked in #155 (milestone 0.5.1). To change a map's colors as data
+changes, use `output_map` with `@render_map`.
 
 **Example**:
 ```python
 @reactive.effect
-@reactive.event(input.selected)
+@reactive.event(input.clear)
 def _():
-    ui.update_map("my_map", active_ids=input.selected())
+    update_map("my_map", value={})  # clear the selection
 ```
-
-On an `input_map`, an update without `value=` keeps the current selection; only an
-update that gives `value=` sets it (#155).
-
-This complements rather than replaces `@render_map` for performance-critical scenarios. Tooltip updates are very cheap (lightweight SVG `<title>` elements); React reconciliation handles DOM updates efficiently.
 
 ### SVG Rendering and Layered Overlays
 
@@ -772,6 +687,31 @@ def my_map():
 
 Static parameters defined in `output_map()` are merged with dynamic parameters from `Map()` builders.
 
+**Where `output_map()`'s settings live** (#71; `uicore/_registry.py`): a scoped
+registry, so no session reads another's settings (before 0.5.0 one process-wide dict
+keyed by output ID leaked settings between sessions of one worker).
+- Session scope: `output_map()` runs under a real session (`@render.ui`, Express's
+  per-session run). Stored per (root session, resolved ID) in a `reactive.value`, so
+  rebuilding `output_map()` redraws the map; freed in `on_ended`.
+- Page scope: no session or a stub session (static Core UI, `app_ui(request)`, Express's
+  startup run). Stored per (resolved ID, key), key = SHA-256 of the resolved
+  ID and the settings as JSON, objects as [type, state] (same key in every worker
+  process and across restarts). Dict order is kept, because it can change the drawing
+  (`ByGroup` order decides overlaps, region order is paint order); sets are sorted. The key is
+  embedded in the container and sent back by an input binding as the hidden input
+  `.shinymap_key_<resolved ID>`, part of Shiny's `init` message; excluded from
+  bookmarks. LRU-capped per ID (`PAGE_ENTRIES_PER_ID`).
+- `settings_for(id)`: the session's own entry, else the page entry named by the key
+  (an unset key waits silently; an unknown one, evicted or from another worker, is an
+  error asking for a reload), copied into the session on first read. With no session,
+  the latest page entry.
+- Without an `output_map()` (an ID never recorded), `@render_map` draws with the default
+  settings (`Display()`, no `aes`) rather than waiting; it neither fails nor reads another
+  session's settings. User docs only say that `@render_map` fills an `output_map()`
+  (maintainer decision, 2026-12-17).
+- Remaining limit: an `app_ui(request)` whose settings vary needs the page's GET and
+  websocket on the same worker (sticky sessions, which Shiny requires anyway).
+
 **Layering `Map()` over `output_map()`**: `output_map()` records its unresolved `aes` and
 its wash. `@render_map` layers `Map(aes=...)` over that aes, state by state, then resolves
 the result through the wash once:
@@ -790,6 +730,28 @@ region's other properties are kept:
 def my_map():
     return Map(fill_color=scale_continuous(rates, region_ids, vmin=0, vmax=100))
 ```
+
+**Unknown names** (#169): the app passes names that match the map; trimming data to
+the map is the app's job. What happens to a name the map does not have depends on when
+the name is fixed:
+- Fixed at startup, in `input_map()` / `output_map()`: `tooltips=`, `value=`, `layers=`
+  (keys and members), `Single/Multiple(selected=)`, and the keys of an `aes.ByGroup` in
+  `aes=` or the mode's `aes=`. An unknown name raises `ValueError` naming the map, the
+  argument and the names (at most 5, then "and N more"). `output_map(id)` given no
+  outline checks these when `@render_map` (or `StillLife(map_id=)`) first draws the map
+  with an outline, and raises there, still naming `output_map("id")`.
+- Arriving with each draw, in `Map()` (drawn by `@render_map` or `StillLife`) and in
+  a wash's `build()`: the same arguments plus `fill_color=` only warn (`UserWarning`,
+  labeled `@render_map "id"`, `StillLife` or `Wash.build`), and the
+  map ignores those names and still draws, so new data (an upload, a refresh) never turns
+  the user's map into an error. The warning shows how to trim:
+  `{k: v for k, v in data.items() if k in outline.regions}`.
+
+Valid names: region IDs are all of `outline.regions` (overlay regions included); layer
+members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
+`__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
+`annotation`, `hidden` (the plural keys keep their own error). `update_map()` does not
+check names.
 
 ## Shiny for R (Future Work)
 

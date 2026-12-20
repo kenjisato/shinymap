@@ -10,7 +10,6 @@ on:
       - 'uv.lock'
       - '.github/workflows/python-ci.yml'
   pull_request:
-    branches: [main]
     paths:
       - 'packages/shinymap/python/**'
       - 'packages/shinymapjp/python/**'

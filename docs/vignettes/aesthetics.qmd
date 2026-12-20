@@ -210,6 +210,16 @@ rates = {"r0": 12.5, "r1": 48.0, "r2": None}  # r2 and regions not listed: no da
 colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 ```
 
+Both return colors only for the regions in `region_ids`. When you pass your own data
+to `value=` or `fill_color=`, keep only the map's regions, for example national data
+on a map of one region:
+
+```python
+data = {k: v for k, v in data.items() if k in outline.regions}
+```
+
+Otherwise the map leaves out the names it does not have, and `StillLife` warns about them.
+
 ::: {layout-ncol=2}
 ![`scale_sequential`: counts](../images/generated/scale-sequential.svg){fig-alt="Hexagons in light to dark blue" width="100%"}
 
@@ -219,6 +229,91 @@ colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
 
 ![`scale_qualitative`: categories](../images/generated/scale-qualitative.svg){fig-alt="Hexagons in blue, green and orange" width="100%"}
 :::
+
+## Legends
+
+A map colored by value needs a key. Pass `legend=Legend()` to `output_map`: the
+drawing grows to the right of the map and the key sits there, outside the map, so it
+never covers a region or an inset frame. The legend shows what the map is colored
+with: it reads the palette, the range and the categories from the colors of a
+`scale_*` function given to `fill_color=`, so you do not type them again, and its
+squares are drawn the way the map draws a region of that color. Each time the map is
+redrawn with new colors, the legend changes with them.
+
+```python
+from shinymap import Legend, Map, output_map, render_map
+from shinymap.aes.color import scale_continuous
+
+output_map("result", outline, legend=Legend(title="Rate (%)"))
+
+@render_map
+def result():
+    colors = scale_continuous(rates, region_ids, vmin=0, vmax=100)
+    return Map(fill_color=colors)
+```
+
+A map colored with a plain dict of colors has no scale to show: make the colors with
+a `scale_*` function. Use one `scale_*` call for all the regions: a legend shows one
+scale, so a map with a legend and colors from two different calls raises an error.
+
+For `scale_continuous` and `scale_sequential`, the legend is a strip from the lowest
+color at the bottom to the highest at the top. Its labels are the values at both ends
+and a few round values between. A gray "no data" square appears when some region has
+no value; `no_data=False` leaves it out. For `scale_diverging`, the strip runs from
+the low color through the middle color to the high color, and the midpoint is
+labeled.
+
+To show your own labels, give `labels=` a dict from value to text; each label sits at
+its value on the strip. This is the way to label colors made from transformed data:
+for colors from `math.log10(population)`, write
+`labels={6: "1M", 7: "10M"}`. `side="bottom"` puts the legend below the map, with the
+strip running from left to right:
+
+```python
+Legend(title="Rate", labels={0: "none", 50: "half", 100: "all"}, side="bottom")
+```
+
+::: {layout-ncol=2}
+![`Legend(title="Rate (%)")`](../images/generated/legend-continuous.svg){fig-alt="Hexagons in shades of blue with a few gray ones; on the right, a legend titled Rate (%): a strip from light to dark blue labeled 0, 25, 50, 75 and 100, and a gray square labeled no data" width="100%"}
+
+![`Legend(labels={...}, side="bottom")`](../images/generated/legend-continuous-labels.svg){fig-alt="The same hexagons with the legend below: a strip from light to dark blue, left to right, labeled none, half and all" width="100%"}
+:::
+
+For `scale_qualitative`, the legend has one square per category, in the order the
+categories got their colors, which is alphabetical. To show a category under another
+name, give `labels={"A": "Party A"}`:
+
+```python
+parties = scale_qualitative(party_of_region, region_ids)
+Map(fill_color=parties, legend=Legend(title="Party"))
+```
+
+![`Legend(title="Party")`](../images/generated/legend-qualitative.svg){fig-alt="Hexagons in blue, orange and green with a few gray ones; on the right, a legend titled Party with a square for A, B and C and a gray square labeled no data" width="50%"}
+
+On an input map, which has no `fill_color=`, `Legend()` shows what a click does. It draws one
+square per value the mode can take, each looking like a region with that value.
+For `Cycle(n=3)` the values are 0, 1 and 2. `labels=` gives them names, in order:
+
+```python
+mode = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+input_map("visited", outline, mode,
+          legend=Legend(title="Visited?", labels=["never", "want to", "been"]))
+```
+
+![A Cycle input with its legend](../images/generated/legend-cycle.svg){fig-alt="Hexagons in white, gold and tomato red; on the right, a legend titled Visited? with a white square labeled never, a gold one labeled want to and a red one labeled been" width="50%"}
+
+For a `Count` input, the last square reads "≥ 3" when every count from 3 on looks the
+same. For `"single"` and `"multiple"` the squares are "not selected" and "selected". On
+an `output_map` with `mode=Display(aes=aes.Indexed(...))` and no `scale_*` colors,
+`Legend()` shows each look of the list. A map with neither raises an error saying to
+use a `scale_*` function or an `aes.Indexed`. The legend is not clickable, and its squares never appear in
+`input.<id>()`.
+
+The legend's size follows the map's, so the same call gives the same proportions on a
+map of a city and on a map of the world. Long labels make the added area wider. Its
+squares and labels are part of the drawing, named `_legend_box_0`, `_legend_label_0`
+and so on (with more `_` in front if your outline already uses such IDs, so yours stay
+as they are).
 
 ## Bundled palettes
 
@@ -325,11 +420,62 @@ rule. `examples/app_colored_selection.py` shows both side by side.
   is built.
 - `Map(aes=...)` returned from `@render_map` is layered on top of `output_map()`'s
   look each time it renders. Properties it does not set are kept.
-- `Wash(shape=..., line=..., text=...)` replaces the library defaults for every map
-  made from it (`wc.input_map`, `wc.output_map`, `wc.render_map`).
+- A wash sets the look of every map made from it (`wc.input_map`, `wc.output_map`,
+  `wc.render_map`). See the next section.
 
 The library defaults are themselves a wash, `shinymap.default_wash`; `input_map` and
 friends are its methods.
+
+## Your own wash
+
+To give every map in an app the same look, make a wash once and use its methods.
+There are two ways to start.
+
+`default_wash.glaze(...)` starts from the default look and changes only what you
+pass. In watercolor, a glaze is a transparent layer painted over a dried wash: what
+you paint changes, and the wash shows through everywhere else. Selected and hovered
+regions keep the default look unless you set `select=` or `hover=`:
+
+```python
+from shinymap import aes, default_wash
+
+wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+wc.input_map("region", outline, mode="single")
+```
+
+`Wash(...)` starts blank: only what you set has a look. If you leave out `select=`,
+a selected region looks like the others; if you leave out `hover=`, nothing changes
+on hover. Set every state you want to see:
+
+```python
+from shinymap import Wash, aes
+
+wc = Wash(
+    shape=aes.ByState(
+        base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+        select=aes.Shape(fill_color="lightskyblue"),
+        hover=aes.Shape(stroke_color="black", stroke_width=2),
+    ),
+)
+```
+
+To check a wash before you use it, draw its swatches with `wc.swatches()` (see
+[Check a look before you use it](#check-a-look-before-you-use-it-swatches)). Here are
+the two ways to start, with the same one color:
+
+```python
+Wash(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+default_wash.glaze(shape=aes.Shape(fill_color="aliceblue")).swatches("single")
+```
+
+::: {layout-ncol=2}
+![`Wash(...)`: selected and hovered samples look like the others](../images/generated/swatches-wash-blank.svg){fig-alt="Swatches with columns not selected and selected; every shape is pale blue with the same thin dark border, with or without the mouse pointer"}
+
+![`default_wash.glaze(...)`: the default selection and hover looks are kept](../images/generated/swatches-wash-glaze.svg){fig-alt="The same swatches; the selected shape is light blue with a dark blue border, and samples under the mouse pointer have a darker, thicker border"}
+:::
+
+In both, a property no one sets (a border width, say) is drawn with a plain built-in
+value. With `default_wash.glaze(...)`, the default wash fills it first.
 
 ## Static pictures
 

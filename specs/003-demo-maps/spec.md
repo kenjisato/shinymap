@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+**Renamed before release** (#112, #113): the loader shipped as `shinymap.outline.load_sample`, and the docs call these maps *sample maps*; the contract ([contracts/load_sample.md](contracts/load_sample.md)), plan and quickstart use the shipped names. This spec and tasks.md keep the names the work was done under.
+
 **Input**: GitHub issue #75. Bundle small demo outlines (world countries, US states, Japan prefectures) from public-domain or CC BY sources, replacing the CC BY-SA Japan map; show how to turn one's own GeoJSON into an outline; drop `shinymap-geo` from the plan and state GIS features as a non-goal.
 
 ## Clarifications

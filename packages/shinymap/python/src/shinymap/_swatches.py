@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import re
 from html import escape
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from .aes._core import ByGroup, IndexedAesthetic
-from .mode import Count, Cycle, Display, ModeType, normalize_mode
+from .mode import Display, ModeType, _values, normalize_mode
 from .outline import Outline
 
 if TYPE_CHECKING:
@@ -49,32 +48,6 @@ _POINTER = "M0 0 L0 13 L3.5 10 L6 15.5 L8.2 14.5 L5.7 9.2 L10 9.2 Z"
 _POINTER_AT = {"shape": (40, 24), "line": (40, 20), "text": (40, 24)}
 
 
-def _indexed_length(aes: Any) -> int | None:
-    """Number of entries of the mode's Indexed look (the longest list), if any."""
-    entries = list(aes.values()) if isinstance(aes, ByGroup) else [aes]
-    lengths = [
-        len(v) if isinstance(v, list) else 1
-        for entry in entries
-        if isinstance(entry, IndexedAesthetic)
-        for v in vars(entry).values()
-        if v is not None
-    ]
-    return max(lengths) if lengths else None
-
-
-def _columns(mode: Any) -> list[tuple[int, str]]:
-    """The values the mode can take, as (value, label) columns."""
-    if isinstance(mode, Cycle):
-        return [(i, str(i)) for i in range(mode.n)]
-    n = _indexed_length(getattr(mode, "aes", None))
-    if isinstance(mode, Count):
-        last = mode.max_count if isinstance(mode.max_count, int) else (n - 1 if n else 1)
-        return [(i, str(i)) for i in range(last + 1)] + [(last + 1, f"≥ {last + 1}")]
-    if isinstance(mode, Display):
-        return [(i, str(i)) for i in range(n or 2)]
-    return [(0, "not selected"), (1, "selected")]
-
-
 class Swatches:
     """Samples of the look per kind of region (rows) and state (columns).
 
@@ -94,14 +67,14 @@ class Swatches:
     def _cell(self, kind: str, value: int, hovered: bool) -> str:
         from ._stilllife import StillLife
 
-        builder = self._wash.build(
+        builder = self._wash._build(
             _SAMPLES[kind], mode=self._mode, aes=self._aes, value={"r": value}
         )
         return StillLife(builder, hovered="r" if hovered else None).to_svg() or ""
 
     def to_svg(self) -> str:
         """The swatches as an SVG string."""
-        columns = _columns(self._mode)
+        columns = _values(self._mode)
         # Columns as wide as the widest label (about 6.5 units per character)
         col_w = max(CELL_W, *(round(6.5 * len(label)) + 8 for _, label in columns))
         width = len(columns) * (col_w + GAP) - GAP

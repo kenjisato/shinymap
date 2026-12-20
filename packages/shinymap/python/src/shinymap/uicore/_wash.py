@@ -22,10 +22,12 @@ from ..aes._core import (
 )
 from ..mode import Display, ModeType, normalize_mode
 from ..types import MISSING, MissingType
+from ._util import _name_checks, _raise_unknown_names, _warn_unknown_names
 
 if TYPE_CHECKING:
     from htmltools import TagList
 
+    from .._legend import Legend
     from .._map import MapBuilder
     from .._swatches import Swatches
     from ..outline import Outline
@@ -184,11 +186,11 @@ class WashConfig:
     text: ByState[TextAesthetic] | None | MissingType
 
     def get_by_state_for_kind(self, kind: str) -> ByState:
-        """Get the ByState for a given element kind, with library defaults.
+        """Get the ByState for a given element kind.
 
-        Returns a complete ByState with base/select/hover filled from:
-        1. This wash config's settings for the element kind
-        2. Library defaults where wash config is MISSING
+        The base is this wash's base for the kind, or the library's built-in base
+        when the wash sets none. Select and hover are this wash's, or None (no look)
+        when the wash does not set them: a wash starts blank (#170).
 
         Args:
             kind: Element kind ("shape", "line", or "text")
@@ -231,18 +233,13 @@ class WashConfig:
                 # the text base leaves unset from its shape defaults, giving text
                 # a stroke (#131). Send the text base complete.
                 base = _fill_unset(base, lib_base)
+            # A state the wash does not set has no look, like one set to None
             select = wash_state.select if isinstance(wash_state.select, BaseAesthetic) else None
-            # hover: use wash if set, else library default
-            if isinstance(wash_state.hover, BaseAesthetic):
-                hover = wash_state.hover
-            elif wash_state.hover is None:
-                hover = None  # Explicit disable
-            else:
-                hover = aes_defaults.hover
+            hover = wash_state.hover if isinstance(wash_state.hover, BaseAesthetic) else None
         else:
             base = lib_base
             select = None
-            hover = aes_defaults.hover
+            hover = None
 
         return ByState(base=base, select=select, hover=hover)
 
@@ -481,6 +478,66 @@ class WashResult:
     def __init__(self, config: WashConfig) -> None:
         self.config = config
 
+    def glaze(
+        self,
+        *,
+        shape: WashAestheticParam = MISSING,
+        line: WashAestheticParam = MISSING,
+        text: WashAestheticParam = MISSING,
+    ) -> WashResult:
+        """Make a new wash from this one, changing only what you pass.
+
+        In watercolor, a glaze is a transparent layer painted over a dried wash:
+        what you paint changes, and the wash shows through everywhere else.
+
+        Use it to change a few colors and keep the rest of a look, for example
+        ``default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))``: hovered
+        and selected regions keep the default look. ``Wash()`` instead starts
+        blank, with no hover or selection look unless you set one.
+
+        What you pass is laid over this wash property by property, in each
+        state: a property you set replaces this wash's, the others are kept.
+        A state you leave out (``select``, ``hover``) keeps this wash's look,
+        and one set to ``None`` has no look. A kind you leave out (``shape``,
+        ``line``, ``text``) is kept as it is. This wash is not changed.
+
+        Args:
+            shape: The same values as in ``Wash()``: an ``aes.ByState``, one
+                aesthetic (the base look), a dict shorthand for the base look,
+                or None.
+            line: Same value types as ``shape``.
+            text: Same value types as ``shape``.
+
+        Returns:
+            A new wash, with the same methods (``input_map``, ``output_map``,
+                ``render_map``, ``build``, ``swatches``).
+
+        Examples:
+            ```pycon
+            >>> from shinymap import aes, default_wash
+            >>> wc = default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))
+            >>> wc.config.shape.base.fill_color
+            'aliceblue'
+            >>> wc.config.shape.select == default_wash.config.shape.select
+            True
+
+            ```
+        """
+
+        def glaze_kind(current: Any, new: Any, from_dict: Callable[[dict[str, Any]], Any]) -> Any:
+            new = _normalize_to_by_state(new, from_dict)
+            if isinstance(new, MissingType):
+                return current
+            return _layer_by_state(current, new)
+
+        return WashResult(
+            WashConfig(
+                shape=glaze_kind(self.config.shape, shape, ShapeAesthetic.from_dict),
+                line=glaze_kind(self.config.line, line, LineAesthetic.from_dict),
+                text=glaze_kind(self.config.text, text, TextAesthetic.from_dict),
+            )
+        )
+
     def build(
         self,
         outline: Outline,
@@ -491,6 +548,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
     ) -> "MapBuilder":  # noqa: UP037
         """Create a MapBuilder with wash aesthetics applied.
 
@@ -509,6 +567,7 @@ class WashResult:
             tooltips: Region tooltips
             view_box: Override viewBox tuple
             layers: Layer configuration
+            legend: A ``Legend`` drawn beside the map
 
         Returns:
             MapBuilder with _outline and _resolved_aes populated for StillLife
@@ -522,6 +581,37 @@ class WashResult:
             >>> pic.aes("a")  # doctest: +SKIP
             {'fill_color': 'gainsboro', ...}
         """
+        # Draws a picture, like Map(): unknown names warn and are ignored (#169)
+        _warn_unknown_names(
+            outline,
+            "Wash.build",
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+        builder = self._build(
+            outline,
+            mode=mode,
+            aes=aes,
+            value=value,
+            tooltips=tooltips,
+            view_box=view_box,
+            layers=layers,
+        )
+        if legend is not None:
+            builder = builder.with_legend(legend)
+        return builder
+
+    def _build(
+        self,
+        outline: Outline,
+        *,
+        mode: ModeType | Display | None = None,
+        aes: AesParam = MISSING,
+        value: dict[str, int] | None = None,
+        tooltips: dict[str, str] | None = None,
+        view_box: tuple[float, float, float, float] | None = None,
+        layers: dict[str, list[str]] | None = None,
+    ) -> MapBuilder:
+        """``build`` without checking names (swatches draw the user's aes on samples)."""
         from .._map import MapBuilder
 
         # Resolve aes against wash config
@@ -540,6 +630,10 @@ class WashResult:
             _mode=normalize_mode(mode) if isinstance(mode, str) else mode,
         )
 
+        # Aes added later (with_fill_color, with_aes) is layered over this aes and
+        # resolved through the same wash, as Map() does (#236)
+        builder._aes = None if isinstance(aes, MissingType) else aes
+        builder._wash_config = self.config
         if value is not None:
             builder = builder.with_value(value)
 
@@ -563,9 +657,10 @@ class WashResult:
         ``aes`` to the map.
 
         Args:
-            mode: The map's mode. ``Count`` shows 0 to its last ``Indexed`` entry
-                (or ``max_count``) and one more column, "≥ k", showing that the
-                look stops changing there.
+            mode: The map's mode. ``Count`` shows 0 … k−1 and "≥ k", where k
+                is ``max_count`` or the last ``Indexed`` entry (1 without one):
+                from k on, every count looks the same. A legend shows the same
+                values.
             aes: The map's ``aes``.
 
         Returns:
@@ -601,6 +696,7 @@ class WashResult:
         value: dict[str, int] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         raw: bool = False,
         width: str | None = "100%",
         height: str | None = "320px",
@@ -641,6 +737,8 @@ class WashResult:
             view_box: Override viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map, e.g. ``Legend()`` for a
+                square per value the mode can take
             raw: If True, return raw dict[str, int] value instead of transformed
                 types (str for single, tuple for multiple). Useful when you need
                 consistent dict format regardless of mode.
@@ -651,6 +749,11 @@ class WashResult:
 
         Returns:
             TagList with the map component
+
+        Raises:
+            ValueError: ``tooltips``, ``value``, ``layers``, the mode's
+                ``selected`` or a group in ``aes`` names a region, group or
+                layer the outline does not have.
 
         Examples:
             ```pycon
@@ -674,6 +777,13 @@ class WashResult:
         """
         from ._input_map import _input_map
 
+        # Names fixed at startup must be in the map (#169)
+        _raise_unknown_names(
+            outline,
+            f'input_map("{id}")',
+            _name_checks(value=value, tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+        )
+
         # Resolve aes against wash config
         resolved_aes = self.config.apply(aes, outline)
 
@@ -691,6 +801,7 @@ class WashResult:
             height,
             class_,
             style,
+            legend=legend,
         )
 
     def output_map(
@@ -703,6 +814,7 @@ class WashResult:
         tooltips: dict[str, str] | None = None,
         view_box: tuple[float, float, float, float] | None = None,
         layers: dict[str, list[str]] | None = None,
+        legend: Legend | None = None,
         width: str | None = "100%",
         height: str | None = "320px",
         class_: str | None = None,
@@ -730,6 +842,9 @@ class WashResult:
             view_box: Optional viewBox tuple
             layers: Region or group IDs per layer, e.g.
                 ``{"underlay": [...], "overlay": [...], "annotation": [...], "hidden": [...]}``
+            legend: A ``Legend`` drawn beside the map. Each ``@render_map``
+                draw shows the scale of that draw's ``Map(fill_color=...)``;
+                ``Map(legend=...)`` replaces it.
             width: Container width (CSS)
             height: Container height (CSS)
             class_: Additional CSS classes
@@ -737,6 +852,12 @@ class WashResult:
 
         Returns:
             TagList with the output container
+
+        Raises:
+            ValueError: ``tooltips``, ``layers``, or a group in ``aes`` or the
+                mode's ``aes`` names a region, group or layer the outline does
+                not have. Given no ``outline``, the map is checked when
+                ``@render_map`` first draws it, and the error is raised there.
 
         Examples:
             ```pycon
@@ -763,6 +884,13 @@ class WashResult:
 
         # Resolve aes against wash config (outline required for resolution)
         if outline is not None:
+            # Names fixed at startup must be in the map (#169); without an
+            # outline, @render_map / StillLife(map_id=) check them at the first draw
+            _raise_unknown_names(
+                outline,
+                f'output_map("{id}")',
+                _name_checks(tooltips=tooltips, aes=aes, layers=layers, mode=mode),
+            )
             resolved_aes = self.config.apply(aes, outline)
         else:
             # No outline - create empty ByGroup (will be populated later)
@@ -782,6 +910,7 @@ class WashResult:
             style,
             wash_config=self.config,
             user_aes=aes,
+            legend=legend,
         )
 
     def render_map(self, fn: Callable | None = None) -> Callable:
@@ -834,61 +963,58 @@ def Wash(
     Wash() is like preparing a watercolor canvas - it sets the foundational
     layer that all maps in your app will build upon.
 
-    Parameters
-    ----------
-    shape
-        Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse).
-        Can be:
-        - ByState: Full state configuration (base, select, hover)
-        - ShapeAesthetic: Base state only (via aes.Shape())
-        - dict: Shorthand for base state (e.g., {"fill_color": "aliceblue"})
-        - None: Shapes invisible/disabled
-        - MISSING: Inherit library defaults
-    line
-        Aesthetics for line elements. Same value types as shape.
-    text
-        Aesthetics for text elements. Same value types as shape.
+    A wash starts blank: only the states you set have a look. If you leave out
+    ``select`` or ``hover``, selected or hovered regions look like the others. To
+    change a few colors and keep the default hover and selection looks, start
+    from the default wash instead: ``default_wash.glaze(shape=...)``.
 
-    Returns
-    -------
-    WashResult
-        An object with configured input_map, output_map, and render_map
-        methods that use the wash's default aesthetics.
+    Args:
+        shape: Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse):
+            an ``aes.ByState`` (base, select and hover), an ``aes.Shape()`` (base
+            only), a ``dict`` as shorthand for the base (e.g.
+            ``{"fill_color": "aliceblue"}``), or ``None`` (shapes invisible). Left
+            out, shapes get the built-in base look and no select or hover look.
+        line: Aesthetics for line elements. Same value types as ``shape``.
+        text: Aesthetics for text elements. Same value types as ``shape``.
 
-    Notes
-    -----
-    Wash() only understands element types (shape, line, text). Group-specific
-    aesthetics (like "coastal", "mountain") should be specified in input_map/output_map
-    using the aes parameter with ByGroup.
+    Returns:
+        A ``WashResult`` whose ``input_map``, ``output_map`` and ``render_map`` use this look.
 
-    Examples
-    --------
-    >>> from shinymap import Wash, aes, Outline
-    >>> from shinymap.relative import PARENT
-    >>>
-    >>> # Full form with ByState for each element type
-    >>> wc = Wash(
-    ...     shape=aes.ByState(
-    ...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
-    ...         select=aes.Shape(fill_color="lightskyblue"),
-    ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
-    ...     ),
-    ...     line=aes.ByState(
-    ...         base=aes.Line(stroke_color="steelblue"),
-    ...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
-    ...     ),
-    ...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
-    ... )
-    >>>
-    >>> # Dict shorthand for simple base-only configuration
-    >>> wc = Wash(
-    ...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
-    ...     line={"stroke_color": "steelblue"},
-    ... )
-    >>>
-    >>> # Use the configured functions
-    >>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
-    >>> _ = wc.input_map("region", outline, mode="single")
+    Note:
+        ``Wash()`` only knows element types (shape, line, text). Give
+        group-specific aesthetics (like "coastal", "mountain") to ``input_map`` or
+        ``output_map`` with ``aes=aes.ByGroup(...)``.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import Wash, aes, Outline
+        >>> from shinymap.relative import PARENT
+        >>>
+        >>> # Full form with ByState for each element type
+        >>> wc = Wash(
+        ...     shape=aes.ByState(
+        ...         base=aes.Shape(fill_color="aliceblue", stroke_color="steelblue"),
+        ...         select=aes.Shape(fill_color="lightskyblue"),
+        ...         hover=aes.Shape(stroke_width=PARENT.stroke_width + 2),
+        ...     ),
+        ...     line=aes.ByState(
+        ...         base=aes.Line(stroke_color="steelblue"),
+        ...         hover=aes.Line(stroke_width=PARENT.stroke_width + 1),
+        ...     ),
+        ...     text=aes.Text(fill_color="midnightblue"),  # base only shorthand
+        ... )
+        >>>
+        >>> # Dict shorthand for simple base-only configuration
+        >>> wc = Wash(
+        ...     shape={"fill_color": "aliceblue", "stroke_color": "steelblue"},
+        ...     line={"stroke_color": "steelblue"},
+        ... )
+        >>>
+        >>> # Use the configured functions
+        >>> outline = Outline.from_dict({"r1": "M 0 0 L 10 10"})
+        >>> _ = wc.input_map("region", outline, mode="single")
+
+        ```
     """
     config = WashConfig(
         shape=_normalize_to_by_state(shape, ShapeAesthetic.from_dict),

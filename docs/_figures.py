@@ -10,7 +10,7 @@ always match the library's rendering. Output goes to `images/generated/`
 import math
 from pathlib import Path
 
-from shinymap import Map, Outline, StillLife, Wash, aes, swatches
+from shinymap import Legend, Map, Outline, StillLife, Wash, aes, swatches
 from shinymap.mode import Count, Cycle
 from shinymap.aes import color
 from shinymap.aes.color import (
@@ -117,6 +117,11 @@ def save(
     write(name, StillLife(builder, hovered=hovered))
 
 
+def save_map(name: str, outline: Outline = HEX, wash=WASH, **map_args) -> None:
+    """Draw ``Map(outline, **map_args)``, as ``@render_map`` returns it."""
+    write(name, StillLife(Map(outline, **map_args), wash=wash))
+
+
 def write(name: str, pic: StillLife) -> None:
     # fit=True: no fixed size in viewBox units, so the page decides the size
     pic.to_svg(OUT / f"{name}.svg", fit=True)
@@ -184,6 +189,13 @@ def aesthetics() -> None:
     save("state-hover", hovered="r7")
     save("state-select", value={"r7": 1})
 
+    # Your own wash: Wash() starts blank; default_wash.glaze() keeps the default look
+    one_color = aes.Shape(fill_color="aliceblue")
+    blank = Wash(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-blank.svg").write_text(blank.to_svg())
+    glazed = default_wash.glaze(shape=one_color).swatches("single")
+    (OUT / "swatches-wash-glaze.svg").write_text(glazed.to_svg())
+
     # ByGroup: groups come from the outline's metadata
     save(
         "bygroup",
@@ -240,6 +252,24 @@ def aesthetics() -> None:
     rates = {rid: 10.0 + (i * 37) % 90 for i, rid in enumerate(IDS) if i % 9 != 4}
     colors = scale_continuous(rates, IDS, vmin=0, vmax=100)
     write("still-from-map", StillLife(Map(fill_color=colors), map_id="result"))
+
+    # Legends: a value scale, categories, an input's values
+    save_map("legend-continuous", fill_color=colors, legend=Legend(title="Rate (%)"))
+    labels = {0: "none", 50: "half", 100: "all"}
+    save_map(
+        "legend-continuous-labels",
+        fill_color=colors,
+        legend=Legend(title="Rate", labels=labels, side="bottom"),
+    )
+    parties = scale_qualitative(cats, IDS)
+    save_map("legend-qualitative", fill_color=parties, legend=Legend(title="Party"))
+    cycle = Cycle(n=3, aes=aes.Indexed(fill_color=["whitesmoke", "gold", "tomato"]))
+    save(
+        "legend-cycle",
+        mode=cycle,
+        value={"r1": 1, "r7": 2, "r8": 2, "r12": 1},
+        legend=Legend(title="Visited?", labels=["never", "want to", "been"]),
+    )
 
 
 PALETTES = [
@@ -347,9 +377,49 @@ def japan() -> None:
     population = runpy.run_path(str(gallery / "prefecture-population" / "app.py"))["POPULATION"]
     logs = {code: math.log10(n) for code, n in population.items()}
     colors = scale_continuous(logs, list(population), palette=color.SEQUENTIAL_BLUE[:5])
+    labels = {math.log10(n): t for n, t in [(1e6, "1M"), (3e6, "3M"), (1e7, "10M")]}
+    legend = Legend(title="Population", labels=labels)
     for shape in ("square", "hex"):
-        save(f"tile-grid-{shape}", tile_grid(shape), default_wash, aes=fills(colors))
-    save("prefectures", prefectures(), default_wash, aes=fills(colors))
+        grid = tile_grid(shape)
+        save_map(f"tile-grid-{shape}", grid, default_wash, fill_color=colors, legend=legend)
+    save_map("prefectures", prefectures(), default_wash, fill_color=colors, legend=legend)
+
+
+def municipalities() -> None:
+    from shinymapjp import municipalities as load
+
+    save("municipalities-osaka", load("27"), default_wash, value={"27128": 1})
+
+    kyushu = load(["40", "41", "42", "43", "44", "45", "46"])
+    kyushu = kyushu.update_metadata({"viewBox": "735 1290 270 350"})
+    by_pref = dict(zip(["40", "41", "42", "43", "44", "45", "46"], color.QUALITATIVE))
+    colors = {rid: by_pref[rid[:2]] for rid in kyushu.main_regions()}
+    save("municipalities-kyushu", kyushu, default_wash, aes=fills(colors))
+
+    osaka = load("27", wards="special")
+    wholes = {rid: "orange" for rid in osaka.metadata["wards"]}
+    save("municipalities-osaka-special", osaka, default_wash, aes=fills(wholes))
+
+    save("municipalities-tokyo", load("13"), default_wash)
+
+    from shinymap.outline import Regions
+    from shinymapjp import prefectures
+
+    kyushu_prefs = prefectures(list(by_pref), source="n03")
+    kyushu_prefs = kyushu_prefs.update_metadata({"viewBox": "735 1290 270 350"})
+    save("municipalities-prefectures-kyushu", kyushu_prefs, default_wash, aes=fills(by_pref))
+
+    kinki = ["25", "26", "27", "28", "29", "30"]
+    cities = load(kinki)
+    borders = prefectures(kinki, source="n03")
+    lines = {f"_pref_{code}": borders.regions[code] for code in kinki}
+    with_borders = (
+        Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
+        .set_overlays(list(lines))
+        .path_as_line(*lines)
+    )
+    look = aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5))
+    save("municipalities-borders-kinki", with_borders, default_wash, aes=look)
 
 
 def main() -> None:
@@ -362,6 +432,7 @@ def main() -> None:
     layers()
     maps()
     japan()
+    municipalities()
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # shinymap
 
-Clickable shapes as Shiny for Python inputs.
+Clickable shapes as Shiny for Python inputs and outputs.
 
 shinymap turns the regions of an SVG into a Shiny input: seats in a theater, slices of
 a color wheel, rooms on a floor plan, parts of a diagram, or areas on a map. Clicking a

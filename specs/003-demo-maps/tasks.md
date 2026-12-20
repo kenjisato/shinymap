@@ -1,6 +1,6 @@
 # Tasks: Bundled demo maps and a GeoJSON-to-outline recipe
 
-**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/load_demo.md](contracts/load_demo.md), [quickstart.md](quickstart.md)
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/load_sample.md](contracts/load_sample.md), [quickstart.md](quickstart.md)
 
 **Branching**: each task is one branch `task/T0NN-<slug>` from `feature/003-demo-maps` and one PR back into it (squash). Mark `[X]` when its PR merges. Before every PR: `make check-python` and `make test` pass (no JS is touched).
 
@@ -9,7 +9,7 @@
 ## Phase 1: Foundational (blocks the data)
 
 - [X] T001 Amend constitution II in `.specify/memory/constitution.md` (spec FR-011): keep "the API is geometry-agnostic; the core's code has no geographic logic (no projections, no GeoJSON reading, nothing in the API assumes places)"; allow the core to ship demo maps as shape data; delete the sentence sending geographic features to `shinymap-geo`. Bump **Version** to 1.2.0 (MINOR, principle change) and **Last Amended** to the merge date. Constitution-only PR; the maintainer approves it explicitly.
-- [X] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_demo.md](contracts/load_demo.md)). Auto-generated IDs skip ids set explicitly in the SVG, so they never collide. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
+- [X] T002 Make `Outline.from_svg()` raise `ValueError` naming the duplicated `id` and the file when two elements share an `id` (today `regions[elem_id] = [...]` in `packages/shinymap/python/src/shinymap/outline/_outline.py` silently overwrites; contract in [contracts/load_sample.md](contracts/load_sample.md)). Auto-generated IDs skip ids set explicitly in the SVG, so they never collide. Add tests in `packages/shinymap/python/tests/` for: duplicate explicit ids → error; unique ids → unchanged. Note the change under "Unreleased" in `CHANGELOG.md`.
 
 ## Phase 2: User Story 1 — Try shinymap on a familiar map (P1) 🎯 MVP
 
@@ -23,7 +23,7 @@
   - `Makefile`: `demo-maps` target running the script; add it to `make help`.
   - Commit the generated JSON. Record total size in the PR description (must be ≤ 1 MB, SC-003). Check that the wheel includes the JSON (`uv build` in `packages/shinymap/python`, list the wheel).
   - Test: a test that runs `finish.py`'s validation function on the committed JSON (no network).
-- [X] T004 [US1] `load_demo(name)` in `packages/shinymap/python/src/shinymap/outline/_demo.py`, exported from `packages/shinymap/python/src/shinymap/outline/__init__.py`, per [contracts/load_demo.md](contracts/load_demo.md): `Literal["world", "us_states", "japan"]`, reads with `importlib.resources`, returns a new `Outline` per call, unknown name → `ValueError` listing valid names. Docstring with a runnable doctest (region count for `japan` is 47). Tests in `packages/shinymap/python/tests/test_demo_maps.py`: counts and ID shapes per data-model.md, `names["en"]` complete (and `names["ja"]` for `japan`), `_inset_frames` present in `japan` and `us_states` overlays, each map renders through `input_map` without error, unknown name error. Add `outline.load_demo` to the "Outline Utilities" section of `docs/_quarto.yml`.
+- [X] T004 [US1] `load_demo(name)` in `packages/shinymap/python/src/shinymap/outline/_demo.py`, exported from `packages/shinymap/python/src/shinymap/outline/__init__.py`, per [contracts/load_sample.md](contracts/load_sample.md): `Literal["world", "us_states", "japan"]`, reads with `importlib.resources`, returns a new `Outline` per call, unknown name → `ValueError` listing valid names. Docstring with a runnable doctest (region count for `japan` is 47). Tests in `packages/shinymap/python/tests/test_demo_maps.py`: counts and ID shapes per data-model.md, `names["en"]` complete (and `names["ja"]` for `japan`), `_inset_frames` present in `japan` and `us_states` overlays, each map renders through `input_map` without error, unknown name error. Add `outline.load_demo` to the "Outline Utilities" section of `docs/_quarto.yml`.
 
 ## Phase 3: User Story 3 — Clear licensing and scope (P3)
 

@@ -18,6 +18,8 @@ project:
 
 website:
   title: "shinymap"
+  # Quarto writes sitemap.xml only with site-url; the dev build overrides it (_quarto-dev.yml)
+  site-url: https://kenjisato.github.io/shinymap/
   description: "Clickable shapes as Shiny for Python inputs"
   llms-txt: true
   navbar:
@@ -62,10 +64,13 @@ quartodoc:
           dynamic: shinymap.uicore._wash:WashResult.render_map
         - update_map
         - Map
+        - Legend
         - types.MapBuilder
         - Outline
         - Wash
         - default_wash
+        - name: default_wash.glaze
+          dynamic: shinymap.uicore._wash:WashResult.glaze
 
     - title: "Selection Modes"
       desc: "Mode classes controlling selection behavior"
@@ -126,11 +131,12 @@ quartodoc:
         - outline.load_sample
 
     - title: "shinymapjp"
-      desc: "Japan prefecture maps (separate package: pip install shinymapjp)"
+      desc: "Japan prefecture and municipality maps (separate package: pip install shinymapjp)"
       package: shinymapjp
       contents:
         - tile_grid
         - prefectures
+        - municipalities
 
     - title: "SVG Elements"
       desc: "Element classes that make up an outline"
@@ -158,4 +164,4 @@ quartodoc:
         - kit.apply_mapping
         - kit.generate_code
         - kit.describe
-        - kit.glaze
+        - kit.trace
