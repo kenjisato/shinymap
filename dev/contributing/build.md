@@ -14,7 +14,7 @@ All commands run from repository root.
 
 ```bash
 make install       # Install all dependencies (npm + uv sync)
-make build         # Full build (TypeScript ’ bundle ’ Python assets)
+make build         # Full build (TypeScript â†’ bundle â†’ Python assets)
 make build-js      # TypeScript compilation only
 make build-bundle  # Bundle React components for Python package
 make build-shiny   # Build Shiny bridge
@@ -25,6 +25,13 @@ make clean         # Remove build artifacts
 
 ```bash
 make test          # Run Python tests
+```
+
+`make test` runs the tests of both packages, shinymap and shinymapjp. To run one package's
+tests, stay at the repository root, which holds the uv workspace and its dev tools:
+
+```bash
+uv run --all-packages --all-extras pytest packages/shinymapjp/python/tests
 ```
 
 ### Code Quality Commands
