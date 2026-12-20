@@ -738,9 +738,11 @@ the name is fixed:
   (keys and members), `Single/Multiple(selected=)`, and the keys of an `aes.ByGroup` in
   `aes=` or the mode's `aes=`. An unknown name raises `ValueError` naming the map, the
   argument and the names (at most 5, then "and N more"). `output_map(id)` given no
-  outline checks these when the map is first drawn, and raises there.
+  outline checks these when `@render_map` (or `StillLife(map_id=)`) first draws the map
+  with an outline, and raises there, still naming `output_map("id")`.
 - Arriving with each draw, in `Map()` (drawn by `@render_map` or `StillLife`) and in
-  `Wash.build()`: the same arguments plus `fill_color=` only warn (`UserWarning`), and the
+  a wash's `build()`: the same arguments plus `fill_color=` only warn (`UserWarning`,
+  labeled `@render_map "id"`, `StillLife` or `Wash.build`), and the
   map ignores those names and still draws, so new data (an upload, a refresh) never turns
   the user's map into an error. The warning shows how to trim:
   `{k: v for k, v in data.items() if k in outline.regions}`.

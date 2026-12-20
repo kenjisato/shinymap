@@ -1,7 +1,8 @@
 """Names the map does not have (#169).
 
 Names fixed at startup (input_map / output_map arguments) raise ValueError;
-names in a drawn Map() warn and are ignored, and the map still draws.
+names in a drawn Map() (@render_map, StillLife) warn and are ignored, and the
+map still draws.
 """
 
 import warnings
@@ -11,6 +12,8 @@ import pytest
 from shinymap import Map, StillLife, Wash, aes, input_map, output_map, swatches
 from shinymap.mode import Count, Display, Multiple, Single
 from shinymap.outline import Outline
+from shinymap.uicore._registry import settings_for
+from shinymap.uicore._render_map import _build_payload
 
 OUTLINE = Outline.from_dict(
     {
@@ -195,3 +198,57 @@ def test_valid_map_names_do_not_warn():
                 layers={"overlay": ["_border"]},
             )
         ).to_svg()
+
+
+# --- Draw time: @render_map ---------------------------------------------------
+# _build_payload with an output ID is what the @render_map wrapper runs
+
+
+def _render(builder, map_id):
+    return _build_payload(builder, settings_for(map_id) or {}, map_id)
+
+
+@pytest.mark.unit
+def test_render_map_raises_for_output_map_without_outline():
+    output_map("_unk_r1", tooltips={"tokio": "Tokyo"}, layers={"overlay": ["_bordr"]})
+    with pytest.raises(ValueError) as err:
+        _render(Map(OUTLINE), "_unk_r1")
+    lines = str(err.value).splitlines()
+    assert lines[0].startswith('output_map("_unk_r1"): tooltips= names a region')
+    assert lines[1].startswith('output_map("_unk_r1"): layers={"overlay": ...} names a region')
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("builder", "message"),
+    [
+        (Map(OUTLINE, value={"tokio": 1}), "Map(value=) names a region"),
+        (Map(OUTLINE, fill_color={"tokio": "red"}), "Map(fill_color=) names a region"),
+        (Map(OUTLINE, tooltips={"tokio": ""}), "Map(tooltips=) names a region"),
+        (Map(OUTLINE, aes=aes.ByGroup(kantoo=RED)), "Map(aes=) names a region or group"),
+        (Map(OUTLINE, layers={"overlayy": ["_border"]}), "Map(layers=) names a layer"),
+    ],
+)
+def test_render_map_warns_and_still_draws(builder, message):
+    output_map("_unk_r2")
+    with pytest.warns(UserWarning) as record:
+        payload = _render(builder, "_unk_r2")
+    assert str(record[0].message).startswith(f'@render_map "_unk_r2": {message}')
+    assert set(payload["regions"]) == set(OUTLINE.regions)
+
+
+@pytest.mark.unit
+def test_render_map_valid_names_are_unchanged():
+    output_map("_unk_r3", tooltips={"tokyo": "Tokyo"}, layers={"overlay": ["_border"]})
+    builder = Map(
+        OUTLINE,
+        value={"tokyo": 1},
+        fill_color={"osaka": "red"},
+        aes=aes.ByGroup(kanto=RED),
+        layers={"overlay": ["_border"]},
+    )
+    static = settings_for("_unk_r3")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        checked = _build_payload(builder, static, "_unk_r3")
+    assert checked == _build_payload(builder, static)

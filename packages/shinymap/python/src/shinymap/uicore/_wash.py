@@ -885,7 +885,7 @@ class WashResult:
         # Resolve aes against wash config (outline required for resolution)
         if outline is not None:
             # Names fixed at startup must be in the map (#169); without an
-            # outline they are checked at the first draw
+            # outline, @render_map / StillLife(map_id=) check them at the first draw
             _raise_unknown_names(
                 outline,
                 f'output_map("{id}")',

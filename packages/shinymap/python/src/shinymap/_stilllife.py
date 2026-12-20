@@ -26,43 +26,6 @@ if TYPE_CHECKING:
     from .uicore._wash import WashResult
 
 
-def _check_names(
-    builder: MapBuilder, static: Mapping[str, Any], outline: Outline, map_id: str | None
-) -> None:
-    """Check the names a drawn ``Map()`` gives, as ``@render_map`` does (#169).
-
-    Names from an ``output_map()`` given no outline are fixed at startup but
-    meet the outline only now: they raise. ``Map()``'s own names arrive with each
-    draw: they warn, and the map ignores them.
-    """
-    from .uicore._util import _name_checks, _raise_unknown_names, _warn_unknown_names
-
-    if map_id is not None and "outline" not in static:
-        _raise_unknown_names(
-            outline,
-            f'output_map("{map_id}")',
-            _name_checks(
-                tooltips=static.get("tooltips"),
-                aes=static.get("user_aes"),
-                layers=static.get("layers"),
-                mode=static.get("mode"),
-            ),
-        )
-    _warn_unknown_names(
-        outline,
-        "StillLife",
-        _name_checks(
-            value=builder._value,
-            tooltips=builder._tooltips,
-            fill_color=builder._fill_color,
-            aes=builder._aes,
-            layers=builder._layers,
-            arg=lambda s: f"Map({s})",
-        ),
-        stacklevel=4,
-    )
-
-
 class StillLife:
     """Static snapshot of a map for aesthetic analysis and SVG export.
 
@@ -178,7 +141,9 @@ class StillLife:
                     "StillLife needs an outline: pass it to Map(outline, ...), "
                     "or pass map_id= of an output_map() that has one."
                 )
-            _check_names(builder, static, outline, map_id)
+            from .uicore._util import _check_map_names
+
+            _check_map_names(builder, static, outline, map_id=map_id, drawn_by="StillLife")
             resolved_aes = _resolve_map_aes(builder._aes, static, outline)
             mode = static.get("mode")
 
