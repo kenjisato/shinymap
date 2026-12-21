@@ -48,7 +48,7 @@ def _normalize_to_by_state[T: BaseAesthetic](
     """Normalize a wash aesthetic parameter to ByState.
 
     - MISSING -> MISSING (inherit library defaults)
-    - None -> None (invisible/disabled)
+    - None -> None (no look of this wash: the built-in base, no select or hover)
     - dict -> ByState(base=dict_converter(dict))
     - BaseAesthetic -> ByState(base=aesthetic)
     - ByState -> pass through
@@ -520,7 +520,9 @@ class WashResult:
         state: a property you set replaces this wash's, the others are kept.
         A state you leave out (``select``, ``hover``) keeps this wash's look,
         and one set to ``None`` has no look. A kind you leave out (``shape``,
-        ``line``, ``text``) is kept as it is. This wash is not changed.
+        ``line``, ``text``) is kept as it is; a kind set to ``None`` drops this
+        wash's look for it and gets what ``Wash()`` gives: the built-in base look
+        and no select or hover look. This wash is not changed.
 
         Args:
             shape: The same values as in ``Wash()``: an ``aes.ByState``, one
@@ -993,8 +995,10 @@ def Wash(
         shape: Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse):
             an ``aes.ByState`` (base, select and hover), an ``aes.Shape()`` (base
             only), a ``dict`` as shorthand for the base (e.g.
-            ``{"fill_color": "aliceblue"}``), or ``None`` (shapes invisible). Left
-            out, shapes get the built-in base look and no select or hover look.
+            ``{"fill_color": "aliceblue"}``), or ``None``. Left out or ``None``,
+            shapes get the built-in base look and no select or hover look. A wash
+            does not hide shapes: to hide regions, put them in the outline's
+            hidden layer (``layers=``).
         line: Aesthetics for line elements. Same value types as ``shape``.
         text: Aesthetics for text elements. Same value types as ``shape``.
 

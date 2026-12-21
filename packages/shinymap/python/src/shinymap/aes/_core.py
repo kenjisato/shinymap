@@ -427,7 +427,7 @@ class ByState[T: BaseAesthetic]:
 
     Args:
         base: Aesthetic for the default/base state (positional).
-              MISSING = inherit from library default, None = invisible.
+              MISSING or None = the library's built-in base look.
         select: Aesthetic override when region is selected.
                 MISSING = the look of the wash below (in ``Wash()``: none;
                 in ``WashResult.glaze`` or ``aes=``: the wash's), None = no selection effect.

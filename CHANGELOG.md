@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes
+  invisible. It never did: `None` gives the built-in base look with no select or hover
+  look, as `Wash()` does, and in `glaze()` it drops that wash's look for the kind. The
+  docs now say so. To hide regions, put them in the outline's hidden layer
+  (`layers=`) (#260).
+
 ### Changed
 
 - `Legend()` on a map colored with a plain dict now says why there is nothing to show:
