@@ -997,8 +997,8 @@ def Wash(
             only), a ``dict`` as shorthand for the base (e.g.
             ``{"fill_color": "aliceblue"}``), or ``None``. Left out or ``None``,
             shapes get the built-in base look and no select or hover look. A wash
-            does not hide shapes: to hide regions, put them in the outline's
-            hidden layer (``layers=``).
+            does not hide shapes: to hide regions, move them to the outline's
+            hidden layer (``outline.move_layer("hidden", ...)``).
         line: Aesthetics for line elements. Same value types as ``shape``.
         text: Aesthetics for text elements. Same value types as ``shape``.
 

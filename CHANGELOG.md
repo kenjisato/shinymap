@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes
   invisible. It never did: `None` gives the built-in base look with no select or hover
   look, as `Wash()` does, and in `glaze()` it drops that wash's look for the kind. The
-  docs now say so. To hide regions, put them in the outline's hidden layer
-  (`layers=`) (#260).
+  docs now say so. To hide regions, move them to the outline's hidden layer
+  (`outline.move_layer("hidden", ...)`) (#260).
 
 ### Changed
 
