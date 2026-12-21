@@ -4,7 +4,14 @@ import math
 
 import pytest
 
-from shinymap.aes.color import SEQUENTIAL_BLUE, scale_continuous, scale_sequential
+from shinymap.aes.color import (
+    QUALITATIVE,
+    SEQUENTIAL_BLUE,
+    scale_continuous,
+    scale_diverging,
+    scale_qualitative,
+    scale_sequential,
+)
 from shinymap.aes.color.neutral import NEUTRALS
 
 
@@ -67,3 +74,51 @@ class TestScaleContinuous:
     def test_all_equal_values(self):
         fills = scale_continuous({"a": 2.0, "b": 2.0}, ["a", "b"])
         assert fills["a"] == fills["b"] == SEQUENTIAL_BLUE[-1]
+
+
+NAN = float("nan")
+
+
+class TestScaleDivergingMissing:
+    """None and NaN are no value, in neutral_color, as in scale_continuous (#259)."""
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "values",
+        [{"a": -2, "b": NAN, "c": 3}, {"b": NAN, "a": -2, "c": 3}, {"a": -2, "b": None, "c": 3}],
+    )
+    def test_nan_and_none_are_no_value(self, values):
+        fills = scale_diverging(values, ["a", "b", "c"])
+        assert fills == {"a": "#ef4444", "b": NEUTRALS["fill"], "c": "#3b82f6"}
+        assert fills.scale.neutral == NEUTRALS["fill"] and fills.scale.neutral_used
+
+    @pytest.mark.unit
+    def test_neutral_color_is_its_own_and_not_the_mid_color(self):
+        fills = scale_diverging({"a": 0}, ["a", "b"], mid_color="white", neutral_color="silver")
+        assert fills == {"a": "white", "b": "silver"}
+
+    @pytest.mark.unit
+    def test_no_values_at_all(self):
+        fills = scale_diverging({"a": NAN}, ["a", "b"], neutral_color="silver")
+        assert fills == {"a": "silver", "b": "silver"}
+
+
+class TestScaleQualitativeCategories:
+    """Names or numbers, sorted; None and NaN are no category (#259)."""
+
+    @pytest.mark.unit
+    def test_numbers_sorted_by_value(self):
+        fills = scale_qualitative({"a": 2, "b": 10, "c": 1}, ["a", "b", "c"])
+        assert [c for c, _ in fills.scale.categories] == [1, 2, 10]
+        assert fills == {"a": QUALITATIVE[1], "b": QUALITATIVE[2], "c": QUALITATIVE[0]}
+
+    @pytest.mark.unit
+    def test_nan_and_none_are_no_category(self):
+        fills = scale_qualitative({"a": "x", "b": NAN, "c": None}, ["a", "b", "c"])
+        assert fills == {"a": QUALITATIVE[0], "b": NEUTRALS["fill"], "c": NEUTRALS["fill"]}
+        assert fills.scale.neutral_used
+
+    @pytest.mark.unit
+    def test_names_and_numbers_mixed_raise(self):
+        with pytest.raises(ValueError, match="all names .* or all numbers"):
+            scale_qualitative({"a": "x", "b": 1}, ["a", "b"])
