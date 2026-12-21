@@ -243,12 +243,11 @@ def scale_diverging(
     mid_color: str = "#f3f4f6",  # gray
     high_color: str = "#3b82f6",  # blue
     midpoint: float = 0.0,
-    neutral_color: str = NEUTRALS["fill"],
 ) -> dict[str, str]:
     """Create a diverging color scale (red-white-blue style).
 
-    Regions without a value (missing, ``None`` or NaN) get ``neutral_color``,
-    so "no data" stays distinguishable from the midpoint.
+    Regions without a value (missing, ``None`` or NaN) get the same "no data"
+    color as ``scale_continuous`` (``NEUTRALS["fill"]``), not ``mid_color``.
 
     Args:
         values: Mapping of region_id to numeric value
@@ -257,7 +256,6 @@ def scale_diverging(
         mid_color: Color for midpoint value
         high_color: Color for high values
         midpoint: Value that maps to mid_color
-        neutral_color: Color for regions without a value.
 
     Returns:
         A dict of region ID to hex color that also remembers its scale: pass it
@@ -272,17 +270,18 @@ def scale_diverging(
 
         ```
     """
+    no_data_color = NEUTRALS["fill"]
     fills = {}
     present = {r: float(v) for r, v in values.items() if v is not None and not _missing(v)}
     val_list = list(present.values())
     colors = (low_color, mid_color, high_color)
     if not val_list:
         return _ScaleColors(
-            {region_id: neutral_color for region_id in region_ids},
+            {region_id: no_data_color for region_id in region_ids},
             _Scale(
                 "diverging",
                 colors,
-                neutral_color,
+                no_data_color,
                 neutral_used=bool(region_ids),
                 vmin=midpoint,
                 vmax=midpoint,
@@ -295,7 +294,7 @@ def scale_diverging(
     for region_id in region_ids:
         value = present.get(region_id)
         if value is None:
-            fills[region_id] = neutral_color
+            fills[region_id] = no_data_color
         elif value == midpoint:
             # The midpoint keeps the middle color, also when no value is below it
             fills[region_id] = mid_color
@@ -313,7 +312,7 @@ def scale_diverging(
         _Scale(
             "diverging",
             colors,
-            neutral_color,
+            no_data_color,
             neutral_used=any(r not in present for r in region_ids),
             vmin=float(min(min_val, midpoint)),
             vmax=float(max(max_val, midpoint)),

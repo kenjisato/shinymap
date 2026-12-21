@@ -19,9 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The data scales share one rule for missing values: a region whose value is missing,
   `None` or NaN has no value and gets `neutral_color` (#259).
-  - `scale_diverging` gains `neutral_color=` (default: the same light gray as the
-    other scales). Regions without a value used to take `mid_color`, so the legend's
-    "no data" square matched its midpoint; they now take `neutral_color`. NaN used to
+  - `scale_diverging`: regions without a value used to take `mid_color`, so the
+    legend's "no data" square matched its midpoint; they now take the same "no data"
+    color as the other scales (`NEUTRALS["fill"]`). NaN used to
     count as a value (a NaN region got the high color, or with NaN first every
     region got the mid color); it is now no value.
   - `scale_qualitative` accepts numbers as categories (class codes such as 1, 2, 3)

@@ -80,7 +80,7 @@ NAN = float("nan")
 
 
 class TestScaleDivergingMissing:
-    """None and NaN are no value, in neutral_color, as in scale_continuous (#259)."""
+    """None and NaN are no value, in the no-data color, as in scale_continuous (#259)."""
 
     @pytest.mark.unit
     @pytest.mark.parametrize(
@@ -93,14 +93,14 @@ class TestScaleDivergingMissing:
         assert fills.scale.neutral == NEUTRALS["fill"] and fills.scale.neutral_used
 
     @pytest.mark.unit
-    def test_neutral_color_is_its_own_and_not_the_mid_color(self):
-        fills = scale_diverging({"a": 0}, ["a", "b"], mid_color="white", neutral_color="silver")
-        assert fills == {"a": "white", "b": "silver"}
+    def test_no_data_color_is_not_the_mid_color(self):
+        fills = scale_diverging({"a": 0}, ["a", "b"], mid_color="white")
+        assert fills == {"a": "white", "b": NEUTRALS["fill"]}
 
     @pytest.mark.unit
     def test_no_values_at_all(self):
-        fills = scale_diverging({"a": NAN}, ["a", "b"], neutral_color="silver")
-        assert fills == {"a": "silver", "b": "silver"}
+        fills = scale_diverging({"a": NAN}, ["a", "b"])
+        assert fills == {"a": NEUTRALS["fill"], "b": NEUTRALS["fill"]}
 
 
 class TestScaleQualitativeCategories:
