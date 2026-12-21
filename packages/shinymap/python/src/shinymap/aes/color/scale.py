@@ -324,4 +324,10 @@ def scale_qualitative(
     )
 
 
-__all__ = ["lerp_hex", "scale_sequential", "scale_diverging", "scale_qualitative"]
+__all__ = [
+    "lerp_hex",
+    "scale_sequential",
+    "scale_continuous",
+    "scale_diverging",
+    "scale_qualitative",
+]

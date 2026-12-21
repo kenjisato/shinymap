@@ -40,6 +40,13 @@ def _codes(pref: str | Sequence[str]) -> list[str]:
     return sorted(prefs)
 
 
+def _check_distant_islands(distant_islands: str) -> None:
+    if distant_islands not in get_args(DistantIslands):
+        raise ValueError(
+            f"distant_islands must be one of {get_args(DistantIslands)}, got {distant_islands!r}"
+        )
+
+
 def _merge_wards(outline: Outline, wards: Wards) -> Outline:
     """Replace wards by their whole city (and, for "none", Tokyo's by 特別区部)."""
     merged = {
@@ -143,19 +150,12 @@ def municipalities(
         ```
     """
     codes = _codes(pref)
-    if distant_islands not in get_args(DistantIslands):
-        raise ValueError(
-            f"distant_islands must be one of {get_args(DistantIslands)}, got {distant_islands!r}"
-        )
+    _check_distant_islands(distant_islands)
     if wards not in get_args(Wards):
         raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
     if len(codes) == 1 and (distant_islands != "omit" or codes[0] not in _INSET_PREFS):
-        name = (
-            f"{codes[0]}_inset.json"
-            if distant_islands == "inset" and codes[0] in _INSET_PREFS
-            else ""
-        )
-        single = Outline.from_dict(_load(name or f"{codes[0]}.json"))
+        inset = distant_islands == "inset" and codes[0] in _INSET_PREFS
+        single = Outline.from_dict(_load(f"{codes[0]}_inset.json" if inset else f"{codes[0]}.json"))
         return single if wards == "all" else _merge_wards(single, wards)
 
     regions: dict[str, Any] = {}

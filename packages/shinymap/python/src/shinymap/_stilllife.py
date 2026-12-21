@@ -155,7 +155,9 @@ class StillLife:
             _warn_unknown_names(outline, "StillLife", _name_checks(value=value))
 
         # The legend's regions come after the names were checked (#169)
-        legend = builder._legend if builder._legend is not None else static.get("legend")
+        from .uicore._render_map import _resolve_map_legend
+
+        legend = _resolve_map_legend(builder, static)
         if legend is not None:
             from ._legend import apply_legend
 
