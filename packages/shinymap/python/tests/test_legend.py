@@ -270,6 +270,25 @@ def test_output_map_legend_follows_each_redraw():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "copy",
+    [
+        dict,
+        lambda c: {**c},
+        lambda c: c | {"c": "red"},
+        lambda c: c.copy(),
+        lambda c: {k: v for k, v in c.items() if k in IDS},
+    ],
+    ids=["dict", "unpack", "or", "copy", "comprehension"],
+)
+def test_legend_says_a_dict_made_from_a_scale_loses_it(copy):
+    output_map("_leg_plain_dict", OUTLINE, legend=Legend())
+    colors = scale_continuous({"a": 0.0, "b": 10.0}, IDS)
+    with pytest.raises(ValueError, match="loses the scale: pass the scale_\\* result itself"):
+        _build_payload(Map(fill_color=copy(colors)), settings_for("_leg_plain_dict"))
+
+
+@pytest.mark.unit
 def test_stilllife_follows_output_map_legend():
     colors = scale_qualitative({"a": "x"}, IDS)
     output_map("_leg_follow", OUTLINE, legend=Legend())

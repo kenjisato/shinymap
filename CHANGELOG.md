@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `Legend()` on a map colored with a plain dict now says why there is nothing to show:
+  a dict made from a `scale_*` result (`dict(colors)`, `{**colors}`, `colors | other`,
+  `colors.copy()`, a dict comprehension) loses the scale. Pass the `scale_*` result
+  itself, and drop regions from the data before calling `scale_*` (#264).
+
 ## [0.5.0] - 2026-12-20
 
 ### Added
