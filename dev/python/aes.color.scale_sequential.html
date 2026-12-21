@@ -177,6 +177,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -245,6 +246,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 17%">
+<col style="width: 74%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -256,10 +262,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td></td>
 <td>dict[str, str]</td>
-<td>Mapping of region_id to hex color</td>
+<td>A dict of region ID to hex color that also remembers its scale: pass it</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>dict[str, str]</td>
+<td>as it is to <code>Map(fill_color=)</code> and <code>Legend()</code> shows the scale. A dict</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>dict[str, str]</td>
+<td>made from it (<code>dict(...)</code>, <code>\|</code>, a comprehension) loses the scale.</td>
 </tr>
 </tbody>
 </table>
+</section>
+<section id="examples" class="level2 doc-section doc-section-examples">
+<h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap.aes.color import scale_sequential
+&gt;&gt;&gt; fills = scale_sequential({"a": 0, "b": 3}, ["a", "b", "c"], max_count=3)
+&gt;&gt;&gt; fills["a"], fills["b"], fills["c"]  # "c" has no count: counted as 0
+('#f9f9f9', '#00366c', '#f9f9f9')
+</code></pre>
 
 
 </section>

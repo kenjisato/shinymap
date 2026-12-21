@@ -22,6 +22,16 @@ Create a qualitative color scale for categorical data.
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_qualitative
+>>> scale_qualitative({"a": "north", "b": "south", "c": "north"}, ["a", "b", "c"])
+{'a': '#e69f00', 'b': '#56b4e9', 'c': '#e69f00'}
+```

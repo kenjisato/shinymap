@@ -28,9 +28,11 @@ For data rather than click counts: values may be floats, the range is set by `vm
 
 ## Returns
 
-| Name | Type             | Description                        |
-|------|------------------|------------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color. |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
 
 ## Examples
 

@@ -10,6 +10,8 @@ Main UI components for creating interactive maps
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
+| [input_radio_buttons](../python/input_radio_buttons.llms.md#shinymap.input_radio_buttons) | Visual radio buttons using map regions. |
+| [input_checkbox_group](../python/input_checkbox_group.llms.md#shinymap.input_checkbox_group) | Visual checkbox group using map regions. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
 | [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
@@ -17,6 +19,7 @@ Main UI components for creating interactive maps
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
 | [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | Functions configured by Wash(). |
 | [default_wash.glaze](../python/default_wash.glaze.llms.md#shinymap.default_wash.glaze) | Make a new wash from this one, changing only what you pass. |
+| [default_wash.build](../python/default_wash.build.llms.md#shinymap.default_wash.build) | Create a MapBuilder with wash aesthetics applied. |
 
 ## Selection Modes
 
@@ -39,6 +42,7 @@ Classes for styling map regions
 | [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
 | [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
 | [aes.Text](../python/aes.Text.llms.md#shinymap.aes.Text) | Create text aesthetic (fill for color, stroke for outline). |
+| [aes.Path](../python/aes.Path.llms.md#shinymap.aes.Path) | Create path aesthetic (flexible: can be filled or stroke-only). |
 | [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
 | [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
 | [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |
@@ -83,6 +87,8 @@ PARENT proxy for relative aesthetic values
 | [RelativeExpr](../python/RelativeExpr.llms.md#shinymap.RelativeExpr) | A deferred expression that references a parent property. |
 | [resolve_region](../python/resolve_region.llms.md#shinymap.resolve_region) | Resolve the final aesthetic for a region given its state. |
 | [preview_region](../python/preview_region.llms.md#shinymap.preview_region) | Preview the aesthetic resolution for a region with verbose output. |
+| [RegionState](../python/RegionState.llms.md#shinymap.RegionState) | Represents the state of a region for aesthetic resolution. |
+| [AestheticConfig](../python/AestheticConfig.llms.md#shinymap.AestheticConfig) | Configuration for aesthetic resolution. |
 
 ## Outline Utilities
 

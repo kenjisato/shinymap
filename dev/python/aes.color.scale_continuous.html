@@ -260,6 +260,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 17%">
+<col style="width: 74%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -271,7 +276,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td></td>
 <td>dict[str, str]</td>
-<td>Mapping of region_id to hex color.</td>
+<td>A dict of region ID to hex color that also remembers its scale: pass it</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>dict[str, str]</td>
+<td>as it is to <code>Map(fill_color=)</code> and <code>Legend()</code> shows the scale. A dict</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>dict[str, str]</td>
+<td>made from it (<code>dict(...)</code>, <code>\|</code>, a comprehension) loses the scale.</td>
 </tr>
 </tbody>
 </table>

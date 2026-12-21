@@ -138,7 +138,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shinymap.default_wash" id="toc-shinymap.default_wash" class="nav-link active" data-scroll-target="#shinymap.default_wash">default_wash</a></li>
+  <li><a href="#shinymap.default_wash" id="toc-shinymap.default_wash" class="nav-link active" data-scroll-target="#shinymap.default_wash">default_wash</a>
+  <ul class="collapse">
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -152,9 +155,18 @@ ul.task-list li input[type="checkbox"] {
 <h1>default_wash</h1>
 <p><code>default_wash</code></p>
 <p>Functions configured by Wash().</p>
-<p>Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics.</p>
+<p>Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics. <code>Wash()</code> returns one, and <code>shinymap.default_wash</code> is one.</p>
+<section id="examples" class="level2 doc-section doc-section-examples">
+<h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Outline, StillLife, Wash, aes
+&gt;&gt;&gt; wash = Wash(shape=aes.Shape(fill_color="aliceblue"))
+&gt;&gt;&gt; outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+&gt;&gt;&gt; StillLife(wash.build(outline)).aes("a")["fill_color"]
+'aliceblue'
+</code></pre>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

@@ -26,6 +26,16 @@ Create a diverging color scale (red-white-blue style).
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_diverging
+>>> scale_diverging({"a": -1, "b": 0, "c": 2}, ["a", "b", "c"])
+{'a': '#ef4444', 'b': '#f3f4f6', 'c': '#3b82f6'}
+```

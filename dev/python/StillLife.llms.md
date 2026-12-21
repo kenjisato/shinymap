@@ -11,7 +11,23 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `build()`, such as `default_wash.build()` (see `__init__`).
+It takes what `@render_map` returns, `Map(...)`, to draw the map as the browser shows it, or a builder from a wash’s `build()`, such as `default_wash.build()`.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| builder | MapBuilder | `Map(...)`, or a MapBuilder from `WashResult.build()`. | *required* |
+| value | dict\[str, int\] \| None | Override value dict. If None, uses builder’s value. | `None` |
+| hovered | str \| None | Region ID to show as hovered. | `None` |
+| map_id | str \| None | ID of an `output_map()`. The picture then uses that output’s outline, mode, wash and `aes`, with the map layered over them exactly as `@render_map` does, so `Map()` needs no outline. In a session it uses the `output_map()` that this session shows, as `@render_map` does; outside a session, the latest one created. | `None` |
+| wash | WashResult \| None | Wash to draw a `Map(...)` with, when there is no `output_map()` to follow. Default: `shinymap.default_wash`. | `None` |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | If both `map_id` and `wash` are given, if `map_id` names no `output_map()`, if there is no outline, or if a builder from a wash’s `build()` is combined with either. |
 
 ## Examples
 
@@ -28,6 +44,20 @@ It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `b
 'royalblue'
 >>> pic.aes("b")["fill_color"]  # Not selected (value=0)
 'gainsboro'
+```
+
+Pass `Map(...)` to draw it with the default wash, or follow an `output_map()` with `map_id=`:
+
+``` python
+>>> from shinymap import Map, output_map
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+>>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
+>>> pic.aes("a")["fill_color"]
+'red'
+>>> _ = output_map("result", outline)
+>>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
+>>> pic.aes("a")["fill_color"]
+'lime'
 ```
 
 ## Methods

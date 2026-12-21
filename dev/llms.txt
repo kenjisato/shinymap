@@ -24,6 +24,8 @@
 - [output_map](python/output_map.llms.md)
 - [render_map](python/render_map.llms.md)
 - [update_map](python/update_map.llms.md)
+- [input_radio_buttons](python/input_radio_buttons.llms.md)
+- [input_checkbox_group](python/input_checkbox_group.llms.md)
 - [Map](python/Map.llms.md)
 - [Legend](python/Legend.llms.md)
 - [types.MapBuilder](python/types.MapBuilder.llms.md)
@@ -31,6 +33,7 @@
 - [Wash](python/Wash.llms.md)
 - [default_wash](python/default_wash.llms.md)
 - [default_wash.glaze](python/default_wash.glaze.llms.md)
+- [default_wash.build](python/default_wash.build.llms.md)
 
 ## Python API: Selection Modes
 
@@ -45,6 +48,7 @@
 - [aes.Shape](python/aes.Shape.llms.md)
 - [aes.Line](python/aes.Line.llms.md)
 - [aes.Text](python/aes.Text.llms.md)
+- [aes.Path](python/aes.Path.llms.md)
 - [aes.ByState](python/aes.ByState.llms.md)
 - [aes.ByGroup](python/aes.ByGroup.llms.md)
 - [aes.Indexed](python/aes.Indexed.llms.md)
@@ -77,6 +81,8 @@
 - [RelativeExpr](python/RelativeExpr.llms.md)
 - [resolve_region](python/resolve_region.llms.md)
 - [preview_region](python/preview_region.llms.md)
+- [RegionState](python/RegionState.llms.md)
+- [AestheticConfig](python/AestheticConfig.llms.md)
 
 ## Python API: Outline Utilities
 

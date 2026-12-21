@@ -1852,6 +1852,8 @@ Main UI components for creating interactive maps
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
 | [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
+| [input_radio_buttons](../python/input_radio_buttons.llms.md#shinymap.input_radio_buttons) | Visual radio buttons using map regions. |
+| [input_checkbox_group](../python/input_checkbox_group.llms.md#shinymap.input_checkbox_group) | Visual checkbox group using map regions. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
 | [Legend](../python/Legend.llms.md#shinymap.Legend) | A key beside the map: a square for each color, with its label. |
 | [types.MapBuilder](../python/types.MapBuilder.llms.md#shinymap.types.MapBuilder) | Fluent builder for constructing map payloads with method chaining. |
@@ -1859,6 +1861,7 @@ Main UI components for creating interactive maps
 | [Wash](../python/Wash.llms.md#shinymap.Wash) | Create configured map functions with custom default aesthetics. |
 | [default_wash](../python/default_wash.llms.md#shinymap.default_wash) | Functions configured by Wash(). |
 | [default_wash.glaze](../python/default_wash.glaze.llms.md#shinymap.default_wash.glaze) | Make a new wash from this one, changing only what you pass. |
+| [default_wash.build](../python/default_wash.build.llms.md#shinymap.default_wash.build) | Create a MapBuilder with wash aesthetics applied. |
 
 ## Selection Modes
 
@@ -1881,6 +1884,7 @@ Classes for styling map regions
 | [aes.Shape](../python/aes.Shape.llms.md#shinymap.aes.Shape) | Create shape aesthetic (fill and stroke). |
 | [aes.Line](../python/aes.Line.llms.md#shinymap.aes.Line) | Create line aesthetic (stroke only, no fill). |
 | [aes.Text](../python/aes.Text.llms.md#shinymap.aes.Text) | Create text aesthetic (fill for color, stroke for outline). |
+| [aes.Path](../python/aes.Path.llms.md#shinymap.aes.Path) | Create path aesthetic (flexible: can be filled or stroke-only). |
 | [aes.ByState](../python/aes.ByState.llms.md#shinymap.aes.ByState) | Container for element aesthetics across interaction states. |
 | [aes.ByGroup](../python/aes.ByGroup.llms.md#shinymap.aes.ByGroup) | Container for aesthetics by group/region name. |
 | [aes.Indexed](../python/aes.Indexed.llms.md#shinymap.aes.Indexed) | Create indexed aesthetic for multi-state modes (Cycle, Count). |
@@ -1925,6 +1929,8 @@ PARENT proxy for relative aesthetic values
 | [RelativeExpr](../python/RelativeExpr.llms.md#shinymap.RelativeExpr) | A deferred expression that references a parent property. |
 | [resolve_region](../python/resolve_region.llms.md#shinymap.resolve_region) | Resolve the final aesthetic for a region given its state. |
 | [preview_region](../python/preview_region.llms.md#shinymap.preview_region) | Preview the aesthetic resolution for a region with verbose output. |
+| [RegionState](../python/RegionState.llms.md#shinymap.RegionState) | Represents the state of a region for aesthetic resolution. |
+| [AestheticConfig](../python/AestheticConfig.llms.md#shinymap.AestheticConfig) | Configuration for aesthetic resolution. |
 
 ## Outline Utilities
 
@@ -2137,7 +2143,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 ...     "status_map",
 ...     outline,
 ...     mode=Display(aes=aes.Indexed(
-...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+...         fill_color=["whitesmoke", "khaki", "orange", "firebrick"]
 ...     ))
 ... )
 ```
@@ -2219,6 +2225,114 @@ def _():
 
 # Select two regions
 update_map("my_map", value={"region1": 1, "region2": 1})
+```
+
+<!-- python/input_radio_buttons.llms.md -->
+# input_radio_buttons
+
+``` python
+input_radio_buttons(
+    id,
+    outline,
+    *,
+    tooltips=None,
+    selected=None,
+    view_box=None,
+    width='100%',
+    height='320px',
+    class_=None,
+    style=None,
+)
+```
+
+Visual radio buttons using map regions.
+
+Single-selection mode: clicking a region selects it, clicking another deselects the previous one. Returns `str | None` (selected region ID).
+
+This is a sugar function for `input_map(..., mode="single")`.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| id | str | Input ID for Shiny | *required* |
+| outline | Outline | Outline object with regions | *required* |
+| tooltips | dict\[str, str\] \| None | Region tooltips as {region_id: tooltip_text} | `None` |
+| selected | str \| None | Initially selected region ID | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
+| width | str \| None | Container width (CSS) | `'100%'` |
+| height | str \| None | Container height (CSS) | `'320px'` |
+| class\_ | str \| None | Additional CSS classes | `None` |
+| style | MutableMapping\[str, str\] \| None | Additional inline styles | `None` |
+
+## Returns
+
+| Name | Type    | Description                    |
+|------|---------|--------------------------------|
+|      | TagList | TagList with the map component |
+
+## Examples
+
+``` pycon
+>>> from shinymap import input_radio_buttons
+>>> from shinymap.outline import Outline
+
+>>> geo = Outline.from_dict({"r1": "M 0 0 L 10 10"})
+>>> _ = input_radio_buttons("region", geo)
+```
+
+<!-- python/input_checkbox_group.llms.md -->
+# input_checkbox_group
+
+``` python
+input_checkbox_group(
+    id,
+    outline,
+    *,
+    tooltips=None,
+    selected=None,
+    view_box=None,
+    width='100%',
+    height='320px',
+    class_=None,
+    style=None,
+)
+```
+
+Visual checkbox group using map regions.
+
+Multiple-selection mode: clicking toggles selection state. Returns `tuple[str, ...]` (the selected region IDs).
+
+This is a sugar function for `input_map(..., mode="multiple")`.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| id | str | Input ID for Shiny | *required* |
+| outline | Outline | Outline object with regions | *required* |
+| tooltips | dict\[str, str\] \| None | Region tooltips as {region_id: tooltip_text} | `None` |
+| selected | list\[str\] \| None | Initially selected region IDs | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
+| width | str \| None | Container width (CSS) | `'100%'` |
+| height | str \| None | Container height (CSS) | `'320px'` |
+| class\_ | str \| None | Additional CSS classes | `None` |
+| style | MutableMapping\[str, str\] \| None | Additional inline styles | `None` |
+
+## Returns
+
+| Name | Type    | Description                    |
+|------|---------|--------------------------------|
+|      | TagList | TagList with the map component |
+
+## Examples
+
+``` pycon
+>>> from shinymap import input_checkbox_group
+>>> from shinymap.outline import Outline
+
+>>> geo = Outline.from_dict({"a": "M 0 0 L 10 10", "b": "M 10 10 L 20 20"})
+>>> _ = input_checkbox_group("regions", geo, selected=["a", "b"])
 ```
 
 <!-- python/Map.llms.md -->
@@ -3382,7 +3496,17 @@ A wash starts blank: only the states you set have a look. If you leave out `sele
 
 Functions configured by Wash().
 
-Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics.
+Provides configured versions of input_map, output_map, and render_map that use the Wash’s default aesthetics. `Wash()` returns one, and `shinymap.default_wash` is one.
+
+## Examples
+
+``` pycon
+>>> from shinymap import Outline, StillLife, Wash, aes
+>>> wash = Wash(shape=aes.Shape(fill_color="aliceblue"))
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+>>> StillLife(wash.build(outline)).aes("a")["fill_color"]
+'aliceblue'
+```
 
 <!-- python/default_wash.glaze.llms.md -->
 # default_wash.glaze
@@ -3422,6 +3546,58 @@ What you pass is laid over this wash property by property, in each state: a prop
 'aliceblue'
 >>> wc.config.shape.select == default_wash.config.shape.select
 True
+```
+
+<!-- python/default_wash.build.llms.md -->
+# default_wash.build
+
+``` python
+default_wash.build(
+    outline,
+    *,
+    mode=None,
+    aes=MISSING,
+    value=None,
+    tooltips=None,
+    view_box=None,
+    layers=None,
+    legend=None,
+)
+```
+
+Create a MapBuilder with wash aesthetics applied.
+
+This is the entry point for static analysis via StillLife: - Create a MapBuilder with resolved aesthetics - Pass to StillLife for aesthetic inspection - Use StillLife.to_svg() for static SVG export
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| outline | Outline | Outline object with regions and metadata | *required* |
+| mode | ModeType \| Display \| None | Mode the picture represents (e.g. `Cycle(n=4, aes=aes.Indexed(...))`). Needed for indexed aesthetics; selection-only pictures can omit it. | `None` |
+| aes | AesParam | Aesthetic overrides (merged with wash defaults) | `MISSING` |
+| value | dict\[str, int\] \| None | Region values (determines selection state, or the index for indexed aesthetics) | `None` |
+| tooltips | dict\[str, str\] \| None | Region tooltips | `None` |
+| view_box | tuple\[float, float, float, float\] \| None | Override viewBox tuple | `None` |
+| layers | dict\[str, list\[str\]\] \| None | Layer configuration | `None` |
+| legend | Legend \| None | A `Legend` drawn beside the map | `None` |
+
+## Returns
+
+| Name | Type | Description |
+|----|----|----|
+|  | 'MapBuilder' | MapBuilder with \_outline and \_resolved_aes populated for StillLife |
+
+## Examples
+
+``` python
+>>> from shinymap import Wash, StillLife, aes, Outline
+>>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
+>>> builder = wc.build(outline, value={"a": 1})
+>>> pic = StillLife(builder)
+>>> pic.aes("a")["fill_color"]
+'gainsboro'
 ```
 
 <!-- python/mode.Single.llms.md -->
@@ -3872,6 +4048,57 @@ Use for text labels where fill controls text color and stroke adds outline.
 >>> label_aes = aes.Text(fill_color="black", stroke_color="white", stroke_width=0.5)
 ```
 
+<!-- python/aes.Path.llms.md -->
+# aes.Path
+
+``` python
+aes.Path(
+    kind=MISSING,
+    fill_color=MISSING,
+    fill_opacity=MISSING,
+    stroke_color=MISSING,
+    stroke_width=MISSING,
+    stroke_dasharray=MISSING,
+    non_scaling_stroke=MISSING,
+)
+```
+
+Create path aesthetic (flexible: can be filled or stroke-only).
+
+Use for elements that may represent either shapes (filled) or lines (stroke-only). Unlike Shape or Line, Path provides full control over all properties without implying how the element should be rendered.
+
+This is particularly useful for: - Path elements imported from SVG with fill=“none” (semantically lines) - Grid lines or dividers drawn with path notation - Elements where you want explicit control over both fill and stroke
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| kind | PathKind \| MissingType | Semantic type for default aesthetic resolution (“shape”, “line”, “text”). When set, Wash() applies the corresponding type’s defaults. Use “line” for paths that are semantically lines (grid, dividers). | `MISSING` |
+| fill_color | str \| None \| MissingType | Fill color. None means “none” (stroke-only, no fill). | `MISSING` |
+| fill_opacity | float \| RelativeExpr \| None \| MissingType | Fill opacity (0.0 to 1.0), or RelativeExpr for parent-relative | `MISSING` |
+| stroke_color | str \| None \| MissingType | Stroke color (e.g., “black”). None means “none” (no stroke). | `MISSING` |
+| stroke_width | float \| RelativeExpr \| None \| MissingType | Stroke width in viewBox units, or RelativeExpr for parent-relative | `MISSING` |
+| stroke_dasharray | str \| None \| MissingType | Dash pattern (e.g., “5,5” for dashed). Use aes.line constants. | `MISSING` |
+| non_scaling_stroke | bool \| MissingType | If True, stroke width is in screen pixels (default: False) | `MISSING` |
+
+## Returns
+
+| Name | Type          | Description            |
+|------|---------------|------------------------|
+|      | PathAesthetic | PathAesthetic instance |
+
+## Examples
+
+``` pycon
+>>> from shinymap import aes
+>>> # Path used as a line (apply line defaults from wash)
+>>> divider_aes = aes.Path(kind="line", stroke_color="black")
+>>> # Path with explicit no-fill (stroke only)
+>>> border_aes = aes.Path(fill_color=None, stroke_color="black", stroke_width=1)
+>>> # Path used as a shape (filled)
+>>> region_aes = aes.Path(fill_color="royalblue", stroke_color="white")
+```
+
 <!-- python/aes.ByState.llms.md -->
 # aes.ByState
 
@@ -4145,9 +4372,20 @@ Count 0 is `palette[0]` and `max_count` is `palette[-1]`. A region missing from 
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_sequential
+>>> fills = scale_sequential({"a": 0, "b": 3}, ["a", "b", "c"], max_count=3)
+>>> fills["a"], fills["b"], fills["c"]  # "c" has no count: counted as 0
+('#f9f9f9', '#00366c', '#f9f9f9')
+```
 
 <!-- python/aes.color.scale_continuous.llms.md -->
 # aes.color.scale_continuous
@@ -4180,9 +4418,11 @@ For data rather than click counts: values may be floats, the range is set by `vm
 
 ## Returns
 
-| Name | Type             | Description                        |
-|------|------------------|------------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color. |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
 
 ## Examples
 
@@ -4222,9 +4462,19 @@ Create a diverging color scale (red-white-blue style).
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_diverging
+>>> scale_diverging({"a": -1, "b": 0, "c": 2}, ["a", "b", "c"])
+{'a': '#ef4444', 'b': '#f3f4f6', 'c': '#3b82f6'}
+```
 
 <!-- python/aes.color.scale_qualitative.llms.md -->
 # aes.color.scale_qualitative
@@ -4251,9 +4501,19 @@ Create a qualitative color scale for categorical data.
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_qualitative
+>>> scale_qualitative({"a": "north", "b": "south", "c": "north"}, ["a", "b", "c"])
+{'a': '#e69f00', 'b': '#56b4e9', 'c': '#e69f00'}
+```
 
 <!-- python/aes.color.QUALITATIVE.llms.md -->
 # aes.color.QUALITATIVE
@@ -4362,6 +4622,15 @@ These expressions capture the intent to compute a value relative to a parent pro
 | property | str | The parent property name (e.g., “stroke_width”) |
 | operator | Literal\['+', '-', '\*', '/'\] | The mathematical operator (+, -, \*, /) |
 | operand | float | The numeric value to apply with the operator |
+
+## Examples
+
+``` pycon
+>>> from shinymap import PARENT
+>>> expr = PARENT.stroke_width + 1
+>>> expr.resolve(2.0)
+3.0
+```
 
 ## Methods
 
@@ -4490,6 +4759,65 @@ Shows how aesthetics are inherited and resolved at each layer, displaying ALL pr
 ...     aes_hover=aes.Shape(stroke_width=PARENT.stroke_width + 1),
 ... )
 >>> print(preview_region(state, config))  # doctest: +SKIP
+```
+
+<!-- python/RegionState.llms.md -->
+# RegionState
+
+``` python
+RegionState(region_id, value=0, is_hovered=False)
+```
+
+Represents the state of a region for aesthetic resolution.
+
+This class captures the state that affects which aesthetics are applied to a region during rendering.
+
+## Attributes
+
+| Name | Type | Description |
+|----|----|----|
+| region_id | str | The ID of the region |
+| value | int | The region’s value (count, cycle state, etc.). Used for: - IndexedAesthetic lookup - Determining selection state (value \> 0 means selected) |
+| is_hovered | bool | Whether the region is currently hovered |
+
+## Examples
+
+``` pycon
+>>> from shinymap import RegionState
+>>> RegionState("a", value=1).is_selected
+True
+```
+
+<!-- python/AestheticConfig.llms.md -->
+# AestheticConfig
+
+``` python
+AestheticConfig(aes_base=None, aes_select=None, aes_hover=MISSING)
+```
+
+Configuration for aesthetic resolution.
+
+Contains all the aesthetic settings that can be applied to regions. This mirrors the props passed to InputMap/OutputMap components.
+
+## Attributes
+
+| Name | Type | Description |
+|----|----|----|
+| aes_base | BaseAesthetic \| None | Base aesthetic for all regions |
+| aes_select | BaseAesthetic \| None | Aesthetic override for selected regions |
+| aes_hover | BaseAesthetic \| None \| MissingType | Aesthetic for hovered regions (None = disabled) |
+
+## Examples
+
+``` pycon
+>>> from shinymap import AestheticConfig, RegionState, aes, resolve_region
+>>> config = AestheticConfig(
+...     aes_base=aes.Shape(fill_color="gainsboro"),
+...     aes_select=aes.Shape(fill_color="royalblue"),
+...     aes_hover=None,
+... )
+>>> resolve_region(RegionState("a", value=1), config).fill_color
+'royalblue'
 ```
 
 <!-- python/outline.Regions.llms.md -->
@@ -4968,7 +5296,23 @@ Like a still life painting, this class captures a map’s state at a specific mo
 - Inspect resolved aesthetics for any region
 - Export a static SVG with specific hover/selection states
 
-It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `build()`, such as `default_wash.build()` (see `__init__`).
+It takes what `@render_map` returns, `Map(...)`, to draw the map as the browser shows it, or a builder from a wash’s `build()`, such as `default_wash.build()`.
+
+## Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| builder | MapBuilder | `Map(...)`, or a MapBuilder from `WashResult.build()`. | *required* |
+| value | dict\[str, int\] \| None | Override value dict. If None, uses builder’s value. | `None` |
+| hovered | str \| None | Region ID to show as hovered. | `None` |
+| map_id | str \| None | ID of an `output_map()`. The picture then uses that output’s outline, mode, wash and `aes`, with the map layered over them exactly as `@render_map` does, so `Map()` needs no outline. In a session it uses the `output_map()` that this session shows, as `@render_map` does; outside a session, the latest one created. | `None` |
+| wash | WashResult \| None | Wash to draw a `Map(...)` with, when there is no `output_map()` to follow. Default: `shinymap.default_wash`. | `None` |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | If both `map_id` and `wash` are given, if `map_id` names no `output_map()`, if there is no outline, or if a builder from a wash’s `build()` is combined with either. |
 
 ## Examples
 
@@ -4985,6 +5329,20 @@ It takes what `@render_map` returns, `Map(...)`, or a builder from a wash’s `b
 'royalblue'
 >>> pic.aes("b")["fill_color"]  # Not selected (value=0)
 'gainsboro'
+```
+
+Pass `Map(...)` to draw it with the default wash, or follow an `output_map()` with `map_id=`:
+
+``` python
+>>> from shinymap import Map, output_map
+>>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+>>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
+>>> pic.aes("a")["fill_color"]
+'red'
+>>> _ = output_map("result", outline)
+>>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
+>>> pic.aes("a")["fill_color"]
+'lime'
 ```
 
 ## Methods
