@@ -204,7 +204,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Visual checkbox group using map regions.</p>
 <p>Multiple-selection mode: clicking toggles selection state. Returns <code>tuple[str, ...]</code> (the selected region IDs).</p>
-<p>This is a sugar function for <code>input_map(..., mode="multiple")</code>.</p>
+<p>This is a sugar function for <code>input_map(..., mode="multiple")</code>. It always uses the default look. For colors (<code>aes=</code>) or a key (<code>legend=</code>), call <code>input_map(id, outline, mode="multiple", ...)</code> instead; write <code>selected=["a", "b"]</code> there as <code>value={"a": 1, "b": 1}</code>. With a wash of your own, call its <code>input_map</code> the same way. Layers come from the outline (<code>Outline.move_layer</code>), so this function follows them as they are.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">

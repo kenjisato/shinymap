@@ -8,7 +8,7 @@
 
 > `const` **neutrals**: `object`
 
-Defined in: [palette.ts:2](https://github.com/kenjisato/shinymap/blob/ecfa86ffcdc5ab9d9ffeed8cc2f58e22abd27d54/packages/shinymap/js/src/palette.ts#L2)
+Defined in: [palette.ts:2](https://github.com/kenjisato/shinymap/blob/e369bc46c8e31726c80e0700dcb6d37632d2d48f/packages/shinymap/js/src/palette.ts#L2)
 
 ## Type Declaration
 

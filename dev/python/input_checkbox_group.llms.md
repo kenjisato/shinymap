@@ -19,7 +19,7 @@ Visual checkbox group using map regions.
 
 Multiple-selection mode: clicking toggles selection state. Returns `tuple[str, ...]` (the selected region IDs).
 
-This is a sugar function for `input_map(..., mode="multiple")`.
+This is a sugar function for `input_map(..., mode="multiple")`. It always uses the default look. For colors (`aes=`) or a key (`legend=`), call `input_map(id, outline, mode="multiple", ...)` instead; write `selected=["a", "b"]` there as `value={"a": 1, "b": 1}`. With a wash of your own, call its `input_map` the same way. Layers come from the outline (`Outline.move_layer`), so this function follows them as they are.
 
 ## Parameters
 

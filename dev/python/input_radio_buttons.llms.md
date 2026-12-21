@@ -19,7 +19,7 @@ Visual radio buttons using map regions.
 
 Single-selection mode: clicking a region selects it, clicking another deselects the previous one. Returns `str | None` (selected region ID).
 
-This is a sugar function for `input_map(..., mode="single")`.
+This is a sugar function for `input_map(..., mode="single")`. It always uses the default look. For colors (`aes=`) or a key (`legend=`), call `input_map(id, outline, mode="single", ...)` instead; write `selected="a"` there as `value={"a": 1}`. With a wash of your own, call its `input_map` the same way. Layers come from the outline (`Outline.move_layer`), so this function follows them as they are.
 
 ## Parameters
 
