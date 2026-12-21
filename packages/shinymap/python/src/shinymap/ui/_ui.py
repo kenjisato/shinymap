@@ -72,9 +72,15 @@ default_wash = Wash(
 
 """The look every map gets unless you make your own `Wash`.
 
-`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it
-where a function takes a wash, for example to draw a static picture with the
-default look:
+Regions are light gray with a gray border; a selected region is light blue
+with a dark blue border; hovering darkens the border and makes it 0.5 wider.
+Lines are thin gray, and text is dark gray.
+
+`shinymap.input_map`, `output_map` and `render_map` are its methods. To change
+a few colors and keep the rest of this look, use `default_wash.glaze()`;
+`Wash()` instead starts blank. Use it where a function takes a wash, for
+example to draw a static picture with the default look with
+`default_wash.build()`:
 
 Examples:
     ```pycon
