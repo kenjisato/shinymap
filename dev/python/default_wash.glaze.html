@@ -194,7 +194,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Make a new wash from this one, changing only what you pass.</p>
 <p>In watercolor, a glaze is a transparent layer painted over a dried wash: what you paint changes, and the wash shows through everywhere else.</p>
 <p>Use it to change a few colors and keep the rest of a look, for example <code>default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))</code>: hovered and selected regions keep the default look. <code>Wash()</code> instead starts blank, with no hover or selection look unless you set one.</p>
-<p>What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (<code>select</code>, <code>hover</code>) keeps this wash’s look, and one set to <code>None</code> has no look. A kind you leave out (<code>shape</code>, <code>line</code>, <code>text</code>) is kept as it is. This wash is not changed.</p>
+<p>What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (<code>select</code>, <code>hover</code>) keeps this wash’s look, and one set to <code>None</code> has no look. A kind you leave out (<code>shape</code>, <code>line</code>, <code>text</code>) is kept as it is; a kind set to <code>None</code> drops this wash’s look for it and gets what <code>Wash()</code> gives: the built-in base look and no select or hover look. This wash is not changed.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">

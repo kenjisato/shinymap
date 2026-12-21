@@ -12,7 +12,7 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
+| base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING or None = the library’s built-in base look. | `MISSING` |
 | select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no selection effect. | `MISSING` |
 | hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no hover effect. | `MISSING` |
 

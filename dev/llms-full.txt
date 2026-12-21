@@ -3444,7 +3444,7 @@ A wash starts blank: only the states you set have a look. If you leave out `sele
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| shape | ByState\[ShapeAesthetic\] \| ShapeAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an `aes.ByState` (base, select and hover), an `aes.Shape()` (base only), a `dict` as shorthand for the base (e.g. `{"fill_color": "aliceblue"}`), or `None` (shapes invisible). Left out, shapes get the built-in base look and no select or hover look. | `MISSING` |
+| shape | ByState\[ShapeAesthetic\] \| ShapeAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an `aes.ByState` (base, select and hover), an `aes.Shape()` (base only), a `dict` as shorthand for the base (e.g. `{"fill_color": "aliceblue"}`), or `None`. Left out or `None`, shapes get the built-in base look and no select or hover look. A wash does not hide shapes: to hide regions, put them in the outline’s hidden layer (`layers=`). | `MISSING` |
 | line | ByState\[LineAesthetic\] \| LineAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for line elements. Same value types as `shape`. | `MISSING` |
 | text | ByState\[TextAesthetic\] \| TextAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for text elements. Same value types as `shape`. | `MISSING` |
 
@@ -3521,7 +3521,7 @@ In watercolor, a glaze is a transparent layer painted over a dried wash: what yo
 
 Use it to change a few colors and keep the rest of a look, for example `default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))`: hovered and selected regions keep the default look. `Wash()` instead starts blank, with no hover or selection look unless you set one.
 
-What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is. This wash is not changed.
+What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is; a kind set to `None` drops this wash’s look for it and gets what `Wash()` gives: the built-in base look and no select or hover look. This wash is not changed.
 
 ## Parameters
 
@@ -4114,7 +4114,7 @@ Groups base, select, and hover aesthetics for a single element type. The type pa
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING = inherit from library default, None = invisible. | `MISSING` |
+| base | T \| None \| MissingType | Aesthetic for the default/base state (positional). MISSING or None = the library’s built-in base look. | `MISSING` |
 | select | T \| None \| MissingType | Aesthetic override when region is selected. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no selection effect. | `MISSING` |
 | hover | T \| None \| MissingType | Aesthetic override when region is hovered. MISSING = the look of the wash below (in `Wash()`: none; in `WashResult.glaze` or `aes=`: the wash’s), None = no hover effect. | `MISSING` |
 

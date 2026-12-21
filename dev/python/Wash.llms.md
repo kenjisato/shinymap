@@ -14,7 +14,7 @@ A wash starts blank: only the states you set have a look. If you leave out `sele
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| shape | ByState\[ShapeAesthetic\] \| ShapeAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an `aes.ByState` (base, select and hover), an `aes.Shape()` (base only), a `dict` as shorthand for the base (e.g. `{"fill_color": "aliceblue"}`), or `None` (shapes invisible). Left out, shapes get the built-in base look and no select or hover look. | `MISSING` |
+| shape | ByState\[ShapeAesthetic\] \| ShapeAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse): an `aes.ByState` (base, select and hover), an `aes.Shape()` (base only), a `dict` as shorthand for the base (e.g. `{"fill_color": "aliceblue"}`), or `None`. Left out or `None`, shapes get the built-in base look and no select or hover look. A wash does not hide shapes: to hide regions, put them in the outline’s hidden layer (`layers=`). | `MISSING` |
 | line | ByState\[LineAesthetic\] \| LineAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for line elements. Same value types as `shape`. | `MISSING` |
 | text | ByState\[TextAesthetic\] \| TextAesthetic \| dict\[str, Any\] \| None \| MissingType | Aesthetics for text elements. Same value types as `shape`. | `MISSING` |
 
