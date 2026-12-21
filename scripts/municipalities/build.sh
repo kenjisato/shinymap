@@ -17,7 +17,10 @@ mkdir -p "$DL" "$WORK"
 # Download each prefecture's zip once; SHA256SUMS pins the exact files the data was built from.
 for p in $(seq -w 1 47); do
   zip="N03-20260101_${p}_GML.zip"
-  [ -f "$DL/$zip" ] || curl -fsSL -o "$DL/$zip.tmp" "$BASE/$zip" && { [ ! -f "$DL/$zip.tmp" ] || mv "$DL/$zip.tmp" "$DL/$zip"; }
+  if [ ! -f "$DL/$zip" ]; then
+    curl -fsSL -o "$DL/$zip.tmp" "$BASE/$zip"
+    mv "$DL/$zip.tmp" "$DL/$zip"
+  fi
 done
 (cd "$DL" && shasum -a 256 -c --quiet "$HERE/SHA256SUMS") \
   || { echo "N03 downloads differ from SHA256SUMS; delete $DL and retry" >&2; exit 1; }

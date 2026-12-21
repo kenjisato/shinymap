@@ -223,4 +223,6 @@ __all__ = [
     "update_map",
     "input_radio_buttons",
     "input_checkbox_group",
+    "default_wash",
+    "swatches",
 ]

@@ -95,27 +95,13 @@ def _output_map(
                 "legend": legend,
             }
         )
-    elif view_box is not None:
-        # No outline but view_box provided
-        static_params = _strip_none(
-            {
-                "tooltips": tooltips,
-                "view_box": view_box,
-                "mode": mode,
-                "click_input_id": click_input_id,
-                "wash_config": wash_config,
-                "user_aes": user_aes,
-                "layers": layers,
-                "legend": legend,
-            }
-        )
-
     else:
         # No outline yet (it comes from @render_map): still record the mode, the
         # click input and the wash, or clicks and indexed aes would be lost
         static_params = _strip_none(
             {
                 "tooltips": tooltips,
+                "view_box": view_box,
                 "mode": mode,
                 "click_input_id": click_input_id,
                 "wash_config": wash_config,

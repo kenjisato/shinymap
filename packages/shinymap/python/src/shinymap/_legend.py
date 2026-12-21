@@ -141,7 +141,10 @@ class Legend:
         self.side = side
 
     def __repr__(self) -> str:
-        return f"Legend(title={self.title!r}, side={self.side!r})"
+        return (
+            f"Legend(title={self.title!r}, labels={self.labels!r}, "
+            f"no_data={self.no_data!r}, side={self.side!r})"
+        )
 
 
 def _check_labels(scale: _Scale, labels: LegendLabels) -> None:
