@@ -178,7 +178,17 @@ def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
 class WashConfig:
     """Configuration created by Wash() for use by map functions.
 
-    Stores normalized ByState for each element type.
+    Stores normalized ByState for each element type. You get one as a wash's
+    ``config``; you do not need to build it yourself.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import Wash, aes
+        >>> config = Wash(shape=aes.Shape(fill_color="aliceblue")).config
+        >>> config.get_by_state_for_kind("shape").base.fill_color
+        'aliceblue'
+
+        ```
     """
 
     shape: ByState[ShapeAesthetic] | None | MissingType
@@ -472,7 +482,18 @@ class WashResult:
     """Functions configured by Wash().
 
     Provides configured versions of input_map, output_map, and render_map
-    that use the Wash's default aesthetics.
+    that use the Wash's default aesthetics. ``Wash()`` returns one, and
+    ``shinymap.default_wash`` is one.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import Outline, StillLife, Wash, aes
+        >>> wash = Wash(shape=aes.Shape(fill_color="aliceblue"))
+        >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+        >>> StillLife(wash.build(outline)).aes("a")["fill_color"]
+        'aliceblue'
+
+        ```
     """
 
     def __init__(self, config: WashConfig) -> None:
@@ -577,9 +598,9 @@ class WashResult:
             >>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
             >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
             >>> builder = wc.build(outline, value={"a": 1})
-            >>> pic = StillLife(builder)  # doctest: +SKIP
-            >>> pic.aes("a")  # doctest: +SKIP
-            {'fill_color': 'gainsboro', ...}
+            >>> pic = StillLife(builder)
+            >>> pic.aes("a")["fill_color"]
+            'gainsboro'
         """
         # Draws a picture, like Map(): unknown names warn and are ignored (#169)
         _warn_unknown_names(
@@ -870,7 +891,7 @@ class WashResult:
             ...     "status_map",
             ...     outline,
             ...     mode=Display(aes=aes.Indexed(
-            ...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+            ...         fill_color=["whitesmoke", "khaki", "orange", "firebrick"]
             ...     ))
             ... )
 

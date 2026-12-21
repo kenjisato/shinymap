@@ -35,8 +35,26 @@ class StillLife:
     - Inspect resolved aesthetics for any region
     - Export a static SVG with specific hover/selection states
 
-    It takes what ``@render_map`` returns, ``Map(...)``, or a builder from
-    a wash's ``build()``, such as ``default_wash.build()`` (see ``__init__``).
+    It takes what ``@render_map`` returns, ``Map(...)``, to draw the map as the
+    browser shows it, or a builder from a wash's ``build()``, such as
+    ``default_wash.build()``.
+
+    Args:
+        builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
+        value: Override value dict. If None, uses builder's value.
+        hovered: Region ID to show as hovered.
+        map_id: ID of an ``output_map()``. The picture then uses that
+            output's outline, mode, wash and ``aes``, with the map layered over
+            them exactly as ``@render_map`` does, so ``Map()`` needs no outline.
+            In a session it uses the ``output_map()`` that this session shows,
+            as ``@render_map`` does; outside a session, the latest one created.
+        wash: Wash to draw a ``Map(...)`` with, when there is no
+            ``output_map()`` to follow. Default: ``shinymap.default_wash``.
+
+    Raises:
+        ValueError: If both ``map_id`` and ``wash`` are given, if
+            ``map_id`` names no ``output_map()``, if there is no outline,
+            or if a builder from a wash's ``build()`` is combined with either.
 
     Examples:
         >>> from shinymap import Wash, StillLife, aes, Outline
@@ -51,6 +69,19 @@ class StillLife:
         'royalblue'
         >>> pic.aes("b")["fill_color"]  # Not selected (value=0)
         'gainsboro'
+
+        Pass ``Map(...)`` to draw it with the default wash, or follow an
+        ``output_map()`` with ``map_id=``:
+
+        >>> from shinymap import Map, output_map
+        >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+        >>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
+        >>> pic.aes("a")["fill_color"]
+        'red'
+        >>> _ = output_map("result", outline)
+        >>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
+        >>> pic.aes("a")["fill_color"]
+        'lime'
     """
 
     def __init__(
@@ -62,42 +93,7 @@ class StillLife:
         map_id: str | None = None,
         wash: WashResult | None = None,
     ):
-        """Create a still life from a map.
-
-        Pass what ``@render_map`` returns, ``Map(...)``, to draw the map as the
-        browser shows it, or a builder from a wash's ``build()``.
-
-        Args:
-            builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
-            value: Override value dict. If None, uses builder's value.
-            hovered: Region ID to show as hovered.
-            map_id: ID of an ``output_map()``. The picture then uses that
-                output's outline, mode, wash and ``aes``, with the map layered over
-                them exactly as ``@render_map`` does, so ``Map()`` needs no outline.
-                In a session it uses the ``output_map()`` that this session shows,
-                as ``@render_map`` does; outside a session, the latest one created.
-            wash: Wash to draw a ``Map(...)`` with, when there is no
-                ``output_map()`` to follow. Default: ``shinymap.default_wash``.
-
-        Raises:
-            ValueError: If both ``map_id`` and ``wash`` are given, if
-                ``map_id`` names no ``output_map()``, if there is no outline,
-                or if a builder from a wash's ``build()`` is combined with either.
-
-        Examples:
-            ```pycon
-            >>> from shinymap import Map, Outline, StillLife, output_map
-            >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
-            >>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
-            >>> pic.aes("a")["fill_color"]
-            'red'
-            >>> _ = output_map("result", outline)
-            >>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
-            >>> pic.aes("a")["fill_color"]
-            'lime'
-
-            ```
-        """
+        """Create a still life from a map; the arguments are described above."""
         if map_id is not None and wash is not None:
             raise ValueError(
                 "Pass either map_id= (follow an output_map()) or wash=, not both: "

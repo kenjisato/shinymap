@@ -26,6 +26,14 @@ def lerp_hex(start: str, end: str, t: float) -> str:
 
     Returns:
         Interpolated hex color
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import lerp_hex
+        >>> lerp_hex("#000000", "#ffffff", 0.5)
+        '#7f7f7f'
+
+        ```
     """
     t = max(0.0, min(1.0, t))
     s_rgb = tuple(int(start[i : i + 2], 16) for i in (1, 3, 5))
@@ -112,7 +120,18 @@ def scale_sequential(
                    other regions from changing color when one region is clicked.
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_sequential
+        >>> fills = scale_sequential({"a": 0, "b": 3}, ["a", "b", "c"], max_count=3)
+        >>> fills["a"], fills["b"], fills["c"]  # "c" has no count: counted as 0
+        ('#f9f9f9', '#00366c', '#f9f9f9')
+
+        ```
     """
     # Determine the maximum count for scaling
     if max_count is None:
@@ -165,7 +184,9 @@ def scale_continuous(
         vmax: Value mapped to ``palette[-1]``. Default: the maximum value.
 
     Returns:
-        Mapping of region_id to hex color.
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
 
     Examples:
         ```pycon
@@ -232,7 +253,17 @@ def scale_diverging(
         midpoint: Value that maps to mid_color
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_diverging
+        >>> scale_diverging({"a": -1, "b": 0, "c": 2}, ["a", "b", "c"])
+        {'a': '#ef4444', 'b': '#f3f4f6', 'c': '#3b82f6'}
+
+        ```
     """
     fills = {}
     val_list = [v for v in values.values() if v is not None]
@@ -298,7 +329,17 @@ def scale_qualitative(
         neutral_color: Color for regions with no category
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_qualitative
+        >>> scale_qualitative({"a": "north", "b": "south", "c": "north"}, ["a", "b", "c"])
+        {'a': '#e69f00', 'b': '#56b4e9', 'c': '#e69f00'}
+
+        ```
     """
     # Build category -> color mapping
     unique_cats = sorted({cat for cat in categories.values() if cat is not None})
