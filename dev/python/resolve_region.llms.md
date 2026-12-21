@@ -12,6 +12,8 @@ DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)
 
 Each layer merges onto the previous, with RelativeExpr values resolved against the parent layer’s values.
 
+When `config.aes_hover` is not given, hovering adds 1 to `stroke_width`, as the browser does for a map with no look at all. A map drawn with a `Wash` that sets no `hover=` does not change on hover; pass `aes_hover=None` to resolve a region as that map draws it.
+
 ## Parameters
 
 | Name | Type | Description | Default |
