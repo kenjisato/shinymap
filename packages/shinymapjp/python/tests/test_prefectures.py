@@ -109,7 +109,10 @@ def test_n03_new_outline_on_each_call() -> None:
 
 @pytest.mark.parametrize(
     "kwargs",
-    [{"pref": "27"}, {"distant_islands": "omit"}, {"pref": ["27"], "source": "natural_earth"}],
+    [
+        {"pref": ["27"], "source": "natural_earth"},
+        {"distant_islands": "omit", "source": "natural_earth"},
+    ],
 )
 def test_natural_earth_takes_no_pref_or_islands(kwargs) -> None:
     with pytest.raises(ValueError, match='source="n03"'):
@@ -131,3 +134,15 @@ def test_natural_earth_takes_no_pref_or_islands(kwargs) -> None:
 def test_bad_input_is_an_error(kwargs) -> None:
     with pytest.raises(ValueError):
         prefectures(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"pref": "27"}, {"pref": ["25", "27"]}, {"distant_islands": "omit"}],
+)
+def test_pref_or_islands_without_source_select_n03(kwargs) -> None:
+    assert prefectures(**kwargs).to_dict() == prefectures(**kwargs, source="n03").to_dict()
+
+
+def test_no_arguments_stay_natural_earth() -> None:
+    assert prefectures().to_dict() == load_sample("japan").to_dict()

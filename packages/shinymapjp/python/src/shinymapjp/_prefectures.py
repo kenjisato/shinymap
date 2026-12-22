@@ -32,7 +32,7 @@ _ID_SCHEME = "都道府県コード JIS X 0401 (2 digits)"
 def prefectures(
     pref: str | Sequence[str] | None = None,
     *,
-    source: Source = "natural_earth",
+    source: Source | None = None,
     distant_islands: DistantIslands | None = None,
 ) -> Outline:
     """Japan's prefectures at their true shapes.
@@ -43,9 +43,10 @@ def prefectures(
     labels: Tokyo or Kagawa are too small for text. Use `tile_grid()` for labels, or for
     equal areas.
 
-    Two sources:
+    Two sources. Left out, `source` is `"n03"` when `pref` or `distant_islands` is
+    given (they mean something only there), and `"natural_earth"` otherwise:
 
-    - `"natural_earth"` (default): shinymap's `japan` sample map, Natural Earth 1:10m
+    - `"natural_earth"`: shinymap's `japan` sample map, Natural Earth 1:10m
       (public domain), all 47 prefectures with Okinawa and Kagoshima's Amami Islands
       in an inset frame. Light, and needs no credit. It takes no `pref` or `distant_islands`.
     - `"n03"`: the prefectures dissolved from the municipality maps (国土数値情報 N03,
@@ -56,9 +57,10 @@ def prefectures(
       `outline.metadata["credit"]` when you publish the map (see `municipalities()`).
 
     Args:
-        pref: For `source="n03"`: a prefecture code, or a list of codes; `None` (the
+        pref: A prefecture code, or a list of codes, from the N03 source; `None` (the
             default) means all 47.
-        source: `"natural_earth"` or `"n03"`, as above.
+        source: `"natural_earth"` or `"n03"`, as above. Left out, it follows from
+            `pref` and `distant_islands`.
         distant_islands: For `source="n03"`: where Tokyo's, Kagoshima's and Okinawa's
             distant island groups go, as in `municipalities()`: `"inset"` (the default),
             `"in_place"` or `"omit"`. The groups stay part of their prefecture's region.
@@ -76,7 +78,7 @@ def prefectures(
         >>> outline = prefectures()
         >>> len(outline.main_regions()), outline.metadata["names"]["ja"]["13"]
         (47, '東京都')
-        >>> kyushu = prefectures(["40", "41", "42", "43", "44", "45", "46"], source="n03")
+        >>> kyushu = prefectures(["40", "41", "42", "43", "44", "45", "46"])  # N03
         >>> kyushu.metadata["names"]["ja"]["40"], len(kyushu.main_regions())
         ('福岡県', 7)
         >>> kyushu.viewbox() == municipalities(["40", "41", "42", "43", "44", "45", "46"]).viewbox()
@@ -84,6 +86,8 @@ def prefectures(
 
         ```
     """
+    if source is None:
+        source = "natural_earth" if pref is None and distant_islands is None else "n03"
     if source not in get_args(Source):
         raise ValueError(f"source must be one of {get_args(Source)}, got {source!r}")
     if source == "natural_earth":

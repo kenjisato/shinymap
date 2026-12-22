@@ -9,8 +9,8 @@ municipalities, one function per style:
   roughly where the prefecture is. Hokkaido, Honshu, Shikoku, Kyushu and Okinawa stand
   apart, like islands on a map.
 - `prefectures()` draws the prefectures at their true shapes, the same map as
-  shinymap's [`japan` sample map](maps.qmd#sample-maps). With `source="n03"` it draws
-  them from the municipality data instead ([Prefectures in the same coordinates](#prefectures-in-the-same-coordinates)).
+  shinymap's [`japan` sample map](maps.qmd#sample-maps). Given prefecture codes, or
+  `source="n03"`, it draws them from the municipality data instead ([Prefectures in the same coordinates](#prefectures-in-the-same-coordinates)).
 - `municipalities()` draws the cities, towns and villages (市区町村) of one prefecture
   or several, from the national land data N03 ([Municipalities](#municipalities)).
 
@@ -190,21 +190,21 @@ output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
 
 ### Prefectures in the same coordinates
 
-`prefectures(pref, source="n03")` gives the prefectures themselves, made from the
+`prefectures(pref)` gives the prefectures themselves, made from the
 municipality data: one region per prefecture, keyed `"01"` to `"47"`. Its coordinates
 and borders are those of `municipalities(pref)`, so the same `view_box=` fits both, and
 switching between the two maps keeps everything in place:
 
 ```python
 KYUSHU = ["40", "41", "42", "43", "44", "45", "46"]
-output_map("kyushu", prefectures(KYUSHU, source="n03"), view_box=(735, 1290, 270, 350))
+output_map("kyushu", prefectures(KYUSHU), view_box=(735, 1290, 270, 350))
 ```
 
 ![Kyushu's main island by prefecture](../images/generated/municipalities-prefectures-kyushu.svg){fig-alt="Kyushu's main island divided into its seven prefectures, each in its own color, cropped exactly like the municipality map above" width="100%"}
 
-`pref` and `distant_islands=` work as in `municipalities()`; `pref` left out means all
-47. Without `source="n03"`, `prefectures()` is the lighter Natural Earth map, with
-other coordinates and no credit to show.
+`pref` and `distant_islands=` work as in `municipalities()`. With neither,
+`prefectures()` is the lighter Natural Earth map, with other coordinates and no credit
+to show; `prefectures(source="n03")` gives all 47 from the municipality data.
 
 The prefecture borders can also be drawn over a municipality map, as thick lines. Add
 them to the municipality map as overlay lines, which are not clickable:
@@ -217,7 +217,7 @@ from shinymapjp import municipalities, prefectures
 
 KINKI = ["25", "26", "27", "28", "29", "30"]
 cities = municipalities(KINKI)
-borders = prefectures(KINKI, source="n03")
+borders = prefectures(KINKI)
 lines = {f"_pref_{code}": borders.regions[code] for code in KINKI}
 kinki = (
     Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)

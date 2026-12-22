@@ -7,7 +7,7 @@ one function per map style:
   Hokkaido, Honshu, Shikoku, Kyushu and Okinawa apart. Squares or hexagons; labels in
   Japanese, English or none.
 - `prefectures()`: the prefectures at their true shapes, with Okinawa and Kagoshima's
-  Amami Islands in an inset frame (shinymap's `japan` sample map). `prefectures(pref, source="n03")` gives them
+  Amami Islands in an inset frame (shinymap's `japan` sample map). `prefectures(pref)` gives them
   from the municipality data instead: the same coordinates and borders as
   `municipalities(pref)`, so one view fits both and the prefecture lines can be drawn
   over a municipality map.
@@ -30,7 +30,7 @@ from shinymapjp import municipalities
 input_map("city", municipalities("27"), mode="single")    # value: "27128" for 大阪市中央区
 kinki = municipalities(["25", "26", "27", "28", "29", "30"])  # one map, 245 regions
 municipalities("27", wards="special")                     # 大阪市 "27100", 堺市 "27140"
-prefectures(["25", "26", "27", "28", "29", "30"], source="n03")  # Kinki, same view as kinki
+prefectures(["25", "26", "27", "28", "29", "30"])  # Kinki, same view as kinki
 ```
 
 Region IDs are the JIS X 0401 prefecture codes `"01"` to `"47"` on both prefecture

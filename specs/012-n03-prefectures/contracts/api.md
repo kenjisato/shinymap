@@ -13,6 +13,8 @@ prefectures(
 
 Unchanged: `load_sample("japan")`. Giving `pref` or `distant_islands` raises `ValueError` that names `source="n03"`.
 
+Since #265, `source` defaults to `None`: left out, it is `"n03"` when `pref` or `distant_islands` is given and `"natural_earth"` otherwise. The `ValueError` above is for an explicit `source="natural_earth"`.
+
 ## `source="n03"`
 
 - `pref`: a code `"01"`–`"47"` or a list of them; `None` means all 47. Errors as `municipalities()`.
