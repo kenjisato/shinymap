@@ -2,318 +2,318 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/modes.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/layers.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/index.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/aesthetics.html</loc>
-    <lastmod>2026-12-21T21:34:55.193Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/types.MapBuilder.html</loc>
-    <lastmod>2026-12-21T21:35:27.071Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.472Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/swatches.html</loc>
-    <lastmod>2026-12-21T21:35:27.344Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.669Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Text.html</loc>
-    <lastmod>2026-12-21T21:35:27.322Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.653Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Polygon.html</loc>
-    <lastmod>2026-12-21T21:35:27.318Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.651Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Line.html</loc>
-    <lastmod>2026-12-21T21:35:27.314Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.648Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Circle.html</loc>
-    <lastmod>2026-12-21T21:35:27.310Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.645Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/render_map.html</loc>
-    <lastmod>2026-12-21T21:35:27.028Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.440Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/prefectures.html</loc>
-    <lastmod>2026-12-21T21:35:27.303Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.640Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/outline.load_sample.html</loc>
-    <lastmod>2026-12-21T21:35:27.295Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.634Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/outline.Regions.html</loc>
-    <lastmod>2026-12-21T21:35:27.287Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.628Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/mode.Single.html</loc>
-    <lastmod>2026-12-21T21:35:27.162Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.538Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/mode.Display.html</loc>
-    <lastmod>2026-12-21T21:35:27.183Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.554Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/mode.Count.html</loc>
-    <lastmod>2026-12-21T21:35:27.176Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.548Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/kit.generate_code.html</loc>
-    <lastmod>2026-12-21T21:35:27.361Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.682Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/kit.convert.html</loc>
-    <lastmod>2026-12-21T21:35:27.351Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.674Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/input_radio_buttons.html</loc>
-    <lastmod>2026-12-21T21:35:27.039Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.448Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/input_checkbox_group.html</loc>
-    <lastmod>2026-12-21T21:35:27.045Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.452Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/default_wash.html</loc>
-    <lastmod>2026-12-21T21:35:27.147Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.527Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/default_wash.build.html</loc>
-    <lastmod>2026-12-21T21:35:27.157Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.534Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.scale_qualitative.html</loc>
-    <lastmod>2026-12-21T21:35:27.249Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.601Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.scale_continuous.html</loc>
-    <lastmod>2026-12-21T21:35:27.239Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.593Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.SEQUENTIAL_GREEN.html</loc>
-    <lastmod>2026-12-21T21:35:27.253Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.604Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.SENTIMENT_3.html</loc>
-    <lastmod>2026-12-21T21:35:27.260Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.608Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.PRIORITY_5.html</loc>
-    <lastmod>2026-12-21T21:35:27.261Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.609Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.LIKERT_5.html</loc>
-    <lastmod>2026-12-21T21:35:27.262Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.610Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.BINARY_TOGGLE.html</loc>
-    <lastmod>2026-12-21T21:35:27.255Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.605Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.BINARY_GREEN.html</loc>
-    <lastmod>2026-12-21T21:35:27.256Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.606Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.Shape.html</loc>
-    <lastmod>2026-12-21T21:35:27.189Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.558Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.Line.html</loc>
-    <lastmod>2026-12-21T21:35:27.193Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.561Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.ByState.html</loc>
-    <lastmod>2026-12-21T21:35:27.217Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.578Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/Wash.html</loc>
-    <lastmod>2026-12-21T21:35:27.145Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.526Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/RelativeExpr.html</loc>
-    <lastmod>2026-12-21T21:35:27.271Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.617Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/PARENT.html</loc>
-    <lastmod>2026-12-21T21:35:27.264Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.611Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/Map.html</loc>
-    <lastmod>2026-12-21T21:35:27.051Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.457Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/AestheticConfig.html</loc>
-    <lastmod>2026-12-21T21:35:27.285Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.627Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/gallery.html</loc>
-    <lastmod>2026-12-21T21:35:30.240Z</lastmod>
+    <lastmod>2026-12-22T05:03:52.376Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/index.html</loc>
-    <lastmod>2026-12-21T21:34:55.193Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/Legend.html</loc>
-    <lastmod>2026-12-21T21:35:27.056Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.461Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/Outline.html</loc>
-    <lastmod>2026-12-21T21:35:27.140Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.522Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/RegionState.html</loc>
-    <lastmod>2026-12-21T21:35:27.282Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.624Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/StillLife.html</loc>
-    <lastmod>2026-12-21T21:35:27.340Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.667Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.ByGroup.html</loc>
-    <lastmod>2026-12-21T21:35:27.223Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.582Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.Indexed.html</loc>
-    <lastmod>2026-12-21T21:35:27.228Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.585Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.Path.html</loc>
-    <lastmod>2026-12-21T21:35:27.205Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.569Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.Text.html</loc>
-    <lastmod>2026-12-21T21:35:27.199Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.565Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.BINARY_RED.html</loc>
-    <lastmod>2026-12-21T21:35:27.257Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.607Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.HUE_CYCLE_4.html</loc>
-    <lastmod>2026-12-21T21:35:27.258Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.608Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.NEUTRALS.html</loc>
-    <lastmod>2026-12-21T21:35:27.263Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.611Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.QUALITATIVE.html</loc>
-    <lastmod>2026-12-21T21:35:27.250Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.602Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.SEQUENTIAL_BLUE.html</loc>
-    <lastmod>2026-12-21T21:35:27.252Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.603Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.SEQUENTIAL_ORANGE.html</loc>
-    <lastmod>2026-12-21T21:35:27.254Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.604Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.scale_diverging.html</loc>
-    <lastmod>2026-12-21T21:35:27.244Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.597Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/aes.color.scale_sequential.html</loc>
-    <lastmod>2026-12-21T21:35:27.233Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.589Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/default_wash.glaze.html</loc>
-    <lastmod>2026-12-21T21:35:27.150Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.530Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/index.html</loc>
-    <lastmod>2026-12-21T21:35:26.990Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.411Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/input_map.html</loc>
-    <lastmod>2026-12-21T21:35:27.016Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.431Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/kit.apply_mapping.html</loc>
-    <lastmod>2026-12-21T21:35:27.354Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.677Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/kit.describe.html</loc>
-    <lastmod>2026-12-21T21:35:27.365Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.686Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/kit.trace.html</loc>
-    <lastmod>2026-12-21T21:35:27.369Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.689Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/mode.Cycle.html</loc>
-    <lastmod>2026-12-21T21:35:27.171Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.545Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/mode.Multiple.html</loc>
-    <lastmod>2026-12-21T21:35:27.166Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.541Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/municipalities.html</loc>
-    <lastmod>2026-12-21T21:35:27.308Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.643Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/outline.export_svg.html</loc>
-    <lastmod>2026-12-21T21:35:27.292Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.631Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/output_map.html</loc>
-    <lastmod>2026-12-21T21:35:27.025Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.438Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/preview_region.html</loc>
-    <lastmod>2026-12-21T21:35:27.278Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.622Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/resolve_region.html</loc>
-    <lastmod>2026-12-21T21:35:27.275Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.620Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Ellipse.html</loc>
-    <lastmod>2026-12-21T21:35:27.312Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.646Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Path.html</loc>
-    <lastmod>2026-12-21T21:35:27.316Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.649Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.Rect.html</loc>
-    <lastmod>2026-12-21T21:35:27.320Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.652Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/svg.is_stroke_only_candidate.html</loc>
-    <lastmod>2026-12-21T21:35:27.325Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.656Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/tile_grid.html</loc>
-    <lastmod>2026-12-21T21:35:27.299Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.637Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/python/update_map.html</loc>
-    <lastmod>2026-12-21T21:35:27.032Z</lastmod>
+    <lastmod>2026-12-22T05:03:49.443Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/getting-started.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/japan.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
   <url>
     <loc>https://kenjisato.github.io/shinymap/dev/vignettes/maps.html</loc>
-    <lastmod>2026-12-21T21:34:55.194Z</lastmod>
+    <lastmod>2026-12-22T05:03:12.883Z</lastmod>
   </url>
 </urlset>

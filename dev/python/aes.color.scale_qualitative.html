@@ -197,13 +197,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    neutral_color<span class="op">=</span>NEUTRALS[<span class="st">'fill'</span>],</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Create a qualitative color scale for categorical data.</p>
+<p>Categories are names or numbers (class codes such as 1, 2, 3), not a mix of both. Colors go to the categories in sorted order: names alphabetically, numbers by value. Regions without a category (missing, <code>None</code> or NaN) get <code>neutral_color</code>.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
-<col style="width: 23%">
-<col style="width: 49%">
+<col style="width: 25%">
+<col style="width: 47%">
 <col style="width: 15%">
 </colgroup>
 <thead>
@@ -217,8 +218,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>categories</td>
-<td>Mapping[str, str | None]</td>
-<td>Mapping of region_id to category name (or None)</td>
+<td>Mapping[str, Hashable | None]</td>
+<td>Mapping of region_id to category name or number (or None)</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">

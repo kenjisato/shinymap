@@ -2409,7 +2409,7 @@ The legend shows what the map is colored with. Color the map with a `scale_*` fu
 
 - `scale_continuous`, `scale_sequential`: a strip of the palette, low at the bottom (on the left with `side="bottom"`), with the values at its ends and a few round values between.
 - `scale_diverging`: the same strip from the low color through the middle color to the high color, with the midpoint labeled.
-- `scale_qualitative`: one square per category, sorted by name, as `scale_qualitative` assigns the colors.
+- `scale_qualitative`: one square per category, in the order `scale_qualitative` assigns the colors (names alphabetically, numbers by value).
 
 When some region has no value or category, a separate “no data” square shows its color.
 
@@ -2420,7 +2420,7 @@ When the map has no `scale_*` colors, `Legend()` shows what a click does on an i
 | Name | Type | Description | Default |
 |----|----|----|----|
 | title | str \| None | A line above the legend. | `None` |
-| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category. For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
+| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category, keyed as the category was given (`{1: "Party A"}` for category 1). For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
 | no_data | bool | Show the “no data” square when some region has no value. | `True` |
 | side | Literal\['right', 'bottom'\] | Where the legend goes: `"right"` of the map, or `"bottom"`. | `'right'` |
 
@@ -4449,11 +4449,13 @@ aes.color.scale_diverging(
 
 Create a diverging color scale (red-white-blue style).
 
+Regions without a value (missing, `None` or NaN) get the same “no data” color as `scale_continuous` (`NEUTRALS["fill"]`), not `mid_color`.
+
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| values | Mapping\[str, float\] | Mapping of region_id to numeric value | *required* |
+| values | Mapping\[str, float \| None\] | Mapping of region_id to numeric value | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | low_color | str | Color for low values | `'#ef4444'` |
 | mid_color | str | Color for midpoint value | `'#f3f4f6'` |
@@ -4490,11 +4492,13 @@ aes.color.scale_qualitative(
 
 Create a qualitative color scale for categorical data.
 
+Categories are names or numbers (class codes such as 1, 2, 3), not a mix of both. Colors go to the categories in sorted order: names alphabetically, numbers by value. Regions without a category (missing, `None` or NaN) get `neutral_color`.
+
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| categories | Mapping\[str, str \| None\] | Mapping of region_id to category name (or None) | *required* |
+| categories | Mapping\[str, Hashable \| None\] | Mapping of region_id to category name or number (or None) | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | palette | list\[str\] | Color palette to use (cycles if more categories than colors) | `QUALITATIVE` |
 | neutral_color | str | Color for regions with no category | `NEUTRALS['fill']` |

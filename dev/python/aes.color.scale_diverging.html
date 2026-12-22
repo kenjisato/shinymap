@@ -199,14 +199,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    midpoint<span class="op">=</span><span class="fl">0.0</span>,</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Create a diverging color scale (red-white-blue style).</p>
+<p>Regions without a value (missing, <code>None</code> or NaN) get the same “no data” color as <code>scale_continuous</code> (<code>NEUTRALS["fill"]</code>), not <code>mid_color</code>.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
+<col style="width: 12%">
+<col style="width: 32%">
+<col style="width: 41%">
 <col style="width: 13%">
-<col style="width: 26%">
-<col style="width: 44%">
-<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -219,7 +220,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>values</td>
-<td>Mapping[str, float]</td>
+<td>Mapping[str, float | None]</td>
 <td>Mapping of region_id to numeric value</td>
 <td><em>required</em></td>
 </tr>

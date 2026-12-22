@@ -13,11 +13,13 @@ aes.color.scale_diverging(
 
 Create a diverging color scale (red-white-blue style).
 
+Regions without a value (missing, `None` or NaN) get the same “no data” color as `scale_continuous` (`NEUTRALS["fill"]`), not `mid_color`.
+
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| values | Mapping\[str, float\] | Mapping of region_id to numeric value | *required* |
+| values | Mapping\[str, float \| None\] | Mapping of region_id to numeric value | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | low_color | str | Color for low values | `'#ef4444'` |
 | mid_color | str | Color for midpoint value | `'#f3f4f6'` |

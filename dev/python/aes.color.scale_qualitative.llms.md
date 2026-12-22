@@ -11,11 +11,13 @@ aes.color.scale_qualitative(
 
 Create a qualitative color scale for categorical data.
 
+Categories are names or numbers (class codes such as 1, 2, 3), not a mix of both. Colors go to the categories in sorted order: names alphabetically, numbers by value. Regions without a category (missing, `None` or NaN) get `neutral_color`.
+
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
-| categories | Mapping\[str, str \| None\] | Mapping of region_id to category name (or None) | *required* |
+| categories | Mapping\[str, Hashable \| None\] | Mapping of region_id to category name or number (or None) | *required* |
 | region_ids | list\[str\] | All region IDs to include | *required* |
 | palette | list\[str\] | Color palette to use (cycles if more categories than colors) | `QUALITATIVE` |
 | neutral_color | str | Color for regions with no category | `NEUTRALS['fill']` |

@@ -197,7 +197,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><code>scale_continuous</code>, <code>scale_sequential</code>: a strip of the palette, low at the bottom (on the left with <code>side="bottom"</code>), with the values at its ends and a few round values between.</li>
 <li><code>scale_diverging</code>: the same strip from the low color through the middle color to the high color, with the midpoint labeled.</li>
-<li><code>scale_qualitative</code>: one square per category, sorted by name, as <code>scale_qualitative</code> assigns the colors.</li>
+<li><code>scale_qualitative</code>: one square per category, in the order <code>scale_qualitative</code> assigns the colors (names alphabetically, numbers by value).</li>
 </ul>
 <p>When some region has no value or category, a separate “no data” square shows its color.</p>
 <p>When the map has no <code>scale_*</code> colors, <code>Legend()</code> shows what a click does on an input map instead: one square per value the mode can take, each drawn as a region with that value. For <code>Cycle(n=3)</code>: 0, 1, 2. For <code>Count</code>: 0, 1, … up to the last look, labeled “≥ k” because every higher count looks the same. For <code>"single"</code> and <code>"multiple"</code>: not selected, selected. On <code>output_map</code> it needs a <code>Display(aes=aes.Indexed(...))</code> mode, and shows each of its looks.</p>
@@ -205,9 +205,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 2%">
-<col style="width: 7%">
-<col style="width: 87%">
+<col style="width: 1%">
+<col style="width: 6%">
+<col style="width: 89%">
 <col style="width: 2%">
 </colgroup>
 <thead>
@@ -228,7 +228,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td>labels</td>
 <td>LegendLabels | None</td>
-<td>Your own labels. For a strip, <code>{value: text}</code>: the labels go at those values in place of the default ones, for example <code>{6: "1M", 7: "10M"}</code> when the colors come from the log of the values. For categories, <code>{category: text}</code>: a name to show for a category. For a mode, a list of names for the values in order, e.g.&nbsp;<code>["never", "want to", "been"]</code> for <code>Cycle(n=3)</code>.</td>
+<td>Your own labels. For a strip, <code>{value: text}</code>: the labels go at those values in place of the default ones, for example <code>{6: "1M", 7: "10M"}</code> when the colors come from the log of the values. For categories, <code>{category: text}</code>: a name to show for a category, keyed as the category was given (<code>{1: "Party A"}</code> for category 1). For a mode, a list of names for the values in order, e.g.&nbsp;<code>["never", "want to", "been"]</code> for <code>Cycle(n=3)</code>.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
