@@ -10,6 +10,7 @@ import math
 import numbers
 from collections.abc import Hashable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, Literal
 
 from .neutral import NEUTRALS
@@ -53,8 +54,17 @@ def _along(palette: list[str] | tuple[str, ...], t: float) -> str:
 
 
 def _missing(value: object) -> bool:
-    """No value: ``None`` or NaN. The data scales leave such a region in neutral."""
-    return value is None or (isinstance(value, numbers.Real) and math.isnan(value))
+    """No value: ``None`` or NaN. The data scales leave such a region in neutral.
+
+    NaN is checked through ``float()``, as ``math.isnan`` does, so it also covers
+    numbers that are not ``numbers.Real``, such as ``Decimal("NaN")``.
+    """
+    if value is None:
+        return True
+    try:
+        return math.isnan(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):  # a name, or a value float() refuses
+        return False
 
 
 @dataclass(frozen=True)
@@ -356,7 +366,8 @@ def scale_qualitative(
     present = {r: c for r, c in categories.items() if not _missing(c)}
     found = set(present.values())
     if not (
-        all(isinstance(c, str) for c in found) or all(isinstance(c, numbers.Real) for c in found)
+        all(isinstance(c, str) for c in found)
+        or all(isinstance(c, numbers.Real | Decimal) for c in found)
     ):
         kinds = sorted({type(c).__name__ for c in found})
         raise ValueError(

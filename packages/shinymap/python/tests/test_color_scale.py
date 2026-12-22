@@ -1,6 +1,7 @@
 """Tests for aes.color scales."""
 
 import math
+from decimal import Decimal
 
 import pytest
 
@@ -122,3 +123,17 @@ class TestScaleQualitativeCategories:
     def test_names_and_numbers_mixed_raise(self):
         with pytest.raises(ValueError, match="all names .* or all numbers"):
             scale_qualitative({"a": "x", "b": 1}, ["a", "b"])
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("scale", [scale_continuous, scale_diverging])
+def test_decimal_nan_is_no_value(scale):
+    fills = scale({"a": -1.0, "b": Decimal("NaN"), "c": 2.0}, ["a", "b", "c"])
+    assert fills["b"] == NEUTRALS["fill"]
+    assert fills.scale.neutral_used
+
+
+@pytest.mark.unit
+def test_decimal_categories_are_numbers():
+    fills = scale_qualitative({"a": Decimal("2"), "b": Decimal("1")}, ["a", "b"])
+    assert [c for c, _ in fills.scale.categories] == [Decimal("1"), Decimal("2")]
