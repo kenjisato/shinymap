@@ -186,6 +186,11 @@ kyushu = municipalities(["40", "41", "42", "43", "44", "45", "46"])
 output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
 ```
 
+These four numbers are picked by hand: the main island is not a unit in the data, as
+Yakushima or the Tokara Islands belong to Kagoshima's towns. To pick your own, start
+from `kyushu.viewbox()`, which is `(x, y, width, height)` of the whole map with `y`
+growing downward, and narrow it until only what you want is left.
+
 ![Kyushu's main island, colored by prefecture](../images/generated/municipalities-kyushu.svg){fig-alt="Kyushu's main island with its municipalities, each prefecture in its own color; the outlying islands to the south are cut off" width="100%"}
 
 ### Prefectures in the same coordinates
@@ -193,14 +198,17 @@ output_map("kyushu", kyushu, view_box=(735, 1290, 270, 350))
 `prefectures(pref)` gives the prefectures themselves, made from the
 municipality data: one region per prefecture, keyed `"01"` to `"47"`. Its coordinates
 and borders are those of `municipalities(pref)`, so the same `view_box=` fits both, and
-switching between the two maps keeps everything in place:
+switching between the two maps keeps everything in place. Here both are zoomed to
+Kumamoto with its neighbors around it:
 
 ```python
 KYUSHU = ["40", "41", "42", "43", "44", "45", "46"]
-output_map("kyushu", prefectures(KYUSHU), view_box=(735, 1290, 270, 350))
+kumamoto = municipalities("43").viewbox()
+output_map("prefs", prefectures(KYUSHU), view_box=kumamoto)
+output_map("cities", municipalities(KYUSHU), view_box=kumamoto)
 ```
 
-![Kyushu's main island by prefecture](../images/generated/municipalities-prefectures-kyushu.svg){fig-alt="Kyushu's main island divided into its seven prefectures, each in its own color, cropped exactly like the municipality map above" width="100%"}
+![Kyushu's prefectures, zoomed to Kumamoto](../images/generated/municipalities-prefectures-kyushu.svg){fig-alt="Kyushu's prefectures, each in its own color, zoomed to Kumamoto Prefecture in the center with parts of Fukuoka, Oita, Miyazaki and Kagoshima around it" width="100%"}
 
 `pref` and `distant_islands=` work as in `municipalities()`. With neither,
 `prefectures()` is the lighter Natural Earth map, with other coordinates and no credit

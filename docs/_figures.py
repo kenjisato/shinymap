@@ -404,8 +404,9 @@ def municipalities() -> None:
 
     from shinymapjp import prefectures
 
+    x, y, w, h = load("43").viewbox()
     kyushu_prefs = prefectures(list(by_pref))
-    kyushu_prefs = kyushu_prefs.update_metadata({"viewBox": "735 1290 270 350"})
+    kyushu_prefs = kyushu_prefs.update_metadata({"viewBox": f"{x:g} {y:g} {w:g} {h:g}"})
     save("municipalities-prefectures-kyushu", kyushu_prefs, default_wash, aes=fills(by_pref))
 
     kinki = ["25", "26", "27", "28", "29", "30"]
