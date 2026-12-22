@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The data scales share one rule for missing values: a region whose value is missing,
+  `None` or NaN has no value and gets `neutral_color` (#259).
+  - `scale_diverging`: regions without a value used to take `mid_color`, so the
+    legend's "no data" square matched its midpoint; they now take the same "no data"
+    color as the other scales (`NEUTRALS["fill"]`). NaN used to
+    count as a value (a NaN region got the high color, or with NaN first every
+    region got the mid color); it is now no value.
+  - `scale_qualitative` accepts numbers as categories (class codes such as 1, 2, 3)
+    and sorts them by value; `Legend()` shows them, and `Legend(labels={1: "..."})`
+    names them. Names and numbers mixed raise a `ValueError`. A NaN category is no
+    category.
 - `Legend()` on a map colored with a plain dict now says why there is nothing to show:
   a dict made from a `scale_*` result (`dict(colors)`, `{**colors}`, `colors | other`,
   `colors.copy()`, a dict comprehension) loses the scale. Pass the `scale_*` result

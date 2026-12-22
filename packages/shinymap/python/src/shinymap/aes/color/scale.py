@@ -7,9 +7,11 @@ with output_map for data visualization.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+import numbers
+from collections.abc import Hashable, Mapping
 from dataclasses import dataclass, field
-from typing import Literal
+from decimal import Decimal
+from typing import Any, Literal
 
 from .neutral import NEUTRALS
 from .qualitative import QUALITATIVE
@@ -51,6 +53,20 @@ def _along(palette: list[str] | tuple[str, ...], t: float) -> str:
     return lerp_hex(palette[lower_idx], palette[upper_idx], palette_pos - lower_idx)
 
 
+def _missing(value: object) -> bool:
+    """No value: ``None`` or NaN. The data scales leave such a region in neutral.
+
+    NaN is checked through ``float()``, as ``math.isnan`` does, so it also covers
+    numbers that are not ``numbers.Real``, such as ``Decimal("NaN")``.
+    """
+    if value is None:
+        return True
+    try:
+        return math.isnan(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):  # a name, or a value float() refuses
+        return False
+
+
 @dataclass(frozen=True)
 class _Scale:
     """What made a scale's colors, kept for ``Legend`` (#124).
@@ -70,7 +86,7 @@ class _Scale:
     vmin: float = 0.0
     vmax: float = 0.0
     midpoint: float = 0.0
-    categories: tuple[tuple[str, str], ...] = ()
+    categories: tuple[tuple[Any, str], ...] = ()
 
     @property
     def flat_color(self) -> str:
@@ -199,12 +215,8 @@ def scale_continuous(
     """
     present: dict[str, float] = {}
     for region_id, value in values.items():
-        if value is None:
-            continue
-        number = float(value)
-        if math.isnan(number):
-            continue
-        present[region_id] = number
+        if value is not None and not _missing(value):
+            present[region_id] = float(value)
 
     if vmin is None:
         vmin = min(present.values(), default=0.0)
@@ -235,7 +247,7 @@ def scale_continuous(
 
 
 def scale_diverging(
-    values: Mapping[str, float],
+    values: Mapping[str, float | None],
     region_ids: list[str],
     low_color: str = "#ef4444",  # red
     mid_color: str = "#f3f4f6",  # gray
@@ -243,6 +255,9 @@ def scale_diverging(
     midpoint: float = 0.0,
 ) -> dict[str, str]:
     """Create a diverging color scale (red-white-blue style).
+
+    Regions without a value (missing, ``None`` or NaN) get the same "no data"
+    color as ``scale_continuous`` (``NEUTRALS["fill"]``), not ``mid_color``.
 
     Args:
         values: Mapping of region_id to numeric value
@@ -265,16 +280,18 @@ def scale_diverging(
 
         ```
     """
+    no_data_color = NEUTRALS["fill"]
     fills = {}
-    val_list = [v for v in values.values() if v is not None]
+    present = {r: float(v) for r, v in values.items() if v is not None and not _missing(v)}
+    val_list = list(present.values())
     colors = (low_color, mid_color, high_color)
     if not val_list:
         return _ScaleColors(
-            {region_id: mid_color for region_id in region_ids},
+            {region_id: no_data_color for region_id in region_ids},
             _Scale(
                 "diverging",
                 colors,
-                mid_color,
+                no_data_color,
                 neutral_used=bool(region_ids),
                 vmin=midpoint,
                 vmax=midpoint,
@@ -285,9 +302,9 @@ def scale_diverging(
     min_val, max_val = min(val_list), max(val_list)
 
     for region_id in region_ids:
-        value = values.get(region_id)
+        value = present.get(region_id)
         if value is None:
-            fills[region_id] = mid_color
+            fills[region_id] = no_data_color
         elif value == midpoint:
             # The midpoint keeps the middle color, also when no value is below it
             fills[region_id] = mid_color
@@ -305,8 +322,8 @@ def scale_diverging(
         _Scale(
             "diverging",
             colors,
-            mid_color,
-            neutral_used=any(values.get(r) is None for r in region_ids),
+            no_data_color,
+            neutral_used=any(r not in present for r in region_ids),
             vmin=float(min(min_val, midpoint)),
             vmax=float(max(max_val, midpoint)),
             midpoint=float(midpoint),
@@ -315,15 +332,20 @@ def scale_diverging(
 
 
 def scale_qualitative(
-    categories: Mapping[str, str | None],
+    categories: Mapping[str, Hashable | None],
     region_ids: list[str],
     palette: list[str] = QUALITATIVE,
     neutral_color: str = NEUTRALS["fill"],
 ) -> dict[str, str]:
     """Create a qualitative color scale for categorical data.
 
+    Categories are names or numbers (class codes such as 1, 2, 3), not a mix of
+    both. Colors go to the categories in sorted order: names alphabetically,
+    numbers by value. Regions without a category (missing, ``None`` or NaN) get
+    ``neutral_color``.
+
     Args:
-        categories: Mapping of region_id to category name (or None)
+        categories: Mapping of region_id to category name or number (or None)
         region_ids: All region IDs to include
         palette: Color palette to use (cycles if more categories than colors)
         neutral_color: Color for regions with no category
@@ -341,13 +363,23 @@ def scale_qualitative(
 
         ```
     """
-    # Build category -> color mapping
-    unique_cats = sorted({cat for cat in categories.values() if cat is not None})
+    present = {r: c for r, c in categories.items() if not _missing(c)}
+    found = set(present.values())
+    if not (
+        all(isinstance(c, str) for c in found)
+        or all(isinstance(c, numbers.Real | Decimal) for c in found)
+    ):
+        kinds = sorted({type(c).__name__ for c in found})
+        raise ValueError(
+            "scale_qualitative() needs categories that are all names (str) or all "
+            f"numbers, got a mix: {', '.join(kinds)}. Turn them into one kind first."
+        )
+    unique_cats = sorted(found)  # type: ignore[type-var]
     cat_colors = {cat: palette[i % len(palette)] for i, cat in enumerate(unique_cats)}
 
     fills = {}
     for region_id in region_ids:
-        cat = categories.get(region_id)
+        cat = present.get(region_id)
         if cat is None:
             fills[region_id] = neutral_color
         else:
@@ -359,7 +391,7 @@ def scale_qualitative(
             "qualitative",
             tuple(palette),
             neutral_color,
-            neutral_used=any(categories.get(r) is None for r in region_ids),
+            neutral_used=any(r not in present for r in region_ids),
             categories=tuple(cat_colors.items()),
         ),
     )

@@ -64,8 +64,9 @@ class Legend:
       ends and a few round values between.
     - ``scale_diverging``: the same strip from the low color through the middle
       color to the high color, with the midpoint labeled.
-    - ``scale_qualitative``: one square per category, sorted by name, as
-      ``scale_qualitative`` assigns the colors.
+    - ``scale_qualitative``: one square per category, in the order
+      ``scale_qualitative`` assigns the colors (names alphabetically, numbers
+      by value).
 
     When some region has no value or category, a separate "no data" square
     shows its color.
@@ -84,7 +85,8 @@ class Legend:
             at those values in place of the default ones, for example
             ``{6: "1M", 7: "10M"}`` when the colors come from the log of the
             values. For categories, ``{category: text}``: a name to show for a
-            category. For a mode, a list of names for the values in order,
+            category, keyed as the category was given (``{1: "Party A"}`` for
+            category 1). For a mode, a list of names for the values in order,
             e.g. ``["never", "want to", "been"]`` for ``Cycle(n=3)``.
         no_data: Show the "no data" square when some region has no value.
         side: Where the legend goes: ``"right"`` of the map, or ``"bottom"``.
@@ -150,12 +152,10 @@ class Legend:
 def _check_labels(scale: _Scale, labels: LegendLabels) -> None:
     """Raise ValueError when ``labels`` does not fit the scale."""
     if scale.kind == "qualitative":
-        if not isinstance(labels, Mapping) or not all(
-            isinstance(k, str) and isinstance(v, str) for k, v in labels.items()
-        ):
+        if not isinstance(labels, Mapping) or not all(isinstance(v, str) for v in labels.values()):
             raise ValueError(
                 "Legend(labels=) for categories is a dict from category to the text to "
-                'show, e.g. {"A": "Party A"}.'
+                'show, e.g. {"A": "Party A"} or {1: "Party A"}.'
             )
         known = {c for c, _ in scale.categories}
         unknown = [k for k in labels if k not in known]
@@ -368,9 +368,9 @@ def _content(
         _check_labels(scale, legend.labels)
     no_data = scale.neutral if legend.no_data and scale.neutral_used else None
     if scale.kind == "qualitative":
-        names: Mapping[str, str] = legend.labels if isinstance(legend.labels, Mapping) else {}
+        names: Mapping[Any, str] = legend.labels if isinstance(legend.labels, Mapping) else {}
         entries: list[tuple[str | BaseAesthetic, str]] = [
-            (color, names.get(cat, cat)) for cat, color in scale.categories
+            (color, names.get(cat, str(cat))) for cat, color in scale.categories
         ]
         return _Items(entries), no_data
     ticks = legend.labels if isinstance(legend.labels, Mapping) else None

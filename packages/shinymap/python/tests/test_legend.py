@@ -92,6 +92,22 @@ def test_qualitative_squares_in_color_order_with_names():
 
 
 @pytest.mark.unit
+def test_number_categories_sorted_by_value_with_labels_keyed_by_number():
+    colors = scale_qualitative({"a": 10, "b": 2, "c": 1}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend(labels={2: "two"})))
+    assert texts(pic) == ["1", "two", "10"]
+    assert squares(pic) == [colors["c"], colors["b"], colors["a"]]
+
+
+@pytest.mark.unit
+def test_diverging_no_data_square_differs_from_the_midpoint():
+    colors = scale_diverging({"a": -3.0, "b": 3.0}, IDS)
+    pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend()))
+    assert texts(pic)[-1] == "no data"
+    assert squares(pic)[-1] == colors["c"] != squares(pic)[3]  # midpoint square
+
+
+@pytest.mark.unit
 def test_strip_runs_from_high_on_top_to_low():
     colors = scale_continuous({"a": 0.0, "b": 100.0}, IDS)
     pic = StillLife(Map(OUTLINE, fill_color=colors, legend=Legend()))
@@ -355,7 +371,8 @@ def test_errors(make, message):
         (SCALES["continuous"], ["low", "high"], "dict from value"),
         (SCALES["continuous"], {99: "far"}, "outside the colors' range"),
         (SCALES["qualitative"], {"z": "Z"}, "categories the colors do not have"),
-        (SCALES["qualitative"], {1: "Z"}, "dict from category"),
+        (SCALES["qualitative"], {1: "Z"}, "categories the colors do not have: 1"),
+        (SCALES["qualitative"], {"x": 1}, "dict from category"),
     ],
 )
 def test_errors_when_drawn(fill_color, labels, message):
