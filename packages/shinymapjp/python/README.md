@@ -17,6 +17,7 @@ one function per map style:
   joins Tokyo's 23 special wards into 特別区部 (`"13100"`), matching e-Stat's levels.
   Tokyo, Kagoshima and Okinawa put their distant islands in framed insets by default
   (`distant_islands="in_place"` or `"omit"` for the other placements).
+  `prefecture_borders=True` draws the prefecture outlines over the map as lines.
 - `municipality_codes(pref)`: the codes at every level as rows (code, prefecture, name,
   and a ward's city), for joining e-Stat tables.
 

@@ -245,3 +245,34 @@ def test_municipality_codes_rows_and_pref() -> None:
     assert by_code["13100"]["parent"] == "" and by_code["13101"]["parent"] == "13100"
     with pytest.raises(ValueError):
         municipality_codes("48")
+
+
+# --- prefecture_borders=True (#265) ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("pref", "kwargs"),
+    [
+        (["25", "26", "27", "28", "29", "30"], {}),
+        ("13", {}),  # Tokyo's inset frames stay in the overlay
+        ("13", {"distant_islands": "in_place"}),
+        ("27", {"wards": "none"}),
+    ],
+)
+def test_prefecture_borders_are_overlay_lines_in_a_group(pref, kwargs) -> None:
+    plain = municipalities(pref, **kwargs)
+    with_borders = municipalities(pref, prefecture_borders=True, **kwargs)
+    codes = [pref] if isinstance(pref, str) else pref
+    lines = [f"_pref_{c}" for c in codes]
+    assert with_borders.main_regions() == plain.main_regions()
+    assert with_borders.viewbox() == plain.viewbox()
+    assert sorted(with_borders.groups()["prefecture_borders"]) == sorted(lines)
+    assert set(with_borders.overlay_ids()) == set(plain.overlay_ids()) | set(lines)
+    assert set(lines) <= set(with_borders.metadata["lines_as_path"])
+
+
+def test_prefecture_borders_follow_prefectures() -> None:
+    from shinymapjp import prefectures
+
+    outline = municipalities("27", prefecture_borders=True, distant_islands="omit")
+    assert outline.regions["_pref_27"] == prefectures("27", distant_islands="omit").regions["27"]

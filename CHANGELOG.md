@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `shinymapjp` 0.3.0 (#265):
+  - `shinymapjp.municipality_codes(pref)`: every code `municipalities()` can give a
+    region, at all three `wards=` levels, as rows (`code`, `pref`, `name`, `parent`)
+    for joining e-Stat tables, e.g. `pandas.DataFrame(municipality_codes("27"))`.
+  - `municipalities(..., prefecture_borders=True)`: the prefecture outlines drawn over
+    the map as lines that are not clickable, in the group `"prefecture_borders"`
+    (`aes.ByGroup(prefecture_borders=aes.Line(...))` styles them).
+  - `prefectures(pref)` uses the N03 source: with `pref` or `distant_islands` given and
+    `source` left out, it no longer raises. `prefectures()` stays the Natural Earth map.
+
 ### Fixed
 
 - The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes

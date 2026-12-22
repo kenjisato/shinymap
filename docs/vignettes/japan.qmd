@@ -206,31 +206,26 @@ output_map("kyushu", prefectures(KYUSHU), view_box=(735, 1290, 270, 350))
 `prefectures()` is the lighter Natural Earth map, with other coordinates and no credit
 to show; `prefectures(source="n03")` gives all 47 from the municipality data.
 
-The prefecture borders can also be drawn over a municipality map, as thick lines. Add
-them to the municipality map as overlay lines, which are not clickable:
+The prefecture borders can also be drawn over a municipality map, as thick lines:
+`prefecture_borders=True` adds them as lines that are not clickable, in the group
+`"prefecture_borders"`:
 
 ```python
 from shiny import App, render, ui
 from shinymap import aes, input_map
-from shinymap.outline import Outline, Regions
-from shinymapjp import municipalities, prefectures
+from shinymapjp import municipalities
 
 KINKI = ["25", "26", "27", "28", "29", "30"]
-cities = municipalities(KINKI)
-borders = prefectures(KINKI)
-lines = {f"_pref_{code}": borders.regions[code] for code in KINKI}
-kinki = (
-    Outline(regions=Regions({**cities.regions, **lines}), metadata=cities.metadata)
-    .set_overlays(list(lines))
-    .path_as_line(*lines)
-)
+kinki = municipalities(KINKI, prefecture_borders=True)
 
 app_ui = ui.page_fixed(
     input_map(
         "city",
         kinki,
         mode="single",
-        aes=aes.ByGroup(__line=aes.Line(stroke_color="black", stroke_width=1.5)),
+        aes=aes.ByGroup(
+            prefecture_borders=aes.Line(stroke_color="black", stroke_width=1.5)
+        ),
         height="600px",
     ),
     ui.output_text("picked"),
@@ -240,7 +235,7 @@ app_ui = ui.page_fixed(
 def server(input, output, session):
     @render.text
     def picked():
-        return cities.metadata["names"]["ja"].get(input.city() or "", "")
+        return kinki.metadata["names"]["ja"].get(input.city() or "", "")
 
 
 app = App(app_ui, server)

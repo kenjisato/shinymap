@@ -20,6 +20,7 @@ _INSET_PREFS = ("13", "46", "47")  # the prefectures with distant island groups
 _LIST_INSETS = {"13": "13_inset_list.json"}
 _FRAMES = "_inset_frames"
 _SPECIAL_WARDS = "13100"  # 特別区部, Tokyo's 23 special wards as one
+BORDERS = "prefecture_borders"  # group of the prefecture_borders=True lines, "_pref_<code>"
 
 
 def _load(filename: str) -> dict[str, Any]:
@@ -80,6 +81,7 @@ def municipalities(
     *,
     distant_islands: DistantIslands = "inset",
     wards: Wards = "all",
+    prefecture_borders: bool = False,
 ) -> Outline:
     """The municipalities (市区町村) of one prefecture, or of several, as one map.
 
@@ -115,6 +117,12 @@ def municipalities(
 
     For other prefectures all three give the same map.
 
+    `prefecture_borders=True` draws each prefecture's outline over the map as a line,
+    from `prefectures(pref)` (same data, same coordinates). The lines are not
+    clickable and not in `main_regions()`. Their IDs are `"_pref_<code>"`, in the
+    group `"prefecture_borders"`, so one entry styles them all:
+    `aes.ByGroup(prefecture_borders=aes.Line(stroke_color="black", stroke_width=1.5))`.
+
     Source: 「国土数値情報（行政区域データ）」（国土交通省）をもとに shinymapjp 作成
     （2026年1月1日時点、加工あり）（測量法に基づく国土地理院長承認（複製）R 7JHf 351）.
     The full credit line is `outline.metadata["credit"]`; show it when you publish a
@@ -125,6 +133,7 @@ def municipalities(
         pref: A JIS X 0401 prefecture code, `"01"` to `"47"`, or a list of them.
         distant_islands: Placement of distant island groups.
         wards: Which wards are regions.
+        prefecture_borders: Draw the prefecture outlines over the map.
 
     Returns:
         A new Outline on each call.
@@ -152,6 +161,9 @@ def municipalities(
     """
     codes = _codes(pref)
     _check_distant_islands(distant_islands)
+    if prefecture_borders:
+        outline = municipalities(codes, distant_islands=distant_islands, wards=wards)
+        return _with_borders(outline, codes, distant_islands)
     if wards not in get_args(Wards):
         raise ValueError(f"wards must be one of {get_args(Wards)}, got {wards!r}")
     if len(codes) == 1 and (distant_islands != "omit" or codes[0] not in _INSET_PREFS):
@@ -193,6 +205,23 @@ def municipalities(
         outline = _merge_wards(outline, wards)
     x, y, w, h = outline.viewbox()
     return outline.update_metadata({"viewBox": f"{x:g} {y:g} {w:g} {h:g}"})
+
+
+def _with_borders(outline: Outline, codes: list[str], distant_islands: DistantIslands) -> Outline:
+    """Add each prefecture's outline as a line in the overlay, grouped as BORDERS."""
+    from ._prefectures import prefectures  # _prefectures imports this module
+
+    borders = prefectures(codes, source="n03", distant_islands=distant_islands)
+    lines = {f"_pref_{code}": borders.regions[code] for code in codes}
+    groups = {**outline.metadata.get("groups", {}), BORDERS: list(lines)}
+    return (
+        Outline(
+            regions=Regions({**outline.regions, **lines}),
+            metadata={**outline.metadata, "groups": groups},
+        )
+        .move_layer("overlay", list(lines))
+        .path_as_line(*lines)
+    )
 
 
 def municipality_codes(pref: str | Sequence[str] | None = None) -> list[dict[str, str]]:
