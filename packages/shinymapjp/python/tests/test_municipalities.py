@@ -7,7 +7,8 @@ from importlib import resources
 
 import pytest
 
-from shinymapjp import municipalities
+from shinymapjp import municipalities, municipality_codes
+from shinymapjp._municipalities import PREF_CODES
 
 pytestmark = pytest.mark.unit
 
@@ -216,3 +217,31 @@ def test_wards_with_a_list() -> None:
 def test_bad_wards_is_an_error() -> None:
     with pytest.raises(ValueError, match="wards must be one of"):
         municipalities("27", wards="city")  # type: ignore[arg-type]
+
+
+# --- municipality_codes() (#265) ---------------------------------------------
+
+
+@pytest.mark.parametrize("wards", ["all", "special", "none"])
+def test_municipality_codes_cover_every_region_and_name(wards) -> None:
+    rows = {r["code"]: r for r in municipality_codes()}
+    outline = municipalities(PREF_CODES, wards=wards)
+    for code in outline.main_regions():
+        assert rows[code]["name"] == outline.metadata["names"]["ja"][code]
+        assert rows[code]["pref"] == code[:2]
+
+
+def test_municipality_codes_rows_and_pref() -> None:
+    rows = municipality_codes(["27", "13"])
+    assert {r["pref"] for r in rows} == {"13", "27"}
+    assert [r["code"] for r in rows] == sorted(r["code"] for r in rows)
+    by_code = {r["code"]: r for r in rows}
+    assert by_code["27128"] == {
+        "code": "27128",
+        "pref": "27",
+        "name": "大阪市中央区",
+        "parent": "27100",
+    }
+    assert by_code["13100"]["parent"] == "" and by_code["13101"]["parent"] == "13100"
+    with pytest.raises(ValueError):
+        municipality_codes("48")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from collections.abc import Sequence
 from importlib import resources
@@ -192,3 +193,47 @@ def municipalities(
         outline = _merge_wards(outline, wards)
     x, y, w, h = outline.viewbox()
     return outline.update_metadata({"viewBox": f"{x:g} {y:g} {w:g} {h:g}"})
+
+
+def municipality_codes(pref: str | Sequence[str] | None = None) -> list[dict[str, str]]:
+    """Every code `municipalities()` can give a region, as rows for a table.
+
+    One row per municipality, ward and whole city, with the keys `"code"` (5-digit
+    地方公共団体コード), `"pref"` (JIS X 0401 prefecture code), `"name"` (Japanese)
+    and `"parent"`: for a designated city's ward or a Tokyo special ward, the code of
+    its city (`"27100"` 大阪市, `"13100"` 特別区部); `""` otherwise. A whole city has
+    its own row, so data at any of e-Stat's municipal levels (`wards=` in
+    `municipalities()`) finds its codes. Rows are sorted by code.
+
+    `pandas.DataFrame(municipality_codes())` makes it a table to join with, for
+    example, an e-Stat download on the code column (read that column as text, so
+    leading zeros stay).
+
+    Args:
+        pref: A prefecture code, or a list of codes; `None` (the default) means all 47.
+
+    Returns:
+        A new list of rows on each call.
+
+    Raises:
+        ValueError: For an unknown code, an empty list or a repeated code.
+
+    Examples:
+        ```pycon
+        >>> from shinymapjp import municipality_codes
+        >>> rows = municipality_codes("27")
+        >>> [r for r in rows if r["code"] in ("27100", "27128")]
+        [{'code': '27100', 'pref': '27', 'name': '大阪市', 'parent': ''}, \
+{'code': '27128', 'pref': '27', 'name': '大阪市中央区', 'parent': '27100'}]
+
+        ```
+    """
+    codes = set(PREF_CODES if pref is None else _codes(pref))
+    data = resources.files("shinymapjp").joinpath("data", "municipalities", "index.csv")
+    rows = [
+        row for row in csv.DictReader(data.read_text("utf-8").splitlines()) if row["pref"] in codes
+    ]
+    for whole_pref in sorted({row["parent"][:2] for row in rows if row["parent"]}):
+        names = _load(f"{whole_pref}_wholes.json")["_metadata"]["names"]["ja"]
+        rows += [{"code": c, "pref": whole_pref, "name": n, "parent": ""} for c, n in names.items()]
+    return sorted(rows, key=lambda row: row["code"])

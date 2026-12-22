@@ -299,6 +299,16 @@ osaka = municipalities("27", wards="special")   # 43 regions
 osaka.metadata["wards"]["27100"]                # ['27102', '27103', ...]
 ```
 
+`municipality_codes()` gives every code at all three levels as rows (code, prefecture,
+name, and the city a ward belongs to), ready for a table to join with e-Stat data:
+
+```python
+import pandas as pd
+from shinymapjp import municipality_codes
+
+codes = pd.DataFrame(municipality_codes("27"))  # columns: code, pref, name, parent
+```
+
 ![Osaka with designated cities whole](../images/generated/municipalities-osaka-special.svg){fig-alt="Osaka Prefecture with Osaka city and Sakai city each drawn as one region, without inner ward borders" width="100%"}
 
 ### Distant islands

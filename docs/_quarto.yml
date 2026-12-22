@@ -144,6 +144,7 @@ quartodoc:
         - tile_grid
         - prefectures
         - municipalities
+        - municipality_codes
 
     - title: "SVG Elements"
       desc: "Element classes that make up an outline"
