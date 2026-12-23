@@ -779,7 +779,7 @@ check names.
 
 **Input components**: Highly efficient. Click interactions update only the specific regions that changed via React's reconciliation. No performance concerns for typical use cases (dozens to hundreds of regions).
 
-**Output components**: Follow standard Shiny patterns. When input data changes, `@render_map` re-executes, serializes complete map state to JSON, and sends to client. React reconciliation then updates only changed DOM elements.
+**Output components**: When input data changes, `@render_map` re-executes, serializes the complete map state to JSON, and sends it to the client. `render_map` is a `shiny.render.renderer.Renderer` (as `render.data_frame` is), and its JS output binding renders each value into the React root already on the `output_map` element, so React reconciliation updates only the changed DOM elements; the SVG is not rebuilt (#245). `update_map` on an output map re-renders the same root. `@render_map` accepts only a `Map`; other UI goes through `@render.ui`.
 
 **Known limitation**: Output maps don't leverage Shiny's fine-grained reactivity at the region level. All regions are treated as a single reactive dependency. This is a **general Shiny pattern** (similar to matplotlib plot regeneration) rather than shinymap-specific.
 

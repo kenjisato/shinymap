@@ -86,9 +86,97 @@ function registerPageKeyBinding(): void {
   shiny.inputBindings.register(binding, "shinymap.pageKey");
 }
 
+const RETRY_MS = 50;
+
 registerPageKeyBinding();
 
-const RETRY_MS = 50;
+function globalApi(): ShinyMapAPI | null {
+  return (
+    (typeof globalThis !== "undefined" && globalThis.shinymap) ||
+    (typeof window !== "undefined" && window.shinymap) ||
+    (typeof shinymap !== "undefined" ? shinymap : null) ||
+    null
+  );
+}
+
+/**
+ * Draw an output map's payload into the React root on its element.
+ *
+ * The root is created on the first draw and reused after it, so a new
+ * @render_map value (or update_map) repaints only what changed (#245).
+ */
+function drawOutput(el: ShinyMapElement, rawPayload: Record<string, unknown>): void {
+  const api = globalApi();
+  if (!api) {
+    setTimeout(() => drawOutput(el, rawPayload), RETRY_MS);
+    return;
+  }
+  el.dataset.shinymapPayload = JSON.stringify(rawPayload);
+  const payload = snakeToCamelDeep(rawPayload) as OutputMapProps;
+  const clickInputId = el.dataset.shinymapClickInputId;
+  const onRegionClick =
+    clickInputId && window.Shiny && typeof window.Shiny.setInputValue === "function"
+      ? (id: RegionId): void => window.Shiny!.setInputValue(clickInputId, id, { priority: "event" })
+      : undefined;
+  api.renderOutputMap(el, { ...payload, onRegionClick });
+}
+
+function unmountOutput(el: ShinyMapElement): void {
+  if (el.__shinymapRoot) {
+    el.__shinymapRoot.unmount();
+    delete el.__shinymapRoot;
+  }
+  delete el.dataset.shinymapPayload;
+}
+
+/**
+ * The output binding behind @render_map, which sends {payload, click_input_id}.
+ */
+function registerOutputBinding(): void {
+  const shiny = (
+    window as unknown as {
+      Shiny?: {
+        OutputBinding?: new () => {
+          renderError: (el: HTMLElement, err: { message: string }) => void;
+        };
+        outputBindings?: { register: (b: object, name: string) => void };
+      };
+    }
+  ).Shiny;
+  const $ = (window as unknown as { jQuery?: (x: unknown) => { find: (sel: string) => unknown } })
+    .jQuery;
+  if (!shiny?.OutputBinding || !shiny.outputBindings || !$) return;
+  const base = new shiny.OutputBinding();
+  const baseRenderError = base.renderError.bind(base);
+  const binding = Object.assign(base, {
+    find: (scope: unknown) => $(scope).find(".shinymap-output"),
+    renderValue: (el: ShinyMapElement, data: unknown): void => {
+      if (data === null || data === undefined) {
+        unmountOutput(el);
+        return;
+      }
+      const { payload, click_input_id: clickInputId } = data as {
+        payload: Record<string, unknown>;
+        click_input_id?: string | null;
+      };
+      if (clickInputId) {
+        el.dataset.shinymapClickInputId = clickInputId;
+      } else {
+        delete el.dataset.shinymapClickInputId;
+      }
+      drawOutput(el, payload);
+    },
+    // Shiny writes the error message into the element: the React root goes first
+    renderError: (el: ShinyMapElement, err: { message: string }): void => {
+      unmountOutput(el);
+      baseRenderError(el, err);
+    },
+  });
+  shiny.outputBindings.register(binding, "shinymap.outputMap");
+}
+
+registerOutputBinding();
+
 const MAX_WAIT_MS = 5000;
 
 type MapModeType = "single" | "multiple" | "count" | "cycle";
@@ -118,7 +206,7 @@ function bootstrap(start = performance.now()): void {
     if (DEBUG) console.log(...args);
   };
 
-  const { renderInputMap, renderOutputMap } = api;
+  const { renderInputMap } = api;
 
   function parseJson(el: ShinyMapElement, key: string): Record<string, unknown> | null {
     const camelKey = key;
@@ -232,40 +320,17 @@ function bootstrap(start = performance.now()): void {
     el.dataset.shinymapMounted = "input";
   }
 
-  function mountOutput(el: ShinyMapElement): void {
-    log("[shinymap] mountOutput", el);
-
-    // Parse payload and convert snake_case to camelCase
-    const rawPayload = parseJson(el, "shinymapPayload") || {};
-    const payload = snakeToCamelDeep(rawPayload) as OutputMapProps;
-
-    const clickInputId = el.dataset.shinymapClickInputId;
-    const onRegionClick =
-      clickInputId && window.Shiny && typeof window.Shiny.setInputValue === "function"
-        ? (id: RegionId): void =>
-            window.Shiny!.setInputValue(clickInputId, id, { priority: "event" })
-        : undefined;
-
-    renderOutputMap(el, { ...payload, onRegionClick });
-    el.dataset.shinymapMounted = "output";
-  }
-
   function scan(root: HTMLElement | Document = document): void {
     const inputSelector = "[data-shinymap-input],.shinymap-input";
-    const outputSelector = "[data-shinymap-output],.shinymap-output";
-
     const inputs = Array.from(root.querySelectorAll<ShinyMapElement>(inputSelector));
-    const outputs = Array.from(root.querySelectorAll<ShinyMapElement>(outputSelector));
 
     // Also check if the root element itself matches
     if (root !== document && root instanceof HTMLElement) {
       if (root.matches(inputSelector)) inputs.push(root as ShinyMapElement);
-      if (root.matches(outputSelector)) outputs.push(root as ShinyMapElement);
     }
 
-    log("[shinymap] scan found", inputs.length, "inputs", outputs.length, "outputs");
+    log("[shinymap] scan found", inputs.length, "inputs");
     inputs.forEach(mountInput);
-    outputs.forEach(mountOutput);
   }
 
   const observer = new MutationObserver((mutations) => {
@@ -274,22 +339,12 @@ function bootstrap(start = performance.now()): void {
         if (!(node instanceof HTMLElement)) return;
         scan(node);
       });
-      if (
-        mutation.type === "attributes" &&
-        mutation.target instanceof HTMLElement &&
-        mutation.attributeName === "data-shinymap-payload"
-      ) {
-        log("[shinymap] Payload attribute changed on", mutation.target);
-        mountOutput(mutation.target as ShinyMapElement);
-      }
     }
   });
 
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
-    attributes: true,
-    attributeFilter: ["data-shinymap-payload"],
   });
 
   const rescan = (root?: HTMLElement | Document): void => {
@@ -416,17 +471,8 @@ function bootstrap(start = performance.now()): void {
         } else if (isOutput) {
           // Parse current payload and convert
           const currentRaw = parseJson(el, "shinymapPayload") || {};
-          const currentPayload = snakeToCamelDeep(currentRaw);
-          const newPayload = { ...currentPayload, ...updates };
-          el.dataset.shinymapPayload = JSON.stringify(newPayload);
-
-          // Unmount and remount
-          if (el.__shinymapRoot) {
-            el.__shinymapRoot.unmount();
-            delete el.__shinymapRoot;
-          }
-          delete el.dataset.shinymapMounted;
-          mountOutput(el);
+          // drawOutput stores and converts the payload itself, so keep it snake_case
+          drawOutput(el, { ...currentRaw, ...(rawUpdates as Record<string, unknown>) });
         } else {
           console.warn(`[shinymap] update_map: element id="${id}" is neither input nor output map`);
         }

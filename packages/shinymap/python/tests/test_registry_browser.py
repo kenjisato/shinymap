@@ -26,7 +26,8 @@ def fill(page: Page, output_id: str = "result") -> str:
 
 
 def region_ids(page: Page) -> list[str]:
-    raw = page.get_attribute("#result [data-shinymap-payload]", "data-shinymap-payload")
+    page.wait_for_selector("#result[data-shinymap-payload]")
+    raw = page.get_attribute("#result", "data-shinymap-payload")
     return json.loads(raw)["region_order"]
 
 
@@ -103,7 +104,7 @@ def test_switching_outline_stays_with_its_session(browser: Browser, app_switch):
 
 
 def payload_text(page: Page) -> str:
-    return page.get_attribute("#result [data-shinymap-payload]", "data-shinymap-payload")
+    return page.get_attribute("#result", "data-shinymap-payload")
 
 
 def test_switching_outline_redraws_the_map(page: Page, app_switch):

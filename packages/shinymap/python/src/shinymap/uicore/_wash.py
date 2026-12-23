@@ -970,9 +970,9 @@ class WashResult:
             app = App(app_ui, server)
             ```
         """
-        from ._render_map import _render_map
+        from ._render_map import _MapRenderer
 
-        return _render_map(fn)  # type: ignore[no-any-return]
+        return _MapRenderer(fn)
 
 
 def Wash(
