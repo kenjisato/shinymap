@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `outline.credit(lang)` returns the credit line to show when you publish a map made
+  with the outline, in the language you name (`"en"`, `"ja"`). The map's maker puts
+  it in `metadata["credit"]` as one line per language (`{"ja": "...", "en": "..."}`).
+  An outline with no credit gives `""`, and a language it lacks raises `ValueError`
+  naming the ones it has (#273).
+
 ### Fixed
 
 - The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes

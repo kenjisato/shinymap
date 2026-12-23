@@ -89,3 +89,32 @@ class TestFromSvgDuplicateIds:
             '<path d="M0 0 L1 1"/><path id="path_1" d="M2 2 L3 3"/><path d="M4 4 L5 5"/>',
         )
         assert set(Outline.from_svg(svg).regions) == {"path_1", "path_2", "path_3"}
+
+
+class TestCredit:
+    """Outline.credit(lang): the per-language credit line (#273)."""
+
+    def _outline(self, **metadata):
+        return Outline.from_dict({"a": ["M 0 0"]}).update_metadata(metadata)
+
+    def test_returns_the_line_in_that_language(self):
+        outline = self._outline(credit={"en": "Made by me", "ja": "自作"})
+        assert outline.credit("en") == "Made by me"
+        assert outline.credit("ja") == "自作"
+
+    def test_no_credit_means_empty_string(self):
+        assert self._outline(source="X", license="Public domain").credit("en") == ""
+
+    def test_missing_language_names_the_ones_present(self):
+        outline = self._outline(credit={"ja": "自作"})
+        with pytest.raises(ValueError, match=r"no credit in 'en'; it has: 'ja'"):
+            outline.credit("en")
+
+    def test_a_single_string_is_refused(self):
+        with pytest.raises(ValueError, match="one line per language"):
+            self._outline(credit="自作").credit("ja")
+
+    def test_survives_json(self, tmp_path):
+        path = tmp_path / "map.json"
+        self._outline(credit={"en": "Made by me"}).to_json(path)
+        assert Outline.from_json(path).credit("en") == "Made by me"

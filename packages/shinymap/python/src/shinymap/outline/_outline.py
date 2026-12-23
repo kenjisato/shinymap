@@ -740,6 +740,49 @@ class Outline:
         new_metadata = {**self.metadata, **metadata}
         return Outline(regions=Regions(dict(self.regions)), metadata=new_metadata)
 
+    def credit(self, lang: str) -> str:
+        """The credit line to show when you publish a map made with this outline.
+
+        The map's maker puts it in `metadata["credit"]`, one line per language
+        (`{"ja": "...", "en": "..."}`), as `metadata["names"]` holds names. An outline
+        without `"credit"` needs no credit, and you get `""`.
+
+        Args:
+            lang: The language, such as `"en"` or `"ja"`. There is no default:
+                outlines carry different languages.
+
+        Returns:
+            The credit line, or `""` when the outline has none.
+
+        Raises:
+            ValueError: The outline has no credit in `lang` (the message names the
+                languages it has), or its `"credit"` is not one line per language.
+
+        Examples:
+            ```pycon
+            >>> outline = Outline.from_dict({"a": ["M 0 0"]}).update_metadata(
+            ...     {"credit": {"en": "Drawn by me", "ja": "自作"}}
+            ... )
+            >>> outline.credit("en")
+            'Drawn by me'
+            >>> Outline.from_dict({"a": ["M 0 0"]}).credit("en")
+            ''
+
+            ```
+        """
+        credit = self.metadata.get("credit")
+        if credit is None:
+            return ""
+        if not isinstance(credit, dict):
+            raise ValueError(
+                'metadata["credit"] must give one line per language, such as '
+                f'{{"en": "...", "ja": "..."}}, got {type(credit).__name__}'
+            )
+        if lang not in credit:
+            have = ", ".join(repr(k) for k in credit) or "none"
+            raise ValueError(f"This outline has no credit in {lang!r}; it has: {have}")
+        return str(credit[lang])
+
     def path_as_line(self, *region_ids: str) -> Outline:
         """Mark regions as lines described in path notation.
 
