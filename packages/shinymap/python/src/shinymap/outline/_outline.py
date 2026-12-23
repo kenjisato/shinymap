@@ -740,23 +740,25 @@ class Outline:
         new_metadata = {**self.metadata, **metadata}
         return Outline(regions=Regions(dict(self.regions)), metadata=new_metadata)
 
-    def credit(self, lang: str) -> str:
+    def credit(self, lang: str | None = None) -> str:
         """The credit line to show when you publish a map made with this outline.
 
-        The map's maker puts it in `metadata["credit"]`, one line per language
-        (`{"ja": "...", "en": "..."}`), as `metadata["names"]` holds names. An outline
-        without `"credit"` needs no credit, and you get `""`.
+        The map's maker puts it in `metadata["credit"]`: either one string, the same
+        line in every language, or one line per language (`{"ja": "...", "en": "..."}`),
+        as `metadata["names"]` holds names. An outline without `"credit"` needs no
+        credit, and you get `""`.
 
         Args:
-            lang: The language, such as `"en"` or `"ja"`. There is no default:
-                outlines carry different languages.
+            lang: The language, such as `"en"` or `"ja"`. Needed when the credit has
+                one line per language; a single-string credit is returned for any
+                `lang`, or with none.
 
         Returns:
             The credit line, or `""` when the outline has none.
 
         Raises:
-            ValueError: The outline has no credit in `lang` (the message names the
-                languages it has), or its `"credit"` is not one line per language.
+            ValueError: The credit has one line per language and `lang` is not given
+                or not among them (the message names the languages it has).
 
         Examples:
             ```pycon
@@ -765,6 +767,10 @@ class Outline:
             ... )
             >>> outline.credit("en")
             'Drawn by me'
+            >>> Outline.from_dict({"a": ["M 0 0"]}).update_metadata(
+            ...     {"credit": "Made with Natural Earth"}
+            ... ).credit()
+            'Made with Natural Earth'
             >>> Outline.from_dict({"a": ["M 0 0"]}).credit("en")
             ''
 
@@ -773,13 +779,12 @@ class Outline:
         credit = self.metadata.get("credit")
         if credit is None:
             return ""
-        if not isinstance(credit, dict):
-            raise ValueError(
-                'metadata["credit"] must give one line per language, such as '
-                f'{{"en": "...", "ja": "..."}}, got {type(credit).__name__}'
-            )
+        if isinstance(credit, str):
+            return credit
+        have = ", ".join(repr(k) for k in credit) or "none"
+        if lang is None:
+            raise ValueError(f"This outline's credit is per language; name one of: {have}")
         if lang not in credit:
-            have = ", ".join(repr(k) for k in credit) or "none"
             raise ValueError(f"This outline has no credit in {lang!r}; it has: {have}")
         return str(credit[lang])
 

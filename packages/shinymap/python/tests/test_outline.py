@@ -92,7 +92,7 @@ class TestFromSvgDuplicateIds:
 
 
 class TestCredit:
-    """Outline.credit(lang): the per-language credit line (#273)."""
+    """Outline.credit(lang): the credit line to publish with a map (#273)."""
 
     def _outline(self, **metadata):
         return Outline.from_dict({"a": ["M 0 0"]}).update_metadata(metadata)
@@ -110,9 +110,15 @@ class TestCredit:
         with pytest.raises(ValueError, match=r"no credit in 'en'; it has: 'ja'"):
             outline.credit("en")
 
-    def test_a_single_string_is_refused(self):
-        with pytest.raises(ValueError, match="one line per language"):
-            self._outline(credit="自作").credit("ja")
+    def test_a_single_string_is_the_line_in_every_language(self):
+        outline = self._outline(credit="Made with Natural Earth")
+        assert outline.credit() == "Made with Natural Earth"
+        assert outline.credit("ja") == "Made with Natural Earth"
+
+    def test_per_language_credit_needs_lang(self):
+        outline = self._outline(credit={"en": "Made by me", "ja": "自作"})
+        with pytest.raises(ValueError, match=r"name one of: 'en', 'ja'"):
+            outline.credit()
 
     def test_survives_json(self, tmp_path):
         path = tmp_path / "map.json"

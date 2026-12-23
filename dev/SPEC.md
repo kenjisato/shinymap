@@ -272,11 +272,12 @@ outline.to_json("map.json")
 
 **Source and credit metadata** (#273): an outline's metadata may carry `source` (what
 the shapes come from), `source_url`, `license` and `credit`. `credit` is the line to show
-when a map made with the outline is published, one per language like `names`:
-`{"ja": "...", "en": "..."}`. `outline.credit(lang)` returns it; `lang` is required (no
-default, no library-wide setting). No `credit` key: the map needs no credit, and
-`credit()` returns `""`. A missing language, or a `credit` that is not a per-language
-mapping, raises `ValueError` naming the languages present. How credits combine when
+when a map made with the outline is published: one string, the same line in every
+language, or one line per language like `names`: `{"ja": "...", "en": "..."}`.
+`outline.credit(lang=None)` returns it. A string is returned for any `lang` or none; a
+per-language mapping needs `lang`: when it is not given or not among them, `ValueError`
+names the languages present (no library-wide default language). No `credit` key: the
+map needs no credit, and `credit()` returns `""`. How credits combine when
 one outline is drawn over another is decided with `Outline.trace()` (#293).
 
 `Outline.from_svg()` raises `ValueError` if two elements share an `id`.

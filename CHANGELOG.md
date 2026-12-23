@@ -10,10 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `outline.credit(lang)` returns the credit line to show when you publish a map made
-  with the outline, in the language you name (`"en"`, `"ja"`). The map's maker puts
-  it in `metadata["credit"]` as one line per language (`{"ja": "...", "en": "..."}`).
-  An outline with no credit gives `""`, and a language it lacks raises `ValueError`
-  naming the ones it has (#273).
+  with the outline. The map's maker puts it in `metadata["credit"]`, either as one
+  string for every language or as one line per language (`{"ja": "...", "en": "..."}`),
+  where you name the language (`"en"`, `"ja"`). An outline with no credit gives `""`,
+  and a language it lacks raises `ValueError` naming the ones it has (#273).
 
 ### Fixed
 
