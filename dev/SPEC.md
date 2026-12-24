@@ -437,29 +437,47 @@ from, and rows for groups or regions with their own rules.
 
 ### Partial Update API
 
-**`update_map(id, *, aes=None, value=None, tooltips=None, session=None)`** sends a change to
-a map that is already drawn, following Shiny's `update_*()` pattern (like
-`ui.update_slider`). Only the arguments given are sent.
+**`update_map(id, *, aes=None, fill_color=None, value=None, tooltips=None, session=None)`**
+changes an `input_map` from the server without losing the user's selection, following
+Shiny's `update_*()` pattern (like `ui.update_slider`). Only the arguments given are sent.
+An `output_map` changes by returning a new `Map` from its `@render_map` (redrawn in place
+since #245), so `update_map` is for input maps (#155).
 
-**Supported updates**:
-- `value=` sets an `input_map`'s selection, in the form `input_map(value=)` takes
-  (a count per region); `{}` clears it.
-- `tooltips=` replaces the region tooltips of an `input_map` or an `output_map`. On an
-  `output_map`, the next `@render_map` run redraws the map with the tooltips it gives.
+**Updates**:
+- `value=` sets the selection, in the form `input_map(value=)` takes (a count per
+  region); `{}` clears it. An update without `value=` keeps the current selection.
+- `aes=` and `fill_color=` set the look. `fill_color=` gives a color per region, as
+  `Map(fill_color=)` does, layered over `aes=`.
+- `tooltips=` replaces the region tooltips. On an `output_map` it is kept for
+  compatibility; the next `@render_map` run redraws the map with the tooltips it gives.
 
-On an `input_map`, an update without `value=` keeps the current selection; only an
-update that gives `value=` sets it.
+**How a look update is resolved**: `input_map()` records its outline, mode, wash, aes and
+legend in the #71 registry (session or page scope, as `output_map()` does). An update
+with `aes=` or `fill_color=` is layered over `input_map(aes=)` (as `Map(aes=)` is over
+`output_map(aes=)`), resolved through the map's wash in Python, laid out with the legend
+again if the map has one, and sent as the full `aes` payload. Each update replaces the
+look of the previous one; updates do not pile up, so the look depends only on
+`input_map()` and the latest update. An update with neither keeps the current look.
 
-**Not supported yet**: `aes=` does not update the look. Resolving it through the map's
-wash and outline is tracked in #155 (milestone 0.5.1). To change a map's colors as data
-changes, use `output_map` with `@render_map`.
+**Errors and warnings**: `aes=` or `fill_color=` for an `output_map` raises `ValueError`
+pointing to `Map(aes=)` / `Map(fill_color=)`; for an ID with no recorded `input_map`, it
+raises `ValueError`. Names in any argument that the map does not have warn, as `Map()`
+does, and the map ignores them.
 
-**Example**:
+**Not supported**: replacing an `input_map`'s outline (`outline=`, #298). A new outline
+changes the region IDs, so the selection, `input_map(aes=)`, tooltips and legend must
+fit it; that needs its own rules.
+
+**Example** (`examples/app_update_map.py`):
 ```python
 @reactive.effect
+def _repaint():
+    update_map("hues", fill_color=palette(input.tone()))  # the picks stay
+
+@reactive.effect
 @reactive.event(input.clear)
-def _():
-    update_map("my_map", value={})  # clear the selection
+def _clear():
+    update_map("hues", value={})  # clear the selection
 ```
 
 ### SVG Rendering and Layered Overlays
@@ -750,8 +768,8 @@ the name is fixed:
 Valid names: region IDs are all of `outline.regions` (overlay regions included); layer
 members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
 `__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
-`annotation`, `hidden` (the plural keys keep their own error). `update_map()` does not
-check names.
+`annotation`, `hidden` (the plural keys keep their own error). `update_map()` checks
+names against an `input_map`'s recorded outline and warns, as `Map()` does (#155).
 
 ## Shiny for R (Future Work)
 
@@ -779,7 +797,7 @@ check names.
 
 **Input components**: Highly efficient. Click interactions update only the specific regions that changed via React's reconciliation. No performance concerns for typical use cases (dozens to hundreds of regions).
 
-**Output components**: When input data changes, `@render_map` re-executes, serializes the complete map state to JSON, and sends it to the client. `render_map` is a `shiny.render.renderer.Renderer` (as `render.data_frame` is), and its JS output binding renders each value into the React root already on the `output_map` element, so React reconciliation updates only the changed DOM elements; the SVG is not rebuilt (#245). `update_map` on an output map re-renders the same root. `@render_map` accepts only a `Map`; other UI goes through `@render.ui`.
+**Output components**: When input data changes, `@render_map` re-executes, serializes the complete map state to JSON, and sends it to the client. `render_map` is a `shiny.render.renderer.Renderer` (as `render.data_frame` is), and its JS output binding renders each value into the React root already on the `output_map` element, so React reconciliation updates only the changed DOM elements; the SVG is not rebuilt (#245). `update_map(tooltips=)` on an output map re-renders the same root. `@render_map` accepts only a `Map`; other UI goes through `@render.ui`.
 
 **Known limitation**: Output maps don't leverage Shiny's fine-grained reactivity at the region level. All regions are treated as a single reactive dependency. This is a **general Shiny pattern** (similar to matplotlib plot regeneration) rather than shinymap-specific.
 

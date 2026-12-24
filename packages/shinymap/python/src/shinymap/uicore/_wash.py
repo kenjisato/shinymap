@@ -825,6 +825,8 @@ class WashResult:
             class_,
             style,
             legend=legend,
+            wash_config=self.config,
+            user_aes=aes,
         )
 
     def output_map(
