@@ -4,14 +4,11 @@ This module provides the @render_map decorator for creating reactive
 map outputs.
 """
 
-import json
 from collections.abc import Mapping
-from functools import wraps
 from typing import Any
 
-from htmltools import Tag, TagList, div
-from shiny import render
 from shiny.module import resolve_id
+from shiny.render.renderer import Jsonifiable, Renderer
 
 from .._legend import apply_legend
 from ..payload import build_aes_payload
@@ -73,7 +70,7 @@ def _resolve_map_legend(builder: MapBuilder, static_params: Mapping[str, Any]) -
 
 def _build_payload(
     builder: MapBuilder,
-    static_params: dict[str, Any],
+    static_params: Mapping[str, Any],
     output_id: str | None = None,
 ) -> dict[str, Any]:
     """Build the final payload dict for JavaScript.
@@ -177,77 +174,27 @@ def _build_payload(
     return payload
 
 
-def _render_map_ui(
-    payload_dict: dict[str, Any],
-    click_input_id: str | None = None,
-) -> Tag:
-    """Internal: Render a payload dict to HTML.
+class _MapRenderer(Renderer[MapBuilder]):
+    """``@render_map``: sends a `Map` to its ``output_map`` as JSON.
 
-    Used by @render_map decorator. This creates the inner content
-    that goes inside the output_map container.
-
-    Args:
-        payload_dict: The payload dict to send to JavaScript
-        click_input_id: Optional input ID for click events (from Display(clickable=True))
-
-    Returns:
-        Tag with map payload data attribute
+    The browser's output binding draws it into the React root already on the
+    output element, so a new draw repaints only what changed instead of
+    rebuilding the map (#245).
     """
-    # Build attributes dict
-    attrs: dict[str, str] = {
-        "class_": "shinymap-output",
-        "data_shinymap_output": "1",
-        "data_shinymap_payload": json.dumps(payload_dict),
-        "style": "width: 100%; height: 100%;",
-    }
 
-    # Add click input ID if provided
-    if click_input_id:
-        attrs["data_shinymap_click_input_id"] = click_input_id
+    async def transform(self, value: MapBuilder) -> Jsonifiable:
+        if not isinstance(value, MapBuilder):
+            raise TypeError(
+                f"@render_map must return a Map, got {type(value).__name__}. "
+                "For other UI, use @render.ui."
+            )
+        output_id = resolve_id(self.output_id)
+        static_params = settings_for(output_id) or {}
+        payload = _build_payload(value, static_params, output_id)
 
-    return div(**attrs)
+        # Without an outline, output_map() may not have recorded a mode
+        from ..mode import Display
 
-
-def _render_map(fn=None):
-    """Base Shiny render decorator for map outputs."""
-    from .._map import MapBuilder
-
-    def decorator(func):
-        @render.ui
-        @wraps(func)
-        def wrapper():
-            val = func()
-
-            # Pass through raw Tag/TagList
-            if isinstance(val, (Tag, TagList)):
-                return val
-
-            if not isinstance(val, MapBuilder):
-                raise TypeError(f"Expected MapBuilder, got {type(val)}")
-            builder = val
-
-            output_id = resolve_id(func.__name__)
-            static_params = settings_for(output_id) or {}
-
-            # Build payload with merged params
-            payload_dict = _build_payload(builder, static_params, output_id)
-
-            # Add mode to payload (convert to dict here)
-            # Default to Display() if mode not in static_params (can happen when
-            # output_map() is called without outline parameter)
-            from ..mode import Display
-
-            mode = static_params.get("mode") or Display()
-            payload_dict["mode"] = mode.to_dict()
-
-            # Get click_input_id from static params
-            click_input_id = static_params.get("click_input_id")
-
-            return _render_map_ui(payload_dict, click_input_id)
-
-        return wrapper
-
-    if fn is None:
-        return decorator
-
-    return decorator(fn)
+        mode = static_params.get("mode") or Display()
+        payload["mode"] = mode.to_dict()
+        return {"payload": payload, "click_input_id": static_params.get("click_input_id")}

@@ -6,7 +6,6 @@ settings. Session tests run real Shiny sessions in process (shiny.testserver).
 
 import concurrent.futures
 import functools
-import html
 import json
 import os
 import re
@@ -46,19 +45,14 @@ APPS = Path(__file__).parent / "apps"
 OUTLINE = Outline.from_dict({"a": "M 0 0 L 40 0 L 40 40 L 0 40 Z"})
 
 
-def map_html(ts) -> str:
-    """The HTML of the session's `result` output, payload included."""
-    value = ts.get_output("result").value
-    return html.unescape(value["html"] if isinstance(value, dict) else str(value))
+def map_json(ts) -> str:
+    """The value the session's `result` output sent, as JSON text."""
+    return json.dumps(ts.get_output("result").value, ensure_ascii=False)
 
 
 def region_fill(ts) -> str:
     """Fill color of region "a" in the map the session's `result` output shows."""
-    value = ts.get_output("result").value
-    content = value["html"] if isinstance(value, dict) else str(value)
-    raw = re.search(r'data-shinymap-payload="([^"]*)"', content).group(1)
-    payload = json.loads(html.unescape(raw))
-    return payload["aes"]["a"]["base"]["fill_color"]
+    return ts.get_output("result").value["payload"]["aes"]["a"]["base"]["fill_color"]
 
 
 # --- the page key -------------------------------------------------------------
@@ -244,8 +238,8 @@ class TestSessionScope:
             with TestServerSession(app) as b:
                 b.set_inputs(title="Bravo", again=0)
                 a.set_inputs(again=1)
-                assert "Alpha" in map_html(a) and "Bravo" not in map_html(a)
-                assert "Bravo" in map_html(b)
+                assert "Alpha" in map_json(a) and "Bravo" not in map_json(a)
+                assert "Bravo" in map_json(b)
                 still_a, still_b = a.get_output("still").value, b.get_output("still").value
                 assert "Alpha" in still_a and "Bravo" not in still_a
                 assert "Bravo" in still_b
@@ -259,9 +253,9 @@ class TestSessionScope:
             with TestServerSession(app) as b:
                 b.set_inputs(again=0)
                 other = b.get_output("run_title").value
-                assert other != mine and other in map_html(b)
+                assert other != mine and other in map_json(b)
                 a.set_inputs(again=1)
-                assert mine in map_html(a) and other not in map_html(a)
+                assert mine in map_json(a) and other not in map_json(a)
 
     @in_own_thread
     def test_session_entries_are_freed_when_session_ends(self):

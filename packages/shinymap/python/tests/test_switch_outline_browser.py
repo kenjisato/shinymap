@@ -16,14 +16,14 @@ app_override = create_app_fixture("apps/switch_outline_override.py")
 
 
 def payload(page: Page) -> dict:
-    raw = page.get_attribute("#result [data-shinymap-payload]", "data-shinymap-payload")
+    raw = page.get_attribute("#result", "data-shinymap-payload")
     return json.loads(raw)
 
 
 def choose(page: Page, which: str, first_id: str) -> None:
     page.check(f"input[value={which}]")
     page.wait_for_function(
-        f"JSON.parse(document.querySelector('#result [data-shinymap-payload]')"
+        f"JSON.parse(document.querySelector('#result')"
         f".dataset.shinymapPayload).region_order.includes('{first_id}')"
     )
 

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An `output_map` drawn again by `@render_map` is updated in place: only the regions
+  whose look changed repaint. It used to be rebuilt from scratch, so the whole map
+  blinked on each redraw, for example on every click of a map that recolors when
+  clicked (#245). `update_map` on an output map updates it in place too.
 - The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes
   invisible. It never did: `None` gives the built-in base look with no select or hover
   look, as `Wash()` does, and in `glaze()` it drops that wash's look for the kind. The
@@ -17,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `@render_map` must return a `Map`; anything else raises `TypeError`. It used to pass
+  a Tag or TagList through unchanged, undocumented. For other UI, use `@render.ui`
+  (#245).
 - The data scales share one rule for missing values: a region whose value is missing,
   `None` or NaN has no value and gets the "no data" color (#259).
   - `scale_diverging`: regions without a value used to take `mid_color`, so the
