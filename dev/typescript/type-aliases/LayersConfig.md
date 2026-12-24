@@ -8,7 +8,7 @@
 
 > **LayersConfig** = `object`
 
-Defined in: [types.ts:619](https://github.com/kenjisato/shinymap/blob/f2490d98f9219ef7200d5df447fcc5e410e9a663/packages/shinymap/js/src/types.ts#L619)
+Defined in: [types.ts:619](https://github.com/kenjisato/shinymap/blob/1c5c47959274b5435cb8bdf0266ca54411b206a6/packages/shinymap/js/src/types.ts#L619)
 
 Nested layer configuration (new API).
 
@@ -20,7 +20,7 @@ Groups all layer settings under a single `layers` prop.
 
 > `optional` **annotation**: `string`[]
 
-Defined in: [types.ts:625](https://github.com/kenjisato/shinymap/blob/f2490d98f9219ef7200d5df447fcc5e410e9a663/packages/shinymap/js/src/types.ts#L625)
+Defined in: [types.ts:625](https://github.com/kenjisato/shinymap/blob/1c5c47959274b5435cb8bdf0266ca54411b206a6/packages/shinymap/js/src/types.ts#L625)
 
 Group names to render in annotation layer (above hover/selection, always on top).
 
@@ -30,7 +30,7 @@ Group names to render in annotation layer (above hover/selection, always on top)
 
 > `optional` **hidden**: `string`[]
 
-Defined in: [types.ts:627](https://github.com/kenjisato/shinymap/blob/f2490d98f9219ef7200d5df447fcc5e410e9a663/packages/shinymap/js/src/types.ts#L627)
+Defined in: [types.ts:627](https://github.com/kenjisato/shinymap/blob/1c5c47959274b5435cb8bdf0266ca54411b206a6/packages/shinymap/js/src/types.ts#L627)
 
 Group names to hide completely (not rendered).
 
@@ -40,7 +40,7 @@ Group names to hide completely (not rendered).
 
 > `optional` **overlay**: `string`[]
 
-Defined in: [types.ts:623](https://github.com/kenjisato/shinymap/blob/f2490d98f9219ef7200d5df447fcc5e410e9a663/packages/shinymap/js/src/types.ts#L623)
+Defined in: [types.ts:623](https://github.com/kenjisato/shinymap/blob/1c5c47959274b5435cb8bdf0266ca54411b206a6/packages/shinymap/js/src/types.ts#L623)
 
 Group names to render in overlay layer (above base regions).
 
@@ -50,6 +50,6 @@ Group names to render in overlay layer (above base regions).
 
 > `optional` **underlay**: `string`[]
 
-Defined in: [types.ts:621](https://github.com/kenjisato/shinymap/blob/f2490d98f9219ef7200d5df447fcc5e410e9a663/packages/shinymap/js/src/types.ts#L621)
+Defined in: [types.ts:621](https://github.com/kenjisato/shinymap/blob/1c5c47959274b5435cb8bdf0266ca54411b206a6/packages/shinymap/js/src/types.ts#L621)
 
 Group names to render in underlay layer (below base regions).
