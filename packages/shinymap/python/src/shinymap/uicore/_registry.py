@@ -29,6 +29,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from shiny import reactive
+from shiny.input_handler import input_handlers
 from shiny.module import ResolvedId
 from shiny.session import Session, get_current_session
 from shiny.types import SafeException
@@ -56,6 +57,8 @@ class _SessionEntries:
         self.written: dict[str, reactive.value[Settings | None]] = {}
         # Page entries this session has read, kept so LRU eviction cannot reach them
         self.from_page: dict[str, Settings] = {}
+        # What update_map() changed since (e.g. an input_map's outline, #155)
+        self.updated: dict[str, dict[str, Any]] = {}
 
 
 # root session id -> that session's entries
@@ -67,6 +70,16 @@ def key_input_id(resolved_id: str) -> str:
     return f".shinymap_key_{resolved_id}"
 
 
+def _page_key(value: Any, name: ResolvedId, session: Session) -> Any:
+    """Keep each page key out of bookmarks as it arrives, read or not."""
+    if name not in session.bookmark.exclude:
+        session.bookmark.exclude.append(name)
+    return value
+
+
+input_handlers.add("shinymap.pageKey")(_page_key)
+
+
 def record(resolved_id: str, settings: Settings) -> str | None:
     """Record ``output_map()``'s settings in the current scope.
 
@@ -74,7 +87,10 @@ def record(resolved_id: str, settings: Settings) -> str | None:
     """
     session = _real_session()
     if session is not None:
-        _set_session_entry(session.root_scope(), resolved_id, settings)
+        root = session.root_scope()
+        _set_session_entry(root, resolved_id, settings)
+        # A rebuilt map starts from its own settings again
+        _entries_of(root).updated.pop(resolved_id, None)
         return None
     key = settings_key(resolved_id, settings)
     entries = _page.setdefault(resolved_id, OrderedDict())
@@ -85,20 +101,43 @@ def record(resolved_id: str, settings: Settings) -> str | None:
     return key
 
 
-def settings_for(resolved_id: str) -> Settings | None:
+def update(session: Session, resolved_id: str, changes: Mapping[str, Any]) -> None:
+    """Record what ``update_map()`` changed, for this session only.
+
+    ``settings_for()`` returns the recorded settings with these changes over them,
+    until the map is recorded again (rebuilt in ``@render.ui``).
+    """
+    updated = _entries_of(session.root_scope()).updated
+    updated[resolved_id] = {**updated.get(resolved_id, {}), **changes}
+
+
+def settings_for(resolved_id: str, session: Session | None = None) -> Settings | None:
     """The settings ``output_map(resolved_id)`` recorded for the caller.
 
-    In a session: the session's own entry, else the page entry named by the key input
-    (read reactively: until the key arrives this raises Shiny's silent exception, as an
-    unset input does). With no session (scripts, doctests): the latest page entry.
-    None when no ``output_map()`` with this ID was recorded.
+    In a session (``session``, else the current one): the session's own entry, else the
+    page entry named by the key input (read reactively: until the key arrives this raises
+    Shiny's silent exception, as an unset input does). With no session (scripts,
+    doctests): the latest page entry. None when no ``output_map()`` with this ID was
+    recorded.
     """
-    session = _real_session()
+    if session is None:
+        session = _real_session()
+    elif session.is_stub_session():
+        session = None
     if session is None:
         latest = _page.get(resolved_id)
         return next(reversed(latest.values())) if latest else None
 
     root = session.root_scope()
+    settings = _session_settings(root, resolved_id)
+    changes = _entries_of(root).updated.get(resolved_id)
+    if settings is not None and changes:
+        return {**settings, **changes}
+    return settings
+
+
+def _session_settings(root: Session, resolved_id: str) -> Settings | None:
+    """The settings recorded for a session: its own entry, else its page's."""
     entries = _entries_of(root)
     written = entries.written.get(resolved_id)
     if written is None:
@@ -171,13 +210,18 @@ def _state(obj: Any) -> Any:
     if isinstance(obj, (set, frozenset)):
         return sorted(obj, key=_json)
     if callable(obj):
-        raise TypeError(f"output_map() settings cannot hold a callable: {obj!r}")
+        raise TypeError(f"A map's settings cannot hold a callable: {obj!r}")
     if dataclasses.is_dataclass(obj):
         state = {f.name: getattr(obj, f.name) for f in dataclasses.fields(obj)}
     else:
         slots = [s for c in type(obj).__mro__ for s in getattr(c, "__slots__", ())]
         if not slots and not hasattr(obj, "__dict__"):
-            raise TypeError(f"output_map() settings cannot hold a {type(obj).__name__}: {obj!r}")
+            # A value type with no Python-level state (a NumPy number, a date): its repr
+            # names its value, unless it names the object's address
+            text = repr(obj)
+            if " at 0x" in text:
+                raise TypeError(f"A map's settings cannot hold a {type(obj).__name__}: {text}")
+            return [f"{type(obj).__module__}.{type(obj).__qualname__}", text]
         state = {s: getattr(obj, s) for s in slots if hasattr(obj, s)}
         state.update(getattr(obj, "__dict__", {}))
     return [f"{type(obj).__module__}.{type(obj).__qualname__}", state]

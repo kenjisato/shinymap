@@ -159,8 +159,18 @@ class TestPageKey:
     def test_unknown_values_raise(self):
         with pytest.raises(TypeError, match="callable"):
             settings_key("r", {"tooltips": {"a": lambda: "x"}})
-        with pytest.raises(TypeError, match="bytes"):
-            settings_key("r", {"tooltips": {"a": b"x"}})
+        with pytest.raises(TypeError, match="object"):
+            settings_key("r", {"tooltips": {"a": object()}})
+
+    def test_value_types_reach_the_key(self):
+        """NumPy numbers and dates (in a viewBox or metadata) key by their value."""
+        import datetime
+
+        np = pytest.importorskip("numpy")
+        a = settings_key("r", {"view_box": (np.int64(0), datetime.date(2026, 1, 1))})
+        b = settings_key("r", {"view_box": (np.int64(0), datetime.date(2026, 1, 1))})
+        c = settings_key("r", {"view_box": (np.int64(1), datetime.date(2026, 1, 1))})
+        assert a == b != c
 
     def test_page_scope_entry_is_embedded_as_key(self):
         tags = str(output_map("_reg_embed", OUTLINE))
