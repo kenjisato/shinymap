@@ -29,6 +29,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from shiny import reactive
+from shiny.input_handler import input_handlers
 from shiny.module import ResolvedId
 from shiny.session import Session, get_current_session
 from shiny.types import SafeException
@@ -69,6 +70,16 @@ def key_input_id(resolved_id: str) -> str:
     return f".shinymap_key_{resolved_id}"
 
 
+def _page_key(value: Any, name: ResolvedId, session: Session) -> Any:
+    """Keep each page key out of bookmarks as it arrives, read or not."""
+    if name not in session.bookmark.exclude:
+        session.bookmark.exclude.append(name)
+    return value
+
+
+input_handlers.add("shinymap.pageKey")(_page_key)
+
+
 def record(resolved_id: str, settings: Settings) -> str | None:
     """Record ``output_map()``'s settings in the current scope.
 
@@ -100,15 +111,19 @@ def update(session: Session, resolved_id: str, changes: Mapping[str, Any]) -> No
     updated[resolved_id] = {**updated.get(resolved_id, {}), **changes}
 
 
-def settings_for(resolved_id: str) -> Settings | None:
+def settings_for(resolved_id: str, session: Session | None = None) -> Settings | None:
     """The settings ``output_map(resolved_id)`` recorded for the caller.
 
-    In a session: the session's own entry, else the page entry named by the key input
-    (read reactively: until the key arrives this raises Shiny's silent exception, as an
-    unset input does). With no session (scripts, doctests): the latest page entry.
-    None when no ``output_map()`` with this ID was recorded.
+    In a session (``session``, else the current one): the session's own entry, else the
+    page entry named by the key input (read reactively: until the key arrives this raises
+    Shiny's silent exception, as an unset input does). With no session (scripts,
+    doctests): the latest page entry. None when no ``output_map()`` with this ID was
+    recorded.
     """
-    session = _real_session()
+    if session is None:
+        session = _real_session()
+    elif session.is_stub_session():
+        session = None
     if session is None:
         latest = _page.get(resolved_id)
         return next(reversed(latest.values())) if latest else None
@@ -195,13 +210,18 @@ def _state(obj: Any) -> Any:
     if isinstance(obj, (set, frozenset)):
         return sorted(obj, key=_json)
     if callable(obj):
-        raise TypeError(f"output_map() settings cannot hold a callable: {obj!r}")
+        raise TypeError(f"A map's settings cannot hold a callable: {obj!r}")
     if dataclasses.is_dataclass(obj):
         state = {f.name: getattr(obj, f.name) for f in dataclasses.fields(obj)}
     else:
         slots = [s for c in type(obj).__mro__ for s in getattr(c, "__slots__", ())]
         if not slots and not hasattr(obj, "__dict__"):
-            raise TypeError(f"output_map() settings cannot hold a {type(obj).__name__}: {obj!r}")
+            # A value type with no Python-level state (a NumPy number, a date): its repr
+            # names its value, unless it names the object's address
+            text = repr(obj)
+            if " at 0x" in text:
+                raise TypeError(f"A map's settings cannot hold a {type(obj).__name__}: {text}")
+            return [f"{type(obj).__module__}.{type(obj).__qualname__}", text]
         state = {s: getattr(obj, s) for s in slots if hasattr(obj, s)}
         state.update(getattr(obj, "__dict__", {}))
     return [f"{type(obj).__module__}.{type(obj).__qualname__}", state]

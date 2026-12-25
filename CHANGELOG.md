@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `update_map(id, aes=...)` on an `output_map` raises a `ValueError` that points to
   `Map()` from `@render_map`, which owns an output map's look (#155).
+- `update_map` sends its update after the session's outputs of the same reactive cycle,
+  so it reaches a map that `@render.ui` builds in that cycle. Called before the map
+  exists, `outline=`, `aes=` and `fill_color=` give a warning and are ignored (#155).
 - `@render_map` must return a `Map`; anything else raises `TypeError`. It used to pass
   a Tag or TagList through unchanged, undocumented. For other UI, use `@render.ui`
   (#245).

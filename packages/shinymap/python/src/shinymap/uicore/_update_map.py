@@ -4,13 +4,14 @@ This module provides the update_map function for updating
 map components without full re-render.
 """
 
+import warnings
 from collections.abc import Mapping
 from typing import Any
 
 from shiny import reactive
 from shiny.module import resolve_id
 from shiny.session import Session, require_active_session
-from shiny.types import SilentException
+from shiny.types import SafeException, SilentException
 
 from .._legend import apply_legend
 from ..aes._core import BaseAesthetic, ByGroup, ByState, ShapeAesthetic
@@ -63,6 +64,10 @@ def update_map(
     never stops the app. To try every outline and look an app can switch among,
     call ``Outline.check`` in a test.
 
+    The update is sent once the session's outputs are, so it reaches a map that
+    ``@render.ui`` builds in the same cycle. Before any ``input_map`` with this ID
+    exists, ``outline``, ``aes`` and ``fill_color`` give a warning and are ignored.
+
     Args:
         id: The map element ID.
         outline: New regions for the map.
@@ -78,7 +83,8 @@ def update_map(
 
     Raises:
         ValueError: ``outline``, ``aes`` or ``fill_color`` is given for an
-            ``output_map``, or for an ID no ``input_map`` has.
+            ``output_map``.
+        TypeError: ``aes`` is not an aes object.
 
     Examples:
         ```python
@@ -103,20 +109,45 @@ def update_map(
     session = require_active_session(session)
     resolved = resolve_id(id)
     where = f'update_map("{id}")'
+    look = outline is not None or aes is not None or fill_color is not None
+    if aes is not None and not isinstance(aes, (ByGroup, ByState, BaseAesthetic)):
+        raise TypeError(f"{where}: aes= takes an aes object, not {type(aes).__name__}.")
+    if look:
+        _check_is_input(_settings(resolved, session, look), where)
 
-    settings = _settings(resolved)
+    def send() -> None:
+        # After the flush, so a map rebuilt in the same cycle (@render.ui) is recorded
+        # and in the page before the update reaches it
+        _send(session, resolved, where, outline, aes, fill_color, value, tooltips)
+
+    session.on_flushed(send, once=True)
+
+
+def _send(
+    session: Session,
+    resolved: str,
+    where: str,
+    outline: Outline | None,
+    aes: AesType,
+    fill_color: Mapping[str, str] | None,
+    value: CountMap,
+    tooltips: TooltipMap,
+) -> None:
+    look = outline is not None or aes is not None or fill_color is not None
+    settings = _settings(resolved, session, look)
     is_input = settings is not None and settings.get("kind") == "input"
-    if outline is not None or aes is not None or fill_color is not None:
+    if look:
+        _check_is_input(settings, where)
         if settings is None:
-            raise ValueError(f"{where}: there is no input_map with this ID.")
-        if not is_input:
-            raise ValueError(
-                f"{where}: outline=, aes= and fill_color= change an input_map. To change "
-                "an output_map, return Map(outline, aes=..., fill_color=...) from its "
-                "@render_map."
+            warnings.warn(
+                f"{where}: there is no input_map with this ID yet. The update of "
+                "outline=, aes= and fill_color= is ignored.",
+                stacklevel=2,
             )
+            outline = aes = fill_color = None
 
     updates: dict[str, Any] = {}
+    changes: dict[str, Any] = {}
     if is_input:
         assert settings is not None
         checks = _name_checks(
@@ -127,18 +158,21 @@ def update_map(
             arg=lambda s: f"update_map({s})",
         )
         if outline is not None:
-            settings = {**settings, "outline": outline, "view_box": None}
+            changes = {"outline": outline, "view_box": None}
+            settings = {**settings, **changes}
             checks += _own_names(settings, tooltips is None)
             # Start over from what input_map() was given; the old labels and the
             # selection named the old regions
             if tooltips is None:
                 tooltips = settings.get("tooltips") or {}
             if value is None:
-                initial = initial_value_from_mode(settings["mode"]) or {}
-                value = {k: v for k, v in initial.items() if k in outline.regions}
+                value = initial_value_from_mode(settings["mode"]) or {}
         _warn_unknown_names(settings["outline"], where, checks)
+        if value is not None:
+            # The warning above says the map ignores them
+            regions = settings["outline"].regions
+            value = {k: v for k, v in value.items() if k in regions}
         if outline is not None:
-            _registry.update(session, resolved, {"outline": outline, "view_box": None})
             updates.update(_draw(settings, aes, fill_color))
         elif aes is not None or fill_color is not None:
             updates["aes"] = _draw(settings, aes, fill_color)["aes"]
@@ -154,15 +188,35 @@ def update_map(
     # Send custom message to JavaScript (JS handles snake_case to camelCase)
     msg = {"id": resolved, "updates": updates}
     session._send_message_sync({"custom": {"shinymap-update": msg}})
+    if changes:
+        # Only once the update has been drawn and sent
+        _registry.update(session, resolved, changes)
 
 
-def _settings(resolved_id: str) -> Settings | None:
-    """The map's recorded settings; None if there are none or they are not readable yet."""
+def _check_is_input(settings: Settings | None, where: str) -> None:
+    if settings is not None and settings.get("kind") != "input":
+        raise ValueError(
+            f"{where}: outline=, aes= and fill_color= change an input_map. To change "
+            "an output_map, return Map(outline, aes=..., fill_color=...) from its "
+            "@render_map."
+        )
+
+
+def _settings(resolved_id: str, session: Session, look: bool) -> Settings | None:
+    """The map's recorded settings; None if there are none or they are not readable yet.
+
+    Without a look to draw, settings that are no longer on the server are not an
+    error: the update is sent as given.
+    """
     try:
         with reactive.isolate():
-            return settings_for(resolved_id)
+            return settings_for(resolved_id, session)
     except SilentException:
         # The page has not sent the key of its settings yet
+        return None
+    except SafeException:
+        if look:
+            raise
         return None
 
 

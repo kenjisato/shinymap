@@ -482,9 +482,24 @@ them. With `outline=`, what `input_map()` named (its aes, tooltips, the mode's
 `Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises the same errors
 `input_map()` raises at startup; an app calls it in a test or at startup.
 
+**When it is sent**: after the session's outputs of the same cycle, as an output value
+is. The update is drawn then, from the settings recorded by then, so it reaches a map
+that `@render.ui` rebuilds in the same cycle, and the server and the page agree on the
+outline. `outline=` is recorded only once its update is drawn and sent; an update that
+fails leaves the map as it was. React may batch two renders into one, so a `value=` the
+map has not applied yet goes with the next render too.
+
 **Errors**: `outline=`, `aes=` or `fill_color=` for an `output_map` raises `ValueError`
-pointing to `Map()` from `@render_map`; for an ID with no recorded `input_map`, it raises
-`ValueError`. These are programming errors that the first call shows.
+pointing to `Map()` from `@render_map`, and an `aes=` that is not an aes object raises
+`TypeError`, both at the call: these are programming errors that the first call shows.
+Before any `input_map` with the ID is recorded (an effect that runs before the map's
+`@render.ui`), the three warn and are ignored; `value=` and `tooltips=` are sent as
+given. `value=` and `tooltips=` alone never need the recorded settings: if the page's
+settings are no longer on the server, they are sent unchecked.
+
+**Bookmarks**: the page key input of every map is typed (`shinymap.pageKey`); its input
+handler adds it to the session's bookmark exclusions as it arrives, so a map whose
+settings are never read keeps its key out of the URL too.
 
 **Example** (`examples/app_update_map.py`):
 ```python
