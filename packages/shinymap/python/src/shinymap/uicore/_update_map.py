@@ -14,10 +14,13 @@ from shiny.types import SilentException
 
 from .._legend import apply_legend
 from ..aes._core import BaseAesthetic, ByGroup, ByState, ShapeAesthetic
+from ..mode import initial_value_from_mode
+from ..outline._core import Outline
 from ..payload import build_aes_payload
 from ..types import CountMap, TooltipMap
+from . import _registry
 from ._registry import Settings, settings_for
-from ._util import _name_checks, _warn_unknown_names
+from ._util import _name_checks, _normalize_outline, _warn_unknown_names
 from ._wash import layer_user_aes
 
 # Type alias for aes parameter
@@ -27,39 +30,55 @@ AesType = ByGroup | ByState | BaseAesthetic | None
 def update_map(
     id: str,
     *,
+    outline: Outline | None = None,
     aes: AesType = None,
     fill_color: Mapping[str, str] | None = None,
     value: CountMap = None,
     tooltips: TooltipMap = None,
     session: Session | None = None,
 ) -> None:
-    """Change an input_map from the server, keeping the user's selection.
+    """Change an input_map from the server: its regions, its look, its selection.
 
-    Use it to set the selection (for example, to clear it with a button), or to
-    repaint the map as data changes while the user keeps choosing. To change an
-    ``output_map``, return a new ``Map`` from its ``@render_map``.
+    An input_map's outline and look, with its tooltips, say what each region is,
+    as an input's label and choices do. ``update_map`` changes them, as
+    ``ui.update_select(label=, choices=)`` does, and sets or keeps the selection.
+    To change an ``output_map``, return a new ``Map`` from its ``@render_map``.
 
-    Each update that gives ``aes`` or ``fill_color`` is layered over the map's own
-    ``input_map(aes=...)`` and its wash, as ``Map(aes=...)`` is over
-    ``output_map(aes=...)``. It replaces the look of the previous update: to keep
-    a color, give it again. An update that gives neither keeps the current look.
+    Each update that gives ``outline``, ``aes`` or ``fill_color`` draws the map from
+    its own ``input_map(aes=...)`` and wash with the update layered over them, as
+    ``Map(aes=...)`` is over ``output_map(aes=...)``. It replaces the look of the
+    previous update: to keep a color, give it again. An update that gives none of
+    them keeps the current look.
+
+    A new ``outline`` stays until the next one, so a later ``aes`` or ``fill_color``
+    names the new regions. It also starts the map's other labels and selection over:
+
+    - Without ``tooltips``, the map shows ``input_map(tooltips=...)``.
+    - Without ``value``, the selection is the mode's initial one; the user's
+      selection named the old regions.
+    - The map takes the new outline's viewBox and layers, and lays out its legend
+      again.
+
+    Names the map does not have give a warning and are ignored, so a user's choice
+    never stops the app. To try every outline and look an app can switch among,
+    call ``Outline.check`` in a test.
 
     Args:
         id: The map element ID.
+        outline: New regions for the map.
         aes: The look, as in ``input_map(aes=)``.
         fill_color: A color per region ID, as in ``Map(fill_color=)``; layered
             over ``aes``.
         value: Selection state of an ``input_map``, as in ``input_map(value=)``;
-            ``{}`` clears it. Without it, the user's selection stays.
+            ``{}`` clears it. Without it, the user's selection stays, unless
+            ``outline`` is given.
         tooltips: Region tooltips. They replace the map's tooltips.
         session: A Session instance. If not provided, it is inferred via
             get_current_session().
 
     Raises:
-        ValueError: ``aes`` or ``fill_color`` is given for an ``output_map``, or
-            for an ID no ``input_map`` has.
-
-    Names the map does not have give a warning; the map ignores them.
+        ValueError: ``outline``, ``aes`` or ``fill_color`` is given for an
+            ``output_map``, or for an ID no ``input_map`` has.
 
     Examples:
         ```python
@@ -74,36 +93,56 @@ def update_map(
         def _():
             # Repaint each region; the user's selection stays
             update_map("my_map", fill_color=colors[input.tone()])
+
+        @reactive.effect
+        def _():
+            # Other regions: the selection starts over
+            update_map("my_map", outline=outlines[input.which()])
         ```
     """
     session = require_active_session(session)
     resolved = resolve_id(id)
     where = f'update_map("{id}")'
 
-    updates: dict[str, Any] = {}
     settings = _settings(resolved)
-    if settings is not None and settings.get("kind") == "input":
-        _warn_unknown_names(
-            settings["outline"],
-            where,
-            _name_checks(
-                value=value,
-                tooltips=tooltips,
-                fill_color=fill_color,
-                aes=aes,
-                arg=lambda s: f"update_map({s})",
-            ),
-        )
-
-    if aes is not None or fill_color is not None:
+    is_input = settings is not None and settings.get("kind") == "input"
+    if outline is not None or aes is not None or fill_color is not None:
         if settings is None:
             raise ValueError(f"{where}: there is no input_map with this ID.")
-        if settings.get("kind") != "input":
+        if not is_input:
             raise ValueError(
-                f"{where}: aes= and fill_color= change an input_map. To repaint an "
-                "output_map, return Map(aes=...) or Map(fill_color=...) from its @render_map."
+                f"{where}: outline=, aes= and fill_color= change an input_map. To change "
+                "an output_map, return Map(outline, aes=..., fill_color=...) from its "
+                "@render_map."
             )
-        updates["aes"] = _resolve_aes(settings, aes, fill_color)
+
+    updates: dict[str, Any] = {}
+    if is_input:
+        assert settings is not None
+        checks = _name_checks(
+            value=value,
+            tooltips=tooltips,
+            fill_color=fill_color,
+            aes=aes,
+            arg=lambda s: f"update_map({s})",
+        )
+        if outline is not None:
+            settings = {**settings, "outline": outline, "view_box": None}
+            checks += _own_names(settings, tooltips is None)
+            # Start over from what input_map() was given; the old labels and the
+            # selection named the old regions
+            if tooltips is None:
+                tooltips = settings.get("tooltips") or {}
+            if value is None:
+                initial = initial_value_from_mode(settings["mode"]) or {}
+                value = {k: v for k, v in initial.items() if k in outline.regions}
+        _warn_unknown_names(settings["outline"], where, checks)
+        if outline is not None:
+            _registry.update(session, resolved, {"outline": outline, "view_box": None})
+            updates.update(_draw(settings, aes, fill_color))
+        elif aes is not None or fill_color is not None:
+            updates["aes"] = _draw(settings, aes, fill_color)["aes"]
+
     if value is not None:
         updates["value"] = value
     if tooltips is not None:
@@ -127,8 +166,21 @@ def _settings(resolved_id: str) -> Settings | None:
         return None
 
 
-def _resolve_aes(settings: Settings, aes: AesType, fill_color: Mapping[str, str] | None) -> Any:
-    """The full aes payload: the update layered over input_map(aes=), through its wash."""
+def _own_names(settings: Settings, with_tooltips: bool) -> list[Any]:
+    """What input_map() named, checked against a new outline."""
+    return _name_checks(
+        aes=settings.get("user_aes"),
+        tooltips=settings.get("tooltips") if with_tooltips else None,
+        mode=settings["mode"],
+        arg=lambda s: f"input_map({s})",
+    )
+
+
+def _draw(settings: Settings, aes: AesType, fill_color: Mapping[str, str] | None) -> dict[str, Any]:
+    """The map as the settings draw it with the update's look, as a payload.
+
+    The look is the update layered over input_map(aes=), resolved through the wash.
+    """
     upper = aes
     if fill_color is not None:
         fills = ByGroup(**{rid: ShapeAesthetic(fill_color=c) for rid, c in fill_color.items()})
@@ -136,12 +188,20 @@ def _resolve_aes(settings: Settings, aes: AesType, fill_color: Mapping[str, str]
     combined = layer_user_aes(settings.get("user_aes"), upper)
     outline = settings["outline"]
     resolved_aes = settings["wash_config"].apply(combined, outline)
+    view_box = settings.get("view_box") or outline.viewbox()
 
     # The legend's squares take their look from the map's aes
     legend = settings.get("legend")
     if legend is not None:
-        view_box = settings.get("view_box") or outline.viewbox()
-        outline, _, resolved_aes = apply_legend(
+        outline, view_box, resolved_aes = apply_legend(
             legend, outline, view_box, resolved_aes, mode=settings["mode"]
         )
-    return build_aes_payload(resolved_aes, outline)
+    return {
+        "regions": _normalize_outline(outline.regions),
+        # JS objects put integer-like keys first; the list keeps the outline's order
+        "region_order": list(outline.regions),
+        "view_box": " ".join(str(v) for v in view_box),
+        "outline_metadata": outline.metadata_dict(view_box),
+        "layers": outline.layers_dict(),
+        "aes": build_aes_payload(resolved_aes, outline),
+    }

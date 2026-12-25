@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `update_map(id, fill_color=...)` repaints an `input_map` with a color per region, as
   `Map(fill_color=)` does, and the user's selection stays (#155).
+- `update_map(id, outline=...)` gives an `input_map` new regions without rebuilding the
+  UI. The selection starts over; give `tooltips=` and `aes=` / `fill_color=` for the new
+  regions in the same call (#155).
+- `Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises if those name
+  regions the outline does not have, as `input_map()` does at startup. Use it in a test
+  to try every outline and look an app switches among with `update_map` (#155).
 
 ### Fixed
 
@@ -34,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `update_map(id, aes=...)` on an `output_map` raises a `ValueError` that points to
-  `Map(aes=)` from `@render_map`, which owns an output map's look (#155).
+  `Map()` from `@render_map`, which owns an output map's look (#155).
 - `@render_map` must return a `Map`; anything else raises `TypeError`. It used to pass
   a Tag or TagList through unchanged, undocumented. For other UI, use `@render.ui`
   (#245).

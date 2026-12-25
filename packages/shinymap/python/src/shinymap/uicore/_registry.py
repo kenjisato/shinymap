@@ -56,6 +56,8 @@ class _SessionEntries:
         self.written: dict[str, reactive.value[Settings | None]] = {}
         # Page entries this session has read, kept so LRU eviction cannot reach them
         self.from_page: dict[str, Settings] = {}
+        # What update_map() changed since (e.g. an input_map's outline, #155)
+        self.updated: dict[str, dict[str, Any]] = {}
 
 
 # root session id -> that session's entries
@@ -74,7 +76,10 @@ def record(resolved_id: str, settings: Settings) -> str | None:
     """
     session = _real_session()
     if session is not None:
-        _set_session_entry(session.root_scope(), resolved_id, settings)
+        root = session.root_scope()
+        _set_session_entry(root, resolved_id, settings)
+        # A rebuilt map starts from its own settings again
+        _entries_of(root).updated.pop(resolved_id, None)
         return None
     key = settings_key(resolved_id, settings)
     entries = _page.setdefault(resolved_id, OrderedDict())
@@ -83,6 +88,16 @@ def record(resolved_id: str, settings: Settings) -> str | None:
     while len(entries) > PAGE_ENTRIES_PER_ID:
         entries.popitem(last=False)
     return key
+
+
+def update(session: Session, resolved_id: str, changes: Mapping[str, Any]) -> None:
+    """Record what ``update_map()`` changed, for this session only.
+
+    ``settings_for()`` returns the recorded settings with these changes over them,
+    until the map is recorded again (rebuilt in ``@render.ui``).
+    """
+    updated = _entries_of(session.root_scope()).updated
+    updated[resolved_id] = {**updated.get(resolved_id, {}), **changes}
 
 
 def settings_for(resolved_id: str) -> Settings | None:
@@ -99,6 +114,15 @@ def settings_for(resolved_id: str) -> Settings | None:
         return next(reversed(latest.values())) if latest else None
 
     root = session.root_scope()
+    settings = _session_settings(root, resolved_id)
+    changes = _entries_of(root).updated.get(resolved_id)
+    if settings is not None and changes:
+        return {**settings, **changes}
+    return settings
+
+
+def _session_settings(root: Session, resolved_id: str) -> Settings | None:
+    """The settings recorded for a session: its own entry, else its page's."""
     entries = _entries_of(root)
     written = entries.written.get(resolved_id)
     if written is None:

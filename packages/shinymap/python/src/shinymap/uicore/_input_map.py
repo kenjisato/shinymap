@@ -90,6 +90,7 @@ def _input_map(
             "outline": outline,
             "mode": mode_obj,
             "view_box": view_box,
+            "tooltips": tooltips,
             "wash_config": wash_config,
             "user_aes": user_aes,
             "legend": legend,

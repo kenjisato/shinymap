@@ -437,43 +437,54 @@ from, and rows for groups or regions with their own rules.
 
 ### Partial Update API
 
-**`update_map(id, *, aes=None, fill_color=None, value=None, tooltips=None, session=None)`**
-changes an `input_map` from the server without losing the user's selection, following
-Shiny's `update_*()` pattern (like `ui.update_slider`). Only the arguments given are sent.
-An `output_map` changes by returning a new `Map` from its `@render_map` (redrawn in place
-since #245), so `update_map` is for input maps (#155).
+**`update_map(id, *, outline=None, aes=None, fill_color=None, value=None, tooltips=None, session=None)`**
+changes an `input_map` from the server, following Shiny's `update_*()` pattern (like
+`ui.update_select`). Only the arguments given are sent. An `output_map` changes by
+returning a new `Map` from its `@render_map` (redrawn in place since #245), so
+`update_map` is for input maps (#155).
 
-It changes what Shiny's `update_*()` changes, and nothing else: the label, the value and
-the choices. An `input_map`'s look is its label: `aes=`, `fill_color=` and `tooltips=` play
-the part of `label=`, `value=` the part of `selected=`, and the outline the part of
-`choices=` (not updatable yet, #298). The mode is the kind of input and is not updated,
-as `multiple=` is not in `ui.update_select()`. `tooltips=` on an `output_map` is the one
-exception, kept for compatibility.
+It changes what Shiny's `update_*()` changes, and nothing else: the label, the choices and
+the value. An `input_map`'s outline and look together say what each region is, as an
+input's label and choices do: `outline=`, `aes=`, `fill_color=` and `tooltips=` play the
+part of `label=` and `choices=`, `value=` the part of `selected=`. The mode is the kind
+of input and is not updated, as `multiple=` is not in `ui.update_select()`. `tooltips=` on
+an `output_map` is the one exception, kept for compatibility.
 
-**Updates**:
-- `value=` sets the selection, in the form `input_map(value=)` takes (a count per
-  region); `{}` clears it. An update without `value=` keeps the current selection.
+**Updates** (any combination):
+- `outline=` gives the map new regions. It stays for the session until the next
+  `outline=` or until the map is rebuilt, so later updates name the new regions. The
+  map takes the new outline's viewBox and layers (`input_map(view_box=, layers=)` were
+  for the old one) and lays out its legend again.
 - `aes=` and `fill_color=` set the look. `fill_color=` gives a color per region, as
   `Map(fill_color=)` does, layered over `aes=`.
-- `tooltips=` replaces the region tooltips. On an `output_map` it is kept for
-  compatibility; the next `@render_map` run redraws the map with the tooltips it gives.
+- `tooltips=` replaces the region tooltips. With `outline=` and without `tooltips=`, the
+  map shows `input_map(tooltips=)`.
+- `value=` sets the selection, in the form `input_map(value=)` takes (a count per
+  region); `{}` clears it. Without `value=` the user's selection stays, except with
+  `outline=`: then it is the mode's initial selection (its `selected=` / `values=` that
+  the new outline has), because the user's selection named the old regions. A region ID
+  that is in both outlines names a different place, so it is not carried over.
 
-**How a look update is resolved**: `input_map()` records its outline, mode, wash, aes and
-legend in the #71 registry (session or page scope, as `output_map()` does). An update
-with `aes=` or `fill_color=` is layered over `input_map(aes=)` (as `Map(aes=)` is over
+**How the map is drawn**: `input_map()` records its outline, mode, wash, aes, tooltips and
+legend in the #71 registry (session or page scope, as `output_map()` does); `outline=`
+is recorded over them for the session. An update with `outline=`, `aes=` or
+`fill_color=` is layered over `input_map(aes=)` (as `Map(aes=)` is over
 `output_map(aes=)`), resolved through the map's wash in Python, laid out with the legend
-again if the map has one, and sent as the full `aes` payload. Each update replaces the
-look of the previous one; updates do not pile up, so the look depends only on
-`input_map()` and the latest update. An update with neither keeps the current look.
+again, and sent as the full `aes` payload (with the regions, viewBox and layers when the
+outline changes). Each update replaces the look of the previous one; updates do not pile
+up, so the look depends only on `input_map()`, the current outline and the latest
+update. An update with none of the three keeps the current look.
 
-**Errors and warnings**: `aes=` or `fill_color=` for an `output_map` raises `ValueError`
-pointing to `Map(aes=)` / `Map(fill_color=)`; for an ID with no recorded `input_map`, it
-raises `ValueError`. Names in any argument that the map does not have warn, as `Map()`
-does, and the map ignores them.
+**Names never stop the app**: an update meets a pair of outline and look only when a user
+picks it, so names that the map does not have warn, as `Map()` does, and the map ignores
+them. With `outline=`, what `input_map()` named (its aes, tooltips, the mode's
+`selected=` and `aes=`) is checked against the new outline too. To try every pair ahead,
+`Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises the same errors
+`input_map()` raises at startup; an app calls it in a test or at startup.
 
-**Not supported**: replacing an `input_map`'s outline (`outline=`, #298). A new outline
-changes the region IDs, so the selection, `input_map(aes=)`, tooltips and legend must
-fit it; that needs its own rules.
+**Errors**: `outline=`, `aes=` or `fill_color=` for an `output_map` raises `ValueError`
+pointing to `Map()` from `@render_map`; for an ID with no recorded `input_map`, it raises
+`ValueError`. These are programming errors that the first call shows.
 
 **Example** (`examples/app_update_map.py`):
 ```python
@@ -776,7 +787,8 @@ Valid names: region IDs are all of `outline.regions` (overlay regions included);
 members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
 `__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
 `annotation`, `hidden` (the plural keys keep their own error). `update_map()` checks
-names against an `input_map`'s recorded outline and warns, as `Map()` does (#155).
+names against an `input_map`'s current outline and warns, as `Map()` does;
+`Outline.check()` raises, as `input_map()` does (#155).
 
 ## Shiny for R (Future Work)
 

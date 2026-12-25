@@ -26,8 +26,16 @@ class FakeSession:
     def __init__(self):
         self.sent = []
 
+    id = "_fake_session"
+
     def _send_message_sync(self, message):
         self.sent.append(message["custom"]["shinymap-update"])
+
+    def root_scope(self):
+        return self
+
+    def on_ended(self, fn):
+        pass
 
 
 @pytest.fixture
@@ -44,6 +52,7 @@ def send():
     yield call
     for id in ids:
         _registry._page.pop(id, None)
+    _registry._session.pop(FakeSession.id, None)
 
 
 def initial_aes(tags):
@@ -129,7 +138,10 @@ def test_unknown_names_warn(send):
 
 def test_output_map_points_to_render_map(send):
     output_map("_up_output", OUTLINE)
-    with pytest.raises(ValueError, match=r"return Map\(aes=\.\.\.\) or Map\(fill_color=\.\.\.\)"):
+    with pytest.raises(
+        ValueError,
+        match=r"return Map\(outline, aes=\.\.\., fill_color=\.\.\.\) from its @render_map",
+    ):
         send("_up_output", fill_color={"a": "gold"})
 
 
@@ -147,3 +159,114 @@ def test_input_map_puts_its_page_key_in_the_page():
     tags = str(input_map("_up_key", OUTLINE, mode="single"))
     assert f'data-shinymap-key-input="{_registry.key_input_id("_up_key")}"' in tags
     assert _registry._pop_page_settings("_up_key")["kind"] == "input"
+
+
+def test_output_map_outline_points_to_render_map(send):
+    output_map("_up_output_outline", OUTLINE)
+    with pytest.raises(ValueError, match=r"@render_map"):
+        send("_up_output_outline", outline=OUTLINE)
+
+
+# --- outline= ---------------------------------------------------------------
+
+OTHER = Outline.from_dict(
+    {
+        "c": "M 0 0 L 40 0 L 40 40 L 0 40 Z",
+        "d": "M 50 0 L 90 0 L 90 40 L 50 40 Z",
+        "_metadata": {"viewBox": "0 0 100 60"},
+    }
+)
+
+
+def test_outline_starts_labels_and_selection_over(send):
+    input_map("_up_outline", OUTLINE, mode="multiple", value={"a": 1}, tooltips={"a": "A"})
+    with pytest.warns(UserWarning, match=r"input_map\(tooltips=\) names a region .*'a'"):
+        updates = send("_up_outline", outline=OTHER)
+    assert updates["region_order"] == ["c", "d"]
+    assert updates["view_box"] == " ".join(str(v) for v in OTHER.viewbox())
+    assert updates["value"] == {}  # value={"a": 1} was given to input_map, not the mode
+    assert updates["tooltips"] == {"a": "A"}  # input_map's; the map ignores 'a'
+    same = input_map("_up_outline_same", OTHER, mode="multiple")
+    _registry._page.pop("_up_outline_same")
+    assert updates["aes"] == initial_aes(same)
+
+
+def test_outline_with_its_own_labels(send):
+    input_map(
+        "_up_outline_aes",
+        OUTLINE,
+        mode="single",
+        aes=aes.ByGroup(a=aes.Shape(fill_color="gold")),
+    )
+    with pytest.warns(UserWarning, match=r"input_map\(aes=\) names a region .*'a'"):
+        updates = send(
+            "_up_outline_aes",
+            outline=OTHER,
+            fill_color={"c": "tomato"},
+            tooltips={"c": "C"},
+            value={"d": 1},
+        )
+    assert updates["tooltips"] == {"c": "C"}
+    assert updates["value"] == {"d": 1}
+    assert updates["aes"]["c"]["base"]["fill_color"] == "tomato"
+
+
+def test_mode_selection_on_the_new_outline(send):
+    from shinymap.mode import Multiple
+
+    input_map("_up_outline_mode", OUTLINE, mode=Multiple(selected=["a"]))
+    with pytest.warns(UserWarning, match=r"Multiple\(selected=\) names a region .*'a'"):
+        updates = send("_up_outline_mode", outline=OTHER)
+    assert updates["value"] == {}
+
+
+def test_outline_needs_an_input_map(send):
+    with pytest.raises(ValueError, match="no input_map with this ID"):
+        send("_up_outline_none", outline=OTHER)
+
+
+def test_a_new_outline_stays_for_later_updates():
+    """In a session, fill_color= after outline= names the new regions."""
+    import concurrent.futures
+
+    from shiny import App, reactive, ui
+
+    testserver = pytest.importorskip("shiny.testserver")
+    sent = []
+    app_ui = ui.page_fluid(input_map("_up_session", OUTLINE, mode="multiple"))
+
+    def server(input, output, session):
+        send = session._send_message_sync
+
+        def keep(message):
+            if "shinymap-update" in message.get("custom", {}):
+                sent.append(message["custom"]["shinymap-update"])
+            else:
+                send(message)
+
+        session._send_message_sync = keep
+
+        @reactive.effect
+        @reactive.event(input.step)
+        def _():
+            if input.step() == 1:
+                update_map("_up_session", outline=OTHER)
+            else:
+                update_map("_up_session", fill_color={"c": "tomato"})
+
+    app = App(app_ui, server)
+    key = next(reversed(_registry._page["_up_session"]))
+
+    def run():
+        with testserver.TestServerSession(app) as ts:
+            ts.set_inputs(**{_registry.key_input_id("_up_session"): key, "step": 1})
+            ts.set_inputs(step=2)
+
+    try:
+        # shiny.testserver runs its own event loop: keep it off Playwright's thread
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(run).result()
+    finally:
+        _registry._page.pop("_up_session", None)
+    assert sent[0]["updates"]["region_order"] == ["c", "d"]
+    assert sent[1]["updates"]["aes"]["c"]["base"]["fill_color"] == "tomato"
