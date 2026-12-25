@@ -443,6 +443,13 @@ Shiny's `update_*()` pattern (like `ui.update_slider`). Only the arguments given
 An `output_map` changes by returning a new `Map` from its `@render_map` (redrawn in place
 since #245), so `update_map` is for input maps (#155).
 
+It changes what Shiny's `update_*()` changes, and nothing else: the label, the value and
+the choices. An `input_map`'s look is its label: `aes=`, `fill_color=` and `tooltips=` play
+the part of `label=`, `value=` the part of `selected=`, and the outline the part of
+`choices=` (not updatable yet, #298). The mode is the kind of input and is not updated,
+as `multiple=` is not in `ui.update_select()`. `tooltips=` on an `output_map` is the one
+exception, kept for compatibility.
+
 **Updates**:
 - `value=` sets the selection, in the form `input_map(value=)` takes (a count per
   region); `{}` clears it. An update without `value=` keeps the current selection.
