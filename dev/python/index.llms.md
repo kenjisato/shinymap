@@ -9,7 +9,7 @@ Main UI components for creating interactive maps
 | [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
-| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map from the server: its regions, its look, its selection. |
 | [input_radio_buttons](../python/input_radio_buttons.llms.md#shinymap.input_radio_buttons) | Visual radio buttons using map regions. |
 | [input_checkbox_group](../python/input_checkbox_group.llms.md#shinymap.input_checkbox_group) | Visual checkbox group using map regions. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |

@@ -884,6 +884,17 @@ app = App(app_ui, server)
 
 The outline given to `Map()` wins over one given to `output_map()`. The tooltips and the data follow the chosen map: pick them by the same input, or, as here, keep only the regions the map has. Each session keeps the map it chose. The full app is `examples/app_switch_outline.py`.
 
+An `input_map()` switches with `update_map()` from the server. Give the names and colors for the new regions in the same call:
+
+``` python
+@reactive.effect
+def _():
+    outline = OUTLINES[input.which()]
+    update_map("pick", outline=outline, tooltips=outline.metadata["names"]["en"])
+```
+
+The selection starts over, because it named the regions of the old map. Names that the new map does not have, for example in `input_map(aes=...)`, give a warning and are ignored. To try every map and look the app can switch among before a user does, call `outline.check(aes=..., tooltips=...)` for each pair in a test.
+
 ### Switching the mode
 
 The mode is the kind of input, as `ui.input_select()` and `ui.input_radio_buttons()` are different inputs in Shiny. To change it while the app runs, build the map in `@render.ui` and place it with `ui.output_ui()`, which holds UI that the server builds:
@@ -1851,7 +1862,7 @@ Main UI components for creating interactive maps
 | [input_map](../python/input_map.llms.md#shinymap.input_map) | A map whose regions the user clicks to choose, as a Shiny input. |
 | [output_map](../python/output_map.llms.md#shinymap.output_map) | The place in the UI where a `render_map` output is drawn. |
 | [render_map](../python/render_map.llms.md#shinymap.render_map) | Decorator for the server function that draws an `output_map`. |
-| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map’s selection from the server. |
+| [update_map](../python/update_map.llms.md#shinymap.update_map) | Change an input_map from the server: its regions, its look, its selection. |
 | [input_radio_buttons](../python/input_radio_buttons.llms.md#shinymap.input_radio_buttons) | Visual radio buttons using map regions. |
 | [input_checkbox_group](../python/input_checkbox_group.llms.md#shinymap.input_checkbox_group) | Visual checkbox group using map regions. |
 | [Map](../python/Map.llms.md#shinymap.Map) | Create map from Outline object. |
@@ -2196,22 +2207,52 @@ app = App(app_ui, server)
 # update_map
 
 ``` python
-update_map(id, *, aes=None, value=None, tooltips=None, session=None)
+update_map(
+    id,
+    *,
+    outline=None,
+    aes=None,
+    fill_color=None,
+    value=None,
+    tooltips=None,
+    session=None,
+)
 ```
 
-Change an input_map’s selection from the server.
+Change an input_map from the server: its regions, its look, its selection.
 
-`update_map(id, value=...)` sets the selection of an `input_map`, for example to clear it with a button. To change the colors of a map as data changes, use `output_map` with `@render_map`.
+An input_map’s outline and look, with its tooltips, say what each region is, as an input’s label and choices do. `update_map` changes them, as `ui.update_select(label=, choices=)` does, and sets or keeps the selection. To change an `output_map`, return a new `Map` from its `@render_map`.
+
+Each update that gives `outline`, `aes` or `fill_color` draws the map from its own `input_map(aes=...)` and wash with the update layered over them, as `Map(aes=...)` is over `output_map(aes=...)`. It replaces the look of the previous update: to keep a color, give it again. An update that gives none of them keeps the current look.
+
+A new `outline` stays until the next one, so a later `aes` or `fill_color` names the new regions. It also starts the map’s other labels and selection over:
+
+- Without `tooltips`, the map shows `input_map(tooltips=...)`.
+- Without `value`, the selection is the mode’s initial one; the user’s selection named the old regions.
+- The map takes the new outline’s viewBox and layers, and lays out its legend again.
+
+Names the map does not have give a warning and are ignored, so a user’s choice never stops the app. To try every outline and look an app can switch among, call `Outline.check` in a test.
+
+The update is sent once the session’s outputs are, so it reaches a map that `@render.ui` builds in the same cycle. Before any `input_map` with this ID exists, `outline`, `aes` and `fill_color` give a warning and are ignored.
 
 ## Parameters
 
 | Name | Type | Description | Default |
 |----|----|----|----|
 | id | str | The map element ID. | *required* |
-| aes | AesType | Not usable yet: it does not update the look (#155). | `None` |
-| value | CountMap | Selection state of an `input_map`, as in `input_map(value=)`; `{}` clears it. | `None` |
-| tooltips | TooltipMap | Region tooltips. On an `input_map`, an update without `value` keeps the current selection. | `None` |
+| outline | Outline \| None | New regions for the map. | `None` |
+| aes | AesType | The look, as in `input_map(aes=)`. | `None` |
+| fill_color | Mapping\[str, str\] \| None | A color per region ID, as in `Map(fill_color=)`; layered over `aes`. | `None` |
+| value | CountMap | Selection state of an `input_map`, as in `input_map(value=)`; `{}` clears it. Without it, the user’s selection stays, unless `outline` is given. | `None` |
+| tooltips | TooltipMap | Region tooltips. They replace the map’s tooltips. | `None` |
 | session | Session \| None | A Session instance. If not provided, it is inferred via get_current_session(). | `None` |
+
+## Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | `outline`, `aes` or `fill_color` is given for an `output_map`. |
+|  | TypeError | `aes` is not an aes object. |
 
 ## Examples
 
@@ -2223,8 +2264,15 @@ from shinymap import update_map
 def _():
     update_map("my_map", value={})  # clear the selection
 
-# Select two regions
-update_map("my_map", value={"region1": 1, "region2": 1})
+@reactive.effect
+def _():
+    # Repaint each region; the user's selection stays
+    update_map("my_map", fill_color=colors[input.tone()])
+
+@reactive.effect
+def _():
+    # Other regions: the selection starts over
+    update_map("my_map", outline=outlines[input.which()])
 ```
 
 <!-- python/input_radio_buttons.llms.md -->
@@ -2624,6 +2672,7 @@ SVG elements preserve aesthetic attributes (fill, stroke, etc.) but these are NO
 | Name | Description |
 |----|----|
 | [annotation_ids](#shinymap.Outline.annotation_ids) | Get region IDs in the annotation layer. |
+| [check](#shinymap.Outline.check) | Check that what names regions fits this outline; raise if it does not. |
 | [from_dict](#shinymap.Outline.from_dict) | Load outline from dict (supports v0.x strings and v1.x element dicts). |
 | [from_json](#shinymap.Outline.from_json) | Load outline from JSON file. |
 | [from_svg](#shinymap.Outline.from_svg) | Extract outline from SVG file (all element types). |
@@ -2673,6 +2722,59 @@ The annotation layer renders above hover/selection layers, ensuring text labels 
 ... })
 >>> geo.annotation_ids()
 ['_label']
+```
+
+### check
+
+``` python
+Outline.check(aes=None, fill_color=None, tooltips=None, value=None, mode=None)
+```
+
+Check that what names regions fits this outline; raise if it does not.
+
+`input_map()` checks these names when the app starts. An app that switches among outlines and looks with `update_map(outline=, aes=)` meets each pair only when a user picks it, and there a name that does not fit is ignored with a warning. Call `check` in a test, or when the app starts, to try every pair ahead.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| aes | Any | An aes, as `input_map(aes=)` takes; its `ByGroup` keys must be regions or groups of the outline. | `None` |
+| fill_color | Mapping\[str, Any\] \| None | A color per region ID. | `None` |
+| tooltips | Mapping\[str, Any\] \| None | A tooltip per region ID. | `None` |
+| value | Mapping\[str, Any\] \| None | A count per region ID, as `input_map(value=)` takes. | `None` |
+| mode | Any | A mode; its `selected` regions and the keys of its `aes` are checked. | `None` |
+
+#### Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | A name is not a region (or group) of the outline. The message lists every argument that does not fit. |
+
+#### Examples
+
+``` pycon
+>>> from shinymap import Outline, aes
+>>> a, b = "M 0 0 L 1 0 L 1 1 Z", "M 2 0 L 3 0 L 3 1 Z"
+>>> outlines = {
+...     "ab": Outline.from_dict({"a": a, "b": b}),
+...     "a": Outline.from_dict({"a": a}),
+... }
+>>> looks = {"plain": aes.Shape(fill_color="white"),
+...          "b gold": aes.ByGroup(b=aes.Shape(fill_color="gold"))}
+>>> outlines["ab"].check(aes=looks["b gold"])
+>>> outlines["a"].check(aes=looks["b gold"])
+Traceback (most recent call last):
+...
+ValueError: outline.check(): aes= names a region or group that is not in ...
+```
+
+In a test, try every pair:
+
+``` python
+@pytest.mark.parametrize("outline", outlines.values())
+@pytest.mark.parametrize("look", looks.values())
+def test_pair_fits(outline, look):
+    outline.check(aes=look)
 ```
 
 ### from_dict

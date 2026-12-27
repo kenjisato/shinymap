@@ -108,6 +108,17 @@ app = App(app_ui, server)
 
 The outline given to `Map()` wins over one given to `output_map()`. The tooltips and the data follow the chosen map: pick them by the same input, or, as here, keep only the regions the map has. Each session keeps the map it chose. The full app is `examples/app_switch_outline.py`.
 
+An `input_map()` switches with `update_map()` from the server. Give the names and colors for the new regions in the same call:
+
+``` python
+@reactive.effect
+def _():
+    outline = OUTLINES[input.which()]
+    update_map("pick", outline=outline, tooltips=outline.metadata["names"]["en"])
+```
+
+The selection starts over, because it named the regions of the old map. Names that the new map does not have, for example in `input_map(aes=...)`, give a warning and are ignored. To try every map and look the app can switch among before a user does, call `outline.check(aes=..., tooltips=...)` for each pair in a test.
+
 ### Switching the mode
 
 The mode is the kind of input, as `ui.input_select()` and `ui.input_radio_buttons()` are different inputs in Shiny. To change it while the app runs, build the map in `@render.ui` and place it with `ui.output_ui()`, which holds UI that the server builds:

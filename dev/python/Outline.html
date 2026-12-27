@@ -181,6 +181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
   <ul class="collapse">
   <li><a href="#shinymap.Outline.annotation_ids" id="toc-shinymap.Outline.annotation_ids" class="nav-link" data-scroll-target="#shinymap.Outline.annotation_ids">annotation_ids</a></li>
+  <li><a href="#shinymap.Outline.check" id="toc-shinymap.Outline.check" class="nav-link" data-scroll-target="#shinymap.Outline.check">check</a></li>
   <li><a href="#shinymap.Outline.from_dict" id="toc-shinymap.Outline.from_dict" class="nav-link" data-scroll-target="#shinymap.Outline.from_dict">from_dict</a></li>
   <li><a href="#shinymap.Outline.from_json" id="toc-shinymap.Outline.from_json" class="nav-link" data-scroll-target="#shinymap.Outline.from_json">from_json</a></li>
   <li><a href="#shinymap.Outline.from_svg" id="toc-shinymap.Outline.from_svg" class="nav-link" data-scroll-target="#shinymap.Outline.from_svg">from_svg</a></li>
@@ -279,90 +280,94 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Get region IDs in the annotation layer.</td>
 </tr>
 <tr class="even">
+<td><a href="#shinymap.Outline.check">check</a></td>
+<td>Check that what names regions fits this outline; raise if it does not.</td>
+</tr>
+<tr class="odd">
 <td><a href="#shinymap.Outline.from_dict">from_dict</a></td>
 <td>Load outline from dict (supports v0.x strings and v1.x element dicts).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.from_json">from_json</a></td>
 <td>Load outline from JSON file.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.from_svg">from_svg</a></td>
 <td>Extract outline from SVG file (all element types).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.groups">groups</a></td>
 <td>Get group membership from metadata.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.hidden_ids">hidden_ids</a></td>
 <td>Get region IDs in the hidden layer.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.layers_dict">layers_dict</a></td>
 <td>Get layers configuration dict for JavaScript props.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.main_regions">main_regions</a></td>
 <td>Get main regions (excluding overlay layer).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.merge_layers">merge_layers</a></td>
 <td>Merge provided layers with outline’s metadata.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.metadata_dict">metadata_dict</a></td>
 <td>Build outline metadata dict for JavaScript props.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.move_group">move_group</a></td>
 <td>Rename a region or merge multiple regions into a group (returns new Outline).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.move_layer">move_layer</a></td>
 <td>Move regions to the specified layer (returns new Outline object).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.overlay_ids">overlay_ids</a></td>
 <td>Get region IDs in the overlay layer.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.overlay_regions">overlay_regions</a></td>
 <td>Get overlay regions only.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.path_as_line">path_as_line</a></td>
 <td>Mark regions as lines described in path notation.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.region_types">region_types</a></td>
 <td>Get aesthetic element type for each region.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.relabel">relabel</a></td>
 <td>Rename or merge regions (returns new Outline object).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.set_overlays">set_overlays</a></td>
 <td>Set overlay region IDs in metadata (returns new Outline object).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.to_dict">to_dict</a></td>
 <td>Export to dict in shinymap JSON format.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.to_json">to_json</a></td>
 <td>Write outline to JSON file.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.underlay_ids">underlay_ids</a></td>
 <td>Get region IDs in the underlay layer.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#shinymap.Outline.update_metadata">update_metadata</a></td>
 <td>Update metadata (returns new Outline object).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#shinymap.Outline.viewbox">viewbox</a></td>
 <td>Get viewBox from metadata, or compute from outline coordinates.</td>
 </tr>
@@ -404,13 +409,116 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </code></pre>
 </section>
 </section>
-<section id="shinymap.Outline.from_dict" class="level3">
-<h3 class="anchored" data-anchor-id="shinymap.Outline.from_dict">from_dict</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Outline.from_dict(data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Load outline from dict (supports v0.x strings and v1.x element dicts).</p>
-<p>Automatically detects format and converts: - v0.x: String paths → kept as strings (backward compatible) - v1.x: Element dicts → deserialized to Element objects</p>
+<section id="shinymap.Outline.check" class="level3">
+<h3 class="anchored" data-anchor-id="shinymap.Outline.check">check</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Outline.check(aes<span class="op">=</span><span class="va">None</span>, fill_color<span class="op">=</span><span class="va">None</span>, tooltips<span class="op">=</span><span class="va">None</span>, value<span class="op">=</span><span class="va">None</span>, mode<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Check that what names regions fits this outline; raise if it does not.</p>
+<p><code>input_map()</code> checks these names when the app starts. An app that switches among outlines and looks with <code>update_map(outline=, aes=)</code> meets each pair only when a user picks it, and there a name that does not fit is ignored with a warning. Call <code>check</code> in a test, or when the app starts, to try every pair ahead.</p>
 <section id="parameters" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 18%">
+<col style="width: 66%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>aes</td>
+<td>Any</td>
+<td>An aes, as <code>input_map(aes=)</code> takes; its <code>ByGroup</code> keys must be regions or groups of the outline.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>fill_color</td>
+<td>Mapping[str, Any] | None</td>
+<td>A color per region ID.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>tooltips</td>
+<td>Mapping[str, Any] | None</td>
+<td>A tooltip per region ID.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>Mapping[str, Any] | None</td>
+<td>A count per region ID, as <code>input_map(value=)</code> takes.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>mode</td>
+<td>Any</td>
+<td>A mode; its <code>selected</code> regions and the keys of its <code>aes</code> are checked.</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 83%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>ValueError</td>
+<td>A name is not a region (or group) of the outline. The message lists every argument that does not fit.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples-2" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-2">Examples</h4>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap import Outline, aes
+&gt;&gt;&gt; a, b = "M 0 0 L 1 0 L 1 1 Z", "M 2 0 L 3 0 L 3 1 Z"
+&gt;&gt;&gt; outlines = {
+...     "ab": Outline.from_dict({"a": a, "b": b}),
+...     "a": Outline.from_dict({"a": a}),
+... }
+&gt;&gt;&gt; looks = {"plain": aes.Shape(fill_color="white"),
+...          "b gold": aes.ByGroup(b=aes.Shape(fill_color="gold"))}
+&gt;&gt;&gt; outlines["ab"].check(aes=looks["b gold"])
+&gt;&gt;&gt; outlines["a"].check(aes=looks["b gold"])
+Traceback (most recent call last):
+...
+ValueError: outline.check(): aes= names a region or group that is not in ...
+</code></pre>
+<p>In a test, try every pair:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"outline"</span>, outlines.values())</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"look"</span>, looks.values())</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_pair_fits(outline, look):</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    outline.check(aes<span class="op">=</span>look)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="shinymap.Outline.from_dict" class="level3">
+<h3 class="anchored" data-anchor-id="shinymap.Outline.from_dict">from_dict</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Outline.from_dict(data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Load outline from dict (supports v0.x strings and v1.x element dicts).</p>
+<p>Automatically detects format and converts: - v0.x: String paths → kept as strings (backward compatible) - v1.x: Element dicts → deserialized to Element objects</p>
+<section id="parameters-1" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-1">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 8%">
@@ -455,8 +563,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="raises" class="level4 doc-section doc-section-raises">
-<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h4>
+<section id="raises-1" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-1">Raises</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -474,8 +582,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="examples-2" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-2">Examples</h4>
+<section id="examples-3" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-3">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; # v0.x string format (backward compatible)
 &gt;&gt;&gt; outline = Outline.from_dict({"a": "M 0 0 L 10 0"})
 &gt;&gt;&gt; list(outline.regions.keys())
@@ -496,10 +604,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="shinymap.Outline.from_json" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.from_json">from_json</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Outline.from_json(json_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Outline.from_json(json_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Load outline from JSON file.</p>
-<section id="parameters-1" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-1">Parameters</h4>
+<section id="parameters-2" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-2">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 14%">
@@ -544,8 +652,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="examples-3" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-3">Examples</h4>
+<section id="examples-4" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-4">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_json("my_map.json")  # doctest: +SKIP
 &gt;&gt;&gt; geo.regions.keys()  # doctest: +SKIP
 dict_keys(['01', '02', ...])
@@ -554,12 +662,12 @@ dict_keys(['01', '02', ...])
 </section>
 <section id="shinymap.Outline.from_svg" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.from_svg">from_svg</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Outline.from_svg(svg_path, extract_viewbox<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>Outline.from_svg(svg_path, extract_viewbox<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Extract outline from SVG file (all element types).</p>
 <p>Extracts all supported SVG shape elements (path, circle, rect, polygon, ellipse, line, text) and generates auto-IDs for elements without IDs. This is v1.0 behavior - returns polymorphic Element objects instead of path strings.</p>
 <p>Preserves SVG aesthetics (fill, stroke, etc.) but these are NOT used by shinymap for rendering. See class docstring for details.</p>
-<section id="parameters-2" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-2">Parameters</h4>
+<section id="parameters-3" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-3">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 18%">
@@ -615,8 +723,8 @@ dict_keys(['01', '02', ...])
 </tbody>
 </table>
 </section>
-<section id="raises-1" class="level4 doc-section doc-section-raises">
-<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-1">Raises</h4>
+<section id="raises-2" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-2">Raises</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 9%">
@@ -644,8 +752,8 @@ dict_keys(['01', '02', ...])
 </tbody>
 </table>
 </section>
-<section id="examples-4" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-4">Examples</h4>
+<section id="examples-5" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-5">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; # Basic extraction (all element types)
 &gt;&gt;&gt; geo = Outline.from_svg("design.svg")  # doctest: +SKIP
 &gt;&gt;&gt; geo.regions.keys()  # doctest: +SKIP
@@ -661,7 +769,7 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </section>
 <section id="shinymap.Outline.groups" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.groups">groups</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Outline.groups()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Outline.groups()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get group membership from metadata.</p>
 <section id="returns-4" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-4">Returns</h4>
@@ -687,8 +795,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </tbody>
 </table>
 </section>
-<section id="examples-5" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-5">Examples</h4>
+<section id="examples-6" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-6">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region1": ["M 0 0"],
 ...     "region2": ["M 10 0"],
@@ -701,7 +809,7 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </section>
 <section id="shinymap.Outline.hidden_ids" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.hidden_ids">hidden_ids</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>Outline.hidden_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>Outline.hidden_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get region IDs in the hidden layer.</p>
 <section id="returns-5" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-5">Returns</h4>
@@ -722,8 +830,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </tbody>
 </table>
 </section>
-<section id="examples-6" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-6">Examples</h4>
+<section id="examples-7" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-7">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_temp": ["M 0 0 L 100 0"],
@@ -736,7 +844,7 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </section>
 <section id="shinymap.Outline.layers_dict" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.layers_dict">layers_dict</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>Outline.layers_dict()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>Outline.layers_dict()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get layers configuration dict for JavaScript props.</p>
 <p>Returns a dict with overlay, underlay, annotation, and hidden keys if any layer configuration is present in metadata. Returns None if no layer configuration exists.</p>
 <section id="returns-6" class="level4 doc-section doc-section-returns">
@@ -763,8 +871,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </tbody>
 </table>
 </section>
-<section id="examples-7" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-7">Examples</h4>
+<section id="examples-8" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-8">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -777,7 +885,7 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </section>
 <section id="shinymap.Outline.main_regions" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.main_regions">main_regions</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Outline.main_regions()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>Outline.main_regions()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get main regions (excluding overlay layer).</p>
 <section id="returns-7" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-7">Returns</h4>
@@ -808,8 +916,8 @@ dict_keys(['circle_1', 'rect_1', 'path_1', 'text_1'])
 </tbody>
 </table>
 </section>
-<section id="examples-8" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-8">Examples</h4>
+<section id="examples-9" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-9">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -824,12 +932,12 @@ Regions({
 </section>
 <section id="shinymap.Outline.merge_layers" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.merge_layers">merge_layers</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Outline.merge_layers(layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>Outline.merge_layers(layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Merge provided layers with outline’s metadata.</p>
 <p>Returns a new Outline with updated metadata containing the merged layers configuration. Explicit layers take priority over existing metadata.</p>
 <p>This method follows the immutable pattern - the original Outline is unchanged and a new Outline is returned.</p>
-<section id="parameters-3" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-3">Parameters</h4>
+<section id="parameters-4" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-4">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 5%">
@@ -874,8 +982,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-9" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-9">Examples</h4>
+<section id="examples-10" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-10">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; outline = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -892,11 +1000,11 @@ Regions({
 </section>
 <section id="shinymap.Outline.metadata_dict" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.metadata_dict">metadata_dict</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>Outline.metadata_dict(view_box<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>Outline.metadata_dict(view_box<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Build outline metadata dict for JavaScript props.</p>
 <p>Creates the outlineMetadata object sent to React components, containing viewBox and groups information.</p>
-<section id="parameters-4" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-4">Parameters</h4>
+<section id="parameters-5" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-5">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 7%">
@@ -946,8 +1054,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-10" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-10">Examples</h4>
+<section id="examples-11" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-11">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; outline = Outline.from_dict({
 ...     "region1": ["M 0 0 L 100 100"],
 ...     "_metadata": {"groups": {"coastal": ["region1"]}}
@@ -959,11 +1067,11 @@ Regions({
 </section>
 <section id="shinymap.Outline.move_group" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.move_group">move_group</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>Outline.move_group(group_id, <span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>Outline.move_group(group_id, <span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Rename a region or merge multiple regions into a group (returns new Outline).</p>
 <p>This is a fluent API for relabeling. It’s equivalent to calling <code>outline.relabel({group_id: list(region_ids)})</code>.</p>
-<section id="parameters-5" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-5">Parameters</h4>
+<section id="parameters-6" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-6">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 6%">
@@ -1014,8 +1122,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="raises-2" class="level4 doc-section doc-section-raises">
-<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-2">Raises</h4>
+<section id="raises-3" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-3">Raises</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1033,8 +1141,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-11" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-11">Examples</h4>
+<section id="examples-12" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-12">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "path_1": ["M 0 0 L 10 0"],
 ...     "path_2": ["M 20 0 L 30 0"],
@@ -1057,12 +1165,12 @@ True
 </section>
 <section id="shinymap.Outline.move_layer" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.move_layer">move_layer</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>Outline.move_layer(layer, <span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>Outline.move_layer(layer, <span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Move regions to the specified layer (returns new Outline object).</p>
 <p>This is a fluent API for assigning regions to layers. Each region can only be in one layer at a time - calling this method removes the region from any previous layer assignment.</p>
 <p>Use “main” to move regions back to the main (interactive) layer.</p>
-<section id="parameters-6" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-6">Parameters</h4>
+<section id="parameters-7" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-7">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 5%">
@@ -1113,8 +1221,8 @@ True
 </tbody>
 </table>
 </section>
-<section id="examples-12" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-12">Examples</h4>
+<section id="examples-13" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-13">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -1140,7 +1248,7 @@ True
 </section>
 <section id="shinymap.Outline.overlay_ids" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.overlay_ids">overlay_ids</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>Outline.overlay_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Outline.overlay_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get region IDs in the overlay layer.</p>
 <section id="returns-12" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-12">Returns</h4>
@@ -1161,8 +1269,8 @@ True
 </tbody>
 </table>
 </section>
-<section id="examples-13" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-13">Examples</h4>
+<section id="examples-14" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-14">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -1175,7 +1283,7 @@ True
 </section>
 <section id="shinymap.Outline.overlay_regions" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.overlay_regions">overlay_regions</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>Outline.overlay_regions()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>Outline.overlay_regions()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get overlay regions only.</p>
 <section id="returns-13" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-13">Returns</h4>
@@ -1206,8 +1314,8 @@ True
 </tbody>
 </table>
 </section>
-<section id="examples-14" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-14">Examples</h4>
+<section id="examples-15" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-15">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"],
@@ -1222,11 +1330,11 @@ Regions({
 </section>
 <section id="shinymap.Outline.path_as_line" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.path_as_line">path_as_line</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>Outline.path_as_line(<span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>Outline.path_as_line(<span class="op">*</span>region_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Mark regions as lines described in path notation.</p>
 <p>Some SVG paths represent lines (dividers, borders, grids) rather than filled shapes. This method stores the region IDs so that stroke-only aesthetics are automatically applied.</p>
-<section id="parameters-7" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-7">Parameters</h4>
+<section id="parameters-8" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-8">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 15%">
@@ -1276,8 +1384,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-15" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-15">Examples</h4>
+<section id="examples-16" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-16">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0 L 100 100"],
 ...     "_divider": ["M 50 0 L 50 100"]
@@ -1289,7 +1397,7 @@ Regions({
 </section>
 <section id="shinymap.Outline.region_types" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.region_types">region_types</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Outline.region_types()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>Outline.region_types()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get aesthetic element type for each region.</p>
 <p>Returns a mapping of region_id -&gt; element_type where element_type is one of “shape”, “line”, or “text” for aesthetic resolution purposes.</p>
 <p>Priority: 1. metadata[“lines_as_path”] - explicit line override for path elements 2. Element’s element_name: - “line” → “line” - “text” → “text” - All others → “shape”</p>
@@ -1317,8 +1425,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-16" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-16">Examples</h4>
+<section id="examples-17" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-17">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; # v1.x format with mixed elements
 &gt;&gt;&gt; from shinymap.svg import Circle, Line, Text, Path
 &gt;&gt;&gt; outline = Outline(regions={
@@ -1340,11 +1448,11 @@ Regions({
 </section>
 <section id="shinymap.Outline.relabel" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.relabel">relabel</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>Outline.relabel(mapping)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>Outline.relabel(mapping)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Rename or merge regions (returns new Outline object).</p>
 <p>This method applies relabeling transformations to create a new Outline object with renamed or merged regions. Original object is unchanged.</p>
-<section id="parameters-8" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-8">Parameters</h4>
+<section id="parameters-9" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-9">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 3%">
@@ -1389,8 +1497,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="raises-3" class="level4 doc-section doc-section-raises">
-<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-3">Raises</h4>
+<section id="raises-4" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-4">Raises</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1408,8 +1516,8 @@ Regions({
 </tbody>
 </table>
 </section>
-<section id="examples-17" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-17">Examples</h4>
+<section id="examples-18" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-18">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "path_1": ["M 0 0 L 10 0"],
 ...     "path_2": ["M 20 0 L 30 0"],
@@ -1427,10 +1535,10 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.set_overlays" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.set_overlays">set_overlays</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>Outline.set_overlays(overlay_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>Outline.set_overlays(overlay_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set overlay region IDs in metadata (returns new Outline object).</p>
-<section id="parameters-9" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-9">Parameters</h4>
+<section id="parameters-10" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-10">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -1475,8 +1583,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-18" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-18">Examples</h4>
+<section id="examples-19" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-19">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_border": ["M 0 0 L 100 0"]
@@ -1489,7 +1597,7 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.to_dict" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.to_dict">to_dict</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>Outline.to_dict()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>Outline.to_dict()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Export to dict in shinymap JSON format.</p>
 <p>Automatically serializes elements: - v0.x format: Strings are kept as-is - v1.x format: Element objects are serialized to dicts via to_dict()</p>
 <section id="returns-18" class="level4 doc-section doc-section-returns">
@@ -1516,8 +1624,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-19" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-19">Examples</h4>
+<section id="examples-20" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-20">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; # v0.x format (strings) - empty metadata is omitted
 &gt;&gt;&gt; outline = Outline.from_dict({"region": ["M 0 0"]})
 &gt;&gt;&gt; outline.to_dict()
@@ -1533,10 +1641,10 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.to_json" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.to_json">to_json</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>Outline.to_json(output_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>Outline.to_json(output_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Write outline to JSON file.</p>
-<section id="parameters-10" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-10">Parameters</h4>
+<section id="parameters-11" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-11">Parameters</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1556,8 +1664,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-20" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-20">Examples</h4>
+<section id="examples-21" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-21">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_svg("map.svg")  # doctest: +SKIP
 &gt;&gt;&gt; geo.to_json("output.json")  # doctest: +SKIP
 </code></pre>
@@ -1565,7 +1673,7 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.underlay_ids" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.underlay_ids">underlay_ids</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>Outline.underlay_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>Outline.underlay_ids()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get region IDs in the underlay layer.</p>
 <section id="returns-19" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-19">Returns</h4>
@@ -1586,8 +1694,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-21" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-21">Examples</h4>
+<section id="examples-22" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-22">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({
 ...     "region": ["M 0 0"],
 ...     "_bg": ["M 0 0 L 100 0 L 100 100 L 0 100 Z"],
@@ -1600,11 +1708,11 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.update_metadata" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.update_metadata">update_metadata</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>Outline.update_metadata(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>Outline.update_metadata(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Update metadata (returns new Outline object).</p>
 <p>Merges provided metadata with existing metadata. Existing keys are overwritten by new values.</p>
-<section id="parameters-11" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-11">Parameters</h4>
+<section id="parameters-12" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-12">Parameters</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1643,8 +1751,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-22" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-22">Examples</h4>
+<section id="examples-23" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-23">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({"region": ["M 0 0"]})
 &gt;&gt;&gt; geo2 = geo.update_metadata({
 ...     "source": "Natural Earth",
@@ -1657,11 +1765,11 @@ dict_keys(['region_a', '_border'])
 </section>
 <section id="shinymap.Outline.viewbox" class="level3">
 <h3 class="anchored" data-anchor-id="shinymap.Outline.viewbox">viewbox</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>Outline.viewbox(padding<span class="op">=</span><span class="fl">0.02</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>Outline.viewbox(padding<span class="op">=</span><span class="fl">0.02</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get viewBox from metadata, or compute from outline coordinates.</p>
 <p>Works with both v0.x (string paths) and v1.x (Element objects).</p>
-<section id="parameters-12" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-12">Parameters</h4>
+<section id="parameters-13" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-13">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
@@ -1711,8 +1819,8 @@ dict_keys(['region_a', '_border'])
 </tbody>
 </table>
 </section>
-<section id="examples-23" class="level4 doc-section doc-section-examples">
-<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-23">Examples</h4>
+<section id="examples-24" class="level4 doc-section doc-section-examples">
+<h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-24">Examples</h4>
 <pre class="pycon"><code>&gt;&gt;&gt; geo = Outline.from_dict({"a": ["M 0 0 L 100 100"]})
 &gt;&gt;&gt; geo.viewbox()  # Returns with 2% padding
 (-2.0, -2.0, 104.0, 104.0)
