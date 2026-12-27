@@ -36,8 +36,32 @@ class StillLife:
     - Inspect resolved aesthetics for any region
     - Export a static SVG with specific hover/selection states
 
-    StillLife requires a `MapBuilder` created via `WashResult.build()`, which
-    populates the private `_outline` and `_resolved_aes` fields.
+    It takes what ``@render_map`` returns, ``Map(...)``, to draw the map as the
+    browser shows it, or a builder from a wash's ``build()``, such as
+    ``default_wash.build()``.
+
+    Args:
+        builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
+        value: Override value dict. If None, uses builder's value.
+        hovered: Region ID to show as hovered.
+        map_id: ID of an ``output_map()``. The picture then uses that
+            output's outline, mode, wash and ``aes``, with the map layered over
+            them exactly as ``@render_map`` does, so ``Map()`` needs no outline.
+            In a session it uses the ``output_map()`` that this session shows,
+            as ``@render_map`` does; outside a session, the latest one created.
+        wash: Wash to draw a ``Map(...)`` with, when there is no
+            ``output_map()`` to follow. Default: ``shinymap.default_wash``.
+        map: What an ``output_map()`` call returned, such as ``out`` in
+            ``with output_map(...) as out:``. The picture then uses the
+            settings of that call, as ``map_id`` does, without looking the ID up.
+
+    Raises:
+        TypeError: If ``map`` is not what ``output_map()`` returns (for
+            example the ``@render_map`` function).
+        ValueError: If more than one of ``map``, ``map_id`` and ``wash`` is
+            given, if ``map_id`` names no ``output_map()``, if there is no
+            outline, or if a builder from a wash's ``build()`` is combined with
+            any of them.
 
     Examples:
         >>> from shinymap import Wash, StillLife, aes, Outline
@@ -52,6 +76,50 @@ class StillLife:
         'royalblue'
         >>> pic.aes("b")["fill_color"]  # Not selected (value=0)
         'gainsboro'
+
+        Pass ``Map(...)`` to draw it with the default wash, or follow an
+        ``output_map()`` with ``map_id=``:
+
+        >>> from shinymap import Map, output_map
+        >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+        >>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
+        >>> pic.aes("a")["fill_color"]
+        'red'
+        >>> _ = output_map("result", outline)
+        >>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
+        >>> pic.aes("a")["fill_color"]
+        'lime'
+
+        In a Shiny Express app, keep the ``output_map()`` with ``as out`` and
+        draw the same picture next to the map:
+
+        ```python
+        from shiny import ui
+        from shiny.express import input, render
+
+        from shinymap import Map, StillLife, input_map, output_map, render_map
+        from shinymap.outline import load_sample
+
+        JAPAN = load_sample("japan")
+
+        input_map("pick", JAPAN, mode="multiple")
+
+
+        def picture():
+            return Map(fill_color={p: "orange" for p in input.pick()})
+
+
+        with output_map("result", JAPAN) as out:
+
+            @render_map
+            def result():
+                return picture()
+
+
+        @render.ui
+        def still():
+            return ui.HTML(StillLife(picture(), map=out).to_svg(fit=True))
+        ```
     """
 
     def __init__(
@@ -64,79 +132,7 @@ class StillLife:
         wash: WashResult | None = None,
         map: OutputMapTags | None = None,
     ):
-        """Create a still life from a map.
-
-        Pass what ``@render_map`` returns, ``Map(...)``, to draw the map as the
-        browser shows it, or a builder from ``Wash.build()``.
-
-        Args:
-            builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
-            value: Override value dict. If None, uses builder's value.
-            hovered: Region ID to show as hovered.
-            map_id: ID of an ``output_map()``. The picture then uses that
-                output's outline, mode, wash and ``aes``, with the map layered over
-                them exactly as ``@render_map`` does, so ``Map()`` needs no outline.
-                Like ``@render_map``, it looks the ID up in a process-wide registry.
-            wash: Wash to draw a ``Map(...)`` with, when there is no
-                ``output_map()`` to follow. Default: ``shinymap.default_wash``.
-            map: What an ``output_map()`` call returned, such as ``out`` in
-                ``with output_map(...) as out:``. The picture then uses the
-                settings of that call, as ``map_id`` does, but without the
-                registry: in Shiny Express each session reads its own run.
-
-        Raises:
-            TypeError: If ``map`` is not what ``output_map()`` returns (for
-                example the ``@render_map`` function).
-            ValueError: If more than one of ``map``, ``map_id`` and ``wash``
-                is given, if
-                ``map_id`` names no ``output_map()``, if there is no outline,
-                or if a ``Wash.build()`` builder is combined with any of them.
-
-        Examples:
-            ```pycon
-            >>> from shinymap import Map, Outline, StillLife, output_map
-            >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
-            >>> pic = StillLife(Map(outline, fill_color={"a": "red"}))
-            >>> pic.aes("a")["fill_color"]
-            'red'
-            >>> _ = output_map("result", outline)
-            >>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
-            >>> pic.aes("a")["fill_color"]
-            'lime'
-
-            ```
-
-            In a Shiny Express app, keep the ``output_map()`` with ``as out``
-            and draw the same picture next to the map:
-
-            ```python
-            from shiny import ui
-            from shiny.express import input, render
-
-            from shinymap import Map, StillLife, input_map, output_map, render_map
-            from shinymap.outline import load_sample
-
-            JAPAN = load_sample("japan")
-
-            input_map("pick", JAPAN, mode="multiple")
-
-
-            def picture():
-                return Map(fill_color={p: "orange" for p in input.pick()})
-
-
-            with output_map("result", JAPAN) as out:
-
-                @render_map
-                def result():
-                    return picture()
-
-
-            @render.ui
-            def still():
-                return ui.HTML(StillLife(picture(), map=out).to_svg(fit=True))
-            ```
-        """
+        """Create a still life from a map; the arguments are described above."""
         if map is not None:
             from .uicore._output_map import OutputMapTags
 
@@ -156,6 +152,7 @@ class StillLife:
                 "the output already has its wash."
             )
 
+        static: Mapping[str, Any] = {}
         if builder._resolved_aes is not None:
             if map is not None or map_id is not None or wash is not None:
                 raise ValueError(
@@ -169,21 +166,20 @@ class StillLife:
         else:
             from .uicore._render_map import _resolve_map_aes, _resolve_map_geometry
 
-            static: Mapping[str, Any]
             if map is not None:
                 static = map._settings
             elif map_id is not None:
                 from shiny.module import resolve_id
 
-                from .uicore._registry import _static_map_params
+                from .uicore._registry import settings_for
 
-                key = resolve_id(map_id)
-                if key not in _static_map_params:
+                found = settings_for(resolve_id(map_id))
+                if found is None:
                     raise ValueError(
                         f"No output_map({map_id!r}) found. Call output_map() first, "
                         "or pass wash= to draw the map on its own."
                     )
-                static = _static_map_params[key]
+                static = found
             elif wash is not None:
                 static = {"wash_config": wash.config}
             else:
@@ -195,11 +191,35 @@ class StillLife:
                     "StillLife needs an outline: pass it to Map(outline, ...), "
                     "or pass map_id= of an output_map() that has one."
                 )
+            from .uicore._util import _check_map_names
+
+            _check_map_names(
+                builder,
+                static,
+                outline,
+                map_id=map._id if map is not None else map_id,
+                drawn_by="StillLife",
+            )
             resolved_aes = _resolve_map_aes(builder._aes, static, outline)
             mode = static.get("mode")
 
         if outline is None:
             raise ValueError("MapBuilder lacks _outline.")
+        if value is not None:
+            from .uicore._util import _name_checks, _warn_unknown_names
+
+            _warn_unknown_names(outline, "StillLife", _name_checks(value=value))
+
+        # The legend's regions come after the names were checked (#169)
+        from .uicore._render_map import _resolve_map_legend
+
+        legend = _resolve_map_legend(builder, static)
+        if legend is not None:
+            from ._legend import apply_legend
+
+            outline, view_box, resolved_aes = apply_legend(
+                legend, outline, view_box, resolved_aes, mode=mode, scale=builder._legend_scale()
+            )
 
         self._outline: Outline = outline
         self._view_box: Any = view_box
@@ -207,6 +227,10 @@ class StillLife:
         self._value: Mapping[str, int] = value if value is not None else (builder._value or {})
         self._hovered: str | None = hovered
         self._mode: Any = mode
+        # As in the JS components, these layers draw the base look only
+        self._non_interactive = (
+            set(outline.underlay_ids()) | set(outline.overlay_ids()) | set(outline.annotation_ids())
+        )
 
     def _region_group(self, region_id: str) -> str | None:
         for group_name, region_ids in self._outline.groups().items():
@@ -214,16 +238,14 @@ class StillLife:
                 return group_name
         return None
 
-    def _uses_indexed(self) -> bool:
-        """Whether the mode carries indexed aesthetics (JS then skips selection)."""
-        return isinstance(getattr(self._mode, "aes", None), (IndexedAesthetic, ByGroup))
-
     def _indexed_for(self, region_id: str) -> IndexedAesthetic | None:
         """The indexed aesthetic that applies to a region, as in the JS components.
 
         ``mode.aes`` is either one ``aes.Indexed`` for every region, or an
         ``aes.ByGroup`` of them keyed by region ID or group name.
         """
+        if region_id in self._non_interactive:
+            return None
         mode_aes = getattr(self._mode, "aes", None)
         if isinstance(mode_aes, IndexedAesthetic):
             return mode_aes
@@ -386,28 +408,31 @@ class StillLife:
 
     def _resolve(self, region: str, value: int, hovered: bool) -> dict[str, Any]:
         """Resolved look of a region with the given value and hover state."""
+        return self._aesthetic_to_dict(self._resolve_look(region, value, hovered))
+
+    def _resolve_look(self, region: str, value: int, hovered: bool) -> BaseAesthetic:
+        """``_resolve`` as an aesthetic (the legend draws a square with it, #124)."""
         # Look up ByState for region
         by_state = self._lookup_by_state(region)
 
         # Build config
         config = self._build_aesthetic_config(by_state)
 
-        if self._uses_indexed():
-            # Indexed modes show state through the base look and draw no select
-            # layer, for every region: base -> indexed values (if any) -> hover,
-            # as in the JS components
+        indexed = self._indexed_for(region)
+        if indexed is not None:
+            # A region an indexed aesthetic applies to shows its state through the
+            # base look and draws no select layer: base -> indexed values -> hover,
+            # as in the JS components. Other regions show selection as usual (#162).
             base_state = RegionState(region_id=region, value=0, is_hovered=False)
             base: BaseAesthetic = resolve_region(base_state, config)
-            indexed = self._indexed_for(region)
-            if indexed is not None:
-                base = self._apply_indexed(base, indexed, value)
+            base = self._apply_indexed(base, indexed, value)
             if not hovered:
-                return self._aesthetic_to_dict(base)
+                return base
             hover_config = AestheticConfig(
                 aes_base=base, aes_select=None, aes_hover=config.aes_hover
             )
             hover_state = RegionState(region_id=region, value=0, is_hovered=True)
-            return self._aesthetic_to_dict(resolve_region(hover_state, hover_config))
+            return resolve_region(hover_state, hover_config)
 
         # Build state
         state = RegionState(
@@ -420,8 +445,7 @@ class StillLife:
         #       This means Line/Text elements get fill_color/fill_opacity which don't apply.
         #       Consider adding element type awareness to return LineAesthetic/TextAesthetic.
         #       See: https://github.com/kenjisato/shinymap/issues/3
-        resolved = resolve_region(state, config)
-        return self._aesthetic_to_dict(resolved)
+        return resolve_region(state, config)
 
     def _aesthetic_to_dict(self, aes: BaseAesthetic) -> dict[str, Any]:
         """Convert a resolved aesthetic to a dict.
@@ -552,9 +576,9 @@ class StillLife:
         def render(region_id: str, is_hovered: bool = False, overlay: bool = False) -> None:
             # Layers below the selection overlay draw a selected region's base look;
             # its select look is drawn once, by the selection overlay, over that base
-            # (as the JS components do). Indexed modes show the value in the base look.
+            # (as the JS components do). Indexed regions show the value in the base look.
             value = self._value.get(region_id, 0)
-            if not overlay and not self._uses_indexed():
+            if not overlay and self._indexed_for(region_id) is None:
                 value = 0
             aes_dict = self._resolve(region_id, value, is_hovered)
             if region_types.get(region_id) == "line":
@@ -579,13 +603,13 @@ class StillLife:
             if region_id in overlays:
                 render(region_id)
 
-        # Selection overlay: only regions that have a select look, as in the JS
-        # components (lines have none by default)
+        # Selection overlay: only regions that have a select look and no indexed
+        # aesthetic, as in the JS components (lines have no select look by default)
         for region_id in self._outline.regions:
             if (
                 region_id not in hidden | underlays | overlays | annotations
                 and self._value.get(region_id, 0) > 0
-                and not self._uses_indexed()
+                and self._indexed_for(region_id) is None
                 and isinstance(self._lookup_by_state(region_id).select, BaseAesthetic)
             ):
                 render(region_id, overlay=True)

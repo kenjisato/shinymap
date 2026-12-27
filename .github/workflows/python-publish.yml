@@ -8,9 +8,16 @@ on:
   # `push` workflows, so it dispatches this workflow on the tag instead.
   workflow_dispatch:
 
+# shinymap and shinymapjp are released together, on shinymap's version tag.
+# Each package is uploaded in its own job, so a failed upload of one does not
+# stop the other. shinymapjp's version changes less often than shinymap's:
+# when it is already on PyPI, its upload is skipped.
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [shinymap, shinymapjp]
     steps:
       - uses: actions/checkout@v4
 
@@ -25,21 +32,25 @@ jobs:
       # Run from the repo root: it is a uv workspace, so `uv build` writes to
       # the workspace's dist/ wherever it is invoked.
       - name: Build package
-        run: uv build --package shinymap
+        run: uv build --package ${{ matrix.package }}
 
       - name: Upload dist artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: python-dist
+          name: dist-${{ matrix.package }}
           path: dist/
           if-no-files-found: error
 
   publish-pypi:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [shinymap, shinymapjp]
     environment:
       name: pypi
-      url: https://pypi.org/p/shinymap
+      url: https://pypi.org/p/${{ matrix.package }}
     permissions:
       id-token: write  # Required for trusted publishing
 
@@ -47,8 +58,10 @@ jobs:
       - name: Download dist artifacts
         uses: actions/download-artifact@v4
         with:
-          name: python-dist
+          name: dist-${{ matrix.package }}
           path: dist/
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: ${{ matrix.package == 'shinymapjp' }}

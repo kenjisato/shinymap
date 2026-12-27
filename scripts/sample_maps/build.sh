@@ -56,7 +56,7 @@ mapshaper "$W" -filter 'ADM0_A3 != "ATA"' -filter-fields ADM0_A3,NAME \
   -o "$WORK/world_names.csv" force
 
 # US states: albersusa moves Alaska and Hawaii into insets. Nudge them so that their frames clear
-# the bounding boxes of Arizona and Texas (the frame check in finish.py fails otherwise).
+# the bounding boxes of Arizona and Texas (the frame check in us_states.py fails otherwise).
 mapshaper "$U" -filter 'adm0_a3=="USA"' -filter-fields postal,name \
   -o "$WORK/us_subset.shp" force
 mapshaper "$WORK/us_subset.shp" \
@@ -67,13 +67,23 @@ mapshaper "$WORK/us_subset.shp" \
   -o "$WORK/us_states.svg" id-field=postal width=800 force
 mapshaper "$WORK/us_subset.shp" -o "$WORK/us_states_names.csv" force
 
-# Japan: drop the far islands, project, move Okinawa ("47") to the Pacific side, south of Kii and Kanto.
+# Japan: drop the far islands, project, move Okinawa ("47") to the Pacific side, at the lower right:
+# the shift puts the right edge of its inset frame (japan.py) on the right edge of Hokkaido's box.
+# Natural Earth codes some islands with the wrong prefecture (checked part by part against N03,
+# #251); fix them by part centroid (degrees) before projecting:
+# - the Amami Islands (east of 128.3 E, north of 27 N; Iotorishima and Iheya stay "47") are
+#   Kagoshima's. They stay in the inset with Okinawa as part "46:amami", which japan.py joins to "46";
+# - Nagashima and Shishijima (Kumamoto parts south of 32.3 N) are Kagoshima's.
 mapshaper "$J" -filter 'adm0_a3=="JPN"' -each 'code=iso_3166_2.slice(3)' \
   -filter-fields code,name,name_ja \
   -clip bbox=122,24,146,46 \
   -simplify 20% keep-shapes -clean \
+  -explode \
+  -each 'if (code=="47" && this.centroidX > 128.3 && this.centroidY > 27) code="46:amami"' \
+  -each 'if (code=="43" && this.centroidY < 32.3) code="46"' \
+  -dissolve code \
   -proj +proj=tmerc +lon_0=137 \
-  -affine where='code=="47"' shift=1100000,420000 \
+  -affine where='code=="47" || code=="46:amami"' shift=1383370,420000 \
   -rename-layers japan \
   -o "$WORK/japan.svg" id-field=code width=800 force
 mapshaper "$J" -filter 'adm0_a3=="JPN"' -each 'code=iso_3166_2.slice(3)' \

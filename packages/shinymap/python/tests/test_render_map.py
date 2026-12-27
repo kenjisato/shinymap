@@ -5,7 +5,7 @@ from shiny.pytest import create_app_fixture
 
 from shinymap import output_map
 from shinymap.outline import Outline
-from shinymap.uicore._registry import _static_map_params
+from shinymap.uicore._registry import _pop_page_settings
 
 # Create fixture for the bug reproduction app
 app_render_map_bug = create_app_fixture("apps/app_render_map_bug.py")
@@ -48,7 +48,7 @@ class TestRenderMapModeDefault:
 
         test_id = "_test_no_outline_mode"
         output_map(test_id, mode=Display(clickable=True))
-        params = _static_map_params.pop(test_id, {})
+        params = _pop_page_settings(test_id)
 
         assert params["mode"].clickable is True
         assert params["click_input_id"] == f"{test_id}_click"
@@ -62,7 +62,7 @@ class TestRenderMapModeDefault:
         outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
         test_id = "_test_no_outline_payload"
         output_map(test_id, mode=Display(clickable=True))
-        static = _static_map_params.pop(test_id)
+        static = _pop_page_settings(test_id)
         payload = _build_payload(Map(outline), static)
 
         assert "regions" in payload
@@ -84,7 +84,7 @@ class TestMapAesForms:
         if with_output_map:
             test_id = "_test_map_aes_forms"
             output_map(test_id, outline)
-            static = _static_map_params.pop(test_id)
+            static = _pop_page_settings(test_id)
         return _build_payload(Map(outline, aes=map_aes), static)
 
     @pytest.mark.unit
@@ -113,7 +113,7 @@ class TestMapAesForms:
         outline = Outline.from_dict(self.OUTLINE_DICT)
         test_id = "_test_map_aes_keeps_regions"
         output_map(test_id, outline, aes=aes.ByGroup(a=aes.Shape(fill_color="#123456")))
-        static = _static_map_params.pop(test_id)
+        static = _pop_page_settings(test_id)
 
         payload = _build_payload(Map(aes=aes.Shape(fill_color="#abcdef")), static)
 
@@ -180,7 +180,7 @@ class TestMapAesLayering:
         else:
             output_map_fn(test_id)
             builder = Map(outline, aes=map_aes)
-        static = _static_map_params.pop(test_id, {})
+        static = _pop_page_settings(test_id)
         return _build_payload(builder, static)["aes"]
 
     @pytest.mark.unit
@@ -378,7 +378,7 @@ class TestMapFillColor:
         if with_output_map:
             test_id = "_test_map_fill_color"
             output_map(test_id, Outline.from_dict(self.OUTLINE_DICT), **om_kwargs)
-            static = _static_map_params.pop(test_id)
+            static = _pop_page_settings(test_id)
         return _build_payload(builder, static)["aes"]
 
     @pytest.mark.unit
@@ -423,7 +423,7 @@ class TestRenderMapWashWithoutOutline:
 
         wc = Wash(shape=aes.Shape(fill_color="#123456"))
         wc.output_map("_test_wash_no_outline")
-        static = _static_map_params.pop("_test_wash_no_outline")
+        static = _pop_page_settings("_test_wash_no_outline")
         outline = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z"})
         payload = _build_payload(Map(outline), static)
         assert payload["aes"]["__shape"]["base"]["fill_color"] == "#123456"
@@ -445,7 +445,7 @@ class TestRenderMapGeometry:
         from shinymap.uicore._render_map import _build_payload
 
         output_map("_test_geometry", **om_kwargs)
-        return _build_payload(builder, _static_map_params.pop("_test_geometry"))
+        return _build_payload(builder, _pop_page_settings("_test_geometry"))
 
     @pytest.mark.unit
     def test_map_outline_keeps_overlay_regions(self):
@@ -493,35 +493,14 @@ class TestRenderMapRenderer:
     @pytest.mark.unit
     def test_call_forms_give_a_renderer(self):
         from shinymap import Map, Wash, render_map
-        from shinymap.uicore._render_map import RenderMap
+        from shinymap.uicore._render_map import _MapRenderer
 
         def counts():
             return Map()
 
-        assert isinstance(render_map(counts), RenderMap)
-        assert isinstance(render_map()(counts), RenderMap)
-        assert isinstance(Wash().render_map(counts), RenderMap)
-
-    @pytest.mark.unit
-    def test_settings_come_from_block_then_registry_then_wash(self):
-        from shinymap import Map, Wash, render_map
-        from shinymap.mode import Display
-
-        def _settings_test_map():
-            return Map()
-
-        wc = Wash()
-        r = wc.render_map(_settings_test_map)
-        assert dict(r._settings()) == {"wash_config": wc.config}
-
-        output_map("_settings_test_map", mode=Display(clickable=True))
-        try:
-            assert r._settings()["mode"].clickable is True
-            r._block_settings = {"mode": Display()}
-            assert r._settings()["mode"].clickable is False
-        finally:
-            _static_map_params.pop("_settings_test_map", None)
-        assert render_map(_settings_test_map)._block_settings is None
+        assert isinstance(render_map(counts), _MapRenderer)
+        assert isinstance(render_map()(counts), _MapRenderer)
+        assert isinstance(Wash().render_map(counts), _MapRenderer)
 
     @pytest.mark.unit
     def test_auto_output_ui_is_output_map_of_its_wash(self):
@@ -533,6 +512,17 @@ class TestRenderMapRenderer:
         try:
             html = str(render_map(_auto_ui_map).auto_output_ui(height="480px"))
         finally:
-            _static_map_params.pop("_auto_ui_map", None)
+            _pop_page_settings("_auto_ui_map")
         assert 'id="shinymap-container-_auto_ui_map"' in html
         assert "height:480px" in html.replace(" ", "")
+
+
+def test_render_map_refuses_anything_but_a_map():
+    """@render_map takes a Map only; other UI goes through @render.ui (#245)."""
+    from htmltools import div
+
+    from shinymap import render_map
+
+    with pytest.raises(TypeError, match=r"must return a Map, got Tag.*@render\.ui"):
+        # transform() raises before its first await: no event loop needed
+        render_map().transform(div("not a map")).send(None)

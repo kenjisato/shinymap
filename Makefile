@@ -1,4 +1,4 @@
-.PHONY: help sample-maps build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
+.PHONY: help sample-maps municipalities build build-js build-bundle build-shiny clean test test-doctest lint format lint-python format-python check-python install docs docs-python docs-typescript docs-preview
 
 # Default target
 help:
@@ -12,6 +12,7 @@ help:
 	@echo "  make test         - Run tests"
 	@echo "  make install      - Install dependencies"
 	@echo "  make sample-maps    - Rebuild the bundled sample maps (maintainers; needs network and npx)"
+	@echo "  make municipalities - Rebuild shinymapjp's municipality maps from N03 (maintainers; needs network and npx)"
 	@echo ""
 	@echo "Code Quality Commands"
 	@echo ""
@@ -65,10 +66,12 @@ test-doctest:
 	uv run pytest --doctest-modules packages/shinymap/python/src/shinymap \
 		--ignore=packages/shinymap/python/src/shinymap/geometry \
 		--ignore=packages/shinymap/python/src/shinymap/outline/converter
+	uv run pytest --doctest-modules packages/shinymapjp/python/src/shinymapjp
 
 test:
 	@echo "Running Python tests..."
 	uv run pytest packages/shinymap/python/tests/ -v
+	uv run pytest packages/shinymapjp/python/tests/ -v
 	$(MAKE) test-doctest
 	@echo "✓ Tests complete"
 
@@ -87,26 +90,28 @@ format:
 # Lint Python (ruff + mypy, matches CI)
 lint-python:
 	@echo "Linting Python..."
-	uv run ruff check packages/shinymap/python
+	uv run ruff check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ Python linting complete"
 
 # Format Python
 format-python:
 	@echo "Formatting Python..."
-	uv run ruff format packages/shinymap/python
+	uv run ruff format packages/shinymap/python packages/shinymapjp/python
 	uv run ruff format --config packages/shinymap/python/pyproject.toml scripts
 	@echo "✓ Python formatting complete"
 
 # Full Python check (lint + format check + type check)
 check-python:
 	@echo "Running full Python checks..."
-	uv run ruff check packages/shinymap/python
+	uv run ruff check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff check --config packages/shinymap/python/pyproject.toml scripts
-	uv run ruff format --check packages/shinymap/python
+	uv run ruff format --check packages/shinymap/python packages/shinymapjp/python
 	uv run ruff format --check --config packages/shinymap/python/pyproject.toml scripts
 	uv run mypy packages/shinymap/python/src
+	uv run mypy --config-file packages/shinymapjp/python/pyproject.toml packages/shinymapjp/python/src
 	@echo "✓ All Python checks passed"
 
 # Rebuild the bundled sample maps from Natural Earth (maintainer only)
@@ -114,6 +119,12 @@ sample-maps:
 	@echo "Building sample maps..."
 	scripts/sample_maps/build.sh
 	@echo "✓ Sample maps built"
+
+# Rebuild shinymapjp's municipality maps from N03 2026 (maintainer only)
+municipalities:
+	@echo "Building municipality maps..."
+	scripts/municipalities/build.sh
+	@echo "✓ Municipality maps built"
 
 # Install dependencies
 install:

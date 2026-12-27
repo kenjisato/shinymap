@@ -1,0 +1,10 @@
+# Dev profile: the build of the dev branch, deployed under /dev/
+# (.github/workflows/docs.yml sets QUARTO_PROFILE=dev). noindex keeps this
+# near-duplicate copy out of search results, which then show the release docs.
+website:
+  site-url: https://kenjisato.github.io/shinymap/dev/
+
+format:
+  html:
+    include-in-header:
+      text: '<meta name="robots" content="noindex">'

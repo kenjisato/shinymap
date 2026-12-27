@@ -31,7 +31,7 @@ ui_tab_infer = ui.nav_panel(
         ui.TagList(
             ui.output_ui("original_status"),
             ui.help_text("Generated Python Code"),
-            ui.output_text_verbatim("inferred_code", placeholder=True),
+            ui.output_code("inferred_code"),
         ),
     ),
 )
@@ -83,7 +83,7 @@ def server_tab_infer(input, globals):
                 class_="alert alert-info",
             )
 
-    @render.text
+    @render.code
     def inferred_code():
         """Generate Python code from current state."""
         original_info = get_original_outline()

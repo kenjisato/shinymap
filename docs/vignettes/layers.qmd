@@ -48,9 +48,7 @@ outline = (
 )
 ```
 
-`layers=` on `input_map()` / `output_map()` does the same for one map:
-`layers={"overlay": ["_river"]}`. The keys are singular: `underlay`, `overlay`,
-`annotation`, `hidden`.
+The layer names are `underlay`, `overlay`, `annotation` and `hidden`.
 
 ## Lines need `path_as_line`
 

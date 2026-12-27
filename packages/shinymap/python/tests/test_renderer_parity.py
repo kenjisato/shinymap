@@ -14,6 +14,7 @@ app_renderer_parity = create_app_fixture("apps/app_renderer_parity.py")
 SCENARIOS = {
     "sel": ["a", "b", "c"],
     "idx": ["a", "b", "c"],
+    "gidx": ["a", "b", "c"],
     "fill": ["a", "b", "c"],
     "lay": ["a", "b", "road"],
     "num": ["09", "10", "2"],
@@ -23,6 +24,7 @@ SCENARIOS = {
     "nss": ["a", "b", "c"],
     "snk": ["new_york", "rhode_island"],
     "off": ["a", "b", "c"],
+    "leg": ["a", "b", "c"],
 }
 # A shape without fill gets no pointer events inside it, so the browser does not
 # hover "none"'s region a when the mouse is at its center
