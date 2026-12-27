@@ -1,13 +1,14 @@
-"""Where output_map()'s settings live (#71).
+"""Where output_map()'s and input_map()'s settings live (#71, #155).
 
-``output_map()`` records its settings here and ``@render_map`` / ``StillLife(map_id=)``
-read them back with ``settings_for()``. Settings are scoped so one session never reads
+``output_map()`` and ``input_map()`` record their settings here. ``@render_map`` /
+``StillLife(map_id=)`` read an output map's back with ``settings_for()``, and
+``update_map()`` an input map's. Settings are scoped so one session never reads
 another's:
 
-- **Session scope**: ``output_map()`` runs under a real session (``@render.ui``, Express's
+- **Session scope**: the map is built under a real session (``@render.ui``, Express's
   per-session run). Stored per (root session, resolved ID) in a ``reactive.value``, so a
-  rebuilt ``output_map()`` redraws the map. Freed when the session ends.
-- **Page scope**: ``output_map()`` runs with no session or a stub session (static Core UI,
+  rebuilt map is drawn from its new settings. Freed when the session ends.
+- **Page scope**: the map is built with no session or a stub session (static Core UI,
   ``app_ui(request)``, Express's startup run). Stored per (resolved ID, content key). The
   key goes into the page (see ``_output_map``) and comes back as a hidden input in Shiny's
   ``init`` message. On first read a session copies the entry into its own scope.
@@ -49,10 +50,10 @@ _page: dict[str, OrderedDict[str, Settings]] = {}
 
 
 class _SessionEntries:
-    """One session's settings: written by output_map(), or copied from its page."""
+    """One session's settings: written by a map built in it, or copied from its page."""
 
     def __init__(self) -> None:
-        # Written by output_map() in this session. A reader that finds none leaves a
+        # Written by a map built in this session. A reader that finds none leaves a
         # None here and depends on it, so a later output_map() still redraws it.
         self.written: dict[str, reactive.value[Settings | None]] = {}
         # Page entries this session has read, kept so LRU eviction cannot reach them
@@ -81,7 +82,7 @@ input_handlers.add("shinymap.pageKey")(_page_key)
 
 
 def record(resolved_id: str, settings: Settings) -> str | None:
-    """Record ``output_map()``'s settings in the current scope.
+    """Record ``output_map()``'s or ``input_map()``'s settings in the current scope.
 
     Returns the page key to embed in the page, or None in session scope.
     """
@@ -112,13 +113,12 @@ def update(session: Session, resolved_id: str, changes: Mapping[str, Any]) -> No
 
 
 def settings_for(resolved_id: str, session: Session | None = None) -> Settings | None:
-    """The settings ``output_map(resolved_id)`` recorded for the caller.
+    """The settings ``output_map()`` or ``input_map()`` recorded for the caller.
 
     In a session (``session``, else the current one): the session's own entry, else the
     page entry named by the key input (read reactively: until the key arrives this raises
     Shiny's silent exception, as an unset input does). With no session (scripts,
-    doctests): the latest page entry. None when no ``output_map()`` with this ID was
-    recorded.
+    doctests): the latest page entry. None when no map with this ID was recorded.
     """
     if session is None:
         session = _real_session()
@@ -211,6 +211,11 @@ def _state(obj: Any) -> Any:
         return sorted(obj, key=_json)
     if callable(obj):
         raise TypeError(f"A map's settings cannot hold a callable: {obj!r}")
+    if getattr(obj, "ndim", 0):
+        # An array's repr leaves out the middle of a large one
+        raise TypeError(
+            f"A map's settings cannot hold a {type(obj).__name__}; give a tuple or list."
+        )
     if dataclasses.is_dataclass(obj):
         state = {f.name: getattr(obj, f.name) for f in dataclasses.fields(obj)}
     else:

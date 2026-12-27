@@ -4,7 +4,6 @@ This module provides the update_map function for updating
 map components without full re-render.
 """
 
-import warnings
 from collections.abc import Mapping
 from typing import Any
 
@@ -21,7 +20,7 @@ from ..payload import build_aes_payload
 from ..types import CountMap, TooltipMap
 from . import _registry
 from ._registry import Settings, settings_for
-from ._util import _name_checks, _normalize_outline, _warn_unknown_names
+from ._util import _Caller, _name_checks, _normalize_outline, _warn_unknown_names
 from ._wash import layer_user_aes
 
 # Type alias for aes parameter
@@ -115,10 +114,13 @@ def update_map(
     if look:
         _check_is_input(_settings(resolved, session, look), where)
 
+    # Warnings come after the flush, when app code is no longer on the stack
+    caller = _Caller()
+
     def send() -> None:
         # After the flush, so a map rebuilt in the same cycle (@render.ui) is recorded
         # and in the page before the update reaches it
-        _send(session, resolved, where, outline, aes, fill_color, value, tooltips)
+        _send(session, resolved, where, caller, outline, aes, fill_color, value, tooltips)
 
     session.on_flushed(send, once=True)
 
@@ -127,6 +129,7 @@ def _send(
     session: Session,
     resolved: str,
     where: str,
+    caller: _Caller,
     outline: Outline | None,
     aes: AesType,
     fill_color: Mapping[str, str] | None,
@@ -139,10 +142,9 @@ def _send(
     if look:
         _check_is_input(settings, where)
         if settings is None:
-            warnings.warn(
+            caller.warn(
                 f"{where}: there is no input_map with this ID yet. The update of "
-                "outline=, aes= and fill_color= is ignored.",
-                stacklevel=2,
+                "outline=, aes= and fill_color= is ignored."
             )
             outline = aes = fill_color = None
 
@@ -167,7 +169,7 @@ def _send(
                 tooltips = settings.get("tooltips") or {}
             if value is None:
                 value = initial_value_from_mode(settings["mode"]) or {}
-        _warn_unknown_names(settings["outline"], where, checks)
+        _warn_unknown_names(settings["outline"], where, checks, caller=caller)
         if value is not None:
             # The warning above says the map ignores them
             regions = settings["outline"].regions

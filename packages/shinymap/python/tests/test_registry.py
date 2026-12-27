@@ -171,6 +171,8 @@ class TestPageKey:
         b = settings_key("r", {"view_box": (np.int64(0), datetime.date(2026, 1, 1))})
         c = settings_key("r", {"view_box": (np.int64(1), datetime.date(2026, 1, 1))})
         assert a == b != c
+        with pytest.raises(TypeError, match="ndarray; give a tuple or list"):
+            settings_key("r", {"view_box": np.array([0, 0, 100, 50])})
 
     def test_page_scope_entry_is_embedded_as_key(self):
         tags = str(output_map("_reg_embed", OUTLINE))

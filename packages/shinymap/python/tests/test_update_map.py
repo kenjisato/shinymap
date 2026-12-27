@@ -356,3 +356,14 @@ def test_page_keys_are_kept_out_of_bookmarks():
     assert _registry._page_key("k", name, session) == "k"
     _registry._page_key("k", name, session)
     assert session.bookmark.exclude == [name]
+
+
+def test_warnings_point_to_the_call(send):
+    """Drawn after the flush, the update still warns at the app's line."""
+    input_map("_up_where", OUTLINE, mode="multiple")
+    with pytest.warns(UserWarning, match="'zz'") as record:
+        send("_up_where", value={"zz": 1})
+    assert record[0].filename == __file__
+    with pytest.warns(UserWarning, match="no input_map with this ID yet") as record:
+        send("_up_where_none", fill_color={"a": "gold"})
+    assert record[0].filename == __file__
