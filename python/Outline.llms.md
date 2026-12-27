@@ -38,6 +38,7 @@ SVG elements preserve aesthetic attributes (fill, stroke, etc.) but these are NO
 | Name | Description |
 |----|----|
 | [annotation_ids](#shinymap.Outline.annotation_ids) | Get region IDs in the annotation layer. |
+| [check](#shinymap.Outline.check) | Check that what names regions fits this outline; raise if it does not. |
 | [from_dict](#shinymap.Outline.from_dict) | Load outline from dict (supports v0.x strings and v1.x element dicts). |
 | [from_json](#shinymap.Outline.from_json) | Load outline from JSON file. |
 | [from_svg](#shinymap.Outline.from_svg) | Extract outline from SVG file (all element types). |
@@ -87,6 +88,59 @@ The annotation layer renders above hover/selection layers, ensuring text labels 
 ... })
 >>> geo.annotation_ids()
 ['_label']
+```
+
+### check
+
+``` python
+Outline.check(aes=None, fill_color=None, tooltips=None, value=None, mode=None)
+```
+
+Check that what names regions fits this outline; raise if it does not.
+
+`input_map()` checks these names when the app starts. An app that switches among outlines and looks with `update_map(outline=, aes=)` meets each pair only when a user picks it, and there a name that does not fit is ignored with a warning. Call `check` in a test, or when the app starts, to try every pair ahead.
+
+#### Parameters
+
+| Name | Type | Description | Default |
+|----|----|----|----|
+| aes | Any | An aes, as `input_map(aes=)` takes; its `ByGroup` keys must be regions or groups of the outline. | `None` |
+| fill_color | Mapping\[str, Any\] \| None | A color per region ID. | `None` |
+| tooltips | Mapping\[str, Any\] \| None | A tooltip per region ID. | `None` |
+| value | Mapping\[str, Any\] \| None | A count per region ID, as `input_map(value=)` takes. | `None` |
+| mode | Any | A mode; its `selected` regions and the keys of its `aes` are checked. | `None` |
+
+#### Raises
+
+| Name | Type | Description |
+|----|----|----|
+|  | ValueError | A name is not a region (or group) of the outline. The message lists every argument that does not fit. |
+
+#### Examples
+
+``` pycon
+>>> from shinymap import Outline, aes
+>>> a, b = "M 0 0 L 1 0 L 1 1 Z", "M 2 0 L 3 0 L 3 1 Z"
+>>> outlines = {
+...     "ab": Outline.from_dict({"a": a, "b": b}),
+...     "a": Outline.from_dict({"a": a}),
+... }
+>>> looks = {"plain": aes.Shape(fill_color="white"),
+...          "b gold": aes.ByGroup(b=aes.Shape(fill_color="gold"))}
+>>> outlines["ab"].check(aes=looks["b gold"])
+>>> outlines["a"].check(aes=looks["b gold"])
+Traceback (most recent call last):
+...
+ValueError: outline.check(): aes= names a region or group that is not in ...
+```
+
+In a test, try every pair:
+
+``` python
+@pytest.mark.parametrize("outline", outlines.values())
+@pytest.mark.parametrize("look", looks.values())
+def test_pair_fits(outline, look):
+    outline.check(aes=look)
 ```
 
 ### from_dict

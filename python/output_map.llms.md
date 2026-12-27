@@ -65,7 +65,7 @@ The map fills a box of `width` by `height` (`"100%"` by `"320px"` by default) an
 ...     "status_map",
 ...     outline,
 ...     mode=Display(aes=aes.Indexed(
-...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+...         fill_color=["whitesmoke", "khaki", "orange", "firebrick"]
 ...     ))
 ... )
 ```

@@ -8,7 +8,7 @@
 
 > **RegionsMap** = `Record`\<[`RegionId`](RegionId.md), `string` \| `string`[] \| `Element` \| `Element`[]\>
 
-Defined in: [types.ts:137](https://github.com/kenjisato/shinymap/blob/0203cf61d628c9b99bd39dfe1541b8029ed579de/packages/shinymap/js/src/types.ts#L137)
+Defined in: [types.ts:137](https://github.com/kenjisato/shinymap/blob/ad1e5dbdbc048531de00b9164470f3ca4a317502/packages/shinymap/js/src/types.ts#L137)
 
 Regions map supports both v0.x (string paths) and v1.x (polymorphic elements):
 - v0.x: string | string[] (treated as path elements)

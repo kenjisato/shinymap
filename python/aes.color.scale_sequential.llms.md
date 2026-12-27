@@ -24,6 +24,17 @@ Count 0 is `palette[0]` and `max_count` is `palette[-1]`. A region missing from 
 
 ## Returns
 
-| Name | Type             | Description                       |
-|------|------------------|-----------------------------------|
-|      | dict\[str, str\] | Mapping of region_id to hex color |
+| Name | Type | Description |
+|----|----|----|
+|  | dict\[str, str\] | A dict of region ID to hex color that also remembers its scale: pass it |
+|  | dict\[str, str\] | as it is to `Map(fill_color=)` and `Legend()` shows the scale. A dict |
+|  | dict\[str, str\] | made from it (`dict(...)`, `\|`, a comprehension) loses the scale. |
+
+## Examples
+
+``` pycon
+>>> from shinymap.aes.color import scale_sequential
+>>> fills = scale_sequential({"a": 0, "b": 3}, ["a", "b", "c"], max_count=3)
+>>> fills["a"], fills["b"], fills["c"]  # "c" has no count: counted as 0
+('#f9f9f9', '#00366c', '#f9f9f9')
+```

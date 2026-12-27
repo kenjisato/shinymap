@@ -10,7 +10,7 @@ In watercolor, a glaze is a transparent layer painted over a dried wash: what yo
 
 Use it to change a few colors and keep the rest of a look, for example `default_wash.glaze(shape=aes.Shape(fill_color="aliceblue"))`: hovered and selected regions keep the default look. `Wash()` instead starts blank, with no hover or selection look unless you set one.
 
-What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is. This wash is not changed.
+What you pass is laid over this wash property by property, in each state: a property you set replaces this wash’s, the others are kept. A state you leave out (`select`, `hover`) keeps this wash’s look, and one set to `None` has no look. A kind you leave out (`shape`, `line`, `text`) is kept as it is; a kind set to `None` drops this wash’s look for it and gets what `Wash()` gives: the built-in base look and no select or hover look. This wash is not changed.
 
 ## Parameters
 

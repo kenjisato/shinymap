@@ -6,7 +6,7 @@ preview_region(state, config)
 
 Preview the aesthetic resolution for a region with verbose output.
 
-Shows how aesthetics are inherited and resolved at each layer, displaying ALL properties at each step.
+Shows how aesthetics are inherited and resolved at each layer, displaying ALL properties at each step. Hover resolves as in `resolve_region`.
 
 ## Parameters
 

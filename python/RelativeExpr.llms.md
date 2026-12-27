@@ -16,6 +16,15 @@ These expressions capture the intent to compute a value relative to a parent pro
 | operator | Literal\['+', '-', '\*', '/'\] | The mathematical operator (+, -, \*, /) |
 | operand | float | The numeric value to apply with the operator |
 
+## Examples
+
+``` pycon
+>>> from shinymap import PARENT
+>>> expr = PARENT.stroke_width + 1
+>>> expr.resolve(2.0)
+3.0
+```
+
 ## Methods
 
 | Name | Description |

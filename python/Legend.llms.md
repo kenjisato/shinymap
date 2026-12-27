@@ -12,7 +12,7 @@ The legend shows what the map is colored with. Color the map with a `scale_*` fu
 
 - `scale_continuous`, `scale_sequential`: a strip of the palette, low at the bottom (on the left with `side="bottom"`), with the values at its ends and a few round values between.
 - `scale_diverging`: the same strip from the low color through the middle color to the high color, with the midpoint labeled.
-- `scale_qualitative`: one square per category, sorted by name, as `scale_qualitative` assigns the colors.
+- `scale_qualitative`: one square per category, in the order `scale_qualitative` assigns the colors (names alphabetically, numbers by value).
 
 When some region has no value or category, a separate “no data” square shows its color.
 
@@ -23,7 +23,7 @@ When the map has no `scale_*` colors, `Legend()` shows what a click does on an i
 | Name | Type | Description | Default |
 |----|----|----|----|
 | title | str \| None | A line above the legend. | `None` |
-| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category. For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
+| labels | LegendLabels \| None | Your own labels. For a strip, `{value: text}`: the labels go at those values in place of the default ones, for example `{6: "1M", 7: "10M"}` when the colors come from the log of the values. For categories, `{category: text}`: a name to show for a category, keyed as the category was given (`{1: "Party A"}` for category 1). For a mode, a list of names for the values in order, e.g. `["never", "want to", "been"]` for `Cycle(n=3)`. | `None` |
 | no_data | bool | Show the “no data” square when some region has no value. | `True` |
 | side | Literal\['right', 'bottom'\] | Where the legend goes: `"right"` of the map, or `"bottom"`. | `'right'` |
 

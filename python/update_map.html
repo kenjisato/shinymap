@@ -175,6 +175,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#shinymap.update_map" id="toc-shinymap.update_map" class="nav-link active" data-scroll-target="#shinymap.update_map">update_map</a>
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
+  <li><a href="#raises" id="toc-raises" class="nav-link" data-scroll-target="#raises">Raises</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
@@ -188,17 +189,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="shinymap.update_map" class="level1">
 <h1>update_map</h1>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>update_map(<span class="bu">id</span>, <span class="op">*</span>, aes<span class="op">=</span><span class="va">None</span>, value<span class="op">=</span><span class="va">None</span>, tooltips<span class="op">=</span><span class="va">None</span>, session<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Change an input_map’s selection from the server.</p>
-<p><code>update_map(id, value=...)</code> sets the selection of an <code>input_map</code>, for example to clear it with a button. To change the colors of a map as data changes, use <code>output_map</code> with <code>@render_map</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>update_map(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">id</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    outline<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    aes<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    fill_color<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    value<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    tooltips<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    session<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Change an input_map from the server: its regions, its look, its selection.</p>
+<p>An input_map’s outline and look, with its tooltips, say what each region is, as an input’s label and choices do. <code>update_map</code> changes them, as <code>ui.update_select(label=, choices=)</code> does, and sets or keeps the selection. To change an <code>output_map</code>, return a new <code>Map</code> from its <code>@render_map</code>.</p>
+<p>Each update that gives <code>outline</code>, <code>aes</code> or <code>fill_color</code> draws the map from its own <code>input_map(aes=...)</code> and wash with the update layered over them, as <code>Map(aes=...)</code> is over <code>output_map(aes=...)</code>. It replaces the look of the previous update: to keep a color, give it again. An update that gives none of them keeps the current look.</p>
+<p>A new <code>outline</code> stays until the next one, so a later <code>aes</code> or <code>fill_color</code> names the new regions. It also starts the map’s other labels and selection over:</p>
+<ul>
+<li>Without <code>tooltips</code>, the map shows <code>input_map(tooltips=...)</code>.</li>
+<li>Without <code>value</code>, the selection is the mode’s initial one; the user’s selection named the old regions.</li>
+<li>The map takes the new outline’s viewBox and layers, and lays out its legend again.</li>
+</ul>
+<p>Names the map does not have give a warning and are ignored, so a user’s choice never stops the app. To try every outline and look an app can switch among, call <code>Outline.check</code> in a test.</p>
+<p>The update is sent once the session’s outputs are, so it reaches a map that <code>@render.ui</code> builds in the same cycle. Before any <code>input_map</code> with this ID exists, <code>outline</code>, <code>aes</code> and <code>fill_color</code> give a warning and are ignored.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 7%">
-<col style="width: 12%">
-<col style="width: 71%">
-<col style="width: 8%">
+<col style="width: 5%">
+<col style="width: 14%">
+<col style="width: 74%">
+<col style="width: 5%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -216,21 +235,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><em>required</em></td>
 </tr>
 <tr class="even">
+<td>outline</td>
+<td>Outline | None</td>
+<td>New regions for the map.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
 <td>aes</td>
 <td>AesType</td>
-<td>Not usable yet: it does not update the look (#155).</td>
+<td>The look, as in <code>input_map(aes=)</code>.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>fill_color</td>
+<td>Mapping[str, str] | None</td>
+<td>A color per region ID, as in <code>Map(fill_color=)</code>; layered over <code>aes</code>.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
 <td>value</td>
 <td>CountMap</td>
-<td>Selection state of an <code>input_map</code>, as in <code>input_map(value=)</code>; <code>{}</code> clears it.</td>
+<td>Selection state of an <code>input_map</code>, as in <code>input_map(value=)</code>; <code>{}</code> clears it. Without it, the user’s selection stays, unless <code>outline</code> is given.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="even">
 <td>tooltips</td>
 <td>TooltipMap</td>
-<td>Region tooltips. On an <code>input_map</code>, an update without <code>value</code> keeps the current selection.</td>
+<td>Region tooltips. They replace the map’s tooltips.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
@@ -238,6 +269,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Session | None</td>
 <td>A Session instance. If not provided, it is inferred via get_current_session().</td>
 <td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises" class="level2 doc-section doc-section-raises">
+<h2 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 13%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>ValueError</td>
+<td><code>outline</code>, <code>aes</code> or <code>fill_color</code> is given for an <code>output_map</code>.</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>TypeError</td>
+<td><code>aes</code> is not an aes object.</td>
 </tr>
 </tbody>
 </table>
@@ -251,8 +311,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    update_map(<span class="st">"my_map"</span>, value<span class="op">=</span>{})  <span class="co"># clear the selection</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Select two regions</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>update_map(<span class="st">"my_map"</span>, value<span class="op">=</span>{<span class="st">"region1"</span>: <span class="dv">1</span>, <span class="st">"region2"</span>: <span class="dv">1</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.effect</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Repaint each region; the user's selection stays</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    update_map(<span class="st">"my_map"</span>, fill_color<span class="op">=</span>colors[<span class="bu">input</span>.tone()])</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="at">@reactive.effect</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _():</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Other regions: the selection starts over</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    update_map(<span class="st">"my_map"</span>, outline<span class="op">=</span>outlines[<span class="bu">input</span>.which()])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

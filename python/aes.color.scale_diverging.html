@@ -176,6 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -197,14 +198,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    midpoint<span class="op">=</span><span class="fl">0.0</span>,</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Create a diverging color scale (red-white-blue style).</p>
+<p>Regions without a value (missing, <code>None</code> or NaN) get the same “no data” color as <code>scale_continuous</code> (<code>NEUTRALS["fill"]</code>), not <code>mid_color</code>.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
+<col style="width: 12%">
+<col style="width: 32%">
+<col style="width: 41%">
 <col style="width: 13%">
-<col style="width: 26%">
-<col style="width: 44%">
-<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -217,7 +219,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>values</td>
-<td>Mapping[str, float]</td>
+<td>Mapping[str, float | None]</td>
 <td>Mapping of region_id to numeric value</td>
 <td><em>required</em></td>
 </tr>
@@ -257,6 +259,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 17%">
+<col style="width: 74%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -268,10 +275,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td></td>
 <td>dict[str, str]</td>
-<td>Mapping of region_id to hex color</td>
+<td>A dict of region ID to hex color that also remembers its scale: pass it</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>dict[str, str]</td>
+<td>as it is to <code>Map(fill_color=)</code> and <code>Legend()</code> shows the scale. A dict</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>dict[str, str]</td>
+<td>made from it (<code>dict(...)</code>, <code>\|</code>, a comprehension) loses the scale.</td>
 </tr>
 </tbody>
 </table>
+</section>
+<section id="examples" class="level2 doc-section doc-section-examples">
+<h2 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h2>
+<pre class="pycon"><code>&gt;&gt;&gt; from shinymap.aes.color import scale_diverging
+&gt;&gt;&gt; scale_diverging({"a": -1, "b": 0, "c": 2}, ["a", "b", "c"])
+{'a': '#ef4444', 'b': '#f3f4f6', 'c': '#3b82f6'}
+</code></pre>
 
 
 </section>

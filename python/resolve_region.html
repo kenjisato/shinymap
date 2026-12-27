@@ -196,6 +196,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="doc-section doc-section-this-function-walks-the-aesthetic-hierarchy-recursively anchored" data-anchor-id="this-function-walks-the-aesthetic-hierarchy-recursively">This function walks the aesthetic hierarchy recursively</h2>
 <p>DEFAULT → BASE → SELECT (if selected) → HOVER (if hovered)</p>
 <p>Each layer merges onto the previous, with RelativeExpr values resolved against the parent layer’s values.</p>
+<p>When <code>config.aes_hover</code> is not given, hovering adds 1 to <code>stroke_width</code>, as the browser does for a map with no look at all. A map drawn with a <code>Wash</code> that sets no <code>hover=</code> does not change on hover; pass <code>aes_hover=None</code> to resolve a region as that map draws it.</p>
 </section>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
