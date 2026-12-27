@@ -6,18 +6,18 @@ map outputs.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from htmltools import Tag, TagList, div
-from shiny import render
+from htmltools import TagList
 from shiny.module import resolve_id
+from shiny.render.renderer import Jsonifiable, Renderer
 
+from .._legend import apply_legend
 from ..payload import build_aes_payload
 from ..types import MapBuilder
-from ._registry import _static_map_params
-from ._util import _normalize_outline
+from ._registry import settings_for
+from ._util import _check_map_names, _normalize_outline
 from ._wash import layer_user_aes
 
 if TYPE_CHECKING:
@@ -67,16 +67,54 @@ def _resolve_map_geometry(builder: MapBuilder, static_params: Mapping[str, Any])
     return outline, view_box
 
 
+def _resolve_map_legend(builder: MapBuilder, static_params: Mapping[str, Any]) -> Any:
+    """``Map(legend=...)``, else ``output_map(legend=...)``, else None."""
+    if builder._legend is not None:
+        return builder._legend
+    return static_params.get("legend")
+
+
 def _build_payload(
     builder: MapBuilder,
-    static_params: dict[str, Any],
+    static_params: Mapping[str, Any],
+    output_id: str | None = None,
 ) -> dict[str, Any]:
     """Build the final payload dict for JavaScript.
 
     Handles merging of builder params with static params from output_map(),
-    and converts all objects to dicts.
+    and converts all objects to dicts. With ``output_id`` (as ``@render_map``
+    passes it), the names the map is given are checked against its outline (#169).
     """
     outline, view_box = _resolve_map_geometry(builder, static_params)
+    if output_id is not None and outline is not None:
+        _check_map_names(
+            builder,
+            static_params,
+            outline,
+            map_id=output_id,
+            drawn_by=f'@render_map "{output_id}"',
+        )
+
+    # Merge aes (see _resolve_map_aes); without an outline it cannot be resolved yet
+    merged_aes: Any = None
+    if outline is not None:
+        merged_aes = _resolve_map_aes(builder._aes, static_params, outline)
+    elif builder._aes is not None:
+        merged_aes = layer_user_aes(static_params.get("user_aes"), builder._aes)
+
+    # The legend adds regions beside the map and grows the viewBox
+    legend = _resolve_map_legend(builder, static_params)
+    if legend is not None:
+        if outline is None:
+            raise ValueError("A legend needs the map's outline: give it to output_map() or Map().")
+        outline, view_box, merged_aes = apply_legend(
+            legend,
+            outline,
+            view_box,
+            merged_aes,
+            mode=static_params.get("mode"),
+            scale=builder._legend_scale(),
+        )
 
     # Format view_box as string
     vb_str = None
@@ -90,17 +128,10 @@ def _build_payload(
     # (Map(outline) keeps only main regions in _regions, so overlays went missing)
     # A MapBuilder made from raw regions (no outline) keeps its own regions.
     regions: Any = None
-    if builder._outline is None and builder._regions is not None:
+    if builder._outline is None and builder._regions is not None and legend is None:
         regions = builder._regions
     elif outline is not None:
         regions = outline.regions
-
-    # Merge aes (see _resolve_map_aes); without an outline it cannot be resolved yet
-    merged_aes: Any = None
-    if outline is not None:
-        merged_aes = _resolve_map_aes(builder._aes, static_params, outline)
-    elif builder._aes is not None:
-        merged_aes = layer_user_aes(static_params.get("user_aes"), builder._aes)
 
     # Build aes payload dict
     aes_dict = None
@@ -149,50 +180,20 @@ def _build_payload(
     return payload
 
 
-def _render_map_ui(
-    payload_dict: dict[str, Any],
-    click_input_id: str | None = None,
-) -> Tag:
-    """Internal: Render a payload dict to HTML.
+class _MapRenderer(Renderer[MapBuilder]):
+    """``@render_map``: sends a `Map` to its ``output_map`` as JSON.
 
-    Used by @render_map decorator. This creates the inner content
-    that goes inside the output_map container.
-
-    Args:
-        payload_dict: The payload dict to send to JavaScript
-        click_input_id: Optional input ID for click events (from Display(clickable=True))
-
-    Returns:
-        Tag with map payload data attribute
-    """
-    # Build attributes dict
-    attrs: dict[str, str] = {
-        "class_": "shinymap-output",
-        "data_shinymap_output": "1",
-        "data_shinymap_payload": json.dumps(payload_dict),
-        "style": "width: 100%; height: 100%;",
-    }
-
-    # Add click input ID if provided
-    if click_input_id:
-        attrs["data_shinymap_click_input_id"] = click_input_id
-
-    return div(**attrs)
-
-
-class RenderMap(render.ui):
-    """The Shiny render function for a map output; ``render_map`` makes one.
+    The browser's output binding draws it into the React root already on the
+    output element, so a new draw repaints only what changed instead of
+    rebuilding the map (#245).
 
     In Shiny Express a render function places its own output: this one places
     ``output_map(<id>)`` of its wash. Inside ``with output_map(...):`` the block
-    places the output instead and hands its settings to the render function.
+    places the output instead (spec 008).
     """
 
     def __init__(self, _fn: Any = None, *, wash: WashResult) -> None:
         self._wash = wash
-        # Set by `with output_map(...)` (OutputMapTags.__exit__): the settings of
-        # the enclosing output in this run of the app file (each session's own)
-        self._block_settings: Mapping[str, Any] | None = None
         super().__init__(_fn)
 
     def auto_output_ui(self, **kwargs: Any) -> TagList:  # type: ignore[override]
@@ -200,34 +201,19 @@ class RenderMap(render.ui):
         # `@express.output_args(...)` keywords arrive here
         return self._wash.output_map(self.output_id, **kwargs)
 
-    def _settings(self) -> Mapping[str, Any]:
-        """The output settings this map is drawn with.
+    async def transform(self, value: MapBuilder) -> Jsonifiable:
+        if not isinstance(value, MapBuilder):
+            raise TypeError(
+                f"@render_map must return a Map, got {type(value).__name__}. "
+                "For other UI, use @render.ui."
+            )
+        output_id = resolve_id(self.output_id)
+        static_params = settings_for(output_id) or {}
+        payload = _build_payload(value, static_params, output_id)
 
-        Those its ``with output_map(...)`` block gave it; else the ``output_map()``
-        with its ID (Core, ``ui.hold()``, and a bare ``@render_map`` in Express,
-        whose only writer is ``auto_output_ui()`` at startup); else its wash.
-        """
-        if self._block_settings is not None:
-            return self._block_settings
-        registered = _static_map_params.get(resolve_id(self.output_id))
-        if registered is not None:
-            return registered
-        return {"wash_config": self._wash.config}
-
-    async def transform(self, value: Any) -> Any:
-        from .._map import MapBuilder
+        # Without an outline, output_map() may not have recorded a mode
         from ..mode import Display
 
-        # Pass through raw Tag/TagList
-        if isinstance(value, (Tag, TagList)):
-            return await super().transform(value)
-        if not isinstance(value, MapBuilder):
-            raise TypeError(f"Expected MapBuilder, got {type(value)}")
-
-        static_params = dict(self._settings())
-        payload_dict = _build_payload(value, static_params)
-        # Default to Display() when output_map() recorded no mode
         mode = static_params.get("mode") or Display()
-        payload_dict["mode"] = mode.to_dict()
-        tag = _render_map_ui(payload_dict, static_params.get("click_input_id"))
-        return await super().transform(tag)
+        payload["mode"] = mode.to_dict()
+        return {"payload": payload, "click_input_id": static_params.get("click_input_id")}

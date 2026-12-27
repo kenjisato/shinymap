@@ -104,8 +104,8 @@ keeps today's meaning. `map=` and `map_id=` / `wash=` are exclusive.
 
 1. Every Core app (`output_map` in the UI, `@render_map` in the server) behaves as in
    0.4.0; the existing tests pass unchanged.
-2. An Express app with `output_map(...)` plus `with ui.hold(): @render_map` behaves as
-   today, leak included (#71 stays out of scope).
+2. An Express app with `output_map(...)` plus `with ui.hold(): @render_map` keeps
+   working; since #71 (#243) it also keeps each session's settings.
 
 ### US6: Learn it from the site (P2)
 
@@ -122,23 +122,23 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   mismatch) or no render function raises an error that says what the block
   displays. Code that displays nothing (assignments, helper functions, reactive
   calcs and effects) may sit in the block.
-- **FR-002** The `with` form places the container once and gives the enclosed
-  renderer the settings of this run of the app file; the renderer draws from them, not
-  from the registry.
+- **FR-002** The `with` form places the container once; the enclosed renderer draws
+  with the settings of this run of the app file, which the registry keeps per session
+  since #71 (#243).
 - **FR-003** `render_map` and `Wash.render_map` are `Renderer`s (work with and without
   parentheses), with `auto_output_ui()` returning `output_map(<id>)` of their wash.
-  `Tag`/`TagList` return values still pass through; `None` leaves the output empty.
+  Since #245 a `@render_map` must return a `Map` (`TypeError` otherwise).
 - **FR-004** In Core, `@render_map` takes its settings from the `output_map` with its
   ID, as today.
 - **FR-005** `StillLife(builder, map=<render_map renderer>)` as in US4.
 - **FR-006** Works inside an Express module (`@express.module`): the `with` form with
   namespaced IDs, clicks reported to the module's input.
-- **FR-007** Works on every shiny version the package allows (`shiny>=1.4.0`), tested
-  on the lower bound and the latest.
+- **FR-007** Works on every shiny version the package allows (`shiny>=1.7.0` since
+  #192), tested on the lower bound and the latest.
 - **FR-008** A test pins the Express behavior FR-002 relies on (a render function
   defined inside a `with` block reaches that block's context manager, in the startup
   run and in each session's run), so a shiny release that changes it fails CI rather
-  than silently dropping the settings.
+  than silently dropping the block.
 - **FR-009** Docs (constitution VII): an Express section in `docs/` with a runnable
   example; the API reference (`docs/_quarto.yml`) covers the changed `render_map`,
   `output_map`'s `with` form and `StillLife(map=)`; CHANGELOG entry.
@@ -174,7 +174,6 @@ inputs: in Core as a UI element, in Express as a `with` block that encloses the
 
 ## Non-goals
 
-- Fixing #71 for Core, the `ui.hold()` pattern or `map_id=`.
 - #155 (`update_map` with `aes=` / `tooltips=`). This feature must not make it harder.
 - Express-specific variants of `input_map` (it already works).
 - Changes to the JS bundle (none expected).
@@ -185,11 +184,11 @@ inputs: in Core as a UI element, in Express as a `with` block that encloses the
   `StillLife` SVG download) in the `with` form draws, responds to clicks and downloads
   the same picture as its Core version, in an integration test.
 - **SC-002** The leak test of US2 passes for the `with` form and for `@render_map`
-  alone; the same test documents that the `ui.hold()` pattern still leaks.
+  alone, and (since #243) for the `ui.hold()` pattern.
 - **SC-003** The `with` form works inside `@express.module` (FR-006), in an integration
   test.
-- **SC-004** CI runs the Python tests on shiny 1.4.0 and on the latest shiny, and the
-  Express tests pass on both.
+- **SC-004** CI runs the Python tests on shiny 1.7.0 (the floor since #192) and on
+  the latest shiny, and the Express tests pass on both.
 - **SC-005** The guard test of FR-008 fails on a shiny where a render function defined
   inside a `with` block no longer reaches the block (checked once by breaking it on
   purpose in the test's own fixture).

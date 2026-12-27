@@ -35,15 +35,19 @@ def apps_on_path() -> Generator[None, None, None]:
 
 
 @pytest.mark.unit
-def test_with_block_hands_settings_to_its_render_function(apps_on_path):
+def test_with_block_collects_its_render_function(apps_on_path):
     import _express_probe
 
+    from shinymap.uicore._registry import _pop_page_settings
+    from shinymap.uicore._render_map import _MapRenderer
+
     _express_probe.seen.clear()
+    # The block raises "found no @render_map" unless the render function reaches it
     wrap_express_app(APPS / "express_guard_ok.py")
 
     (renderer,) = _express_probe.seen
-    settings = renderer._block_settings
-    assert settings is not None, "the with block did not reach its @render_map"
+    assert isinstance(renderer, _MapRenderer)
+    settings = _pop_page_settings("result")
     assert settings["mode"].clickable is True
     assert list(settings["outline"].regions) == ["a"]
 
@@ -52,11 +56,14 @@ def test_with_block_hands_settings_to_its_render_function(apps_on_path):
 def test_with_block_allows_code_that_displays_nothing(apps_on_path):
     import _express_probe
 
+    from shinymap.uicore._registry import _pop_page_settings
+
     _express_probe.seen.clear()
     wrap_express_app(APPS / "express_guard_helpers.py")
+    _pop_page_settings("result")
 
     (renderer,) = _express_probe.seen
-    assert renderer._block_settings is not None
+    assert renderer.output_id == "result"
 
 
 @pytest.mark.unit
@@ -175,11 +182,11 @@ def test_render_map_alone_uses_the_startup_settings_in_every_session(page: Page,
 
 
 @pytest.mark.integration
-def test_hold_form_still_shares_settings_between_sessions(page: Page, express_leak_hold):
-    """Today's behavior, kept (#71 is out of scope): the last session's output_map wins."""
+def test_hold_form_keeps_each_sessions_settings(page: Page, express_leak_hold):
+    """Since #71 (#243) the registry keeps each session's output_map settings."""
     first, second, again = _two_sessions(page, express_leak_hold.url)
     assert first != second
-    assert again == second
+    assert again == first
 
 
 express_example = create_app_fixture("../examples/app_express.py")

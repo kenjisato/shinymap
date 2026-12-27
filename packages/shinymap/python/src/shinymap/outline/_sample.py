@@ -22,7 +22,8 @@ def load_sample(name: SampleName) -> Outline:
     codes for `"us_states"` and JIS X 0401 codes (`"01"` to `"47"`) for `"japan"`.
     `outline.metadata["names"]` maps each ID to its name, by language
     (`"en"`, and `"ja"` for `"japan"`). `"japan"` and `"us_states"` also have an
-    `_inset_frames` overlay: the frames around Okinawa, Alaska and Hawaii.
+    `_inset_frames` overlay: the frames around Okinawa (with Kagoshima's Amami
+    Islands), Alaska and Hawaii.
 
     Args:
         name: `"world"`, `"us_states"` or `"japan"`

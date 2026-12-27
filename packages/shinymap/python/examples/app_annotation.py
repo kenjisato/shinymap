@@ -57,7 +57,7 @@ app_ui = ui.page_fixed(
                     hover=aes.Shape(fill_opacity=0.8, stroke_width=2),
                 ),
             ),
-            ui.output_text_verbatim("annotation_selected"),
+            ui.output_code("annotation_selected", placeholder=False),
         ),
         ui.card(
             ui.card_header("Labels in OVERLAY Layer (Hidden by Hover)"),
@@ -71,7 +71,7 @@ app_ui = ui.page_fixed(
                     hover=aes.Shape(fill_opacity=0.8, stroke_width=2),
                 ),
             ),
-            ui.output_text_verbatim("overlay_selected"),
+            ui.output_code("overlay_selected", placeholder=False),
         ),
     ),
     ui.h3("How it works"),
@@ -98,11 +98,11 @@ labeled = outline.move_layer("annotation", "_label_circle", ...)
 
 
 def server(input, output, session):
-    @render.text
+    @render.code
     def annotation_selected():
         return f"Selected: {input.annotation_map()}"
 
-    @render.text
+    @render.code
     def overlay_selected():
         return f"Selected: {input.overlay_map()}"
 

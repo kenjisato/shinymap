@@ -59,6 +59,12 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
 - [X] `dev/SPEC.md` and `dev/PROPOSAL.md`: the changes listed in spec.md, except the
   StillLife and registry notes (T002). `CHANGELOG.md` 0.5.0: Express support.
 - [X] Gates; commit `feat: Shiny Express support: with output_map(...) and render_map as a Renderer (#177)`.
+- [X] Sync with dev (2026-12-27): dev made `render_map` a `Renderer` (`_MapRenderer`,
+  #245) and keeps `output_map()` settings per session or page (#71, #243). T001 now
+  adds `wash=` and `auto_output_ui()` to dev's `_MapRenderer` instead of its own
+  `RenderMap`, and the block no longer hands settings to the renderer (it reads them
+  with `settings_for()`); the `ui.hold()` two-session test now expects each session's
+  own settings.
 
 ## T002 `StillLife(map=)` (US4)
 

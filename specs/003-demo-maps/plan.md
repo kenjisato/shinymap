@@ -37,13 +37,13 @@ Post-design re-check: same as above; no new violations.
 
 Details and alternatives in [research.md](research.md).
 
-- **Loader**: `shinymap.outline.load_demo(name)` with names `"world"`, `"us_states"`, `"japan"` → `Outline`. Contract: [contracts/load_demo.md](contracts/load_demo.md).
-- **Data files**: `packages/shinymap/python/src/shinymap/outline/demo/{world,us_states,japan}.json` (outline JSON as written by `Outline.to_json()`), plus `NOTICE.md` there with source, version and license.
+- **Loader**: `shinymap.outline.load_sample(name)` with names `"world"`, `"us_states"`, `"japan"` → `Outline`. Contract: [contracts/load_sample.md](contracts/load_sample.md).
+- **Data files**: `packages/shinymap/python/src/shinymap/outline/sample/{world,us_states,japan}.json` (outline JSON as written by `Outline.to_json()`), plus `NOTICE.md` there with source, version and license.
 - **Names and provenance** live in each outline's metadata: [data-model.md](data-model.md).
-- **Maintainer script**: `scripts/demo_maps/` (repo root, shared maintainer tool) — a shell script with the mapshaper commands and a small Python step (load SVG with `from_svg()`, check region count and ID uniqueness, add names/metadata, write JSON). `make demo-maps` runs it. Natural Earth zips are downloaded to a git-ignored cache, pinned to version 5.1.1.
+- **Maintainer script**: `scripts/sample_maps/` (repo root, shared maintainer tool) — a shell script with the mapshaper commands and a small Python step (load SVG with `from_svg()`, check region count and ID uniqueness, add names/metadata, write JSON). `make sample-maps` runs it. Natural Earth zips are downloaded to a git-ignored cache, pinned to version 5.1.1.
 - **Inset frames**: every relocated area (Okinawa in `japan`; Alaska and Hawaii in `us_states`) gets a rectangular frame, built by the script from the area's bounding box in the final SVG coordinates plus padding. All frames of a map form one non-interactive region `_inset_frames` in the overlay layer. The script fails if a frame's box overlaps another region's box. No hand-tuned frame coordinates. Users who do not want frames remove the one region (docs show how).
 - **`from_svg()`**: raise `ValueError` naming the ID when two elements share an `id`. Today the later one silently replaces the earlier one, which would lose regions for anyone following the recipe with a bad ID field.
-- **Japan example migration**: `examples/app_japan.py`, `examples/app_stilllife.py` and their tests use `load_demo("japan")`; `examples/japan_prefectures.py` and `examples/data/` (the CC BY-SA JSON, its `LICENSE.txt`, `scripts/transform_japan.py`) are deleted.
+- **Japan example migration**: `examples/app_japan.py`, `examples/app_stilllife.py` and their tests use `load_sample("japan")`; `examples/japan_prefectures.py` and `examples/data/` (the CC BY-SA JSON, its `LICENSE.txt`, `scripts/transform_japan.py`) are deleted.
 - **Docs**: new `docs/vignettes/maps.qmd` (demo maps; making your own with mapshaper's browser version; the duplicate-ID error and how to fix it in mapshaper).
 - **Plan documents**: constitution II amended (v1.2.0, MINOR); `dev/PROPOSAL.md` and `dev/SPEC.md` drop `shinymap-geo` and state GIS features as a non-goal; SPEC "Geometry & Assets" rewritten to the recipe.
 
@@ -55,22 +55,22 @@ specs/003-demo-maps/          spec, plan, research, data-model, contracts/, quic
 dev/PROPOSAL.md, dev/SPEC.md           shinymap-geo removed
 packages/shinymap/python/
 ├── src/shinymap/outline/
-│   ├── _demo.py                       load_demo()
+│   ├── _sample.py                     load_sample()
 │   ├── _outline.py                    from_svg(): duplicate-ID error
-│   └── demo/{world,us_states,japan}.json, NOTICE.md
+│   └── sample/{world,us_states,japan}.json, NOTICE.md
 ├── examples/                          Japan examples migrated; data/ removed
-└── tests/                             test_demo_maps.py, from_svg duplicate test, examples tests
-scripts/demo_maps/                      build.sh + finish.py (maintainer only, repo root)
+└── tests/                             test_sample_maps.py, from_svg duplicate test, examples tests
+scripts/sample_maps/                    build.sh + finish.py (maintainer only, repo root)
 docs/vignettes/maps.qmd, docs/_quarto.yml
-Makefile                               demo-maps target
+Makefile                               sample-maps target
 ```
 
 ## PR sequence (one PR per task into `feature/003-demo-maps`)
 
 1. Constitution II amendment (maintainer approval).
 2. `from_svg()` duplicate-ID error + test.
-3. Maintainer script + generated demo data + `NOTICE.md` + `make demo-maps`.
-4. `load_demo()` + tests + docstring examples.
+3. Maintainer script + generated demo data + `NOTICE.md` + `make sample-maps`.
+4. `load_sample()` + tests + docstring examples.
 5. Migrate Japan examples; delete CC BY-SA data.
 6. Docs vignette + quartodoc (folded into the T004 PR for constitution VII).
 7. PROPOSAL/SPEC update.
