@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.5.1-dev"
+__version__ = "0.5.1"
 
 from . import aes, outline, svg, types, ui, utils
 from ._legend import Legend
