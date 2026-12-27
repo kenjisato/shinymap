@@ -131,7 +131,9 @@ export function InputMap(props: InputMapProps) {
   useEffect(() => {
     if (value !== undefined) {
       setCounts(value);
-      // Notify Shiny of the new value
+      // Notify Shiny of the new value. The Shiny bridge also relies on this call: it
+      // clears its pending update_map value here, and without it later updates would
+      // reset the user's selection (shinyBridge.ts)
       onChange?.(value);
     }
   }, [value, onChange]);

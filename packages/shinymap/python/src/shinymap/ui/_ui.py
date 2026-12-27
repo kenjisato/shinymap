@@ -72,9 +72,15 @@ default_wash = Wash(
 
 """The look every map gets unless you make your own `Wash`.
 
-`shinymap.input_map`, `output_map` and `render_map` are its methods. Use it
-where a function takes a wash, for example to draw a static picture with the
-default look:
+Regions are light gray with a gray border; a selected region is light blue
+with a dark blue border; hovering darkens the border and makes it 0.5 wider.
+Lines are thin gray, and text is dark gray.
+
+`shinymap.input_map`, `output_map` and `render_map` are its methods. To change
+a few colors and keep the rest of this look, use `default_wash.glaze()`;
+`Wash()` instead starts blank. Use it where a function takes a wash, for
+example to draw a static picture with the default look with
+`default_wash.build()`:
 
 Examples:
     ```pycon
@@ -116,7 +122,12 @@ def input_radio_buttons(
     Single-selection mode: clicking a region selects it, clicking another
     deselects the previous one. Returns `str | None` (selected region ID).
 
-    This is a sugar function for `input_map(..., mode="single")`.
+    This is a sugar function for `input_map(..., mode="single")`. It always uses
+    the default look. For colors (``aes=``) or a key (``legend=``), call
+    ``input_map(id, outline, mode="single", ...)`` instead; write ``selected="a"``
+    there as ``value={"a": 1}``. With a wash of your own, call its ``input_map``
+    the same way. Layers come from the outline (`Outline.move_layer`), so this
+    function follows them as they are.
 
     Args:
         id: Input ID for Shiny
@@ -174,7 +185,12 @@ def input_checkbox_group(
     Multiple-selection mode: clicking toggles selection state.
     Returns `tuple[str, ...]` (the selected region IDs).
 
-    This is a sugar function for `input_map(..., mode="multiple")`.
+    This is a sugar function for `input_map(..., mode="multiple")`. It always uses
+    the default look. For colors (``aes=``) or a key (``legend=``), call
+    ``input_map(id, outline, mode="multiple", ...)`` instead; write
+    ``selected=["a", "b"]`` there as ``value={"a": 1, "b": 1}``. With a wash of
+    your own, call its ``input_map`` the same way. Layers come from the outline
+    (`Outline.move_layer`), so this function follows them as they are.
 
     Args:
         id: Input ID for Shiny
@@ -223,4 +239,6 @@ __all__ = [
     "update_map",
     "input_radio_buttons",
     "input_checkbox_group",
+    "default_wash",
+    "swatches",
 ]

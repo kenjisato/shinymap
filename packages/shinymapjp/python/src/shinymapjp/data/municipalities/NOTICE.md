@@ -31,6 +31,10 @@ National Land Numerical Information, Ministry of Land, Infrastructure, Transport
   `prefectures_inset.json` and `prefectures_inset_list.json` hold those parts moved as in
   the inset files. Prefecture names are `N03_001`; the English names are Natural Earth's.
 
+- `index.csv` lists every municipality code in N03 with its prefecture code, its name, and,
+  for a designated city's ward or a Tokyo special ward, the code of its city (`parent`), taken
+  from N03's attributes, not from the shapes. The build and the tests check the maps against it.
+
 Built by `scripts/municipalities/build.sh` in the shinymap repository.
 
 ## Not for surveying

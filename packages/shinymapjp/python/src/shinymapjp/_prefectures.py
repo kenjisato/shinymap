@@ -13,6 +13,7 @@ from ._municipalities import (
     _LIST_INSETS,
     PREF_CODES,
     DistantIslands,
+    _check_distant_islands,
     _codes,
     _load,
     municipalities,
@@ -93,10 +94,8 @@ def prefectures(
             )
         return load_sample("japan")
     codes = PREF_CODES if pref is None else _codes(pref)
-    if distant_islands is not None and distant_islands not in get_args(DistantIslands):
-        raise ValueError(
-            f"distant_islands must be one of {get_args(DistantIslands)}, got {distant_islands!r}"
-        )
+    if distant_islands is not None:
+        _check_distant_islands(distant_islands)
     islands: DistantIslands = "inset" if distant_islands is None else distant_islands
     in_place = Outline.from_dict(_load(_PARTS["in_place"]))
     # Frames and view box as municipalities() gives them for the same arguments. One
@@ -136,10 +135,10 @@ def prefectures(
     groups = {g: c for g, c in source_md["island_groups"].items() if c[0][:2] in codes}
     if groups:
         metadata["island_groups"] = groups
-    outline = Outline(regions=Regions(regions), metadata=metadata)
     if frames is not None:
         regions[_FRAMES] = list(frames)
-        outline = Outline(regions=Regions(regions), metadata=metadata)
+    outline = Outline(regions=Regions(regions), metadata=metadata)
+    if frames is not None:
         outline = outline.set_overlays([_FRAMES]).path_as_line(_FRAMES)
     if view_box is None:
         x, y, w, h = outline.viewbox()

@@ -485,3 +485,14 @@ class TestRenderMapGeometry:
 
         payload = self._payload(Map(), outline=self.OUTLINE, view_box=(2, 3, 4, 5))
         assert payload["view_box"] == "2 3 4 5"
+
+
+def test_render_map_refuses_anything_but_a_map():
+    """@render_map takes a Map only; other UI goes through @render.ui (#245)."""
+    from htmltools import div
+
+    from shinymap.uicore._render_map import _MapRenderer
+
+    with pytest.raises(TypeError, match=r"must return a Map, got Tag.*@render\.ui"):
+        # transform() raises before its first await: no event loop needed
+        _MapRenderer().transform(div("not a map")).send(None)

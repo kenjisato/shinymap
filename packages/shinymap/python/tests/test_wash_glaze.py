@@ -186,3 +186,26 @@ def test_default_wash_payload():
     }
     assert p["__text"]["base"]["fill_color"] == "#1e293b"
     assert p["__text"]["select"] is None and p["__text"]["hover"] is None
+
+
+# --- None draws, it does not hide (#260) -------------------------------------------
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "wash",
+    [Wash(shape=None), Wash(shape=aes.ByState(base=None)), default_wash.glaze(shape=None)],
+    ids=["Wash(shape=None)", "ByState(base=None)", "glaze(shape=None)"],
+)
+def test_none_gives_what_a_blank_wash_gives(wash):
+    blank = Wash()
+    assert look(wash) == look(blank)
+    assert look(wash, value={"a": 1}, hovered="a") == look(blank, value={"a": 1}, hovered="a")
+
+
+@pytest.mark.unit
+def test_glaze_base_none_keeps_select_and_hover():
+    wash = default_wash.glaze(shape=aes.ByState(base=None))
+    assert look(wash) == look(Wash())
+    selected = look(wash, value={"a": 1})
+    assert selected["fill_color"] == look(default_wash, value={"a": 1})["fill_color"]

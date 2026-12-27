@@ -7,6 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-27
+
+### Added
+
+- `update_map(id, fill_color=...)` repaints an `input_map` with a color per region, as
+  `Map(fill_color=)` does, and the user's selection stays (#155).
+- `update_map(id, outline=...)` gives an `input_map` new regions without rebuilding the
+  UI. The selection starts over; give `tooltips=` and `aes=` / `fill_color=` for the new
+  regions in the same call (#155).
+- `Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises if those name
+  regions the outline does not have, as `input_map()` does at startup. Use it in a test
+  to try every outline and look an app switches among with `update_map` (#155).
+
+### Fixed
+
+- `update_map(id, aes=...)` now changes an `input_map`'s look. It used to replace the
+  map's whole look with an unresolved one, or fail to send for an `aes.ByGroup` of
+  aesthetics. The update is layered over the map's own `input_map(aes=)` and its wash,
+  as `Map(aes=)` is over `output_map(aes=)`; each update replaces the previous one's
+  look. A map with a legend repaints its legend too. Names the map does not have give
+  a warning (#155).
+
+- An `output_map` drawn again by `@render_map` is updated in place: only the regions
+  whose look changed repaint. It used to be rebuilt from scratch, so the whole map
+  blinked on each redraw, for example on every click of a map that recolors when
+  clicked (#245). `update_map` on an output map updates it in place too.
+- The `Wash()` docs said `shape=None` (and `aes.ByState(base=None)`) makes shapes
+  invisible. It never did: `None` gives the built-in base look with no select or hover
+  look, as `Wash()` does, and in `glaze()` it drops that wash's look for the kind. The
+  docs now say so. To hide regions, move them to the outline's hidden layer
+  (`outline.move_layer("hidden", ...)`) (#260).
+
+### Changed
+
+- `update_map(id, aes=...)` on an `output_map` raises a `ValueError` that points to
+  `Map()` from `@render_map`, which owns an output map's look (#155).
+- `update_map` sends its update after the session's outputs of the same reactive cycle,
+  so it reaches a map that `@render.ui` builds in that cycle. Called before the map
+  exists, `outline=`, `aes=` and `fill_color=` give a warning and are ignored (#155).
+- `@render_map` must return a `Map`; anything else raises `TypeError`. It used to pass
+  a Tag or TagList through unchanged, undocumented. For other UI, use `@render.ui`
+  (#245).
+- The data scales share one rule for missing values: a region whose value is missing,
+  `None` or NaN has no value and gets the "no data" color (#259).
+  - `scale_diverging`: regions without a value used to take `mid_color`, so the
+    legend's "no data" square matched its midpoint; they now take the same "no data"
+    color as the other scales (`NEUTRALS["fill"]`). NaN used to
+    count as a value (a NaN region got the high color, or with NaN first every
+    region got the mid color); it is now no value.
+  - `scale_qualitative` accepts numbers as categories (class codes such as 1, 2, 3)
+    and sorts them by value; `Legend()` shows them, and `Legend(labels={1: "..."})`
+    names them. Names and numbers mixed raise a `ValueError`. A NaN category is no
+    category.
+- `Legend()` on a map colored with a plain dict now says why there is nothing to show:
+  a dict made from a `scale_*` result (`dict(colors)`, `{**colors}`, `colors | other`,
+  `colors.copy()`, a dict comprehension) loses the scale. Pass the `scale_*` result
+  itself, and drop regions from the data before calling `scale_*` (#264).
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

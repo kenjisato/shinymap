@@ -58,6 +58,15 @@ class RelativeExpr:
         property: The parent property name (e.g., "stroke_width")
         operator: The mathematical operator (+, -, *, /)
         operand: The numeric value to apply with the operator
+
+    Examples:
+        ```pycon
+        >>> from shinymap import PARENT
+        >>> expr = PARENT.stroke_width + 1
+        >>> expr.resolve(2.0)
+        3.0
+
+        ```
     """
 
     property: str
@@ -208,6 +217,14 @@ class RegionState:
             - IndexedAesthetic lookup
             - Determining selection state (value > 0 means selected)
         is_hovered: Whether the region is currently hovered
+
+    Examples:
+        ```pycon
+        >>> from shinymap import RegionState
+        >>> RegionState("a", value=1).is_selected
+        True
+
+        ```
     """
 
     region_id: str
@@ -231,6 +248,19 @@ class AestheticConfig:
         aes_base: Base aesthetic for all regions
         aes_select: Aesthetic override for selected regions
         aes_hover: Aesthetic for hovered regions (None = disabled)
+
+    Examples:
+        ```pycon
+        >>> from shinymap import AestheticConfig, RegionState, aes, resolve_region
+        >>> config = AestheticConfig(
+        ...     aes_base=aes.Shape(fill_color="gainsboro"),
+        ...     aes_select=aes.Shape(fill_color="royalblue"),
+        ...     aes_hover=None,
+        ... )
+        >>> resolve_region(RegionState("a", value=1), config).fill_color
+        'royalblue'
+
+        ```
     """
 
     aes_base: BaseAesthetic | None = None
@@ -287,6 +317,11 @@ def resolve_region(
 
     Each layer merges onto the previous, with RelativeExpr values
     resolved against the parent layer's values.
+
+    When ``config.aes_hover`` is not given, hovering adds 1 to ``stroke_width``, as
+    the browser does for a map with no look at all. A map drawn with a ``Wash``
+    that sets no ``hover=`` does not change on hover; pass ``aes_hover=None`` to
+    resolve a region as that map draws it.
 
     Args:
         state: The region's current state (selected, hovered)
@@ -345,7 +380,8 @@ def preview_region(
     """Preview the aesthetic resolution for a region with verbose output.
 
     Shows how aesthetics are inherited and resolved at each layer,
-    displaying ALL properties at each step.
+    displaying ALL properties at each step. Hover resolves as in
+    ``resolve_region``.
 
     Args:
         state: The region's current state

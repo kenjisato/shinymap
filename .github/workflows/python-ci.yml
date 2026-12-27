@@ -47,14 +47,11 @@ jobs:
       - name: Install Playwright browsers
         run: uv run playwright install chromium
 
-      - name: Run unit tests
-        run: uv run pytest packages/shinymap/python/tests -v -m unit
+      - name: Run tests
+        run: uv run pytest packages/shinymap/python/tests -v
 
       - name: Run doctests
         run: make test-doctest
-
-      - name: Run integration tests
-        run: uv run pytest packages/shinymap/python/tests -v -m integration
 
       - name: Run shinymapjp tests
         run: uv run pytest packages/shinymapjp/python/tests -v

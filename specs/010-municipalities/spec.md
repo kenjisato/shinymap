@@ -98,7 +98,7 @@ A student app asks the user to click their home municipality.
 
 ### Key Entities
 
-- **Municipality map**: one prefecture; regions keyed by 地方公共団体コード; Japanese names; source metadata (source, edition, license, credit).
+- **Municipality map**: one prefecture or several (FR-012, US2); regions keyed by 地方公共団体コード; Japanese names; source metadata (source, edition, license, credit).
 
 ## Success Criteria *(mandatory)*
 
@@ -114,7 +114,7 @@ A student app asks the user to click their home municipality.
 - Only the 2026 edition ships; earlier or later editions are out of scope. The edition is stated so users can match their data year.
 - English names are out of scope: N03 has none. They can come later from another source.
 - No labels, as in `prefectures()`; municipalities are too small for text.
-- A whole-Japan municipality map and prefecture outlines from N03 are out of scope (the first exceeds the target scale; the second `prefectures()` already covers). A list of all 47 codes works but is not a supported use.
+- A map of every municipality in Japan (about 1,900 regions) is beyond shinymap's target scale, so it is not a supported use: passing all 47 codes builds one, but it is not tested and gets no shortcut. Prefecture outlines from N03 were out of scope here; spec 012 (`specs/012-n03-prefectures/`) added them.
 - No base map (roads, place names, tiles) under the regions: a shinymap map shows the regions only (user's decision, 2026-12-14).
 - Other mixes of wards and whole cities (e.g. Osaka by ward, Sakai whole) are out of scope; `Outline.relabel` can merge regions, inner lines included.
 - **Municipal mergers** (later feature): users with older data need to map pre-merger codes onto the 2026 regions, e.g. with Kondo's municipality code converter (RIETI TP 19-T-001, 1980–2020). This feature keeps that possible by using N03's codes unchanged and recording the edition in the metadata; the conversion itself is out of scope (#210).

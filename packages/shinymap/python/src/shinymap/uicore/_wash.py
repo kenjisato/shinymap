@@ -48,7 +48,7 @@ def _normalize_to_by_state[T: BaseAesthetic](
     """Normalize a wash aesthetic parameter to ByState.
 
     - MISSING -> MISSING (inherit library defaults)
-    - None -> None (invisible/disabled)
+    - None -> None (no look of this wash: the built-in base, no select or hover)
     - dict -> ByState(base=dict_converter(dict))
     - BaseAesthetic -> ByState(base=aesthetic)
     - ByState -> pass through
@@ -178,7 +178,17 @@ def layer_user_aes(lower: Any, upper: Any) -> ByGroup:
 class WashConfig:
     """Configuration created by Wash() for use by map functions.
 
-    Stores normalized ByState for each element type.
+    Stores normalized ByState for each element type. You get one as a wash's
+    ``config``; you do not need to build it yourself.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import Wash, aes
+        >>> config = Wash(shape=aes.Shape(fill_color="aliceblue")).config
+        >>> config.get_by_state_for_kind("shape").base.fill_color
+        'aliceblue'
+
+        ```
     """
 
     shape: ByState[ShapeAesthetic] | None | MissingType
@@ -472,7 +482,18 @@ class WashResult:
     """Functions configured by Wash().
 
     Provides configured versions of input_map, output_map, and render_map
-    that use the Wash's default aesthetics.
+    that use the Wash's default aesthetics. ``Wash()`` returns one, and
+    ``shinymap.default_wash`` is one.
+
+    Examples:
+        ```pycon
+        >>> from shinymap import Outline, StillLife, Wash, aes
+        >>> wash = Wash(shape=aes.Shape(fill_color="aliceblue"))
+        >>> outline = Outline.from_dict({"a": "M 0 0 L 10 0 L 10 10 Z"})
+        >>> StillLife(wash.build(outline)).aes("a")["fill_color"]
+        'aliceblue'
+
+        ```
     """
 
     def __init__(self, config: WashConfig) -> None:
@@ -499,7 +520,9 @@ class WashResult:
         state: a property you set replaces this wash's, the others are kept.
         A state you leave out (``select``, ``hover``) keeps this wash's look,
         and one set to ``None`` has no look. A kind you leave out (``shape``,
-        ``line``, ``text``) is kept as it is. This wash is not changed.
+        ``line``, ``text``) is kept as it is; a kind set to ``None`` drops this
+        wash's look for it and gets what ``Wash()`` gives: the built-in base look
+        and no select or hover look. This wash is not changed.
 
         Args:
             shape: The same values as in ``Wash()``: an ``aes.ByState``, one
@@ -577,9 +600,9 @@ class WashResult:
             >>> wc = Wash(shape=aes.Shape(fill_color="gainsboro"))
             >>> outline = Outline.from_dict({"a": "M 0 0 L 10 10"})
             >>> builder = wc.build(outline, value={"a": 1})
-            >>> pic = StillLife(builder)  # doctest: +SKIP
-            >>> pic.aes("a")  # doctest: +SKIP
-            {'fill_color': 'gainsboro', ...}
+            >>> pic = StillLife(builder)
+            >>> pic.aes("a")["fill_color"]
+            'gainsboro'
         """
         # Draws a picture, like Map(): unknown names warn and are ignored (#169)
         _warn_unknown_names(
@@ -802,6 +825,8 @@ class WashResult:
             class_,
             style,
             legend=legend,
+            wash_config=self.config,
+            user_aes=aes,
         )
 
     def output_map(
@@ -870,7 +895,7 @@ class WashResult:
             ...     "status_map",
             ...     outline,
             ...     mode=Display(aes=aes.Indexed(
-            ...         fill_color=["whitesmoke", "mediumseagreen", "orange", "crimson"]
+            ...         fill_color=["whitesmoke", "khaki", "orange", "firebrick"]
             ...     ))
             ... )
 
@@ -947,9 +972,9 @@ class WashResult:
             app = App(app_ui, server)
             ```
         """
-        from ._render_map import _render_map
+        from ._render_map import _MapRenderer
 
-        return _render_map(fn)  # type: ignore[no-any-return]
+        return _MapRenderer(fn)
 
 
 def Wash(
@@ -972,8 +997,10 @@ def Wash(
         shape: Aesthetics for shape elements (Circle, Rect, Path, Polygon, Ellipse):
             an ``aes.ByState`` (base, select and hover), an ``aes.Shape()`` (base
             only), a ``dict`` as shorthand for the base (e.g.
-            ``{"fill_color": "aliceblue"}``), or ``None`` (shapes invisible). Left
-            out, shapes get the built-in base look and no select or hover look.
+            ``{"fill_color": "aliceblue"}``), or ``None``. Left out or ``None``,
+            shapes get the built-in base look and no select or hover look. A wash
+            does not hide shapes: to hide regions, move them to the outline's
+            hidden layer (``outline.move_layer("hidden", ...)``).
         line: Aesthetics for line elements. Same value types as ``shape``.
         text: Aesthetics for text elements. Same value types as ``shape``.
 

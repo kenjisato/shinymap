@@ -7,9 +7,11 @@ with output_map for data visualization.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+import numbers
+from collections.abc import Hashable, Mapping
 from dataclasses import dataclass, field
-from typing import Literal
+from decimal import Decimal
+from typing import Any, Literal
 
 from .neutral import NEUTRALS
 from .qualitative import QUALITATIVE
@@ -26,6 +28,14 @@ def lerp_hex(start: str, end: str, t: float) -> str:
 
     Returns:
         Interpolated hex color
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import lerp_hex
+        >>> lerp_hex("#000000", "#ffffff", 0.5)
+        '#7f7f7f'
+
+        ```
     """
     t = max(0.0, min(1.0, t))
     s_rgb = tuple(int(start[i : i + 2], 16) for i in (1, 3, 5))
@@ -41,6 +51,20 @@ def _along(palette: list[str] | tuple[str, ...], t: float) -> str:
     lower_idx = int(palette_pos)
     upper_idx = min(lower_idx + 1, len(palette) - 1)
     return lerp_hex(palette[lower_idx], palette[upper_idx], palette_pos - lower_idx)
+
+
+def _missing(value: object) -> bool:
+    """No value: ``None`` or NaN. The data scales leave such a region in neutral.
+
+    NaN is checked through ``float()``, as ``math.isnan`` does, so it also covers
+    numbers that are not ``numbers.Real``, such as ``Decimal("NaN")``.
+    """
+    if value is None:
+        return True
+    try:
+        return math.isnan(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):  # a name, or a value float() refuses
+        return False
 
 
 @dataclass(frozen=True)
@@ -62,7 +86,7 @@ class _Scale:
     vmin: float = 0.0
     vmax: float = 0.0
     midpoint: float = 0.0
-    categories: tuple[tuple[str, str], ...] = ()
+    categories: tuple[tuple[Any, str], ...] = ()
 
     @property
     def flat_color(self) -> str:
@@ -112,7 +136,18 @@ def scale_sequential(
                    other regions from changing color when one region is clicked.
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_sequential
+        >>> fills = scale_sequential({"a": 0, "b": 3}, ["a", "b", "c"], max_count=3)
+        >>> fills["a"], fills["b"], fills["c"]  # "c" has no count: counted as 0
+        ('#f9f9f9', '#00366c', '#f9f9f9')
+
+        ```
     """
     # Determine the maximum count for scaling
     if max_count is None:
@@ -165,7 +200,9 @@ def scale_continuous(
         vmax: Value mapped to ``palette[-1]``. Default: the maximum value.
 
     Returns:
-        Mapping of region_id to hex color.
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
 
     Examples:
         ```pycon
@@ -178,12 +215,8 @@ def scale_continuous(
     """
     present: dict[str, float] = {}
     for region_id, value in values.items():
-        if value is None:
-            continue
-        number = float(value)
-        if math.isnan(number):
-            continue
-        present[region_id] = number
+        if value is not None and not _missing(value):
+            present[region_id] = float(value)
 
     if vmin is None:
         vmin = min(present.values(), default=0.0)
@@ -214,7 +247,7 @@ def scale_continuous(
 
 
 def scale_diverging(
-    values: Mapping[str, float],
+    values: Mapping[str, float | None],
     region_ids: list[str],
     low_color: str = "#ef4444",  # red
     mid_color: str = "#f3f4f6",  # gray
@@ -222,6 +255,9 @@ def scale_diverging(
     midpoint: float = 0.0,
 ) -> dict[str, str]:
     """Create a diverging color scale (red-white-blue style).
+
+    Regions without a value (missing, ``None`` or NaN) get the same "no data"
+    color as ``scale_continuous`` (``NEUTRALS["fill"]``), not ``mid_color``.
 
     Args:
         values: Mapping of region_id to numeric value
@@ -232,18 +268,30 @@ def scale_diverging(
         midpoint: Value that maps to mid_color
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_diverging
+        >>> scale_diverging({"a": -1, "b": 0, "c": 2}, ["a", "b", "c"])
+        {'a': '#ef4444', 'b': '#f3f4f6', 'c': '#3b82f6'}
+
+        ```
     """
+    no_data_color = NEUTRALS["fill"]
     fills = {}
-    val_list = [v for v in values.values() if v is not None]
+    present = {r: float(v) for r, v in values.items() if v is not None and not _missing(v)}
+    val_list = list(present.values())
     colors = (low_color, mid_color, high_color)
     if not val_list:
         return _ScaleColors(
-            {region_id: mid_color for region_id in region_ids},
+            {region_id: no_data_color for region_id in region_ids},
             _Scale(
                 "diverging",
                 colors,
-                mid_color,
+                no_data_color,
                 neutral_used=bool(region_ids),
                 vmin=midpoint,
                 vmax=midpoint,
@@ -254,9 +302,9 @@ def scale_diverging(
     min_val, max_val = min(val_list), max(val_list)
 
     for region_id in region_ids:
-        value = values.get(region_id)
+        value = present.get(region_id)
         if value is None:
-            fills[region_id] = mid_color
+            fills[region_id] = no_data_color
         elif value == midpoint:
             # The midpoint keeps the middle color, also when no value is below it
             fills[region_id] = mid_color
@@ -274,8 +322,8 @@ def scale_diverging(
         _Scale(
             "diverging",
             colors,
-            mid_color,
-            neutral_used=any(values.get(r) is None for r in region_ids),
+            no_data_color,
+            neutral_used=any(r not in present for r in region_ids),
             vmin=float(min(min_val, midpoint)),
             vmax=float(max(max_val, midpoint)),
             midpoint=float(midpoint),
@@ -284,29 +332,54 @@ def scale_diverging(
 
 
 def scale_qualitative(
-    categories: Mapping[str, str | None],
+    categories: Mapping[str, Hashable | None],
     region_ids: list[str],
     palette: list[str] = QUALITATIVE,
     neutral_color: str = NEUTRALS["fill"],
 ) -> dict[str, str]:
     """Create a qualitative color scale for categorical data.
 
+    Categories are names or numbers (class codes such as 1, 2, 3), not a mix of
+    both. Colors go to the categories in sorted order: names alphabetically,
+    numbers by value. Regions without a category (missing, ``None`` or NaN) get
+    ``neutral_color``.
+
     Args:
-        categories: Mapping of region_id to category name (or None)
+        categories: Mapping of region_id to category name or number (or None)
         region_ids: All region IDs to include
         palette: Color palette to use (cycles if more categories than colors)
         neutral_color: Color for regions with no category
 
     Returns:
-        Mapping of region_id to hex color
+        A dict of region ID to hex color that also remembers its scale: pass it
+        as it is to ``Map(fill_color=)`` and ``Legend()`` shows the scale. A dict
+        made from it (``dict(...)``, ``|``, a comprehension) loses the scale.
+
+    Examples:
+        ```pycon
+        >>> from shinymap.aes.color import scale_qualitative
+        >>> scale_qualitative({"a": "north", "b": "south", "c": "north"}, ["a", "b", "c"])
+        {'a': '#e69f00', 'b': '#56b4e9', 'c': '#e69f00'}
+
+        ```
     """
-    # Build category -> color mapping
-    unique_cats = sorted({cat for cat in categories.values() if cat is not None})
+    present = {r: c for r, c in categories.items() if not _missing(c)}
+    found = set(present.values())
+    if not (
+        all(isinstance(c, str) for c in found)
+        or all(isinstance(c, numbers.Real | Decimal) for c in found)
+    ):
+        kinds = sorted({type(c).__name__ for c in found})
+        raise ValueError(
+            "scale_qualitative() needs categories that are all names (str) or all "
+            f"numbers, got a mix: {', '.join(kinds)}. Turn them into one kind first."
+        )
+    unique_cats = sorted(found)  # type: ignore[type-var]
     cat_colors = {cat: palette[i % len(palette)] for i, cat in enumerate(unique_cats)}
 
     fills = {}
     for region_id in region_ids:
-        cat = categories.get(region_id)
+        cat = present.get(region_id)
         if cat is None:
             fills[region_id] = neutral_color
         else:
@@ -318,10 +391,16 @@ def scale_qualitative(
             "qualitative",
             tuple(palette),
             neutral_color,
-            neutral_used=any(categories.get(r) is None for r in region_ids),
+            neutral_used=any(r not in present for r in region_ids),
             categories=tuple(cat_colors.items()),
         ),
     )
 
 
-__all__ = ["lerp_hex", "scale_sequential", "scale_diverging", "scale_qualitative"]
+__all__ = [
+    "lerp_hex",
+    "scale_sequential",
+    "scale_continuous",
+    "scale_diverging",
+    "scale_qualitative",
+]
