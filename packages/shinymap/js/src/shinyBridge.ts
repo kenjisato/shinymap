@@ -27,6 +27,8 @@ interface ShinyMapAPI {
 // Extend HTMLElement to include our custom properties
 interface ShinyMapElement extends HTMLElement {
   __shinymapRoot?: { unmount: () => void };
+  // A value update_map() sent that the map has not applied yet (#155)
+  __shinymapPendingValue?: Record<RegionId, number>;
   dataset: DOMStringMap & {
     shinymapMounted?: string;
     shinymapInputId?: string;
@@ -80,6 +82,8 @@ function registerPageKeyBinding(): void {
     find: (scope: unknown) => $(scope).find(".shinymap-page-key"),
     getId: (el: HTMLElement) => el.dataset.shinymapKeyInput ?? null,
     getValue: (el: HTMLElement) => el.dataset.shinymapKey ?? null,
+    // The server's handler for this type keeps the key out of bookmarks
+    getType: () => "shinymap.pageKey",
     subscribe: () => {},
     unsubscribe: () => {},
   });
@@ -417,9 +421,19 @@ function bootstrap(start = performance.now()): void {
 
           // Send value only when the update gives it: the stored props hold the
           // initial (or last given) value, and passing it again would reset the
-          // user's current selection (#155)
+          // user's current selection (#155). React may batch two renders into one,
+          // so a value not yet applied goes with the next render too; the map
+          // reports an applied value through onChange, which clears it.
+          const given = (updates as Record<string, unknown>).value as
+            | Record<RegionId, number>
+            | undefined;
+          if (given !== undefined) {
+            el.__shinymapPendingValue = given;
+          }
           const renderProps = { ...newProps };
-          if ((updates as Record<string, unknown>).value === undefined) {
+          if (el.__shinymapPendingValue !== undefined) {
+            renderProps.value = el.__shinymapPendingValue;
+          } else {
             delete renderProps.value;
           }
 
@@ -450,6 +464,7 @@ function bootstrap(start = performance.now()): void {
             };
 
             const onChange = (value: Record<RegionId, number>): void => {
+              delete el.__shinymapPendingValue;
               if (window.Shiny && typeof window.Shiny.setInputValue === "function" && inputId) {
                 const transformed = transformValue(value);
                 window.Shiny.setInputValue(inputId, transformed, {
@@ -460,7 +475,8 @@ function bootstrap(start = performance.now()): void {
 
             window.shinymap.renderInputMap(el, renderProps, onChange);
           } else {
-            // Fallback: unmount and remount
+            // Fallback: unmount and remount; the stored props carry the value
+            delete el.__shinymapPendingValue;
             if (el.__shinymapRoot) {
               el.__shinymapRoot.unmount();
               delete el.__shinymapRoot;

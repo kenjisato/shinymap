@@ -64,7 +64,8 @@ def test_static_ui_key_arrives_with_init(page: Page, app_static):
     page.goto(app_static.url)
     assert fill(page) == "plum"
     init = next(m for m in sent if m.get("method") == "init")
-    assert ".shinymap_key_result" in init["data"]
+    # Typed, so the server keeps it out of bookmarks as it arrives
+    assert ".shinymap_key_result:shinymap.pageKey" in init["data"]
     first_values = next(m for m in received if m.get("values"))
     assert "result" in first_values["values"]
 

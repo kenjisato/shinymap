@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numbers
+import sys
 import warnings
 from collections.abc import Callable, Iterable, Mapping, MutableMapping
 from typing import Any
@@ -222,13 +223,42 @@ def _raise_unknown_names(outline: Any, where: str, checks: list[_Check]) -> None
 
 
 def _warn_unknown_names(
-    outline: Any, where: str, checks: list[_Check], *, stacklevel: int = 3
+    outline: Any,
+    where: str,
+    checks: list[_Check],
+    *,
+    stacklevel: int = 3,
+    caller: _Caller | None = None,
 ) -> None:
     """Warn if names given at draw time are not in the map; the map still draws."""
     problems = _unknown_name_problems(outline, checks, at_draw=True)
     if problems:
-        warnings.warn(
-            "\n".join(f"{where}: {p}" for p in problems), UserWarning, stacklevel=stacklevel
+        message = "\n".join(f"{where}: {p}" for p in problems)
+        if caller is not None:
+            caller.warn(message)
+        else:
+            warnings.warn(message, UserWarning, stacklevel=stacklevel)
+
+
+class _Caller:
+    """Where app code called a function whose warnings come later (``update_map``)."""
+
+    def __init__(self, depth: int = 2) -> None:
+        frame = sys._getframe(depth)
+        self.filename = frame.f_code.co_filename
+        self.lineno = frame.f_lineno
+        self.module_globals = frame.f_globals
+
+    def warn(self, message: str) -> None:
+        """Warn as ``warnings.warn`` would have at the call."""
+        warnings.warn_explicit(
+            message,
+            UserWarning,
+            self.filename,
+            self.lineno,
+            module=self.module_globals.get("__name__"),
+            registry=self.module_globals.setdefault("__warningregistry__", {}),
+            module_globals=self.module_globals,
         )
 
 

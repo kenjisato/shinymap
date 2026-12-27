@@ -7,7 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `update_map(id, fill_color=...)` repaints an `input_map` with a color per region, as
+  `Map(fill_color=)` does, and the user's selection stays (#155).
+- `update_map(id, outline=...)` gives an `input_map` new regions without rebuilding the
+  UI. The selection starts over; give `tooltips=` and `aes=` / `fill_color=` for the new
+  regions in the same call (#155).
+- `Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises if those name
+  regions the outline does not have, as `input_map()` does at startup. Use it in a test
+  to try every outline and look an app switches among with `update_map` (#155).
+
 ### Fixed
+
+- `update_map(id, aes=...)` now changes an `input_map`'s look. It used to replace the
+  map's whole look with an unresolved one, or fail to send for an `aes.ByGroup` of
+  aesthetics. The update is layered over the map's own `input_map(aes=)` and its wash,
+  as `Map(aes=)` is over `output_map(aes=)`; each update replaces the previous one's
+  look. A map with a legend repaints its legend too. Names the map does not have give
+  a warning (#155).
 
 - An `output_map` drawn again by `@render_map` is updated in place: only the regions
   whose look changed repaint. It used to be rebuilt from scratch, so the whole map
@@ -21,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `update_map(id, aes=...)` on an `output_map` raises a `ValueError` that points to
+  `Map()` from `@render_map`, which owns an output map's look (#155).
+- `update_map` sends its update after the session's outputs of the same reactive cycle,
+  so it reaches a map that `@render.ui` builds in that cycle. Called before the map
+  exists, `outline=`, `aes=` and `fill_color=` give a warning and are ignored (#155).
 - `@render_map` must return a `Map`; anything else raises `TypeError`. It used to pass
   a Tag or TagList through unchanged, undocumented. For other UI, use `@render.ui`
   (#245).

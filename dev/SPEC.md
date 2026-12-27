@@ -437,29 +437,80 @@ from, and rows for groups or regions with their own rules.
 
 ### Partial Update API
 
-**`update_map(id, *, aes=None, value=None, tooltips=None, session=None)`** sends a change to
-a map that is already drawn, following Shiny's `update_*()` pattern (like
-`ui.update_slider`). Only the arguments given are sent.
+**`update_map(id, *, outline=None, aes=None, fill_color=None, value=None, tooltips=None, session=None)`**
+changes an `input_map` from the server, following Shiny's `update_*()` pattern (like
+`ui.update_select`). Only the arguments given are sent. An `output_map` changes by
+returning a new `Map` from its `@render_map` (redrawn in place since #245), so
+`update_map` is for input maps (#155).
 
-**Supported updates**:
-- `value=` sets an `input_map`'s selection, in the form `input_map(value=)` takes
-  (a count per region); `{}` clears it.
-- `tooltips=` replaces the region tooltips of an `input_map` or an `output_map`. On an
-  `output_map`, the next `@render_map` run redraws the map with the tooltips it gives.
+It changes what Shiny's `update_*()` changes, and nothing else: the label, the choices and
+the value. An `input_map`'s outline and look together say what each region is, as an
+input's label and choices do: `outline=`, `aes=`, `fill_color=` and `tooltips=` play the
+part of `label=` and `choices=`, `value=` the part of `selected=`. The mode is the kind
+of input and is not updated, as `multiple=` is not in `ui.update_select()`. `tooltips=` on
+an `output_map` is the one exception, kept for compatibility.
 
-On an `input_map`, an update without `value=` keeps the current selection; only an
-update that gives `value=` sets it.
+**Updates** (any combination):
+- `outline=` gives the map new regions. It stays for the session until the next
+  `outline=` or until the map is rebuilt, so later updates name the new regions. The
+  map takes the new outline's viewBox and layers (`input_map(view_box=, layers=)` were
+  for the old one) and lays out its legend again.
+- `aes=` and `fill_color=` set the look. `fill_color=` gives a color per region, as
+  `Map(fill_color=)` does, layered over `aes=`.
+- `tooltips=` replaces the region tooltips. With `outline=` and without `tooltips=`, the
+  map shows `input_map(tooltips=)`.
+- `value=` sets the selection, in the form `input_map(value=)` takes (a count per
+  region); `{}` clears it. Without `value=` the user's selection stays, except with
+  `outline=`: then it is the mode's initial selection (its `selected=` / `values=` that
+  the new outline has), because the user's selection named the old regions. A region ID
+  that is in both outlines names a different place, so it is not carried over.
 
-**Not supported yet**: `aes=` does not update the look. Resolving it through the map's
-wash and outline is tracked in #155 (milestone 0.5.1). To change a map's colors as data
-changes, use `output_map` with `@render_map`.
+**How the map is drawn**: `input_map()` records its outline, mode, wash, aes, tooltips and
+legend in the #71 registry (session or page scope, as `output_map()` does); `outline=`
+is recorded over them for the session. An update with `outline=`, `aes=` or
+`fill_color=` is layered over `input_map(aes=)` (as `Map(aes=)` is over
+`output_map(aes=)`), resolved through the map's wash in Python, laid out with the legend
+again, and sent as the full `aes` payload (with the regions, viewBox and layers when the
+outline changes). Each update replaces the look of the previous one; updates do not pile
+up, so the look depends only on `input_map()`, the current outline and the latest
+update. An update with none of the three keeps the current look.
 
-**Example**:
+**Names never stop the app**: an update meets a pair of outline and look only when a user
+picks it, so names that the map does not have warn, as `Map()` does, and the map ignores
+them. With `outline=`, what `input_map()` named (its aes, tooltips, the mode's
+`selected=` and `aes=`) is checked against the new outline too. To try every pair ahead,
+`Outline.check(aes=, fill_color=, tooltips=, value=, mode=)` raises the same errors
+`input_map()` raises at startup; an app calls it in a test or at startup.
+
+**When it is sent**: after the session's outputs of the same cycle, as an output value
+is. The update is drawn then, from the settings recorded by then, so it reaches a map
+that `@render.ui` rebuilds in the same cycle, and the server and the page agree on the
+outline. `outline=` is recorded only once its update is drawn and sent; an update that
+fails leaves the map as it was. React may batch two renders into one, so a `value=` the
+map has not applied yet goes with the next render too.
+
+**Errors**: `outline=`, `aes=` or `fill_color=` for an `output_map` raises `ValueError`
+pointing to `Map()` from `@render_map`, and an `aes=` that is not an aes object raises
+`TypeError`, both at the call: these are programming errors that the first call shows.
+Before any `input_map` with the ID is recorded (an effect that runs before the map's
+`@render.ui`), the three warn and are ignored; `value=` and `tooltips=` are sent as
+given. `value=` and `tooltips=` alone never need the recorded settings: if the page's
+settings are no longer on the server, they are sent unchecked.
+
+**Bookmarks**: the page key input of every map is typed (`shinymap.pageKey`); its input
+handler adds it to the session's bookmark exclusions as it arrives, so a map whose
+settings are never read keeps its key out of the URL too.
+
+**Example** (`examples/app_update_map.py`):
 ```python
 @reactive.effect
+def _repaint():
+    update_map("hues", fill_color=palette(input.tone()))  # the picks stay
+
+@reactive.effect
 @reactive.event(input.clear)
-def _():
-    update_map("my_map", value={})  # clear the selection
+def _clear():
+    update_map("hues", value={})  # clear the selection
 ```
 
 ### SVG Rendering and Layered Overlays
@@ -750,8 +801,9 @@ the name is fixed:
 Valid names: region IDs are all of `outline.regions` (overlay regions included); layer
 members and `aes.ByGroup` keys may also be group names; `aes.ByGroup` keys may also be
 `__all`, `__shape`, `__line`, `__text`; layer keys are `underlay`, `overlay`,
-`annotation`, `hidden` (the plural keys keep their own error). `update_map()` does not
-check names.
+`annotation`, `hidden` (the plural keys keep their own error). `update_map()` checks
+names against an `input_map`'s current outline and warns, as `Map()` does;
+`Outline.check()` raises, as `input_map()` does (#155).
 
 ## Shiny for R (Future Work)
 
@@ -779,7 +831,7 @@ check names.
 
 **Input components**: Highly efficient. Click interactions update only the specific regions that changed via React's reconciliation. No performance concerns for typical use cases (dozens to hundreds of regions).
 
-**Output components**: When input data changes, `@render_map` re-executes, serializes the complete map state to JSON, and sends it to the client. `render_map` is a `shiny.render.renderer.Renderer` (as `render.data_frame` is), and its JS output binding renders each value into the React root already on the `output_map` element, so React reconciliation updates only the changed DOM elements; the SVG is not rebuilt (#245). `update_map` on an output map re-renders the same root. `@render_map` accepts only a `Map`; other UI goes through `@render.ui`.
+**Output components**: When input data changes, `@render_map` re-executes, serializes the complete map state to JSON, and sends it to the client. `render_map` is a `shiny.render.renderer.Renderer` (as `render.data_frame` is), and its JS output binding renders each value into the React root already on the `output_map` element, so React reconciliation updates only the changed DOM elements; the SVG is not rebuilt (#245). `update_map(tooltips=)` on an output map re-renders the same root. `@render_map` accepts only a `Map`; other UI goes through `@render.ui`.
 
 **Known limitation**: Output maps don't leverage Shiny's fine-grained reactivity at the region level. All regions are treated as a single reactive dependency. This is a **general Shiny pattern** (similar to matplotlib plot regeneration) rather than shinymap-specific.
 
