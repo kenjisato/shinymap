@@ -23,6 +23,7 @@ from .types import MISSING, MissingType
 if TYPE_CHECKING:
     from ._map import MapBuilder
     from .outline import Outline
+    from .uicore._render_map import _MapRenderer
     from .uicore._wash import WashResult
 
 
@@ -35,12 +36,22 @@ class StillLife:
     - Inspect resolved aesthetics for any region
     - Export a static SVG with specific hover/selection states
 
-    It takes what ``@render_map`` returns, ``Map(...)``, to draw the map as the
-    browser shows it, or a builder from a wash's ``build()``, such as
-    ``default_wash.build()``.
+    It takes the ``@render_map`` function itself, to draw the map its output
+    shows; ``Map(...)``, to draw a map with the default wash or with an
+    ``output_map()``'s settings (``map_id=``); or a builder from a wash's
+    ``build()``, such as ``default_wash.build()``.
+
+    Given a ``@render_map`` (or ``@<wash>.render_map``) function, StillLife calls
+    it and draws the ``Map`` it returns with the settings its ``output_map()``
+    gave, as ``@render_map`` does, in Core and in Shiny Express. Called inside a
+    render function or a reactive calc, the picture follows the inputs the
+    function reads, and ``req()`` stops it as it stops the output. The function
+    runs again for every picture: put heavy work in a ``@reactive.calc`` that
+    both read.
 
     Args:
-        builder: ``Map(...)``, or a MapBuilder from ``WashResult.build()``.
+        builder: A ``@render_map`` function, ``Map(...)``, or a MapBuilder from
+            ``WashResult.build()``.
         value: Override value dict. If None, uses builder's value.
         hovered: Region ID to show as hovered.
         map_id: ID of an ``output_map()``. The picture then uses that
@@ -54,7 +65,10 @@ class StillLife:
     Raises:
         ValueError: If both ``map_id`` and ``wash`` are given, if
             ``map_id`` names no ``output_map()``, if there is no outline,
-            or if a builder from a wash's ``build()`` is combined with either.
+            or if a ``@render_map`` function or a builder from a wash's
+            ``build()`` is combined with either.
+        TypeError: If a ``@render_map`` function is ``async def``, or returns
+            anything but a ``Map``.
 
     Examples:
         >>> from shinymap import Wash, StillLife, aes, Outline
@@ -82,11 +96,28 @@ class StillLife:
         >>> pic = StillLife(Map(fill_color={"a": "lime"}), map_id="result")
         >>> pic.aes("a")["fill_color"]
         'lime'
+
+        In an app, pass the ``@render_map`` function to save the map as SVG (Shiny
+        Express shown; in Core, ``output_map()`` goes in the UI and the rest in the
+        server):
+
+        ```python
+        with output_map("result", outline, mode=Display(clickable=True)):
+
+            @render_map
+            def result():
+                return Map(fill_color={"a": input.color()})
+
+
+        @render.download_button(filename="map.svg", label="Save as SVG")
+        def save():
+            yield StillLife(result).to_svg()
+        ```
     """
 
     def __init__(
         self,
-        builder: MapBuilder,
+        builder: MapBuilder | _MapRenderer,
         *,
         value: dict[str, int] | None = None,
         hovered: str | None = None,
@@ -94,6 +125,18 @@ class StillLife:
         wash: WashResult | None = None,
     ):
         """Create a still life from a map; the arguments are described above."""
+        from .uicore._render_map import _MapRenderer
+
+        from_output: str | None = None  # resolved ID of the @render_map's output
+        if isinstance(builder, _MapRenderer):
+            if map_id is not None or wash is not None:
+                raise ValueError(
+                    "A @render_map function draws with its own output's settings; "
+                    "drop map_id= and wash=."
+                )
+            from_output = builder._resolved_output_id()
+            builder = _call_render_map(builder)
+
         if map_id is not None and wash is not None:
             raise ValueError(
                 "Pass either map_id= (follow an output_map()) or wash=, not both: "
@@ -114,7 +157,12 @@ class StillLife:
         else:
             from .uicore._render_map import _resolve_map_aes, _resolve_map_geometry
 
-            if map_id is not None:
+            if from_output is not None:
+                from .uicore._registry import settings_for
+
+                # As @render_map: without recorded settings it draws the Map alone
+                static = settings_for(from_output) or {}
+            elif map_id is not None:
                 from shiny.module import resolve_id
 
                 from .uicore._registry import settings_for
@@ -133,13 +181,19 @@ class StillLife:
 
             outline, view_box = _resolve_map_geometry(builder, static)
             if outline is None:
+                where = (
+                    f"or to output_map({from_output!r})"
+                    if from_output is not None
+                    else "or pass map_id= of an output_map() that has one"
+                )
                 raise ValueError(
-                    "StillLife needs an outline: pass it to Map(outline, ...), "
-                    "or pass map_id= of an output_map() that has one."
+                    f"StillLife needs an outline: pass it to Map(outline, ...), {where}."
                 )
             from .uicore._util import _check_map_names
 
-            _check_map_names(builder, static, outline, map_id=map_id, drawn_by="StillLife")
+            _check_map_names(
+                builder, static, outline, map_id=from_output or map_id, drawn_by="StillLife"
+            )
             resolved_aes = _resolve_map_aes(builder._aes, static, outline)
             mode = static.get("mode")
 
@@ -584,3 +638,21 @@ class StillLife:
 
 
 __all__ = ["StillLife"]
+
+
+def _call_render_map(renderer: _MapRenderer) -> MapBuilder:
+    """Run a ``@render_map`` function for ``StillLife`` and return its ``Map``."""
+    from ._map import MapBuilder
+
+    name = renderer.output_id
+    if renderer.fn.is_async():
+        raise TypeError(
+            f"StillLife cannot run `async def {name}()`; "
+            "make the @render_map function a plain `def`."
+        )
+    value = renderer.fn.get_sync_fn()()
+    if not isinstance(value, MapBuilder):
+        raise TypeError(
+            f"StillLife needs a Map from @render_map `{name}()`, got {type(value).__name__}."
+        )
+    return value

@@ -425,6 +425,16 @@ Without `map_id` it uses `wash=` or `default_wash`, and `Map()` must carry the
 outline. `map_id` and `wash` are exclusive, and neither applies to a
 `Wash.build()` builder, which is already resolved.
 
+`StillLife(result)` takes the `@render_map` (or `@wc.render_map`) function itself
+(spec 008 US4): it calls the function and draws the returned `Map` with the settings
+`@render_map` reads for that output (`settings_for(<resolved ID>) or {}`, as in
+`_MapRenderer.transform()`). The ID is resolved in the module where the function was
+defined (the renderer keeps that namespace), so a module's `result` passed from
+outside the module still draws that module's map. The function runs in the caller's
+reactive context, once per picture; `req()`'s silent exception passes through. With
+`map_id=` or `wash=` → `ValueError`; an `async def` function, or one that returns
+anything but a `Map`, → `TypeError`.
+
 `build(..., mode=...)` takes the mode the picture represents. With indexed aesthetics
 (`mode.aes` is one `aes.Indexed` or an `aes.ByGroup` of them), `StillLife` follows the JS
 components: Cycle uses `count % n`, other modes clamp to the last entry; looks apply as

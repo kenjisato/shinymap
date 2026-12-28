@@ -94,11 +94,16 @@ style=)` sizes it, Shiny's documented way. This is a fallback; the docs show the
 
 ### US4: A picture of the rendered map (P2)
 
-`StillLife(Map(...), map=result)` takes the render function (the `Renderer` object)
-and draws the map as that output shows it: the settings come from the renderer (from
-its `with output_map(...)`, else as in US3, else, in Core, from the `output_map` with
-its ID), not from the process-wide registry. Works in Core and in Express. `map_id=`
-keeps today's meaning. `map=` and `map_id=` / `wash=` are exclusive.
+`StillLife(result)` takes the `@render_map` function itself (or a `@<wash>.render_map`
+one), calls it to get its `Map`, and draws that map with the settings its output
+draws with: the same registry lookup as `@render_map` (#243), so with no settings
+recorded it behaves as the output does. Works in Core and in Express, and inside a
+module even when called from outside it. The function runs in the caller's reactive
+context, so the picture follows the inputs it reads, and `req()`'s silent exception
+passes through; it runs again for every picture. `value=` and `hovered=` work as with
+a `Map`. With `map_id=` or `wash=` → `ValueError`; an `async def` render function →
+`TypeError`; a function that returns anything but a `Map` → `TypeError`. `map_id=`
+and `wash=` keep their meaning.
 
 ### US5: Nothing else changes (P1)
 
@@ -110,8 +115,8 @@ keeps today's meaning. `map=` and `map_id=` / `wash=` are exclusive.
 ### US6: Learn it from the site (P2)
 
 A reader finds an Express section in `docs/` with an app they can copy and run (the
-app above plus a `StillLife` download), and the API reference shows `render_map` and
-`output_map`'s `with` form and `StillLife(map=)`.
+app above plus a `StillLife` SVG download), and the API reference shows `render_map`,
+`output_map`'s `with` form and `StillLife(<render_map>)`.
 
 ## Requirements
 
@@ -130,7 +135,7 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   Since #245 a `@render_map` must return a `Map` (`TypeError` otherwise).
 - **FR-004** In Core, `@render_map` takes its settings from the `output_map` with its
   ID, as today.
-- **FR-005** `StillLife(builder, map=<render_map renderer>)` as in US4.
+- **FR-005** `StillLife(<render_map function>)` as in US4.
 - **FR-006** Works inside an Express module (`@express.module`): the `with` form with
   namespaced IDs, clicks reported to the module's input.
 - **FR-007** Works on every shiny version the package allows (`shiny>=1.7.0` since
@@ -141,7 +146,7 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   than silently dropping the block.
 - **FR-009** Docs (constitution VII): an Express section in `docs/` with a runnable
   example; the API reference (`docs/_quarto.yml`) covers the changed `render_map`,
-  `output_map`'s `with` form and `StillLife(map=)`; CHANGELOG entry.
+  `output_map`'s `with` form and `StillLife(<render_map>)`; CHANGELOG entry.
 
 ## Changes to `dev/SPEC.md` and `dev/PROPOSAL.md` (in the implementing PRs)
 
@@ -152,10 +157,8 @@ app above plus a `StillLife` download), and the API reference shows `render_map`
   a `with` block around `@render_map`; `render_map` is a `Renderer` and draws alone as
   a fallback.
 - *Wash API*: `wc.output_map` / `wc.render_map` work in the `with` form the same way.
-- *Static Analysis with StillLife*: add `map=` (reads the renderer's settings, no
-  registry) next to `map_id=` (process-wide registry), and their exclusivity.
-- *Registry* note (StillLife section): the registry is read only by Core's
-  `@render_map`, the `ui.hold()` pattern and `map_id=`.
+- *Static Analysis with StillLife*: the first argument may be a `@render_map`
+  function, drawn as its output draws it (US4), next to `map_id=` and `wash=`.
 
 `dev/PROPOSAL.md`, *Basic API Structure* / *Output Component*: say that `output_map`
 declares the output's kind (outline, mode) on the UI side, as `input_map` does for

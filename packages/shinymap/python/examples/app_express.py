@@ -1,4 +1,4 @@
-"""Shiny Express: an input map and a clickable output map.
+"""Shiny Express: an input map, a clickable output map, and its SVG download.
 
 Run: shiny run app_express.py
 """
@@ -6,7 +6,7 @@ Run: shiny run app_express.py
 from shiny import req
 from shiny.express import input, render, ui
 
-from shinymap import Map, input_map, output_map, render_map
+from shinymap import Map, StillLife, input_map, output_map, render_map
 from shinymap.mode import Display
 from shinymap.outline import load_sample
 
@@ -27,3 +27,8 @@ with output_map("result", JAPAN, mode=Display(clickable=True)):
 def clicked():
     region = req(input.result_click())  # nothing until the first click
     return f"You clicked {JAPAN.metadata['names']['en'][region]}."
+
+
+@render.download_button(filename="picks.svg", label="Save the map as SVG")
+def save():
+    yield StillLife(result).to_svg()
