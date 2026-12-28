@@ -487,12 +487,73 @@ class TestRenderMapGeometry:
         assert payload["view_box"] == "2 3 4 5"
 
 
+class TestRenderMapRenderer:
+    """render_map is a Shiny Renderer (spec 008 FR-003)."""
+
+    @pytest.mark.unit
+    def test_call_forms_give_a_renderer(self):
+        from shinymap import Map, Wash, render_map
+        from shinymap.uicore._render_map import _MapRenderer
+
+        def counts():
+            return Map()
+
+        assert isinstance(render_map(counts), _MapRenderer)
+        assert isinstance(render_map()(counts), _MapRenderer)
+        assert isinstance(Wash().render_map(counts), _MapRenderer)
+
+    @pytest.mark.unit
+    def test_auto_output_ui_is_output_map_of_its_wash(self):
+        from shinymap import Map, render_map
+
+        def _auto_ui_map():
+            return Map()
+
+        try:
+            html = str(render_map(_auto_ui_map).auto_output_ui(height="480px"))
+        finally:
+            _pop_page_settings("_auto_ui_map")
+        assert 'id="shinymap-container-_auto_ui_map"' in html
+        assert "height:480px" in html.replace(" ", "")
+
+
 def test_render_map_refuses_anything_but_a_map():
     """@render_map takes a Map only; other UI goes through @render.ui (#245)."""
     from htmltools import div
 
-    from shinymap.uicore._render_map import _MapRenderer
+    from shinymap import render_map
 
     with pytest.raises(TypeError, match=r"must return a Map, got Tag.*@render\.ui"):
         # transform() raises before its first await: no event loop needed
-        _MapRenderer().transform(div("not a map")).send(None)
+        render_map().transform(div("not a map")).send(None)
+
+
+class TestOutputMapIsATagList:
+    """What output_map() returns keeps the list operations of a TagList."""
+
+    @pytest.fixture
+    def tags(self):
+        yield output_map("_list_ops", Outline.from_dict({"a": "M0 0 L1 1"}))
+        _pop_page_settings("_list_ops")
+
+    def test_slice_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        part = tags[:1]
+        assert type(part) is TagList
+        assert list(part) == list(tags)[:1]
+        assert tags[0] is list(tags)[0]
+
+    def test_repeat_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        for twice in (tags * 2, 2 * tags):
+            assert type(twice) is TagList
+            assert len(twice) == 2 * len(tags)
+
+    def test_copy_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        copied = tags.copy()
+        assert type(copied) is TagList
+        assert str(copied) == str(TagList(*tags))

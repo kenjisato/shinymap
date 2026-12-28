@@ -4,9 +4,12 @@ This module provides the @render_map decorator for creating reactive
 map outputs.
 """
 
-from collections.abc import Mapping
-from typing import Any
+from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
+
+from htmltools import TagList
 from shiny.module import resolve_id
 from shiny.render.renderer import Jsonifiable, Renderer
 
@@ -16,6 +19,9 @@ from ..types import MapBuilder
 from ._registry import settings_for
 from ._util import _check_map_names, _normalize_outline
 from ._wash import layer_user_aes
+
+if TYPE_CHECKING:
+    from ._wash import WashResult
 
 
 def _resolve_map_aes(builder_aes: Any, static_params: Mapping[str, Any], outline: Any) -> Any:
@@ -180,7 +186,20 @@ class _MapRenderer(Renderer[MapBuilder]):
     The browser's output binding draws it into the React root already on the
     output element, so a new draw repaints only what changed instead of
     rebuilding the map (#245).
+
+    In Shiny Express a render function places its own output: this one places
+    ``output_map(<id>)`` of its wash. Inside ``with output_map(...):`` the block
+    places the output instead (spec 008).
     """
+
+    def __init__(self, _fn: Any = None, *, wash: WashResult) -> None:
+        self._wash = wash
+        super().__init__(_fn)
+
+    def auto_output_ui(self, **kwargs: Any) -> TagList:  # type: ignore[override]
+        # Express calls this once, when it builds the page at startup;
+        # `@express.output_args(...)` keywords arrive here
+        return self._wash.output_map(self.output_id, **kwargs)
 
     async def transform(self, value: MapBuilder) -> Jsonifiable:
         if not isinstance(value, MapBuilder):

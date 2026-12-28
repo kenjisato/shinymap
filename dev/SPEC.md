@@ -285,6 +285,15 @@ attributes it was read with (`StillLife.to_svg()` draws shinymap's look instead)
 
 - Bundle the prebuilt JS/CSS assets plus the three sample maps so `pip install shinymap` is ready to use out of the box.
 - Provide helpers (`input_map`, `output_map`, `Map` / `render_map`) that hide the React layer completely.
+- Core (`App(app_ui, server)`) and Express (`shiny.express`) apps are both supported
+  (spec 008). In Express, `output_map(...)` is written as `with output_map(...):`
+  around the one `@render_map` with its ID; anything else the block would display (UI
+  elements, bare expressions) raises `TypeError`, while code that displays nothing
+  (assignments, helper functions, reactive calcs and effects) may sit in it. The
+  render function reads that run's settings from the registry, which keeps each
+  session's own (#71). `render_map` is a Shiny `Renderer` (#245) whose
+  `auto_output_ui()` is `output_map(<id>)` of its wash: on its own in Express it draws
+  with `Display()`, the outline from `Map(outline)`, sized by `express.output_args`.
 - Input components surface their state via the declared Shiny input ID with mode-appropriate return types (see External ergonomic APIs above).
 - Server helpers should minimize boilerplate while staying explicit and readable.
 - Input helpers expose the same internal unified model as the JS component: values are `{id: count}` map internally, but the Python API returns mode-appropriate types (`str | None`, `tuple[str, ...]`, or `dict[str, int]`).
@@ -344,6 +353,7 @@ wc = Wash(
 wc.input_map("region", outline, mode="single")
 wc.output_map("display", outline)
 # wc.render_map decorates the server function; wc.build() feeds StillLife
+# In Express: with wc.output_map("display", outline): @wc.render_map def display(): ...
 ```
 
 A `Wash` starts blank (#170): a state it does not set (`select`, `hover`) has no look,

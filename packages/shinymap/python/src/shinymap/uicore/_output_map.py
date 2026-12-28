@@ -4,7 +4,9 @@ This module provides the internal _output_map function that creates
 output map containers.
 """
 
-from collections.abc import MutableMapping
+import sys
+from collections.abc import Mapping, MutableMapping
+from types import TracebackType
 from typing import Any
 
 from htmltools import TagList, css, div, span
@@ -23,6 +25,74 @@ from ._util import (
 )
 
 
+class OutputMapTags(TagList):
+    """What ``output_map()`` returns: its container, and, in Shiny Express, a
+    ``with`` block around the ``@render_map`` that fills it.
+
+    The block works like Express's own containers: while it runs it collects
+    what the app displays. On exit it checks that the block displayed the one
+    ``@render_map`` with the block's ID and places the container once. The render
+    function reads this call's settings from the registry, which keeps each
+    session's own (Express runs the app file per session; #71).
+    """
+
+    def __init__(self, *args: Any, id: str, settings: Mapping[str, Any]) -> None:
+        super().__init__(*args)
+        self._id = id
+        self._settings = settings
+        self._collected: list[object] = []
+        self._previous_hook: Any = None
+
+    # UserList rebuilds slices, repeats and copies with ``self.__class__(data)``,
+    # which lacks ``id=`` and ``settings=``; these give a plain TagList instead.
+    def __getitem__(self, i: Any) -> Any:  # type: ignore[override]
+        if isinstance(i, slice):
+            return TagList(*self.data[i])
+        return self.data[i]
+
+    def __mul__(self, n: int) -> TagList:  # type: ignore[override]
+        return TagList(*(self.data * n))
+
+    __rmul__ = __mul__  # type: ignore[assignment]
+
+    def copy(self) -> TagList:  # type: ignore[override]
+        return TagList(*self.data)
+
+    def __enter__(self) -> None:
+        self._collected = []
+        self._previous_hook = sys.displayhook
+        sys.displayhook = self._collect
+
+    def _collect(self, value: object) -> None:
+        if value is not None:
+            self._collected.append(value)
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        sys.displayhook = self._previous_hook
+        if exc_type is not None:
+            return  # let the exception propagate; place nothing
+        from ._render_map import _MapRenderer
+
+        renderers = [x for x in self._collected if isinstance(x, _MapRenderer)]
+        others = [x for x in self._collected if not isinstance(x, _MapRenderer)]
+        expected = (
+            f"`with output_map({self._id!r}):` displays only one `@render_map def {self._id}()`"
+        )
+        if others:
+            raise TypeError(f"{expected}; found {type(others[0]).__name__}.")
+        if not renderers:
+            raise TypeError(f"{expected}; found no @render_map.")
+        if len(renderers) > 1 or renderers[0].output_id != self._id:
+            names = ", ".join(f"def {r.output_id}()" for r in renderers)
+            raise TypeError(f"{expected}; found @render_map {names}.")
+        sys.displayhook(TagList(*self))
+
+
 def _output_map(
     id: str,
     outline: Outline | None,
@@ -38,7 +108,7 @@ def _output_map(
     wash_config: Any = None,
     user_aes: Any = None,
     legend: Any = None,
-) -> TagList:
+) -> OutputMapTags:
     """Create an output map container.
 
     This is the internal base function. Use Wash().output_map() or the
@@ -63,7 +133,7 @@ def _output_map(
             ``fill_color``, unless ``Map(legend=...)`` replaces it.
 
     Returns:
-        TagList with the output container.
+        The output container (a TagList, also a ``with`` block in Express).
     """
     static_params: dict[str, Any] = {}
 
@@ -125,7 +195,7 @@ def _output_map(
 
     # The output element is also the React root: @render_map's output binding
     # draws each new Map into it in place (#245)
-    return TagList(
+    return OutputMapTags(
         _dependency(),
         div(
             div(id=resolved, class_="shinymap-output", style="width: 100%; height: 100%;"),
@@ -134,4 +204,6 @@ def _output_map(
             class_=_class_names("shinymap-output-container", class_),
             style=css(**_merge_styles(width, height, style)),
         ),
+        id=id,
+        settings=static_params,
     )
