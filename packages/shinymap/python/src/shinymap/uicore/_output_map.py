@@ -45,6 +45,21 @@ class OutputMapTags(TagList):
         self._collected: list[object] = []
         self._previous_hook: Any = None
 
+    # UserList rebuilds slices, repeats and copies with ``self.__class__(data)``,
+    # which lacks ``id=`` and ``settings=``; these give a plain TagList instead.
+    def __getitem__(self, i: Any) -> Any:  # type: ignore[override]
+        if isinstance(i, slice):
+            return TagList(*self.data[i])
+        return self.data[i]
+
+    def __mul__(self, n: int) -> TagList:  # type: ignore[override]
+        return TagList(*(self.data * n))
+
+    __rmul__ = __mul__  # type: ignore[assignment]
+
+    def copy(self) -> TagList:  # type: ignore[override]
+        return TagList(*self.data)
+
     def __enter__(self) -> "OutputMapTags":
         self._collected = []
         self._previous_hook = sys.displayhook
