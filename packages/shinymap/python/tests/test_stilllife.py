@@ -1,5 +1,7 @@
 """Tests for the StillLife class."""
 
+import re
+
 import pytest
 
 from shinymap import PARENT, Map, StillLife, Wash, aes
@@ -990,6 +992,9 @@ class TestStillLifeOfRenderMap:
             for key, val in base.items():
                 assert pic.aes(rid)[key] == val, (rid, key)
         assert sorted(pic._outline.regions) == sorted(payload["regions"])
+        # payload leaves "layers" out when the outline has none
+        assert pic._outline.layers_dict() == payload.get("layers")
+        assert re.search(r'viewBox="([^"]+)"', pic.to_svg()).group(1) == payload["view_box"]
 
     @pytest.mark.unit
     def test_matches_what_render_map_sends(self):
@@ -1024,6 +1029,25 @@ class TestStillLifeOfRenderMap:
         pic = StillLife(_still_r2)
         self._assert_matches(pic, self._sent(_still_r2))
         assert pic.aes("b")["fill_color"] == "lavender"
+
+    @pytest.mark.unit
+    def test_wash_build_result_draws_as_the_output_does(self):
+        """A function returning another wash's build() is drawn as transform() draws it."""
+        wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="lavender", stroke_width=1)))
+        other = Wash(shape=aes.ByState(base=aes.Shape(fill_color="khaki", stroke_width=1)))
+        from shinymap import render_map
+
+        wc.output_map("_still_r_built", self.OUTLINE)
+
+        @render_map
+        def _still_r_built():
+            return other.build(self.OUTLINE)
+
+        pic = StillLife(_still_r_built)
+        self._assert_matches(pic, self._sent(_still_r_built))
+        assert pic.aes("a")["fill_color"] == "lavender"
+        # Passed directly, a build() result keeps its own look
+        assert StillLife(other.build(self.OUTLINE)).aes("a")["fill_color"] == "khaki"
 
     @pytest.mark.unit
     def test_without_settings_draws_the_map_alone(self):
@@ -1184,6 +1208,7 @@ class TestStillLifeGeometryMatchesRenderMap:
         payload, pic = self._both(make_builder(self.OUTLINE), map_id, **kwargs)
 
         assert sorted(pic._outline.regions) == sorted(payload["regions"])
+        assert pic._outline.layers_dict() == payload["layers"]
         assert self._svg_viewbox(pic) == payload["view_box"]
 
 

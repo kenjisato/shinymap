@@ -144,7 +144,8 @@ class StillLife:
             )
 
         static: Mapping[str, Any] = {}
-        if builder._resolved_aes is not None:
+        # A render function's Map is drawn as its output draws it, even a build() result
+        if builder._resolved_aes is not None and from_output is None:
             if map_id is not None or wash is not None:
                 raise ValueError(
                     "This builder comes from Wash.build() and already has its look; "
