@@ -43,7 +43,7 @@ region of the second sets `input.result_click()`.
 ## The `with output_map(...)` block
 
 - `output_map(...)` takes the same arguments as in Core (`mode`, `aes`, `tooltips`,
-  `layers`, `width`, `height`, ...), and the `Map` the render function returns is
+  `width`, `height`, ...), and the `Map` the render function returns is
   layered over them, as in Core.
 - The block displays one `@render_map` whose name is the block's ID. Anything else
   the block would display, such as a UI element or a bare expression, raises a

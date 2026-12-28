@@ -526,3 +526,34 @@ def test_render_map_refuses_anything_but_a_map():
     with pytest.raises(TypeError, match=r"must return a Map, got Tag.*@render\.ui"):
         # transform() raises before its first await: no event loop needed
         render_map().transform(div("not a map")).send(None)
+
+
+class TestOutputMapIsATagList:
+    """What output_map() returns keeps the list operations of a TagList."""
+
+    @pytest.fixture
+    def tags(self):
+        yield output_map("_list_ops", Outline.from_dict({"a": "M0 0 L1 1"}))
+        _pop_page_settings("_list_ops")
+
+    def test_slice_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        part = tags[:1]
+        assert type(part) is TagList
+        assert list(part) == list(tags)[:1]
+        assert tags[0] is list(tags)[0]
+
+    def test_repeat_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        for twice in (tags * 2, 2 * tags):
+            assert type(twice) is TagList
+            assert len(twice) == 2 * len(tags)
+
+    def test_copy_gives_a_taglist(self, tags):
+        from htmltools import TagList
+
+        copied = tags.copy()
+        assert type(copied) is TagList
+        assert str(copied) == str(TagList(*tags))
