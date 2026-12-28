@@ -11,7 +11,103 @@
  * Built separately from the main bundle and loaded after shinymap.global.js.
  */
 import { snakeToCamelDeep } from "./utils/caseConvert";
+/**
+ * Report each output_map's page key (#71) as a hidden input.
+ *
+ * output_map() records its settings on the server under a key derived from them and
+ * puts the key in a hidden element of its container; @render_map looks the settings up
+ * by it. An input binding (not setInputValue) makes the key part of Shiny's initial
+ * input values, so the first render needs no extra round trip. Registered right away,
+ * outside bootstrap(), so it exists before Shiny binds the page's inputs.
+ */
+function registerPageKeyBinding() {
+    const shiny = window.Shiny;
+    const $ = window
+        .jQuery;
+    if (!(shiny === null || shiny === void 0 ? void 0 : shiny.InputBinding) || !shiny.inputBindings || !$)
+        return;
+    const binding = Object.assign(new shiny.InputBinding(), {
+        find: (scope) => $(scope).find(".shinymap-page-key"),
+        getId: (el) => { var _a; return (_a = el.dataset.shinymapKeyInput) !== null && _a !== void 0 ? _a : null; },
+        getValue: (el) => { var _a; return (_a = el.dataset.shinymapKey) !== null && _a !== void 0 ? _a : null; },
+        // The server's handler for this type keeps the key out of bookmarks
+        getType: () => "shinymap.pageKey",
+        subscribe: () => { },
+        unsubscribe: () => { },
+    });
+    shiny.inputBindings.register(binding, "shinymap.pageKey");
+}
 const RETRY_MS = 50;
+registerPageKeyBinding();
+function globalApi() {
+    return ((typeof globalThis !== "undefined" && globalThis.shinymap) ||
+        (typeof window !== "undefined" && window.shinymap) ||
+        (typeof shinymap !== "undefined" ? shinymap : null) ||
+        null);
+}
+/**
+ * Draw an output map's payload into the React root on its element.
+ *
+ * The root is created on the first draw and reused after it, so a new
+ * @render_map value (or update_map) repaints only what changed (#245).
+ */
+function drawOutput(el, rawPayload) {
+    const api = globalApi();
+    if (!api) {
+        setTimeout(() => drawOutput(el, rawPayload), RETRY_MS);
+        return;
+    }
+    el.dataset.shinymapPayload = JSON.stringify(rawPayload);
+    const payload = snakeToCamelDeep(rawPayload);
+    const clickInputId = el.dataset.shinymapClickInputId;
+    const onRegionClick = clickInputId && window.Shiny && typeof window.Shiny.setInputValue === "function"
+        ? (id) => window.Shiny.setInputValue(clickInputId, id, { priority: "event" })
+        : undefined;
+    api.renderOutputMap(el, { ...payload, onRegionClick });
+}
+function unmountOutput(el) {
+    if (el.__shinymapRoot) {
+        el.__shinymapRoot.unmount();
+        delete el.__shinymapRoot;
+    }
+    delete el.dataset.shinymapPayload;
+}
+/**
+ * The output binding behind @render_map, which sends {payload, click_input_id}.
+ */
+function registerOutputBinding() {
+    const shiny = window.Shiny;
+    const $ = window
+        .jQuery;
+    if (!(shiny === null || shiny === void 0 ? void 0 : shiny.OutputBinding) || !shiny.outputBindings || !$)
+        return;
+    const base = new shiny.OutputBinding();
+    const baseRenderError = base.renderError.bind(base);
+    const binding = Object.assign(base, {
+        find: (scope) => $(scope).find(".shinymap-output"),
+        renderValue: (el, data) => {
+            if (data === null || data === undefined) {
+                unmountOutput(el);
+                return;
+            }
+            const { payload, click_input_id: clickInputId } = data;
+            if (clickInputId) {
+                el.dataset.shinymapClickInputId = clickInputId;
+            }
+            else {
+                delete el.dataset.shinymapClickInputId;
+            }
+            drawOutput(el, payload);
+        },
+        // Shiny writes the error message into the element: the React root goes first
+        renderError: (el, err) => {
+            unmountOutput(el);
+            baseRenderError(el, err);
+        },
+    });
+    shiny.outputBindings.register(binding, "shinymap.outputMap");
+}
+registerOutputBinding();
 const MAX_WAIT_MS = 5000;
 function bootstrap(start = performance.now()) {
     var _a;
@@ -35,7 +131,7 @@ function bootstrap(start = performance.now()) {
         if (DEBUG)
             console.log(...args);
     };
-    const { renderInputMap, renderOutputMap } = api;
+    const { renderInputMap } = api;
     function parseJson(el, key) {
         var _a, _b, _c;
         const camelKey = key;
@@ -124,33 +220,16 @@ function bootstrap(start = performance.now()) {
         }
         el.dataset.shinymapMounted = "input";
     }
-    function mountOutput(el) {
-        log("[shinymap] mountOutput", el);
-        // Parse payload and convert snake_case to camelCase
-        const rawPayload = parseJson(el, "shinymapPayload") || {};
-        const payload = snakeToCamelDeep(rawPayload);
-        const clickInputId = el.dataset.shinymapClickInputId;
-        const onRegionClick = clickInputId && window.Shiny && typeof window.Shiny.setInputValue === "function"
-            ? (id) => window.Shiny.setInputValue(clickInputId, id, { priority: "event" })
-            : undefined;
-        renderOutputMap(el, { ...payload, onRegionClick });
-        el.dataset.shinymapMounted = "output";
-    }
     function scan(root = document) {
         const inputSelector = "[data-shinymap-input],.shinymap-input";
-        const outputSelector = "[data-shinymap-output],.shinymap-output";
         const inputs = Array.from(root.querySelectorAll(inputSelector));
-        const outputs = Array.from(root.querySelectorAll(outputSelector));
         // Also check if the root element itself matches
         if (root !== document && root instanceof HTMLElement) {
             if (root.matches(inputSelector))
                 inputs.push(root);
-            if (root.matches(outputSelector))
-                outputs.push(root);
         }
-        log("[shinymap] scan found", inputs.length, "inputs", outputs.length, "outputs");
+        log("[shinymap] scan found", inputs.length, "inputs");
         inputs.forEach(mountInput);
-        outputs.forEach(mountOutput);
     }
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
@@ -159,19 +238,11 @@ function bootstrap(start = performance.now()) {
                     return;
                 scan(node);
             });
-            if (mutation.type === "attributes" &&
-                mutation.target instanceof HTMLElement &&
-                mutation.attributeName === "data-shinymap-payload") {
-                log("[shinymap] Payload attribute changed on", mutation.target);
-                mountOutput(mutation.target);
-            }
         }
     });
     observer.observe(document.documentElement, {
         childList: true,
         subtree: true,
-        attributes: true,
-        attributeFilter: ["data-shinymap-payload"],
     });
     const rescan = (root) => {
         if (root && root instanceof HTMLElement) {
@@ -230,17 +301,23 @@ function bootstrap(start = performance.now()) {
                     const currentProps = snakeToCamelDeep(currentRaw);
                     // Merge updates
                     const newProps = { ...currentProps, ...updates };
-                    // Preserve current value if not explicitly provided
-                    if (updates.value === undefined) {
-                        const currentValue = currentProps.value;
-                        if (currentValue && Object.keys(currentValue).length > 0) {
-                            newProps.value = currentValue;
-                        }
-                        else {
-                            delete newProps.value;
-                        }
-                    }
                     el.dataset.shinymapProps = JSON.stringify(newProps);
+                    // Send value only when the update gives it: the stored props hold the
+                    // initial (or last given) value, and passing it again would reset the
+                    // user's current selection (#155). React may batch two renders into one,
+                    // so a value not yet applied goes with the next render too; the map
+                    // reports an applied value through onChange, which clears it.
+                    const given = updates.value;
+                    if (given !== undefined) {
+                        el.__shinymapPendingValue = given;
+                    }
+                    const renderProps = { ...newProps };
+                    if (el.__shinymapPendingValue !== undefined) {
+                        renderProps.value = el.__shinymapPendingValue;
+                    }
+                    else {
+                        delete renderProps.value;
+                    }
                     // Re-render
                     if (el.__shinymapRoot && ((_a = window.shinymap) === null || _a === void 0 ? void 0 : _a.renderInputMap)) {
                         const inputId = el.dataset.shinymapInputId || el.id;
@@ -263,6 +340,7 @@ function bootstrap(start = performance.now()) {
                             return selected;
                         };
                         const onChange = (value) => {
+                            delete el.__shinymapPendingValue;
                             if (window.Shiny && typeof window.Shiny.setInputValue === "function" && inputId) {
                                 const transformed = transformValue(value);
                                 window.Shiny.setInputValue(inputId, transformed, {
@@ -270,10 +348,11 @@ function bootstrap(start = performance.now()) {
                                 });
                             }
                         };
-                        window.shinymap.renderInputMap(el, newProps, onChange);
+                        window.shinymap.renderInputMap(el, renderProps, onChange);
                     }
                     else {
-                        // Fallback: unmount and remount
+                        // Fallback: unmount and remount; the stored props carry the value
+                        delete el.__shinymapPendingValue;
                         if (el.__shinymapRoot) {
                             el.__shinymapRoot.unmount();
                             delete el.__shinymapRoot;
@@ -285,16 +364,8 @@ function bootstrap(start = performance.now()) {
                 else if (isOutput) {
                     // Parse current payload and convert
                     const currentRaw = parseJson(el, "shinymapPayload") || {};
-                    const currentPayload = snakeToCamelDeep(currentRaw);
-                    const newPayload = { ...currentPayload, ...updates };
-                    el.dataset.shinymapPayload = JSON.stringify(newPayload);
-                    // Unmount and remount
-                    if (el.__shinymapRoot) {
-                        el.__shinymapRoot.unmount();
-                        delete el.__shinymapRoot;
-                    }
-                    delete el.dataset.shinymapMounted;
-                    mountOutput(el);
+                    // drawOutput stores and converts the payload itself, so keep it snake_case
+                    drawOutput(el, { ...currentRaw, ...rawUpdates });
                 }
                 else {
                     console.warn(`[shinymap] update_map: element id="${id}" is neither input nor output map`);

@@ -35,7 +35,8 @@ text = TextAesthetic(
     non_scaling_stroke=False,
 )
 
-# Default hover aesthetic (PARENT.stroke_width + 1)
+# Hover look when none is given at all (PARENT.stroke_width + 1), as in the browser's
+# DEFAULT_HOVER_AESTHETIC; used by resolve_region. A Wash does not use it (#170).
 hover = ShapeAesthetic(
     stroke_width=RelativeExpr("stroke_width", "+", 1.0),
 )

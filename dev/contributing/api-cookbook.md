@@ -7,13 +7,13 @@ Code patterns and examples for shinymap development.
 ### Unified Value Model
 
 Internally uses `{region_id: int}` representation:
-- `value = 0` or missing ’ not selected
-- `value > 0` ’ selected
+- `value = 0` or missing â†’ not selected
+- `value > 0` â†’ selected
 
 Python API transforms to ergonomic types:
-- `mode="single"` ’ `str | None`
-- `mode="multiple"` ’ `list[str]`
-- `Count()` / `Cycle(n)` ’ `dict[str, int]`
+- `mode="single"` â†’ `str | None`
+- `mode="multiple"` â†’ `tuple[str, ...]`
+- `Count()` / `Cycle(n)` â†’ `dict[str, int]`
 
 ### Late Serialization
 
@@ -31,18 +31,18 @@ outline = Outline.from_json("map.json")
 input_map("region", outline, mode="single")
 ```
 
-### With Custom Aesthetics (wash)
+### With Custom Aesthetics (Wash)
 
 ```python
-from shinymap import wash, aes, PARENT
+from shinymap import Wash, aes, PARENT
 
-wc = wash(
+wc = Wash(
     shape=aes.ByState(
-        base=aes.Shape(fill_color="#e2e8f0", stroke_color="#94a3b8"),
-        select=aes.Shape(fill_color="#bfdbfe", stroke_color="#1e40af"),
+        base=aes.Shape(fill_color="gainsboro", stroke_color="slategray"),
+        select=aes.Shape(fill_color="lightblue", stroke_color="navy"),
         hover=aes.Shape(stroke_width=PARENT.stroke_width + 0.5),
     ),
-    line=aes.Line(stroke_color="#94a3b8", stroke_width=0.5),
+    line=aes.Line(stroke_color="slategray", stroke_width=0.5),
 )
 
 wc.input_map("region", outline, mode="single")
@@ -186,9 +186,9 @@ fills = scale_qualitative(categories, region_ids, palette=QUALITATIVE)
 ## Static Analysis with StillLife
 
 ```python
-from shinymap import Wash, StillLife, aes, Outline
+from shinymap import StillLife, aes, default_wash, Outline
 
-wc = Wash(shape=aes.ByState(
+wc = default_wash.glaze(shape=aes.ByState(
     base=aes.Shape(fill_color="#e2e8f0"),
     select=aes.Shape(fill_color="#3b82f6"),
 ))

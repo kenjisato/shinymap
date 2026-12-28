@@ -16,12 +16,12 @@ Command-line usage:
 Programmatic usage:
     ```python
     from shinymap import Outline
-    from shinymap.kit import describe, glaze, apply_mapping
+    from shinymap.kit import describe, trace, apply_mapping
 
     # Generate labels at region centers
     outline = Outline.from_svg("map.svg")
     labels = describe(outline)
-    labeled = glaze(outline, labels)
+    labeled = trace(outline, labels)
 
     # One-shot conversion from mapping
     mapping = {
@@ -32,7 +32,8 @@ Programmatic usage:
     ```
 """
 
-from shinymap.kit._caption import describe, glaze
+from shinymap.kit._caption import describe, trace
+from shinymap.kit._caption import glaze as glaze  # deprecated alias of trace (0.6.0)
 from shinymap.kit._code_gen import apply_mapping, convert, generate_code
 
 __all__ = [
@@ -42,5 +43,5 @@ __all__ = [
     "generate_code",
     # Composable utilities
     "describe",
-    "glaze",
+    "trace",
 ]

@@ -131,7 +131,9 @@ export function InputMap(props: InputMapProps) {
   useEffect(() => {
     if (value !== undefined) {
       setCounts(value);
-      // Notify Shiny of the new value
+      // Notify Shiny of the new value. The Shiny bridge also relies on this call: it
+      // clears its pending update_map value here, and without it later updates would
+      // reset the user's selection (shinyBridge.ts)
       onChange?.(value);
     }
   }, [value, onChange]);
@@ -169,9 +171,10 @@ export function InputMap(props: InputMapProps) {
     const maxSel = Number.isFinite(effectiveMax) ? effectiveMax : Infinity;
     if (isActivating && activeCount >= maxSel) {
       if (maxSel === 1) {
-        // Replace the active region with the newly clicked one.
+        // Replace the active region with the newly clicked one. Only the clickable
+        // regions: legend squares and other annotations are not values (#124).
         const next = Object.fromEntries(
-          Object.keys(normalizedRegions).map((key) => [key, key === id ? nextCount : 0])
+          Array.from(layerAssignment.base).map((key) => [key, key === id ? nextCount : 0])
         );
         setCounts(next);
         onChange?.(next);
@@ -383,64 +386,66 @@ export function InputMap(props: InputMapProps) {
       <g>{renderNonInteractiveLayer(layerAssignment.overlay, "overlay")}</g>
 
       {/* Layer 4: Selection layer - selected regions only, non-interactive */}
-      {/* Skip selection layer when using aesIndexed (base layer already shows state) */}
+      {/* Skip regions an indexed aesthetic applies to (base layer already shows state); */}
+      {/* other regions show selection as usual (#162) */}
       {/* Also skip when no aesSelect is defined - resolveAesthetic handles styling in base layer */}
       <g>
-        {!aesIndexed &&
-          Array.from(layerAssignment.base)
-            .filter((id) => selected.has(id))
-            .flatMap((id) => {
-              const elements = normalizedRegions[id];
-              if (!elements) return [];
+        {Array.from(layerAssignment.base)
+          .filter(
+            (id) => selected.has(id) && !getIndexedDataForRegion(aesIndexed, id, outlineMetadata)
+          )
+          .flatMap((id) => {
+            const elements = normalizedRegions[id];
+            if (!elements) return [];
 
-              const count = counts[id] ?? 0;
-              const regionAes = stateAesFor(id);
-              if (!regionAes.select) return [];
+            const count = counts[id] ?? 0;
+            const regionAes = stateAesFor(id);
+            if (!regionAes.select) return [];
 
-              // Build base aesthetic
-              let baseAes: AestheticStyle = { ...DEFAULT_AESTHETIC_VALUES, ...regionAes.base };
-              if (normalizedFillColor && normalizedFillColor[id]) {
-                baseAes.fillColor = normalizedFillColor[id];
+            // Build base aesthetic
+            let baseAes: AestheticStyle = { ...DEFAULT_AESTHETIC_VALUES, ...regionAes.base };
+            if (normalizedFillColor && normalizedFillColor[id]) {
+              baseAes.fillColor = normalizedFillColor[id];
+            }
+
+            // Apply resolveAesthetic to base (without selection state)
+            if (resolveAesthetic) {
+              const overrides = resolveAesthetic({
+                id,
+                mode: modeType,
+                isHovered: false,
+                isSelected: false,
+                count,
+                baseAesthetic: baseAes,
+              });
+              if (overrides) {
+                baseAes = { ...baseAes, ...overrides };
               }
+            }
 
-              // Apply resolveAesthetic to base (without selection state)
-              if (resolveAesthetic) {
-                const overrides = resolveAesthetic({
-                  id,
-                  mode: modeType,
-                  isHovered: false,
-                  isSelected: false,
-                  count,
-                  baseAesthetic: baseAes,
-                });
-                if (overrides) {
-                  baseAes = { ...baseAes, ...overrides };
-                }
-              }
+            // Create base RenderedRegion
+            const baseRegion = createRenderedRegion(id, baseAes);
 
-              // Create base RenderedRegion
-              const baseRegion = createRenderedRegion(id, baseAes);
+            // Build selection aesthetic on top of base
+            const selectAes: AestheticStyle = { ...regionAes.select };
 
-              // Build selection aesthetic on top of base
-              const selectAes: AestheticStyle = { ...regionAes.select };
+            // Create selection RenderedRegion with base as parent
+            const selectRegion = createRenderedRegion(id, selectAes, baseRegion);
 
-              // Create selection RenderedRegion with base as parent
-              const selectRegion = createRenderedRegion(id, selectAes, baseRegion);
-
-              return elements.map((element, index) =>
-                renderElement({
-                  element,
-                  key: `selection-overlay-${id}-${index}`,
-                  fill: selectRegion.aesthetic.fillColor,
-                  fillOpacity: selectRegion.aesthetic.fillOpacity,
-                  stroke: selectRegion.aesthetic.strokeColor,
-                  strokeWidth: selectRegion.aesthetic.strokeWidth,
-                  strokeDasharray: selectRegion.aesthetic.strokeDasharray,
-                  nonScalingStroke: selectRegion.aesthetic.nonScalingStroke,
-                  pointerEvents: "none",
-                })
-              );
-            })}
+            return elements.map((element, index) =>
+              renderElement({
+                element,
+                key: `selection-overlay-${id}-${index}`,
+                fill: selectRegion.aesthetic.fillColor,
+                fillOpacity: selectRegion.aesthetic.fillOpacity,
+                stroke: selectRegion.aesthetic.strokeColor,
+                strokeWidth: selectRegion.aesthetic.strokeWidth,
+                strokeDasharray: selectRegion.aesthetic.strokeDasharray,
+                nonScalingStroke: selectRegion.aesthetic.nonScalingStroke,
+                pointerEvents: "none",
+              })
+            );
+          })}
       </g>
 
       {/* Layer 5: Hover layer - hovered region only, non-interactive */}
@@ -502,9 +507,9 @@ export function InputMap(props: InputMapProps) {
 
             const baseRegion = createRenderedRegion(hovered, baseAes);
 
-            // Step 2: If selected and not using indexed aesthetics, create selection RenderedRegion
+            // Step 2: If selected and no indexed aesthetic applies, create selection RenderedRegion
             let parentRegion: RenderedRegion = baseRegion;
-            if (!aesIndexed && selected.has(hovered) && regionAes.select) {
+            if (!indexedData && selected.has(hovered) && regionAes.select) {
               parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
             }
 

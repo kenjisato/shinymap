@@ -72,16 +72,19 @@ See [dev/contributing/git-strategy.md](dev/contributing/git-strategy.md) for det
 
 ## Definition of Ready-for-Review
 
-A task is NOT ready for review until these pass:
+These must pass before you open a PR or push to one:
 
 ```bash
-# If TypeScript touched:
-make lint && make format
-make build
-
-# If Python touched (lint-python runs ruff AND mypy, matching CI):
-make lint-python
+# If Python touched: format, then the same checks as CI
+# (ruff check, ruff format --check, mypy). lint-python alone skips the format check.
 make format-python
+make check-python
+
+# If TypeScript touched:
+make format
+make lint
+(cd packages/shinymap/js && npm run format:check)
+make build
 
 # Always:
 make test

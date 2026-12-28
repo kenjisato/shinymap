@@ -8,8 +8,8 @@ this plan reflects the code as it exists on `dev` + `task/phase6-treat-as-line`.
 
 ```
 packages/shinymap/python/src/shinymap/kit/
-├── __init__.py          # Exports: apply_mapping, describe, glaze, generate_code
-├── _caption.py          # describe(), glaze()
+├── __init__.py          # Exports: apply_mapping, describe, trace, generate_code
+├── _caption.py          # describe(), trace()
 ├── _code_gen.py         # apply_mapping(), generate_code()
 ├── caption/__main__.py  # CLI: python -m shinymap.kit.caption
 └── sketch/

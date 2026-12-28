@@ -6,15 +6,18 @@ interactive map input components.
 
 import json
 from collections.abc import MutableMapping
+from typing import Any
 
-from htmltools import TagList, css, div
+from htmltools import TagList, css, div, span
 from shiny.module import resolve_id
 
+from .._legend import apply_legend
 from ..aes._core import ByGroup
 from ..mode import ModeType, initial_value_from_mode, normalize_mode
 from ..outline._core import Outline
 from ..payload import build_aes_payload
 from ..types import CountMap, TooltipMap
+from ._registry import key_input_id, record
 from ._util import (
     _class_names,
     _dependency,
@@ -39,6 +42,9 @@ def _input_map(
     height: str | None,
     class_: str | None,
     style: MutableMapping[str, str] | None,
+    legend: Any = None,
+    wash_config: Any = None,
+    user_aes: Any = None,
 ) -> TagList:
     """Create an interactive map input component.
 
@@ -59,6 +65,10 @@ def _input_map(
         height: CSS height.
         class_: Additional CSS classes.
         style: Additional inline styles.
+        legend: A ``Legend`` drawn beside the map.
+        wash_config: WashConfig that resolved ``resolved_aes``.
+        user_aes: The unresolved aes given to input_map(). ``update_map(aes=,
+            fill_color=)`` layers over it and resolves the result with ``wash_config``.
 
     Returns:
         TagList containing the input component.
@@ -73,9 +83,30 @@ def _input_map(
     mode_obj = normalize_mode(mode)
     effective_value = value if value is not None else initial_value_from_mode(mode_obj)
 
+    # Recorded so update_map() can resolve a new look through them (#155)
+    settings = _strip_none(
+        {
+            "kind": "input",
+            "outline": outline,
+            "mode": mode_obj,
+            "view_box": view_box,
+            "tooltips": tooltips,
+            "wash_config": wash_config,
+            "user_aes": user_aes,
+            "legend": legend,
+        }
+    )
+
     # Geometry
     vb_tuple = view_box if view_box else outline.viewbox()
     vb_str = f"{vb_tuple[0]} {vb_tuple[1]} {vb_tuple[2]} {vb_tuple[3]}"
+
+    # The legend adds regions beside the map and grows the viewBox
+    if legend is not None:
+        outline, vb_tuple, resolved_aes = apply_legend(
+            legend, outline, vb_tuple, resolved_aes, mode=mode_obj
+        )
+        vb_str = f"{vb_tuple[0]} {vb_tuple[1]} {vb_tuple[2]} {vb_tuple[3]}"
 
     # Build aes payload from pre-resolved ByGroup
     aes_dict = build_aes_payload(resolved_aes, outline)
@@ -110,4 +141,17 @@ def _input_map(
         data_shinymap_props=json.dumps(props),
     )
 
-    return TagList(_dependency(), container)
+    # For this session, or for this page under a key the page sends back (#71)
+    key = record(resolved, settings)
+    page_key = (
+        span(
+            class_="shinymap-page-key",
+            hidden="",
+            data_shinymap_key_input=key_input_id(resolved),
+            data_shinymap_key=key,
+        )
+        if key is not None
+        else None
+    )
+
+    return TagList(_dependency(), container, page_key)

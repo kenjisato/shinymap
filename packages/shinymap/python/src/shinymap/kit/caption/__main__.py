@@ -33,7 +33,7 @@ Examples:
 import argparse
 from pathlib import Path
 
-from shinymap.kit import describe, glaze
+from shinymap.kit import describe, trace
 from shinymap.outline import Outline, export_svg
 
 
@@ -108,7 +108,7 @@ def main() -> None:
     )
 
     # Merge labels into outline
-    labeled = glaze(outline, labels)
+    labeled = trace(outline, labels)
 
     # Export
     export_svg(labeled, output_path)

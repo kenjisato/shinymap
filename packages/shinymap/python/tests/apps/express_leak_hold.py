@@ -1,4 +1,4 @@
-"""Leak test: output_map + ui.hold() still shares settings between sessions (#71)."""
+"""Two sessions: output_map + ui.hold() keeps each session's settings (#71)."""
 
 from _express_probe import next_color
 from shiny.express import input, ui

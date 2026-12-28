@@ -33,7 +33,7 @@ ui_tab_finish = ui.nav_panel(
             ui.output_ui("pending_changes_warning"),
             ui.help_text("JSON"),
             ui.div(
-                ui.output_text_verbatim("json_preview", placeholder=True),
+                ui.output_code("json_preview"),
                 style="height: 400px; overflow: scroll;",
             ),
         ),
@@ -110,7 +110,7 @@ def server_tab_finish(input, globals):
         if metadata:
             globals.outline.set(outline.update_metadata(metadata))
 
-    @render.text
+    @render.code
     def json_preview():
         """Preview the final JSON with layer assignments applied."""
         outline = final_outline()
@@ -123,7 +123,7 @@ def server_tab_finish(input, globals):
 
         return json.dumps(result, indent=2, ensure_ascii=False)
 
-    @render.download(filename=lambda: input.output_filename())
+    @render.download_button(filename=lambda: input.output_filename())
     def download_json():
         """Download the final JSON file with layer assignments applied."""
         outline = final_outline()

@@ -37,3 +37,5 @@ docs/gallery.qmd
 
 # Natural Earth downloads for `make sample-maps`
 scripts/sample_maps/.cache/
+# N03 downloads for `make municipalities`
+scripts/municipalities/.cache/

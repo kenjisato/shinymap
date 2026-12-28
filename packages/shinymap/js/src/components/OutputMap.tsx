@@ -353,74 +353,76 @@ export function OutputMap(props: OutputMapProps) {
       <g>{renderNonInteractiveLayer(layerAssignment.overlay, "overlay")}</g>
 
       {/* Layer 4: Selection overlay - render active regions on top to ensure borders are visible */}
-      {/* Skip with aesIndexed (the base layer already shows the value), as in InputMap */}
+      {/* Skip regions an indexed aesthetic applies to (the base layer already shows the */}
+      {/* value), as in InputMap; other regions show selection as usual (#162) */}
       <g>
-        {(aesIndexed
-          ? []
-          : Array.from(layerAssignment.base).filter((id) => activeSet.has(id))
-        ).flatMap((id) => {
-          const elements = normalizedRegions[id];
-          if (!elements) return [];
+        {Array.from(layerAssignment.base)
+          .filter(
+            (id) => activeSet.has(id) && !getIndexedDataForRegion(aesIndexed, id, outlineMetadata)
+          )
+          .flatMap((id) => {
+            const elements = normalizedRegions[id];
+            if (!elements) return [];
 
-          const count = countMap[id] ?? 0;
-          const regionAes = stateAesFor(id);
-          if (!regionAes.select) return [];
+            const count = countMap[id] ?? 0;
+            const regionAes = stateAesFor(id);
+            if (!regionAes.select) return [];
 
-          // Build base aesthetic
-          let baseAes: AestheticStyle = {
-            ...DEFAULT_AESTHETIC_VALUES,
-            ...regionAes.base,
-          };
-          if (!isV03Format && aesBaseFillColorDict?.[id]) {
-            baseAes = { ...baseAes, fillColor: aesBaseFillColorDict[id] };
-          }
-          baseAes = {
-            ...baseAes,
-            ...(normalizedFillColor?.[id] ? { fillColor: normalizedFillColor[id] } : {}),
-            ...(normalizedStrokeWidth?.[id] !== undefined
-              ? { strokeWidth: normalizedStrokeWidth[id] }
-              : {}),
-            ...(normalizedStrokeColor?.[id] ? { strokeColor: normalizedStrokeColor[id] } : {}),
-            ...(normalizedFillOpacity?.[id] !== undefined
-              ? { fillOpacity: normalizedFillOpacity[id] }
-              : {}),
-          };
+            // Build base aesthetic
+            let baseAes: AestheticStyle = {
+              ...DEFAULT_AESTHETIC_VALUES,
+              ...regionAes.base,
+            };
+            if (!isV03Format && aesBaseFillColorDict?.[id]) {
+              baseAes = { ...baseAes, fillColor: aesBaseFillColorDict[id] };
+            }
+            baseAes = {
+              ...baseAes,
+              ...(normalizedFillColor?.[id] ? { fillColor: normalizedFillColor[id] } : {}),
+              ...(normalizedStrokeWidth?.[id] !== undefined
+                ? { strokeWidth: normalizedStrokeWidth[id] }
+                : {}),
+              ...(normalizedStrokeColor?.[id] ? { strokeColor: normalizedStrokeColor[id] } : {}),
+              ...(normalizedFillOpacity?.[id] !== undefined
+                ? { fillOpacity: normalizedFillOpacity[id] }
+                : {}),
+            };
 
-          // Create base RenderedRegion
-          const baseRegion = createRenderedRegion(id, baseAes);
+            // Create base RenderedRegion
+            const baseRegion = createRenderedRegion(id, baseAes);
 
-          // Build selection aesthetic on top of base
-          let selectAes: AestheticStyle = { ...regionAes.select };
+            // Build selection aesthetic on top of base
+            let selectAes: AestheticStyle = { ...regionAes.select };
 
-          // Apply resolveAesthetic callback
-          if (resolveAesthetic) {
-            const overrides = resolveAesthetic({
-              id,
-              isActive: true,
-              count,
-              baseAesthetic: baseAes,
-              tooltip: tooltips?.[id],
-            });
-            if (overrides) selectAes = { ...selectAes, ...overrides };
-          }
+            // Apply resolveAesthetic callback
+            if (resolveAesthetic) {
+              const overrides = resolveAesthetic({
+                id,
+                isActive: true,
+                count,
+                baseAesthetic: baseAes,
+                tooltip: tooltips?.[id],
+              });
+              if (overrides) selectAes = { ...selectAes, ...overrides };
+            }
 
-          // Create selection RenderedRegion with base as parent
-          const selectRegion = createRenderedRegion(id, selectAes, baseRegion);
+            // Create selection RenderedRegion with base as parent
+            const selectRegion = createRenderedRegion(id, selectAes, baseRegion);
 
-          return elements.map((element, index) =>
-            renderElement({
-              element,
-              key: `selection-overlay-${id}-${index}`,
-              fill: selectRegion.aesthetic.fillColor,
-              fillOpacity: selectRegion.aesthetic.fillOpacity,
-              stroke: selectRegion.aesthetic.strokeColor,
-              strokeWidth: selectRegion.aesthetic.strokeWidth,
-              strokeDasharray: selectRegion.aesthetic.strokeDasharray,
-              nonScalingStroke: selectRegion.aesthetic.nonScalingStroke,
-              pointerEvents: "none",
-            })
-          );
-        })}
+            return elements.map((element, index) =>
+              renderElement({
+                element,
+                key: `selection-overlay-${id}-${index}`,
+                fill: selectRegion.aesthetic.fillColor,
+                fillOpacity: selectRegion.aesthetic.fillOpacity,
+                stroke: selectRegion.aesthetic.strokeColor,
+                strokeWidth: selectRegion.aesthetic.strokeWidth,
+                strokeDasharray: selectRegion.aesthetic.strokeDasharray,
+                nonScalingStroke: selectRegion.aesthetic.nonScalingStroke,
+                pointerEvents: "none",
+              })
+            );
+          })}
       </g>
 
       {/* Layer 5: Hover overlay - rendered on top with pointer-events: none */}
@@ -484,7 +486,7 @@ export function OutputMap(props: OutputMapProps) {
 
             // Step 2: If active, create selection RenderedRegion with base as parent
             let parentRegion: RenderedRegion = baseRegion;
-            if (!aesIndexed && activeSet.has(hovered) && regionAes.select) {
+            if (!indexedData && activeSet.has(hovered) && regionAes.select) {
               parentRegion = createRenderedRegion(hovered, regionAes.select, baseRegion);
             }
 

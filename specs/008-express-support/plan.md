@@ -6,23 +6,21 @@ draws alone; `StillLife(map=<renderer>)`. Core apps unchanged.
 
 **Architecture:** Two small Python pieces on top of today's code, no JS change.
 
-- `RenderMap`, a subclass of `shiny.render.ui` (public class), replaces the
-  `@render.ui` wrapper in `uicore/_render_map.py`. `auto_output_ui(**kwargs)` returns
-  `wash.output_map(self.output_id, **kwargs)`; `transform()` builds the payload with
-  today's `_build_payload` / `_render_map_ui` and hands the tag to `render.ui`'s
-  `transform`. Its settings come from one function, `RenderMap._settings()`, used by
-  both `transform()` and `StillLife(map=)`: the settings a `with output_map` block gave
-  it, else the registry entry for its ID (Core, `ui.hold()`, and a bare `@render_map`
-  in Express, whose entry is written only by `auto_output_ui()` in the startup run),
-  else its wash with `Display()`.
+- `render_map`'s renderer (`_MapRenderer`, a `shiny.render.renderer.Renderer` since
+  #245 on dev) takes the wash (`__init__(self, _fn=None, *, wash)`) and gains
+  `auto_output_ui(**kwargs)`, which returns `wash.output_map(self.output_id,
+  **kwargs)`. `transform()` is dev's: it reads the settings with `settings_for()`
+  from the registry, which keeps each session's own since #71 (#243).
+  (Before the sync with dev on 2026-12-27, T001 had its own `RenderMap(render.ui)`
+  and the block handed its settings to the renderer; the scoped registry made that
+  hand-off unnecessary.)
 - `_output_map` returns `OutputMapTags`, a `TagList` subclass with `__enter__` /
-  `__exit__`. It keeps this call's settings (the dict `_output_map` already builds;
-  the registry write stays, for Core). `__enter__` installs a `sys.displayhook` that
+  `__exit__`. It keeps this call's settings (the dict `_output_map` already builds and
+  records in the registry). `__enter__` installs a `sys.displayhook` that
   collects what the block displays; `__exit__` restores the hook, checks the block
-  held exactly one `RenderMap` with the block's ID, gives it the settings, and
-  displays the container (`TagList(*self)`) to the previous hook. This is the
-  mechanism of Express's own containers (py-shiny `RecallContextManager`, private, so
-  not imported).
+  held exactly one `@render_map` with the block's ID, and displays the container
+  (`TagList(*self)`) to the previous hook. This is the mechanism of Express's own
+  containers (py-shiny `RecallContextManager`, private, so not imported).
 
 **Research:** [research.md](research.md) (prototype results on shiny 1.4.0, 1.5.0 and
 1.9.0, modules, htmltools 0.7.0, today's suite on 1.9.0). **Contract:** [contracts/api.md](contracts/api.md).
