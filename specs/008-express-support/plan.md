@@ -2,7 +2,7 @@
 
 **Goal:** In Express, `with output_map(...)` encloses its `@render_map`, as decided in
 [spec.md](spec.md) (candidate E); `render_map` becomes a Shiny `Renderer` that also
-draws alone; `StillLife(map=<renderer>)`. Core apps unchanged.
+draws alone; `StillLife(<render_map function>)`. Core apps unchanged.
 
 **Architecture:** Two small Python pieces on top of today's code, no JS change.
 
@@ -41,7 +41,7 @@ Playwright (`shiny.pytest.create_app_fixture`), uv. No new dependencies.
   payload is built by today's functions at the same boundary. Pass.
 - IV (no shims): `render_map` changes type (function → `Renderer`) with the same call
   forms; nothing renamed, no alias layer. Pass.
-- V (minimal diffs): two classes, one `StillLife` argument, one CI job; registry and
+- V (minimal diffs): two classes, one more kind of `StillLife` builder, one CI job; registry and
   `update_map` untouched. Pass.
 - VI (dependencies): none. Pass.
 - VII (docs grow with the code): a new vignette with a runnable Express app, API
@@ -74,9 +74,9 @@ Post-design re-check: same result.
 | `tests/test_express.py`, `tests/apps/express_*.py` | guard test via public `shiny.express.wrap_express_app` (startup run hands settings to the renderer; negative fixture raises); integration: comparison app (SC-001), two-session leak test for `with`/bare/`ui.hold()` (SC-002), `@express.module` (SC-003), bare `@render_map` | T001 |
 | `examples/app_express.py`, `docs/vignettes/express.qmd`, `docs/vignettes/index.qmd` | runnable Express app and its page | T001 |
 | `dev/SPEC.md`, `dev/PROPOSAL.md` | the changes listed in spec.md except StillLife | T001 |
-| `src/_stilllife.py` | `map=` (uses `RenderMap._settings()`), exclusive with `map_id=` / `wash=` | T002 |
-| `tests/test_stilllife.py`, `tests/test_express.py` | unit for `map=`; the comparison app's SVG download matches | T002 |
-| `docs/vignettes/express.qmd`, `dev/SPEC.md` | StillLife download section; SPEC StillLife/registry notes | T002 |
+| `src/_stilllife.py`, `src/uicore/_render_map.py` | a `_MapRenderer` as the builder: call its function, draw with its output's settings; the renderer keeps the namespace it was defined in | T002 |
+| `tests/test_stilllife.py`, `tests/test_express.py` | unit: matches what `@render_map` sends, errors; browser: Express and Core, two sessions, two modules, SVG download | T002 |
+| `examples/app_express.py`, `docs/vignettes/express.qmd`, `dev/SPEC.md` | SVG download with `render.download_button`; SPEC StillLife note | T002 |
 | `.github/workflows/python-ci.yml` | job `shiny-versions` (ubuntu, Python 3.12), matrix over the lower bound (`--with "shiny==1.4.0" --with "htmltools==0.6.0"`) and the latest (`--with "shiny==1.9.0"`, or the lock if it moves to 1.9.0): `uv run <with> pytest packages/shinymap/python/tests -m "unit or integration"` | T003 |
 | `CHANGELOG.md` | 0.5.0 entry | T001, T002 |
 
@@ -88,7 +88,9 @@ docstrings carry the new forms. Check that the rendered reference shows them.
 - **T001** `RenderMap` + `with output_map` + docs page + guard and integration tests.
   The two classes depend on each other (the block checks for a `RenderMap`), so they
   go together.
-- **T002** `StillLife(map=)` + its docs section.
+- **T002** `StillLife(<render_map function>)` + the SVG download example. (The first
+  try, `map=<what output_map() returns>` in #193, was closed on 2026-12-28: it still
+  made the author write the `Map(...)` twice.)
 - **T003** CI job on the lower bound and the latest shiny (SC-004). Whether the lock
   moves to shiny 1.9.0 + htmltools 0.7.0 is the maintainer's call (recommended, R5);
   T003 follows either way.

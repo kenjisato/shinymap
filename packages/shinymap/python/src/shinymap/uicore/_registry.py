@@ -1,7 +1,7 @@
 """Where output_map()'s and input_map()'s settings live (#71, #155).
 
 ``output_map()`` and ``input_map()`` record their settings here. ``@render_map`` /
-``StillLife(map_id=)`` read an output map's back with ``settings_for()``, and
+``StillLife`` read an output map's back with ``settings_for()``, and
 ``update_map()`` an input map's. Settings are scoped so one session never reads
 another's:
 

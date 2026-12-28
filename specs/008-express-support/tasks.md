@@ -66,22 +66,27 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
   with `settings_for()`); the `ui.hold()` two-session test now expects each session's
   own settings.
 
-## T002 `StillLife(map=)` (US4)
+## T002 `StillLife(<render_map function>)` (US4)
 
-**Files:** modify `src/_stilllife.py`, `tests/test_stilllife.py`,
-`tests/test_express.py`, `examples/app_express.py`, `docs/vignettes/express.qmd`,
-`dev/SPEC.md`, `CHANGELOG.md`.
+Decided 2026-12-28; replaces `map=` (#193, closed).
 
-- [ ] Unit tests: `StillLife(Map(...), map=r)` uses `r._settings()` (outline, mode,
-  wash, `aes`) and matches `StillLife(..., map_id=...)` for the same Core output;
-  `map=` with `map_id=` or `wash=`, or with a `Wash.build()` builder →
-  `ValueError`.
-- [ ] Implement `map=` in `StillLife.__init__` (docstring with an example).
-- [ ] Add the SVG download to `examples/app_express.py` and the vignette with
-  `render.download_button` (the shiny floor rises to a version that has it, #187);
-  integration test: the downloaded SVG has the picked color.
-- [ ] `dev/SPEC.md`: StillLife `map=` and the registry note. `CHANGELOG.md`.
-- [ ] Gates; commit `feat: StillLife(map=<render_map>) reads the renderer's settings (#177)`.
+**Files:** modify `src/_stilllife.py`, `src/uicore/_render_map.py`,
+`tests/test_stilllife.py`, `tests/test_express.py`, `examples/app_express.py`,
+`docs/vignettes/express.qmd`, `dev/SPEC.md`, `CHANGELOG.md`.
+
+- [X] Unit tests: `StillLife(result)` matches what `@render_map` sends (outline,
+  mode, `aes`, wash, `wc.render_map`); no settings → as `transform()`; `value=` /
+  `hovered=`; `map_id=` / `wash=` → `ValueError`; `async def` → `TypeError`; non-`Map`
+  return (`None` included) → `TypeError`; silent exception passes through.
+- [X] Implement in `StillLife.__init__` (docstring: arguments, Express example, the
+  function runs per picture, heavy work in `@reactive.calc`).
+- [X] Browser tests: Express and Core apps, map and picture colors match and follow
+  an input; two sessions; two module instances, one read from outside its module.
+- [X] SVG download in `examples/app_express.py` and the vignette with
+  `render.download_button`; integration test: the saved SVG has the picked color.
+- [X] `dev/SPEC.md`: the StillLife note. `CHANGELOG.md`.
+- [X] Gates (`make format-python`, `make check-python`, `make test`, `make docs`);
+  commit `feat: StillLife(<render_map>) draws the map its output shows (#177)`.
 
 ## T003 CI on the shiny floor and 1.9.0 (SC-004)
 
@@ -99,7 +104,7 @@ plan.md (displayhook capture; exactly one `RenderMap` whose `output_id == id`, e
 
 ## Dependencies
 
-T001 → T002 (needs `RenderMap._settings()`); T003 is independent but meaningful after
+T001 → T002 (needs `_MapRenderer`); T003 is independent but meaningful after
 T001 (the Express tests). MVP: T001.
 
 ## Parking Lot

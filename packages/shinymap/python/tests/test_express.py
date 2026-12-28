@@ -4,6 +4,7 @@ The guard tests pin the Express behavior the `with` form relies on: a render fun
 defined inside a `with` block reaches that block's context manager (research R1, R6).
 """
 
+import re
 import sys
 from collections.abc import Generator
 from pathlib import Path
@@ -202,4 +203,63 @@ def test_express_example_app(page: Page, express_example):
     expect(page.locator(_tokyo(page, "#result"))).to_have_attribute("fill", "orange")
     page.locator(_tokyo(page, "#result")).dispatch_event("click")
     expect(page.locator("#clicked")).to_have_text("You clicked Tokyo.")
+
+    with page.expect_download() as info:
+        page.locator("#save").click()
+    download = info.value
+    assert download.suggested_filename == "picks.svg"
+    svg = Path(download.path()).read_text()
+    assert svg.startswith("<svg") and 'fill="orange"' in svg
+    assert errors == []
+
+
+# StillLife(result): the picture of the map its output shows (spec 008 US4) ------------
+
+still_express = create_app_fixture("apps/still_express.py", scope="function")
+still_core = create_app_fixture("apps/still_core.py", scope="function")
+
+
+def _fill(page: Page, output: str, region: str) -> str | None:
+    """Fill of region "a" or "b" (the apps' outline draws them in this order)."""
+    paths = page.locator(f'#{output} svg[role="img"] path')
+    expect(paths).to_have_count(2)
+    return paths.nth("ab".index(region)).get_attribute("fill")
+
+
+def _check_still_app(page: Page, url: str, color: str) -> tuple[str, str]:
+    """Map and picture agree, in the root and in both modules; returns (a, b) fills."""
+    page.goto(url)
+    page.wait_for_selector("#m2-result svg[role='img']")
+    page.fill("#color", color)
+    page.locator("#color").blur()
+    expect(page.locator("#still")).to_have_text(re.compile(f"^{color} "))
+    a, b = _fill(page, "result", "a"), _fill(page, "result", "b")
+    expect(page.locator("#still")).to_have_text(f"{a} {b}")
+    assert a == color
+    for ns in ("m1", "m2"):
+        expect(page.locator(f"#{ns}-still")).to_have_text(_fill(page, f"{ns}-result", "b"))
+    expect(page.locator("#outside")).to_have_text(_fill(page, "m1-result", "b"))
+    assert page.locator("#outside").inner_text() == "navy"
+    return a, b
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("app", ["still_express", "still_core"])
+def test_stilllife_of_render_map_matches_the_map(page: Page, app, request):
+    """Two sessions, each following its own input; two modules, one read from outside."""
+    url = request.getfixturevalue(app).url
+    errors = _collect_errors(page)
+    _, b_first = _check_still_app(page, url, "orange")
+
+    other = page.context.new_page()
+    _, b_second = _check_still_app(other, url, "lime")
+    if app == "still_express":
+        assert b_first != b_second  # each run of the file has its own output_map color
+
+    page.fill("#color", "pink")
+    page.locator("#color").blur()
+    expect(page.locator("#still")).to_have_text(f"pink {b_first}")
+    assert _fill(page, "result", "a") == "pink"
+    expect(other.locator("#still")).to_have_text(f"lime {b_second}")
+    other.close()
     assert errors == []

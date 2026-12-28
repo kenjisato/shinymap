@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `with` block around the `@render_map` that fills it; each session draws with its
   own settings. A `@render_map` on its own also draws (default size and
   `Display()`, outline from `Map(outline)`). New vignette "Shiny Express".
+- **`StillLife(result)`** (#177): pass the `@render_map` function itself to draw the
+  map its output shows, in Core and in Shiny Express, for example to save it as SVG
+  with `render.download_button`. The function runs again for each picture.
 
 ## [0.5.1] - 2026-12-27
 

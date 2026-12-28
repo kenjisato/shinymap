@@ -23,8 +23,15 @@ Signature unchanged (also `Wash.output_map`).
   `output_map(<id>)` of its wash with `Display()`, sized by
   `@express.output_args(width=, height=, class_=, style=)`.
 
-## `StillLife(builder, *, value=None, hovered=None, map_id=None, wash=None, map=None)`
+## `StillLife(builder, *, value=None, hovered=None, map_id=None, wash=None)`
 
-- New `map=`: a `render_map` renderer. The picture uses that renderer's settings
-  (as above), not the registry. Exclusive with `map_id=` and `wash=` (`ValueError`),
-  and with a `Wash.build()` builder, as `map_id=` is today.
+Signature unchanged; `builder` may now also be a `@render_map` / `@<wash>.render_map`
+function.
+
+- Given one, StillLife calls its function (in the caller's reactive context; it runs
+  again for every picture) and draws the returned `Map` with the settings
+  `@render_map` reads for that output: `settings_for(<its resolved ID>) or {}`, the
+  ID resolved in the module where the function was defined.
+- `map_id=` or `wash=` with it → `ValueError`. An `async def` function → `TypeError`.
+  A function returning anything but a `Map` (`None` included) → `TypeError`.
+  `req()`'s silent exception passes through. `value=` / `hovered=` as with a `Map`.

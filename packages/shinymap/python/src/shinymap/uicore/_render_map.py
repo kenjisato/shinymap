@@ -10,8 +10,9 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from htmltools import TagList
-from shiny.module import resolve_id
+from shiny.module import ResolvedId, resolve_id
 from shiny.render.renderer import Jsonifiable, Renderer
+from shiny.session import get_current_session
 
 from .._legend import apply_legend
 from ..payload import build_aes_payload
@@ -194,7 +195,14 @@ class _MapRenderer(Renderer[MapBuilder]):
 
     def __init__(self, _fn: Any = None, *, wash: WashResult) -> None:
         self._wash = wash
+        # The module this function was defined in, so StillLife(result) called from
+        # another module's session still finds this output's settings
+        session = get_current_session()
+        self._ns = session.ns if session is not None else ResolvedId("")
         super().__init__(_fn)
+
+    def _resolved_output_id(self) -> str:
+        return self._ns(self.output_id)
 
     def auto_output_ui(self, **kwargs: Any) -> TagList:  # type: ignore[override]
         # Express calls this once, when it builds the page at startup;

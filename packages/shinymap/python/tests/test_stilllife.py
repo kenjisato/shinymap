@@ -1,5 +1,7 @@
 """Tests for the StillLife class."""
 
+import re
+
 import pytest
 
 from shinymap import PARENT, Map, StillLife, Wash, aes
@@ -958,6 +960,199 @@ class TestStillLifeFromMap:
             StillLife(Map())
         with pytest.raises(ValueError, match="build"):
             StillLife(wc.build(self.OUTLINE), wash=wc)
+
+
+class TestStillLifeOfRenderMap:
+    """StillLife(result) draws what the @render_map function `result` sends (spec 008 US4)."""
+
+    OUTLINE = Outline.from_dict({"a": "M0 0 L10 0 L10 10 Z", "b": "M20 0 L30 0 L30 10 Z"})
+
+    @pytest.fixture(autouse=True)
+    def _clean_registry(self):
+        from shinymap.uicore import _registry
+
+        yield
+        for key in [k for k in _registry._page if k.startswith("_still_r")]:
+            del _registry._page[key]
+
+    @staticmethod
+    def _sent(renderer):
+        """The payload @render_map sends for the function's Map."""
+        # transform() awaits nothing: run it without an event loop (Playwright may hold one)
+        coro = renderer.transform(renderer.fn.get_sync_fn()())
+        try:
+            coro.send(None)
+        except StopIteration as done:
+            return done.value["payload"]
+        raise AssertionError("transform() awaited")
+
+    def _assert_matches(self, pic, payload):
+        for rid in ("a", "b"):
+            base = payload["aes"].get(rid, payload["aes"].get("__shape"))["base"]
+            for key, val in base.items():
+                assert pic.aes(rid)[key] == val, (rid, key)
+        assert sorted(pic._outline.regions) == sorted(payload["regions"])
+        # payload leaves "layers" out when the outline has none
+        assert pic._outline.layers_dict() == payload.get("layers")
+        assert re.search(r'viewBox="([^"]+)"', pic.to_svg()).group(1) == payload["view_box"]
+
+    @pytest.mark.unit
+    def test_matches_what_render_map_sends(self):
+        from shinymap import output_map, render_map
+        from shinymap.mode import Display
+
+        mode = Display(clickable=True)
+        output_map(
+            "_still_r1", self.OUTLINE, mode=mode, aes=aes.ByGroup(b=aes.Shape(stroke_width=4))
+        )
+
+        @render_map
+        def _still_r1():
+            return Map(fill_color={"a": "red"})
+
+        pic = StillLife(_still_r1)
+        sent = self._sent(_still_r1)
+        self._assert_matches(pic, sent)
+        assert pic._mode.to_dict() == sent["mode"]
+        assert pic.aes("a")["fill_color"] == "red"  # the function's Map
+        assert pic.aes("b")["stroke_width"] == 4  # output_map's aes
+
+    @pytest.mark.unit
+    def test_wash_render_map_draws_with_its_output_maps_wash(self):
+        wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="lavender", stroke_width=1)))
+        wc.output_map("_still_r2", self.OUTLINE)
+
+        @wc.render_map
+        def _still_r2():
+            return Map(fill_color={"a": "red"})
+
+        pic = StillLife(_still_r2)
+        self._assert_matches(pic, self._sent(_still_r2))
+        assert pic.aes("b")["fill_color"] == "lavender"
+
+    @pytest.mark.unit
+    def test_wash_build_result_draws_as_the_output_does(self):
+        """A function returning another wash's build() is drawn as transform() draws it."""
+        wc = Wash(shape=aes.ByState(base=aes.Shape(fill_color="lavender", stroke_width=1)))
+        other = Wash(shape=aes.ByState(base=aes.Shape(fill_color="khaki", stroke_width=1)))
+        from shinymap import render_map
+
+        wc.output_map("_still_r_built", self.OUTLINE)
+
+        @render_map
+        def _still_r_built():
+            return other.build(self.OUTLINE)
+
+        pic = StillLife(_still_r_built)
+        self._assert_matches(pic, self._sent(_still_r_built))
+        assert pic.aes("a")["fill_color"] == "lavender"
+        # Passed directly, a build() result keeps its own look
+        assert StillLife(other.build(self.OUTLINE)).aes("a")["fill_color"] == "khaki"
+
+    @pytest.mark.unit
+    def test_without_settings_draws_the_map_alone(self):
+        from shinymap import render_map
+
+        @render_map
+        def _still_r_none():
+            return Map(self.OUTLINE, fill_color={"a": "red"})
+
+        pic = StillLife(_still_r_none)
+        expected = StillLife(Map(self.OUTLINE, fill_color={"a": "red"}))
+        assert pic.to_svg() == expected.to_svg()
+        with pytest.raises(ValueError, match="output_map\\('_still_r_bare'\\)"):
+
+            @render_map
+            def _still_r_bare():
+                return Map()
+
+            StillLife(_still_r_bare)
+
+    @pytest.mark.unit
+    def test_value_and_hovered(self):
+        from shinymap import output_map, render_map
+        from shinymap.mode import Display
+
+        mode = Display(aes=aes.Indexed(fill_color=["gainsboro", "orange"]))
+        output_map("_still_r3", self.OUTLINE, mode=mode)
+
+        @render_map
+        def _still_r3():
+            return Map(value={"a": 1})
+
+        assert StillLife(_still_r3).aes("a")["fill_color"] == "orange"
+        assert StillLife(_still_r3, value={"a": 0}).aes("a")["fill_color"] == "gainsboro"
+        hovered = StillLife(_still_r3, hovered="b")
+        assert hovered.aes("b") == StillLife(
+            Map(value={"a": 1}), map_id="_still_r3", hovered="b"
+        ).aes("b")
+
+    @pytest.mark.unit
+    def test_follows_what_the_function_returns(self):
+        from shinymap import output_map, render_map
+
+        output_map("_still_r4", self.OUTLINE)
+        color = ["red"]
+
+        @render_map
+        def _still_r4():
+            return Map(fill_color={"a": color[0]})
+
+        assert StillLife(_still_r4).aes("a")["fill_color"] == "red"
+        color[0] = "blue"
+        assert StillLife(_still_r4).aes("a")["fill_color"] == "blue"
+
+    @pytest.mark.unit
+    def test_errors(self):
+        from shiny import req
+        from shiny.types import SilentException
+
+        from shinymap import output_map, render_map
+
+        output_map("_still_r5", self.OUTLINE)
+
+        @render_map
+        def _still_r5():
+            return Map()
+
+        with pytest.raises(ValueError, match="map_id= and wash="):
+            StillLife(_still_r5, map_id="_still_r5")
+        with pytest.raises(ValueError, match="map_id= and wash="):
+            StillLife(_still_r5, wash=Wash())
+
+        @render_map
+        async def _still_r5_async():
+            return Map()
+
+        with pytest.raises(TypeError, match="async def _still_r5_async"):
+            StillLife(_still_r5_async)
+
+        @render_map
+        def _still_r5():
+            req(False)
+            return Map()
+
+        with pytest.raises(SilentException):
+            StillLife(_still_r5)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("returned", [None, "div"], ids=["None", "Tag"])
+def test_stilllife_of_render_map_needs_a_map(returned):
+    from htmltools import div
+
+    from shinymap import render_map
+
+    value = div() if returned == "div" else None
+
+    @render_map
+    def result():
+        return value
+
+    with pytest.raises(
+        TypeError, match=f"Map from @render_map `result\\(\\)`, got {type(value).__name__}"
+    ):
+        StillLife(result)
 
 
 class TestStillLifeGeometryMatchesRenderMap:
